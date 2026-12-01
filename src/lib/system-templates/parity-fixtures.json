@@ -366,7 +366,7 @@
         "pickup": "Hotel Majapahit Surabaya",
         "pickup_time": "08:00"
       },
-      "text": "*Hello Budi Example*,\nPlease prepare for your schedule tomorrow.\n\n*Customer Name:* John Doe\n*Pickup Location:* Hotel Majapahit Surabaya\n*Pickup Time:* 08:00\n\n📱 You can check more details at:\nhttps://crew-portal.jvto.me/"
+      "text": "*Hello Budi Example*,\nPlease prepare for your schedule tomorrow.\n\n*Customer Name:* John Doe\n*Pickup Location:* Hotel Majapahit Surabaya\n*Pickup Time:* 08:00\n\n📱 You can check more details at:\nhttps://crew.jvto.me/"
     }
   ],
   "crew_reminder_group": [
@@ -377,7 +377,7 @@
         "pickup_time": "08:00",
         "crew_list": "Budi Example, Agus Example (Ijen Guide)"
       },
-      "text": "*Reminder for tomorrow’s schedule*.\n\n*Customer Name:* John Doe\n*Pickup Location:* Hotel Majapahit Surabaya\n*Pickup Time:* 08:00\n*Crews:* Budi Example, Agus Example (Ijen Guide)\n\n📱 Check more details at:\nhttps://crew-portal.jvto.me/"
+      "text": "*Reminder for tomorrow’s schedule*.\n\n*Customer Name:* John Doe\n*Pickup Location:* Hotel Majapahit Surabaya\n*Pickup Time:* 08:00\n*Crews:* Budi Example, Agus Example (Ijen Guide)\n\n📱 Check more details at:\nhttps://crew.jvto.me/"
     }
   ],
   "trip_daily_itinerary": [
