@@ -636,7 +636,7 @@ The JVTO Team`,
 {meals}
 
 Cek detail Reservasi ⬇️⬇️
-https://partner.javavolcano-touroperator.com/reservation/{hotel_slug}
+https://partner.jvto.me/reservation/{hotel_slug}
 
 Terima kasih`,
     imageUrl: null,
@@ -919,7 +919,7 @@ Mohon sesuaikan dengan data terbaru di atas.`,
 {current}
 
 Cek detail Reservasi ⬇️⬇️
-https://partner.javavolcano-touroperator.com/reservation/{hotel_slug}
+https://partner.jvto.me/reservation/{hotel_slug}
 
 Mohon sesuaikan dengan data terbaru di atas. Terima kasih`,
     imageUrl: null,

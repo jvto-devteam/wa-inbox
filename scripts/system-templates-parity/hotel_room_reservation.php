@@ -36,7 +36,7 @@ function build(string $d, string $l): string
 // --- end verbatim ---
 // --- verbatim: javavolcano-touroperator/app/Http/Controllers/thirdParty/XenditController.php:251-252 ---
                                 $customerName = $book->user->name . " (" . $book->total_pax . " PAX)";
-                                $dataSending["message"] = "*📩 Room Reservation " . $packageHotel->hotel->name . "*\r\n\r\n🗓 Check In : $checkInDate\r\n\r\n🛫Check Out : $checkOutDate\r\n\r\n👥 Guest : $customerName\r\n\r\n🛏 Rooms : $hotelRoomNames\r\n\r\n" . $textMeals . "Cek detail Reservasi ⬇️⬇️\r\nhttps://partner.javavolcano-touroperator.com/reservation/" . $packageHotel->hotel->slug . "\r\n\r\nTerima kasih";
+                                $dataSending["message"] = "*📩 Room Reservation " . $packageHotel->hotel->name . "*\r\n\r\n🗓 Check In : $checkInDate\r\n\r\n🛫Check Out : $checkOutDate\r\n\r\n👥 Guest : $customerName\r\n\r\n🛏 Rooms : $hotelRoomNames\r\n\r\n" . $textMeals . "Cek detail Reservasi ⬇️⬇️\r\nhttps://partner.jvto.me/reservation/" . $packageHotel->hotel->slug . "\r\n\r\nTerima kasih";
 // --- end verbatim ---
     return $dataSending["message"];
 }
