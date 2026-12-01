@@ -792,7 +792,7 @@ Please prepare for your schedule tomorrow.
 *Pickup Time:* {pickup_time}
 
 📱 You can check more details at:
-https://crew-portal.javavolcano-touroperator.com/`,
+https://crew-portal.jvto.me/`,
     imageUrl: null,
     variables: [
       req('crew_name', 'Budi Example', 'Nama crew penerima.'),
@@ -815,7 +815,7 @@ https://crew-portal.javavolcano-touroperator.com/`,
 *Crews:* {crew_list}
 
 📱 Check more details at:
-https://crew-portal.javavolcano-touroperator.com/`,
+https://crew-portal.jvto.me/`,
     imageUrl: null,
     variables: [
       customerName,

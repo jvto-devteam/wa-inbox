@@ -19,7 +19,7 @@ function build($value): string
             }
           }
 // --- verbatim: javavolcano-touroperator/app/Console/Commands/TripReminderCrew.php:82-82 ---
-            $dataSending["message"] = "*Reminder for tomorrow’s schedule*.\r\n\r\n*Customer Name:* ".$value->user->name."\r\n*Pickup Location:* ".$value->pickup."\r\n*Pickup Time:* ".$value->pickup_time."\r\n*Crews:* ".$crew."\r\n\r\n📱 Check more details at:\r\nhttps://crew-portal.javavolcano-touroperator.com/";
+            $dataSending["message"] = "*Reminder for tomorrow’s schedule*.\r\n\r\n*Customer Name:* ".$value->user->name."\r\n*Pickup Location:* ".$value->pickup."\r\n*Pickup Time:* ".$value->pickup_time."\r\n*Crews:* ".$crew."\r\n\r\n📱 Check more details at:\r\nhttps://crew-portal.jvto.me/";
 // --- end verbatim ---
     return $dataSending["message"];
 }

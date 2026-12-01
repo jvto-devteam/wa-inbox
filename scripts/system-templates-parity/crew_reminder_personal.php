@@ -6,7 +6,7 @@ function build($value, $data): string
 {
     $dataSending = array();
 // --- verbatim: javavolcano-touroperator/app/Console/Commands/TripReminderCrew.php:56-56 ---
-              $dataSending["message"] = "*Hello ".$data->person->name."*,\r\nPlease prepare for your schedule tomorrow.\r\n\r\n*Customer Name:* ".$value->user->name."\r\n*Pickup Location:* ".$value->pickup."\r\n*Pickup Time:* ".$value->pickup_time."\r\n\r\n📱 You can check more details at:\r\nhttps://crew-portal.javavolcano-touroperator.com/";
+              $dataSending["message"] = "*Hello ".$data->person->name."*,\r\nPlease prepare for your schedule tomorrow.\r\n\r\n*Customer Name:* ".$value->user->name."\r\n*Pickup Location:* ".$value->pickup."\r\n*Pickup Time:* ".$value->pickup_time."\r\n\r\n📱 You can check more details at:\r\nhttps://crew-portal.jvto.me/";
 // --- end verbatim ---
     return $dataSending["message"];
 }
