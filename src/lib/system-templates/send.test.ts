@@ -130,13 +130,13 @@ describe('enqueueSystemTemplateSend', () => {
 
   it('lets the caller override the template image for one send (pickup sign)', async () => {
     mockPrisma.systemTemplate.findUnique.mockResolvedValue(template({ imageUrl: 'https://x.test/trip-reminder.jpg' }))
-    await enqueueSystemTemplateSend({ ...base, imageUrl: 'https://legacy.javavolcano-touroperator.com/pickup-sign/img/Ab3dE5fG7h.png' })
+    await enqueueSystemTemplateSend({ ...base, imageUrl: 'https://legacy.jvto.me/pickup-sign/img/Ab3dE5fG7h.png' })
 
     expect(enqueueOutboundJob).toHaveBeenCalledWith(
       expect.objectContaining({
         payload: expect.objectContaining({
           media: {
-            url: 'https://legacy.javavolcano-touroperator.com/pickup-sign/img/Ab3dE5fG7h.png',
+            url: 'https://legacy.jvto.me/pickup-sign/img/Ab3dE5fG7h.png',
             type: 'image',
             mimeType: 'image/png',
           },

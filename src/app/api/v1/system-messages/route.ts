@@ -13,7 +13,7 @@ import { ALLOWED_IMAGE_HOSTS, isAllowedImageUrl } from '@/lib/system-templates/i
  *     "to": { "phone": "6281234567890" } | { "groupId": "120363...@g.us" },
  *     "variables": { "name": "Anna", ... },
  *     "idempotencyKey": "payment_received_first:1234",
- *     "imageUrl": "https://legacy.javavolcano-touroperator.com/pickup-sign/img/Ab3dE5fG7h.png" }
+ *     "imageUrl": "https://legacy.jvto.me/pickup-sign/img/Ab3dE5fG7h.png" }
  *
  * `imageUrl` opsional dan hanya boleh dari host JVTO (lihat image-override.ts); host lain
  * ditolak 400, bukan diam-diam diabaikan.

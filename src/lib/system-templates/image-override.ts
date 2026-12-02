@@ -11,6 +11,7 @@
  * gambar dari server mana pun ke nomor pelanggan.
  */
 export const ALLOWED_IMAGE_HOSTS = [
+  'legacy.jvto.me',
   'legacy.javavolcano-touroperator.com',
   'javavolcano-touroperator.com',
   'jvto.me',

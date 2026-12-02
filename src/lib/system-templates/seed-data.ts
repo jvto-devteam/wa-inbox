@@ -23,7 +23,7 @@ export type SystemTemplateSeed = {
   source: string
 }
 
-const IMG = 'https://legacy.javavolcano-touroperator.com/assets/img'
+const IMG = 'https://legacy.jvto.me/assets/img'
 
 function req(name: string, example: string, description: string): SystemTemplateVariable {
   return { name, required: true, example, description }

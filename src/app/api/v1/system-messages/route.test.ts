@@ -75,10 +75,10 @@ describe('POST /api/v1/system-messages', () => {
   })
 
   it('passes an allowed imageUrl through, and refuses any other host or scheme', async () => {
-    const ok = await post({ ...body, imageUrl: 'https://legacy.javavolcano-touroperator.com/pickup-sign/img/Ab3dE5fG7h.png' })
+    const ok = await post({ ...body, imageUrl: 'https://legacy.jvto.me/pickup-sign/img/Ab3dE5fG7h.png' })
     expect(ok.status).toBe(202)
     expect(enqueueSystemTemplateSend).toHaveBeenCalledWith(
-      expect.objectContaining({ imageUrl: 'https://legacy.javavolcano-touroperator.com/pickup-sign/img/Ab3dE5fG7h.png' })
+      expect.objectContaining({ imageUrl: 'https://legacy.jvto.me/pickup-sign/img/Ab3dE5fG7h.png' })
     )
 
     for (const bad of ['https://evil.test/sign.png', 'http://javavolcano-touroperator.com/sign.png']) {
