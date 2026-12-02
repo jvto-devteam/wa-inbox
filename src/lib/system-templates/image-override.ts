@@ -12,7 +12,6 @@
  */
 export const ALLOWED_IMAGE_HOSTS = [
   'legacy.jvto.me',
-  'legacy.javavolcano-touroperator.com',
   'javavolcano-touroperator.com',
   'jvto.me',
 ] as const
