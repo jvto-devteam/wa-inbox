@@ -7,8 +7,18 @@
  */
 export type EscalationConfig = { phone: string; url: string; token: string; mode: 'live' | 'dry' }
 
-/** Tunggu sesudah notif HP terkirim sebelum menelepon (owner 2026-11-27: 15 menit). Tanpa jam senyap (owner: 24 jam). */
+/** Tunggu sesudah notif HP terkirim sebelum menelepon (owner 2026-11-27: 15 menit). */
 export const WAIT_MS = 15 * 60 * 1000
+
+/**
+ * Jam senyap (owner 2026-12-07): tidak menelepon pukul 00:00 sampai 04:59 WIB. Yang jatuh tempo di jendela ini ditahan;
+ * sesudah 05:00 hanya yang terlambat <= STALE_AFTER_MS yang masih menelepon, sisanya basi (EXPIRED), bukan dibangunkan pagi-pagi.
+ */
+export const QUIET_END_HOUR_WIB = 5
+const WIB_OFFSET_MS = 7 * 60 * 60 * 1000
+export function isQuietHour(now: Date): boolean {
+  return new Date(now.getTime() + WIB_OFFSET_MS).getUTCHours() < QUIET_END_HOUR_WIB
+}
 /**
  * Telepon yang sudah lewat > ini dari waktu jatuh temponya tidak dilakukan lagi (layanan mati lama, atau fitur baru
  * dinyalakan): menelepon soal yang sudah basi lebih mengganggu daripada membantu.

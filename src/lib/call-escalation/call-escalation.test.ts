@@ -7,7 +7,7 @@ vi.mock('@/lib/db', () => ({ prisma: mockDeep<PrismaClient>() }))
 
 import { prisma } from '@/lib/db'
 import { getCallOutcome, placeCall } from './client'
-import { STALE_AFTER_MS, WAIT_MS, escalationConfig, type EscalationConfig } from './config'
+import { STALE_AFTER_MS, WAIT_MS, escalationConfig, isQuietHour, type EscalationConfig } from './config'
 import { armCallEscalation, runCallEscalations } from './escalate'
 
 const db = prisma as unknown as DeepMockProxy<PrismaClient>
@@ -28,9 +28,21 @@ describe('escalationConfig', () => {
     expect(escalationConfig({})).toBeNull()
   })
 
-  it('tunggu 15 menit (owner 2026-11-27), dan tidak ada jam senyap di konfigurasi', () => {
+  it('tunggu 15 menit (owner 2026-11-27); jam senyap bukan bagian objek konfigurasi', () => {
     expect(WAIT_MS).toBe(15 * 60 * 1000)
     expect(Object.keys(escalationConfig(ENV)!)).toEqual(['phone', 'url', 'token', 'mode'])
+  })
+})
+
+describe('jam senyap (owner 2026-12-07: tidak menelepon 00:00-05:00 WIB)', () => {
+  const at = (iso: string) => new Date(iso)
+
+  it('00:00 sampai 04:59 WIB senyap; 05:00 dan 23:59 WIB tidak', () => {
+    expect(isQuietHour(at('2026-12-06T16:59:59Z'))).toBe(false) // 23:59:59 WIB
+    expect(isQuietHour(at('2026-12-06T17:00:00Z'))).toBe(true) // 00:00 WIB
+    expect(isQuietHour(at('2026-12-06T20:00:00Z'))).toBe(true) // 03:00 WIB
+    expect(isQuietHour(at('2026-12-06T21:59:59Z'))).toBe(true) // 04:59:59 WIB
+    expect(isQuietHour(at('2026-12-06T22:00:00Z'))).toBe(false) // 05:00 WIB
   })
 })
 
@@ -164,6 +176,16 @@ describe('runCallEscalations', () => {
       select: { id: true },
     })
     expect(JSON.parse((vi.mocked(fetch).mock.calls[0][1] as RequestInit).body as string).audio).toBe('komplain')
+  })
+
+  it('jam senyap: tidak mengambil yang jatuh tempo dan tidak menelepon; yang tertahan basi sesudah 05:00', async () => {
+    const quietNow = new Date('2026-12-06T20:00:00Z') // 03:00 WIB
+    db.callEscalation.findMany.mockReset().mockResolvedValue([])
+    expect(await runCallEscalations(quietNow)).toEqual({ called: 0, dry: 0, resolved: 0, expired: 0, failed: 0 })
+    expect(db.callEscalation.findMany).toHaveBeenCalledTimes(1) // hanya polling hasil, bukan daftar jatuh tempo
+    expect(db.callEscalation.findMany.mock.calls[0][0]).toMatchObject({ where: { status: 'CALLED' } })
+    expect(db.callEscalation.updateMany).not.toHaveBeenCalled()
+    expect(fetch).not.toHaveBeenCalled()
   })
 
   it('lewat 1 jam dari jatuh tempo = EXPIRED, tidak menelepon soal yang sudah basi', async () => {

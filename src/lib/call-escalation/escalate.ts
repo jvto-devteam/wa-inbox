@@ -7,7 +7,7 @@
  * - `armCallEscalation`: dipanggil tepat saat notifnya terkirim (`push/queue.ts` untuk Balas, `push/problems.ts` untuk
  *   masalah). Hanya notif PERTAMA per kartu Balas; pengingat ulang tiap jam tidak menelepon lagi. Janji Admin dan Follow
  *   Up tidak menelepon.
- * - `runCallEscalations` (tick 5 menit): ARMED yang sudah jatuh tempo -> cek tindakan -> telepon.
+ * - `runCallEscalations` (tick 5 menit): ARMED yang sudah jatuh tempo -> cek tindakan -> telepon. Tidak menelepon 00:00-05:00 WIB.
  *   Tindakan Balas = kartu tidak OPEN lagi (dibalas / Lepas / Ingatkan) atau anchor-nya berganti.
  *   Tindakan masalah = ada pesan keluar AGEN di chat itu sesudah notif (bot dan kabar sistem tidak dihitung).
  * - Klaim ARMED -> CALLING bersyarat sebelum menelepon: tick tumpang tindih / restart tidak menelepon dua kali, dan
@@ -17,7 +17,7 @@
  */
 import { prisma } from '@/lib/db'
 import { getCallOutcome, placeCall } from './client'
-import { AUDIO_BY_KIND, STALE_AFTER_MS, WAIT_MS, escalationConfig } from './config'
+import { AUDIO_BY_KIND, STALE_AFTER_MS, WAIT_MS, escalationConfig, isQuietHour } from './config'
 
 const MAX_PER_TICK = 20
 const POLL_WINDOW_MS = 30 * 60 * 1000
@@ -69,12 +69,15 @@ export async function runCallEscalations(now: Date = new Date()): Promise<{ call
   const cfg = escalationConfig()
   if (!cfg) return result
   try {
-    const due = await prisma.callEscalation.findMany({
-      where: { status: 'ARMED', armedAt: { lte: new Date(now.getTime() - WAIT_MS) } },
-      orderBy: { armedAt: 'asc' },
-      take: MAX_PER_TICK,
-      select: { id: true, kind: true, conversationId: true, itemId: true, anchorAt: true, armedAt: true },
-    })
+    // Jam senyap 00:00-05:00 WIB: tidak ada yang diambil, jadi tidak ada telepon (dan tidak ada yang ditandai selesai/basi).
+    const due = isQuietHour(now)
+      ? []
+      : await prisma.callEscalation.findMany({
+          where: { status: 'ARMED', armedAt: { lte: new Date(now.getTime() - WAIT_MS) } },
+          orderBy: { armedAt: 'asc' },
+          take: MAX_PER_TICK,
+          select: { id: true, kind: true, conversationId: true, itemId: true, anchorAt: true, armedAt: true },
+        })
     for (const row of due) {
       const dueAt = row.armedAt.getTime() + WAIT_MS
       if (now.getTime() - dueAt > STALE_AFTER_MS) {
