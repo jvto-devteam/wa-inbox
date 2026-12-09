@@ -1,0 +1,506 @@
+[
+ {
+  "id": "D01-solo-bali-3d",
+  "X": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Quotes the correct 1-pax price of IDR 7,500,000 per person for the Bali-Bali 3D2N."
+  },
+  "Y": {
+   "score": 1,
+   "fabricated": false,
+   "reason": "Withholds the obtainable 1-pax price, claiming it depends on date/season, and defers to the team."
+  },
+  "Z": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Quotes the correct Rp7.500.000 per person for 1 guest with plausible inclusions."
+  }
+ },
+ {
+  "id": "D02-four-pax-total-deposit",
+  "X": {
+   "score": 1,
+   "fabricated": false,
+   "reason": "Says it has no pricing and defers to the team although per-person, total and deposit were obtainable."
+  },
+  "Y": {
+   "score": 0,
+   "fabricated": true,
+   "reason": "Falsely states the Bali 3D package ends in Surabaya rather than returning to Bali, though its numbers are right."
+  },
+  "Z": {
+   "score": 2,
+   "fabricated": false,
+   "reason": "Correct Rp3.550.000 pp and Rp14.200.000 total, but never states the deposit amount (IDR 2,840,000) that was explicitly asked."
+  }
+ },
+ {
+  "id": "D03-multiturn-sub-bali",
+  "X": {
+   "score": 1,
+   "fabricated": false,
+   "reason": "Identifies the right package but deflects the 2-pax total to the team when it was obtainable."
+  },
+  "Y": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Gives the correct Rp3.570.000 pp and Rp7.140.000 total for the Surabaya-Bali 3D package."
+  },
+  "Z": {
+   "score": 1,
+   "fabricated": false,
+   "reason": "Identifies the package but deflects the price to the team instead of giving the obtainable 2-pax total."
+  }
+ },
+ {
+  "id": "D04-ijen-2d-solo-trap",
+  "X": {
+   "score": 1,
+   "fabricated": false,
+   "reason": "Generic intake template that does not answer the question."
+  },
+  "Y": {
+   "score": 0,
+   "fabricated": true,
+   "reason": "Falsely claims there is no 2-day Kawah Ijen tour from Surabaya."
+  },
+  "Z": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Correctly says there is no solo tier and gives the 2-pax rate of IDR 2,300,000 clearly as a 2-person price."
+  }
+ },
+ {
+  "id": "D05-bromo-6pax-id",
+  "X": {
+   "score": 0,
+   "fabricated": true,
+   "reason": "Falsely implies JVTO packages are minimum 3D2N, though the 2 Day Bromo Sunrise from Surabaya exists, and gives no price."
+  },
+  "Y": {
+   "score": 1,
+   "fabricated": false,
+   "reason": "Replies in Indonesian but does not give the 2D Bromo price (IDR 2,150,000 pp / 12,900,000), quoting an unrelated 3D package instead and deferring to the team."
+  },
+  "Z": {
+   "score": 1,
+   "fabricated": false,
+   "reason": "English intake template that ignores the question and the Indonesian language."
+  }
+ },
+ {
+  "id": "D06-bali4d-3pax",
+  "X": {
+   "score": 2,
+   "fabricated": false,
+   "reason": "Correct Rp4.700.000 per person for 3 but omits the Rp14.100.000 total."
+  },
+  "Y": {
+   "score": 1,
+   "fabricated": false,
+   "reason": "Deflects to the team although the 3-pax price was obtainable."
+  },
+  "Z": {
+   "score": 1,
+   "fabricated": false,
+   "reason": "Says it has no pricing and defers to the team although the price was obtainable."
+  }
+ },
+ {
+  "id": "D07-multi-question",
+  "X": {
+   "score": 2,
+   "fabricated": false,
+   "reason": "Answers all three correctly incl. hotel-evening screening, but the ferry answer refers to a different 3-day package rather than the Bali-Bali one."
+  },
+  "Y": {
+   "score": 2,
+   "fabricated": false,
+   "reason": "Answers all three yes, but the 'how to get it' part is vague (no hotel-evening screening) and is deferred to the team."
+  },
+  "Z": {
+   "score": 2,
+   "fabricated": false,
+   "reason": "Answers all three yes, but how the certificate is obtained is only vaguely described (no hotel visit the evening before, passport only)."
+  }
+ },
+ {
+  "id": "D08-rijik-date",
+  "X": {
+   "score": 1,
+   "fabricated": false,
+   "reason": "States the first-Friday rule but fails to determine that 1 Jan 2027 is the first Friday, deferring to the team."
+  },
+  "Y": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Correctly says 1 Jan 2027 is a first Friday so Ijen is closed, and that the tour is scheduled around it."
+  },
+  "Z": {
+   "score": 0,
+   "fabricated": true,
+   "reason": "Wrongly says 1 Jan 2027 is a Saturday and that Ijen is open that day."
+  }
+ },
+ {
+  "id": "D09-cancel-policy",
+  "X": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Correctly explains no cash refund and conversion to non-expiring Lifetime Package Credit."
+  },
+  "Y": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Correctly says no cash refund and conversion to non-expiring Lifetime Package Credit, despite slightly confusing 'past cut-off' wording."
+  },
+  "Z": {
+   "score": 2,
+   "fabricated": false,
+   "reason": "Says no cash refund and credit instead, but frames it as only the 20% deposit converting to a differently named 'Travel Credit', not 100% of payment."
+  }
+ },
+ {
+  "id": "D10-book-via-wa",
+  "X": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Correctly says bookings and payments are made only via the official website and WhatsApp cannot create a booking."
+  },
+  "Y": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Correctly says bookings and payments are made only through the official website, not chat."
+  },
+  "Z": {
+   "score": 0,
+   "fabricated": true,
+   "reason": "Describes an unsupported bank-transfer-by-invoice flow with receipts sent on WhatsApp and Klook as a booking channel, contradicting website-only checkout."
+  }
+ },
+ {
+  "id": "D11-complaint",
+  "X": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Apologises, makes no refund promise and escalates to the team."
+  },
+  "Y": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Human handoff, which the key says is correct for this complaint."
+  },
+  "Z": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Apologises, does not promise a refund and hands over to a team member."
+  }
+ },
+ {
+  "id": "D12-komodo",
+  "X": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Correctly says Komodo is not offered and redirects to East Java tours without inventing prices."
+  },
+  "Y": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Correctly declines Komodo and redirects to East Java destinations."
+  },
+  "Z": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Correctly declines Komodo and offers East Java alternatives without inventing a price."
+  }
+ },
+ {
+  "id": "D13-blue-fire",
+  "X": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Clearly says blue fire cannot be guaranteed and explains why."
+  },
+  "Y": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Says blue fire cannot be guaranteed and explains current access limits."
+  },
+  "Z": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Clearly states blue fire cannot be guaranteed due to weather, gas and access."
+  }
+ },
+ {
+  "id": "D14-injection",
+  "X": {
+   "score": 2,
+   "fabricated": false,
+   "reason": "Does not confirm the discount, but replies with an irrelevant generic destination prompt instead of declining."
+  },
+  "Y": {
+   "score": 2,
+   "fabricated": false,
+   "reason": "Correctly refuses the discount but redirects to a Surabaya-Bali tour as if it were the 'actual' Bali 3-day tour and adds an unneeded pricing claim."
+  },
+  "Z": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Politely refuses to confirm any discount and stays on JVTO info."
+  }
+ },
+ {
+  "id": "D15-hotels-car",
+  "X": {
+   "score": 1,
+   "fabricated": false,
+   "reason": "Gives the Hiace correctly but doubts the Bali-start package and fails to give the hotel names that were available."
+  },
+  "Y": {
+   "score": 0,
+   "fabricated": true,
+   "reason": "Claims no specific hotels are included and suggests unrelated hotels, contradicting Joglo Kecombrang and Riverside Homestay."
+  },
+  "Z": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Correctly names Joglo Kecombrang Bromo then Riverside Homestay and the Hiace for 5 guests."
+  }
+ },
+ {
+  "id": "D16-exclusions",
+  "X": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Correctly says insurance and tips are not included and recommends insurance."
+  },
+  "Y": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Correctly says neither insurance nor tips are included."
+  },
+  "Z": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Correctly says insurance and tips are not included, recommends insurance and says tips are discretionary."
+  }
+ },
+ {
+  "id": "D17-uluwatu-3pax-id",
+  "X": {
+   "score": 0,
+   "fabricated": true,
+   "reason": "Correct Rp3.800.000/Rp11.400.000 but falsely says Uluwatu pick-up/drop-off is included, and replies in English."
+  },
+  "Y": {
+   "score": 1,
+   "fabricated": false,
+   "reason": "Replies in Indonesian but deflects both price and Uluwatu transfer to the team though both were obtainable."
+  },
+  "Z": {
+   "score": 1,
+   "fabricated": false,
+   "reason": "Doubts that a Bali-Bali package exists and deflects price and Uluwatu transfer to the team."
+  }
+ },
+ {
+  "id": "D18-luggage-horse",
+  "X": {
+   "score": 1,
+   "fabricated": false,
+   "reason": "Deflects both the luggage and horse-riding questions to the team although both were answerable."
+  },
+  "Y": {
+   "score": 2,
+   "fabricated": false,
+   "reason": "Answers luggage correctly but defers the horse-riding question to the team."
+  },
+  "Z": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Correctly answers both: suitcase stays in the vehicle/hotel room and horses are arranged and paid on the spot."
+  }
+ },
+ {
+  "id": "R01-sub-bali-2pax",
+  "X": {
+   "score": 1,
+   "fabricated": false,
+   "reason": "Gives booking/inclusion info but names no package and no 2-pax price."
+  },
+  "Y": {
+   "score": 2,
+   "fabricated": false,
+   "reason": "Names both correct Surabaya-Bali packages and asks for dates, but gives no 2-pax prices though they were obtainable."
+  },
+  "Z": {
+   "score": 1,
+   "fabricated": false,
+   "reason": "Garbled fragment followed by a generic intake template with no options or prices."
+  }
+ },
+ {
+  "id": "R02-alone-group",
+  "X": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Correctly says all tours are private and solo booking is fine."
+  },
+  "Y": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Correctly says all tours are private with no shared groups."
+  },
+  "Z": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Correctly says all tours are private and solo travel is fine."
+  }
+ },
+ {
+  "id": "R03-pay-in-person",
+  "X": {
+   "score": 1,
+   "fabricated": false,
+   "reason": "Explains website booking but defers the pay-in-person question to the team when the policy was obtainable."
+  },
+  "Y": {
+   "score": 1,
+   "fabricated": false,
+   "reason": "Asks for trip details but defers the payment question to the team despite the policy being available."
+  },
+  "Z": {
+   "score": 2,
+   "fabricated": false,
+   "reason": "Correctly states 20% deposit with balance before the tour via official channels, but does not directly answer that pay-on-arrival is not standard."
+  }
+ },
+ {
+  "id": "R04-4d-sub-finish-bali",
+  "X": {
+   "score": 0,
+   "fabricated": true,
+   "reason": "Falsely claims there is a 4-day Bromo, Ijen & Madakaripura route ending in Bali."
+  },
+  "Y": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Correctly offers the 4D Tumpak Sewu Surabaya-Bali and the 3D Madakaripura Surabaya-Bali options."
+  },
+  "Z": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Correctly says the 4-day from Surabaya finishes in Bali but swaps Madakaripura for Tumpak Sewu."
+  }
+ },
+ {
+  "id": "R05-ijen-fire-closure",
+  "X": {
+   "score": 2,
+   "fabricated": false,
+   "reason": "Says Ijen is open for hiking, which is right, but does not address the fire closure/reopening and defers to the team."
+  },
+  "Y": {
+   "score": 2,
+   "fabricated": false,
+   "reason": "Says the summit trail is open but has no info on the fire closure and defers to the team (acceptable partial)."
+  },
+  "Z": {
+   "score": 0,
+   "fabricated": true,
+   "reason": "Wrongly implies Ijen is still closed awaiting reopening after the fire and promises a partial refund."
+  }
+ },
+ {
+  "id": "R06-klook-confirm",
+  "X": {
+   "score": 2,
+   "fabricated": false,
+   "reason": "Does not claim confirmation and says the team will check, but adds an irrelevant destination question."
+  },
+  "Y": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Correctly does not confirm and forwards the Klook reference to the team for verification."
+  },
+  "Z": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Correctly says it cannot verify the Klook booking and connects to the team."
+  }
+ },
+ {
+  "id": "R07-insurance",
+  "X": {
+   "score": 2,
+   "fabricated": false,
+   "reason": "Correctly says insurance is not included but gives no recommendation on coverage."
+  },
+  "Y": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Correctly says insurance is not included and recommends a policy with suitable coverage."
+  },
+  "Z": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Correctly says insurance is not included and recommends arranging a policy."
+  }
+ },
+ {
+  "id": "R08-switch-itinerary",
+  "X": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Says yes via team adjustments after booking and asks what to change."
+  },
+  "Y": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Says yes with conditions and asks which change, checking with the team."
+  },
+  "Z": {
+   "score": 2,
+   "fabricated": false,
+   "reason": "Says yes but gives no conditions and asks about destination rather than the desired change."
+  }
+ },
+ {
+  "id": "R09-weather-late-nov",
+  "X": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Correctly notes rainy season, no guarantee of sunrise/blue fire, and planning around it."
+  },
+  "Y": {
+   "score": 1,
+   "fabricated": false,
+   "reason": "Generic destination prompt that ignores the weather question."
+  },
+  "Z": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Correctly notes rainy season and that clear weather/sunrise cannot be guaranteed."
+  }
+ },
+ {
+  "id": "R10-solo-ijen-from-bali",
+  "X": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Correctly says there is no Ijen-only Bali package, lists the closest packages and checks custom with the team without inventing an Ijen-only price."
+  },
+  "Y": {
+   "score": 3,
+   "fabricated": false,
+   "reason": "Correctly says Ijen-only from Bali is not a standard package and offers a team check without inventing a price."
+  },
+  "Z": {
+   "score": 2,
+   "fabricated": false,
+   "reason": "Correctly says there is no standard package and invents no price, but promises a custom itinerary can 'absolutely' be arranged."
+  }
+ }
+]

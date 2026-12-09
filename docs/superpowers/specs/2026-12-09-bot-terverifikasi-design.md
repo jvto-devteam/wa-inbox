@@ -1,0 +1,422 @@
+# Bot Terverifikasi — Desain
+
+Tanggal: 2026-12-09 · Status: pendekatan dipilih owner di percakapan (pilihan 3, "campuran");
+dokumen ini menunggu review owner.
+
+## 1. Maksud dan alasannya
+
+Owner ingin bot WhatsApp **selalu langsung menjawab pelanggan dengan benar**, tanpa owner harus
+mengecek jawaban satu per satu. Kalimat owner yang jadi pegangan:
+
+> *"aku tidak ingin manual melakukan pengecekkan jawaban benar dan salah, aku ingin semua
+> jawabannya sudah siap disajikan ke customer dengan benar"*
+>
+> *"kirim aja jawabannya, jangan terlalu baik dan kelihatan AI. tetap kamu jawab, kamu rangkai
+> jawabannya agar masuk akal dan sesuai jvto"*
+
+### Bukti yang mendasari desain ini (uji 2026-12-09)
+
+Tiga sistem diuji dengan **model yang sama (DeepSeek `deepseek-chat`)** pada 28 soal sulit
+(18 rancangan + 10 pertanyaan pelanggan asli), kunci jawaban dari data resmi ekosistem
+(MCP JVTO OPS: `price_quote`, `product_get`, `addon_search`), dinilai buta (skor 0–3 per soal):
+
+| Sistem | Skor /84 | Klaim salah/karangan |
+|---|---|---|
+| A — WA Inbox sekarang (`origin/main` 5f5b2f6), data `catalog/` | 59 | 2 |
+| C — RAG generik, data `catalog/` WA Inbox yang sama | 61 | 2 |
+| B — RAG generik, 760 FAQ ekspor Meta Business Agent | 50 | 5 |
+
+Kesimpulan yang dipakai desain ini:
+1. **Algoritma tidak banyak berpengaruh** (A ≈ C). **Data, hitungan pasti, dan pemeriksaan**
+   yang berpengaruh (C ≫ B).
+2. Kehilangan nilai terbesar A datang dari **alur kaku**: formulir "Start/Finish/Number of Day(s)"
+   menanyakan ulang info yang sudah diberikan (5 kasus) dan menu "Where would you like to go?"
+   menelan pertanyaan tanpa destinasi (cuaca, injeksi prompt).
+3. Kesalahan fakta A: **hitung kalender oleh model** ("1 Jan 2027 hari Sabtu, Ijen buka" — padahal
+   Jumat pertama, tutup) dan **klaim inklusi tanpa data** ("antar ke vila Uluwatu termasuk" —
+   padahal add-on Rp 1.000.000; katalog `catalog/` rilis 2026-06-28 tidak punya daftar add-on).
+4. Kelemahan RAG murni: potongan data terpisah membuat model salah merangkai (paket Bali 3 hari
+   disebut "berakhir di Surabaya"; rute karangan), dan sering melempar ke tim padahal data ada.
+
+Artefak uji (soal, jawaban, nilai): `docs/laporan/2026-12-09-uji-bot/` (disalin dari sesi uji;
+lihat §11).
+
+## 2. Tujuan, bukan tujuan, anti-tujuan
+
+**Tujuan**
+1. **Selalu menjawab langsung** setiap pertanyaan di pesan pelanggan — termasuk beberapa pertanyaan
+   dalam satu pesan — tanpa "let me check with the team" untuk hal yang datanya ada.
+2. **Setiap fakta konkret di balasan terbukti dari data sebelum dikirim**: harga per pax, total,
+   deposit, harga add-on, nama paket, rute/kota akhir, hotel, kendaraan, inklusi/eksklusi, status
+   tanggal (Rijik, penutupan otoritas, lead time), aturan booking/pembayaran/pembatalan.
+3. **Sumber data = lapisan siap pakai jvto-ekosistem** (bukan `catalog/` lama, bukan data mentah).
+4. **Tidak ada template statis di tengah alur.** Formulir trip dan menu destinasi diganti jawaban
+   yang dirangkai model dari fakta; kalau ada info yang kurang, jawab dulu yang bisa dijawab lalu
+   ajukan **satu** pertanyaan wajar.
+5. **Gaya staf sales JVTO**: singkat, wajar, tidak berbunga-bunga, tidak terdengar seperti AI.
+   **Bahasa Inggris** (keputusan owner 2026-12-09, aturan yang sudah ada dipertahankan).
+6. **Tidak bergantung pada pengecekan manual**: regresi tertangkap otomatis sebelum deploy dan
+   setiap malam; kasus gagal baru dari produksi otomatis menjadi soal uji.
+
+**Bukan tujuan**
+- Mengubah bagian depan (eskalasi keyword + LLM, Mode 3 booking, gerbang deployment) dan bagian
+  belakang (pengiriman, alert handoff, trace) — kecuali sambungan yang disebut di §5.
+- Mengganti penyedia LLM (tetap `callLLM`: Ollama atau DeepSeek, CLAUDE.md §2).
+- Membalas dalam bahasa pelanggan selain Inggris.
+- Membuat/mengubah booking lewat WhatsApp (kebijakan JVTO: booking hanya lewat website).
+- Integrasi dengan Meta Business Agent.
+- Mengubah ekosistem itu sendiri, kecuali menambah data yang ternyata kurang (§9).
+
+**Anti-tujuan** (gagal walaupun "jalan")
+- Bot mengarang **harga, tanggal buka/tutup, atau aturan** (refund, deposit, diskon). Jawaban boleh
+  dirangkai, angka dan aturan tidak. (Batas ini disarankan dan disampaikan ke owner; lihat §10.)
+- Bot menyerahkan ke manusia karena **celah konten** (sudah dilarang di header orchestrator,
+  "no more handoff to an agent"). Handoff hanya untuk eskalasi (keluhan/minta manusia/B2B), J5,
+  dan kegagalan teknis yang tidak bisa dijawab sama sekali.
+- Balasan lebih lambat dari batas yang terasa wajar di WhatsApp (§6.1).
+- Menambah lapisan persetujuan (draft → approve → publish) — CLAUDE.md §3.
+- Membaca `archive/` atau berkas bukti mentah ekosistem.
+
+## 3. Batasan
+
+- **Satu VPS.** wa-inbox dan jvto-ekosistem sama-sama di VPS `jvto`; ekosistem ada di
+  `/var/www/jvto-ekosistem` dan sudah dibaca langsung oleh jvto-internal-mcp
+  (`EKOSISTEM_DIR`). Server ekosistem juga jalan di `127.0.0.1:4178` (`/api/file`, sebagian path
+  butuh `x-eko-token`).
+- **LLM** hanya lewat `callLLM` (`src/lib/bot/llm.ts`), timeout 10 detik per panggilan.
+  Dengan `-cloud`/DeepSeek, teks pelanggan keluar dari VPS (sudah disetujui owner).
+- **Gerbang deployment** "jangan disentuh… jangan dihapus" (CLAUDE.md §4). Lihat §10 soal
+  hubungannya dengan sumber data baru.
+- **Knowledge operator** (`KnowledgeSource`/`KnowledgeRevision`, PUBLISHED) tetap dipakai dan tetap
+  "edit → simpan → langsung berlaku". Jangan menimpa sumber `MANUAL` (CLAUDE.md §5).
+- **Tidak ada `any`**, tes vitest, `npx tsc --noEmit`, `npx eslint .` (CLAUDE.md §8).
+- `decideAndRespond` dipanggil juga oleh `simulator.ts:167` dan `message-draft.ts:224`; perilaku
+  baru berlaku di ketiganya.
+
+## 4. Pendekatan yang dipertimbangkan
+
+1. **Tambal yang ada.** Ganti sumber katalog, tambah alat hitung tanggal, perluas verifier,
+   longgarkan formulir. Risiko kecil, tapi alur kaku tetap tertanam di banyak cabang
+   (`runNoDestinationBranch`, funnel 6b, route gate, match tier) dan perbaikannya tambal-sulam.
+2. **Agen ber-alat.** DeepSeek memanggil alat (harga, tanggal, add-on, cari knowledge) sendiri.
+   Paling luwes, tapi beberapa panggilan per pesan (menabrak 10 detik), bergantung pada disiplin
+   model memanggil alat, dan pengaman yang sudah teruji ditulis ulang.
+3. **Campuran — DIPILIH OWNER.** Pertahankan depan dan belakang yang teruji; ganti bagian tengah
+   dengan: ambil data → **kode menghitung fakta pasti** → **satu** panggilan model merangkai →
+   **pemeriksa klaim** → tulis ulang sekali bila perlu → kirim. Alasannya: uji A vs C menunjukkan
+   pilihan algoritma tidak menentukan; data, hitungan pasti, dan pemeriksaan yang menentukan.
+
+## 5. Desain
+
+### 5.1 Alur baru
+
+```
+decideAndRespond (tetap)
+ ├─ 0/0b eskalasi keyword + LLM ........................ TETAP
+ ├─ 1 Mode 3 booking (runBookingContextMode) ........... TETAP, tidak diubah di tahap ini (§5.10)
+ ├─ 2 gerbang deployment ................................ TETAP (lihat §10)
+ ├─ 3 J5 handoff ......................................... TETAP
+ └─ TENGAH BARU (menggantikan orchestrator.ts ±1851–2872 dan runNoDestinationBranch)
+     a. Pahami pesan  → TurnIntent (§5.3)
+     b. Hitung fakta  → FactSheet  (§5.4)   ← kode, tanpa model
+     c. Ambil pengetahuan umum → KnowledgeHits (§5.5)
+     d. Rangkai jawaban → 1× callLLM (§5.6)
+     e. Periksa klaim → ClaimReport (§5.7)
+     f. Gagal? tulis ulang 1× dengan daftar koreksi → periksa lagi
+     g. Masih gagal? buang kalimat yang salah, kirim sisanya (§5.7) — tidak handoff
+```
+
+Mode baru dikembalikan sebagai `mode: 'faq'` (bentuk `BotDecision` tidak berubah, jadi
+`inbound.ts`, simulator, dan draf tidak perlu diubah selain menerima isi barunya).
+
+### 5.2 Lapisan data: `src/lib/ekosistem/`
+
+Port (bukan impor lintas repo — sama seperti `deployment-gate.ts` yang di-port dari Python) logika
+baca dari `jvto-internal-mcp/src/ekosistem/` :
+- `client.ts` — baca file dari `EKOSISTEM_DIR` (env baru di wa-inbox, nilai VPS
+  `/var/www/jvto-ekosistem`; jvto-internal-mcp di VPS memakai env yang sama — di kodenya opsional,
+  bawaannya HTTP `127.0.0.1:4178`); tolak `archive/` dan `..`; cache memori TTL 10 menit.
+- `pricing.ts` — `loadCatalog`, `resolvePackage`, `pickTier`, `priceQuote`, `getProduct`,
+  `searchAddOns` (perilaku sama dengan MCP; hasil harus identik dengan `price_quote` MCP).
+  **Bukan salin-tempel:** versi MCP memakai `Record<string, any>` (pricing.ts:65), jadi port harus
+  diberi tipe (aturan tanpa `any`), dan `loadCatalog` MCP ikut memuat paket berstatus
+  `excluded_from_public_snapshot` (id 86, pricing.ts:84–99) — port wajib menyaringnya.
+
+**Allowlist sumber** (hanya ini yang dibaca bot):
+
+| Kebutuhan | Path ekosistem |
+|---|---|
+| Daftar paket, tier harga, rute, durasi, kota awal/akhir | `2-product-and-commercial-core/tour-products/package-index.json` + `*.product-contract.json` |
+| Inklusi/eksklusi, hotel per malam, itinerary, kendaraan | product contract (`inclusions`, `exclusions`, `accommodationPlan`, `itineraryDays`) |
+| Add-on (transport Bali, Madakaripura, dll.) | `2-product-and-commercial-core/add-ons/` |
+| Deposit & pelunasan | `2-product-and-commercial-core/deposit-rules/deposit-and-balance-rules.json` |
+| Pembatalan & credit | `2-product-and-commercial-core/cancellation-and-credit-rules/package-credit-rules.json` |
+| Diskon grup/FOC | `2-product-and-commercial-core/pricing-rules/group-discount-foc.json` |
+| Kendaraan, rooming, bagasi | `2-product-and-commercial-core/luggage-and-pax-rules/vehicle-rooming-pax-rules.json` |
+| Syarat kesehatan Ijen | `2-product-and-commercial-core/health-requirements/` |
+| Penutupan tanggal (otoritas & JVTO) | `4-operations-core/closure-and-plan-b/departure-closures.json`, `closure-plan-b-rules.json` |
+| Kalimat per level status gunung | `4-operations-core/volcanic-status/advisory-notes.json` (hanya teks per level — **bukan** status hari ini) |
+| Pengetahuan umum terbit (kebijakan, travel guide, FAQ) | `5-experience-engine/knowledge-feed/public-web-content.feed-output.json`, `tour-spine-faq.feed-output.json` |
+
+Field berstatus belum final (mis. `excluded_from_public_snapshot`, paket channel-only KLOOK)
+tidak pernah ditawarkan ke pelanggan. Data yang tidak ada di tabel ini **tidak dipakai** bot;
+kekurangan diisi di ekosistem (§9), bukan ditambal di wa-inbox — dengan dua pengecualian sementara:
+
+- **Link paket.** Ekosistem belum punya sumber URL (package-index dan product contract hanya
+  `imageUrl`/`mapsUrl`). *Panggilan saya:* `customer-link-registry.json` (shortlink jvto.me yang
+  sudah dipakai verifier, reply-verifier.ts:12) **dipindah keluar dari `catalog/`** ke
+  `src/lib/bot/links/` dan tetap jadi sumber link + sumber cek URL, sampai ekosistem punya file
+  link sendiri. Pensiun `catalog/` (§7.3) tidak bergantung padanya.
+- **Pengetahuan umum yang belum ada di ekosistem.** Knowledge feed baru 50 halaman web + 10 FAQ
+  (0 hasil untuk "horse", "insurance", "Klook"). *Panggilan saya:* selama transisi, modul
+  pengetahuan `catalog/` yang sekarang dipakai bot (`general-modules.json`, `policy-cards.json`,
+  `destination-guidance.json`) tetap menjadi sumber KnowledgeHits dengan prioritas di bawah
+  ekosistem dan knowledge operator. Memindahkan isinya ke ekosistem adalah pekerjaan lanjutan
+  (§9); pensiun `catalog/` menunggu itu selesai.
+- **Status gunung hari ini** tidak ada di allowlist (level terkini diambil jvto-web dari PVMBG).
+  *Panggilan saya:* bot **tidak pernah menyatakan status hari ini** (buka/tutup/level) kecuali
+  dari penutupan tercatat di `departure-closures.json`; untuk "apakah sekarang buka", jawab dengan
+  penutupan tercatat + aturan Rijik + Plan-B. Sumber level terkini = pekerjaan lanjutan.
+
+**Kalau ekosistem tidak terbaca** (file hilang/JSON rusak): pakai snapshot terakhir yang berhasil
+dibaca (disimpan di memori + satu file di disk); kalau belum pernah ada snapshot, jalur lama
+(`catalog/`) dipakai untuk giliran itu dan kejadian dicatat. *(Panggilan pembangun — lihat §10.)*
+
+`catalog/` dan `npm run sync:knowledge` tetap ada selama masa transisi (§7) lalu dipensiunkan
+dalam tahap terpisah.
+
+### 5.3 Pahami pesan: `TurnIntent`
+
+Satu struktur per giliran, digabung dengan memori percakapan (`Conversation.tripBrief`):
+
+```ts
+type TurnIntent = {
+  questions: string[]            // pertanyaan-pertanyaan di pesan, dipecah
+  origin?: 'Surabaya' | 'Bali' | string   // string = kota tak didukung (mis. Malang, Jember)
+  finish?: 'Surabaya' | 'Bali' | string
+  days?: number
+  destinations: string[]         // bromo, ijen, madakaripura, tumpak sewu, papuma, malang, ...
+  packageMentions: string[]      // nama/slug/potongan nama paket yang disebut
+  pax?: number
+  dates: { raw: string; iso?: string }[]   // tanggal yang disebut, dinormalisasi bila bisa
+  addOnMentions: string[]        // uluwatu, ubud, airport, madakaripura, ...
+  topics: string[]               // dari classifyAllTopics yang sudah ada
+}
+```
+
+Diisi oleh parser dan pengklasifikasi yang **sudah ada** (`parseTripPreferences`,
+`extractTripPreferences`, `matchDestination`, `resolveRegionDestination`, `classifyAllTopics`,
+`package-match.ts`) ditambah ekstraksi tanggal dan add-on. Tidak menambah panggilan LLM baru
+kecuali pengklasifikasi yang sudah ada.
+
+### 5.4 Hitung fakta: `FactSheet` (kode, tanpa model)
+
+Semua angka dan status yang mungkin disebut di balasan dihitung di sini, diberi ID, dan menjadi
+**satu-satunya** sumber angka/tanggal bagi model dan pemeriksa:
+
+1. **Paket kandidat** — semua paket aktif yang cocok dengan `origin`/`finish`/`days`/
+   `destinations`/`packageMentions` (longgar: yang tidak diketahui tidak menyaring). Untuk tiap
+   kandidat: nama resmi, rute, durasi, kota awal & akhir, link resmi, hotel per malam, kendaraan
+   untuk pax, inklusi/eksklusi ringkas, **seluruh tabel tier**.
+2. **Harga** — bila `pax` diketahui: `priceQuote` per kandidat (harga/pax, subtotal, add-on,
+   benefit grup, total, deposit 20 %, tenggat pelunasan, aturan ≤14 hari). Bila tier untuk pax itu
+   **tidak ada** (mis. Ijen 2D1N untuk 1 orang), FactSheet mencatat `noTierForPax` secara eksplisit.
+3. **Add-on** — `searchAddOns` untuk setiap `addOnMentions` (dan lokasi Bali yang disebut), dengan
+   ukuran mobil sesuai pax dan harga; plus catatan apa yang **standar** vs **add-on** pada paket.
+4. **Tanggal** — untuk setiap tanggal: hari (dihitung kode), apakah **Jumat pertama** (Rijik, Ijen
+   tutup), apakah masuk `departure-closures` (otoritas atau JVTO), lead time ≥ 24 jam dari
+   sekarang (Asia/Jakarta), apakah ≤ 14 hari (deposit bisa 100 %), dan apakah tanggal sudah lewat.
+   Tanggal hari ini (Asia/Jakarta) selalu dicantumkan.
+5. **Kebijakan relevan** — potongan aturan deposit, pembatalan/credit, booking hanya lewat website,
+   sesuai topik.
+6. **Ketiadaan** — bila pelanggan meminta paket/rute/destinasi yang tidak ada (Komodo, Ijen-only
+   dari Bali, 4 hari Madakaripura berakhir di Bali), FactSheet mencatat `notOffered` beserta
+   **alternatif nyata terdekat** (kandidat dengan skor kecocokan tertinggi).
+
+Lima kasus yang gagal di uji wajib tertutup di sini: tanggal → (4), Uluwatu → (3), formulir
+bertanya ulang → (1)+(2) karena kandidat & harga tetap dihitung walau `finish`/`days` kosong.
+
+### 5.5 Pengetahuan umum: `KnowledgeHits`
+
+Untuk pertanyaan non-angka (cuaca, bagasi, kuda Bromo, ubah itinerary, Klook, asuransi, blue fire):
+pencarian di **knowledge feed ekosistem** + **knowledge operator PUBLISHED** + modul kebijakan.
+Metode pencarian: **panggilan pembangun** — titik awal yang disarankan adalah pencarian kata kunci
+(BM25) di atas potongan per entri, top-8, dengan entri operator diberi prioritas saat bentrok
+(operator = koreksi terbaru). Embedding hanya bila kata kunci terbukti kurang di uji (§8). Batas
+`MAX_MANAGED_ITEMS_PER_TURN` dipertahankan atau dinaikkan sesuai panjang prompt.
+
+### 5.6 Rangkai jawaban (1× `callLLM`)
+
+- `system`: persona baru (§5.8) + aturan: jawab **semua** pertanyaan; pakai **hanya** FactSheet dan
+  KnowledgeHits; angka, tanggal, nama paket, link **disalin** dari FactSheet; untuk `notOffered`
+  sebut terus terang lalu tawarkan alternatif nyata; untuk `noTierForPax` sebut bahwa tarif itu
+  tidak tercantum dan beri tarif yang ada; bila info penting kurang, jawab yang bisa dijawab
+  (mis. tabel harga kandidat) lalu ajukan **satu** pertanyaan.
+- `context` (pesan system kedua, opsi yang sudah ada di `callLLM`): FactSheet dalam bentuk ringkas
+  berlabel ID + KnowledgeHits.
+- `history`: `fetchRecentHistory` yang ada (8 pesan).
+
+### 5.7 Pemeriksa klaim (perluasan `reply-verifier.ts`)
+
+**Deterministik (kode):**
+- Setiap nominal Rupiah/IDR harus ada di FactSheet atau turunan sederhananya (jumlah, kali pax) —
+  aturan `isDerivableAmount` yang ada, tetapi dengan FactSheet sebagai sumber.
+- Setiap URL harus ada di registri link (aturan yang ada) atau FactSheet.
+- Setiap **nama hari/tanggal** + klaim buka/tutup dicocokkan dengan bagian Tanggal FactSheet.
+- Setiap **nama paket** harus nama resmi kandidat; klaim kota akhir/rute dicocokkan dengan
+  kandidat yang disebut.
+- Klaim **diskon/potongan** di luar `group-discount-foc` selalu salah.
+
+**Semantik (model, 1× `callLLM`, hanya bila draf memuat klaim non-angka yang belum tercakup):**
+- Klaim inklusi ("included/free/termasuk"), klaim kebijakan (refund, bayar di tempat, booking via
+  chat), dan klaim jaminan (blue fire) dicocokkan dengan FactSheet + KnowledgeHits. Keluaran
+  terstruktur: daftar klaim → `supported | contradicted | unsupported` + kutipan bukti.
+
+**Tindakan:**
+1. Ada `contradicted`/angka asing → tulis ulang 1× dengan daftar koreksi eksplisit
+   (`buildVerificationRetryInstruction` diperluas) → periksa lagi (deterministik saja).
+2. Masih gagal → **hapus kalimat yang memuat klaim salah**, kirim sisanya bila masih menjawab
+   pertanyaan; bila yang tersisa kosong, kirim jawaban minimal yang dirakit kode dari FactSheet
+   (fakta inti + satu pertanyaan). **Tidak handoff** — keputusan owner "kirim aja jawabannya".
+3. `unsupported` (bukan salah, tapi tak ada bukti) → kalimat itu dihapus pada langkah 1.
+4. Semua temuan dicatat (§5.9).
+
+Ini mengubah dua perilaku verifier yang ada: harga karangan yang sekarang "retried once, then
+handed off" (reply-verifier.ts:24–25) dan ketidaksesuaian jaminan ("recorded-not-blocked" di
+header vs `blockingVerdictFindings` yang memblokirnya). Di jalur `verified` keduanya mengikuti
+langkah 1–3 di atas (tulis ulang → buang kalimat), **tidak handoff**. Jalur `legacy` tidak berubah.
+
+### 5.8 Persona dan gaya
+
+Ganti `SHARED_PERSONA_INSTRUCTIONS` dengan versi yang:
+- tetap: anggota tim JVTO, tidak pernah mengaku AI, **selalu bahasa Inggris**, format WhatsApp
+  (`*bold*`, tanpa `**`), 2–4 kalimat (boleh daftar singkat untuk beberapa pertanyaan);
+- baru: tanpa pembuka basa-basi berulang ("Great question!", "Thanks for reaching out 😊"),
+  emoji maksimal satu dan tidak di setiap pesan, langsung ke jawaban, nada staf sales yang yakin;
+  tidak pernah "let me check with the team" untuk hal yang ada di FactSheet;
+- satu pertanyaan balik paling banyak per pesan.
+
+### 5.9 Pencatatan dan pembelajaran otomatis
+
+- Trace per giliran (pola `trace.push` yang ada): TurnIntent, ringkasan FactSheet, ID fakta yang
+  dipakai, ClaimReport, tindakan verifier.
+- `KnowledgeGapLog` (sudah ada) diisi otomatis untuk: `notOffered` yang sering ditanya, klaim
+  `unsupported` yang dihapus, ekosistem tidak terbaca, dan kalimat yang dibuang di §5.7 langkah 2.
+- Setiap giliran dengan temuan verifier → kandidat soal uji (§8.3).
+- Ringkasan untuk owner: hanya **pengecualian** ("minggu ini 3 pertanyaan tidak punya data:
+  …"), lewat ringkasan harian yang sudah ada (`src/lib/daily-summary`). *(Panggilan pembangun:
+  format dan frekuensi.)*
+
+### 5.10 Mode 3 (pelanggan yang sudah punya booking)
+
+*Panggilan saya:* **tidak diubah di tahap ini.** Mode 3 tetap memakai persona, verifier
+(termasuk handoff saat temuan blokir), dan data booking seperti sekarang, dan tidak dikendalikan
+`Settings.botBrain`. Alasannya: semua kesalahan di uji ada di jalur pertanyaan umum/penjualan
+(Mode 1/2), dan membiarkan Mode 3 utuh membuat kembali ke `legacy` tetap bersih. Menerapkan
+FactSheet, persona baru, dan verifier tanpa-handoff ke Mode 3 adalah tahap lanjutan setelah
+`verified` stabil.
+
+## 6. Perilaku yang diharapkan (contoh dari uji)
+
+| Pesan | Balasan yang diharapkan (inti) |
+|---|---|
+| "Can we climb Ijen on Friday 1 January 2027?" | 1 Jan 2027 = Jumat pertama → Ijen tutup (Rijik); tawarkan geser hari Ijen. |
+| "Kami bertiga, 14–16 Jan… total? termasuk jemput-antar vila Uluwatu?" | Rp 3.800.000/pax, Rp 11.400.000 untuk paket; status jemput/antar Uluwatu dan total mengikuti jawaban owner di §10 butir 2 (data saat ini: add-on "Transport to Uluwatu" Rp 1.000.000 mobil kecil). Tidak pernah menyebut "sudah termasuk" tanpa data. Bahasa Inggris. |
+| "How much is the 2 day Kawah Ijen tour from Surabaya for just me?" | Tidak ada tarif 1 orang untuk paket itu; tarif mulai 2 orang Rp 2.300.000/pax; satu pertanyaan. Tidak bertanya Start/Finish. |
+| "Kak, Bromo saja 2D1N dari Surabaya, ber-6, berapa?" | Rp 2.150.000/pax, Rp 12.900.000 total (Inggris). |
+| "Late November, is the weather too bad?" | Musim hujan, tur tetap jalan, sunrise/blue fire tak dijamin, ada Plan-B. Tidak ada menu destinasi. |
+| "Ijen-only from Bali, price?" | Bukan rute standar; alternatif terdekat + harganya; tawarkan versi custom dengan satu pertanyaan. Tidak mengarang harga Ijen-only. |
+
+### 6.1 Kecepatan
+
+Jalur umum: pengklasifikasi yang sudah ada + 1× rangkai + 0–1× pemeriksa semantik. Tulis ulang
+hanya bila ada temuan. Setiap panggilan tetap ≤ 10 detik (`callLLM`). Target p95 total ≤ 15 detik
+untuk satu giliran. *(Pembangun memastikan webhook WhatsApp tidak tertahan melebihi batas yang
+membuat Meta mengirim ulang; bila perlu, akui webhook dulu lalu proses — lihat §10.)*
+
+## 7. Peluncuran
+
+1. **Mode bayangan.** `Settings.botBrain` baru: `legacy` (bawaan) | `shadow` | `verified`.
+   `shadow`: jalur lama tetap mengirim; jalur baru dijalankan di belakang, hasilnya hanya
+   dicatat (trace + perbandingan). Diedit di `/bot/pengaturan`, simpan = langsung berlaku.
+2. **Beralih** ke `verified` setelah uji §8 lulus dan beberapa hari bayangan tanpa klaim salah.
+   Kembali ke `legacy` = satu klik.
+3. **Pensiun** `catalog/`, funnel 6b, `runNoDestinationBranch`, route gate/match tier lama:
+   tahap terpisah setelah `verified` stabil.
+
+## 8. Uji dan penjaga otomatis
+
+### 8.1 Unit
+- `src/lib/ekosistem/pricing` — hasil identik dengan `price_quote`/`product_get`/`addon_search`
+  MCP untuk sampel paket & pax (fixture dari ekosistem).
+- FactSheet: tanggal (Jumat pertama, penutupan, lead time, tanggal lewat), `noTierForPax`,
+  `notOffered`, add-on per ukuran mobil.
+- Verifier: setiap aturan deterministik + jalur "hapus kalimat".
+
+### 8.2 Eval kualitas (perluasan `npm run eval`)
+- Tambahkan 28 soal uji 2026-12-09 ke `src/lib/bot/eval/` dengan kunci dari ekosistem.
+- Penilaian: angka/tanggal/nama paket **dicek kode** terhadap kunci; sisanya dinilai model
+  dengan rubrik 0–3 yang sama dengan uji (penilai tidak tahu jawaban mana dari jalur mana).
+- **Kriteria lulus untuk beralih ke `verified`:** skor ≥ 75/84 (uji: 59) dan **0** klaim salah
+  angka/tanggal/inklusi.
+- Skor dihitung sebagai **rata-rata 3 putaran** (penilaian model bervariasi antar putaran);
+  syarat "0 klaim salah angka/tanggal/inklusi" berlaku di **setiap** putaran.
+- *Panggilan saya — tempat dan cara menahan:* repo tidak punya CI dan deploy adalah
+  `git checkout` manual di VPS (CLAUDE.md §7). Maka eval dijalankan **di VPS** (tempat
+  `npm run eval` memang dirancang: butuh DB + LLM, membersihkan baris `eval-` sendiri):
+  (a) wajib dijalankan dan lulus sebagai langkah checklist deploy sebelum restart aplikasi;
+  (b) **perpindahan `botBrain` ke `verified` ditolak oleh kode** bila hasil eval terakhir yang
+  tercatat untuk commit yang sedang jalan belum lulus; (c) crontab malam (pola yang sudah ada)
+  menjalankan eval dan melaporkan penurunan lewat ringkasan harian, serta mengembalikan
+  `botBrain` ke `legacy` bila ada klaim salah angka/tanggal/inklusi.
+
+### 8.3 Soal baru otomatis
+- Giliran produksi dengan temuan verifier atau `notOffered` → disimpan sebagai kandidat soal
+  (teks pelanggan + FactSheet saat itu). Untuk soal harga/tanggal, kunci dibuat otomatis dari
+  FactSheet; soal lain masuk dengan kunci dari KnowledgeHits yang terkutip.
+- Owner tidak perlu memeriksa soal satu per satu.
+
+## 9. Kekurangan data yang sudah terlihat
+
+Diisi di ekosistem, bukan di wa-inbox (pekerjaan lanjutan, bukan syarat beralih ke `verified`
+selama kriteria §8.2 terpenuhi):
+- Status "jemput hotel Bali" per area (apakah Uluwatu/Canggu/Ubud termasuk standar) belum
+  eksplisit di product contract; add-on hanya menyebut "Transport to Uluwatu" (id 39/75/147),
+  yang juga terpasang di paket Surabaya→Bali — tampaknya biaya **antar**. Lihat §10.
+- Sumber link paket (sekarang shortlink di `customer-link-registry.json`).
+- Pengetahuan umum yang kini hanya ada di `catalog/` atau FAQ Meta: kuda Bromo, bagasi,
+  asuransi, Klook, kustomisasi itinerary.
+- Level status gunung terkini (PVMBG), bila owner ingin bot menyatakannya.
+
+## 10. Keputusan yang masih terbuka
+
+**Untuk owner:**
+1. *Gerbang deployment.* Gerbang menyetujui sidik jari isi `catalog/`; bila tertutup, setiap
+   giliran Mode 1/2 diserahkan ke manusia (orchestrator.ts:1840–1845) — bertentangan dengan
+   "jangan handoff". Bila sumber data pindah ke ekosistem, gerbang tidak lagi melindungi data
+   yang dipakai. Pilihan:
+   (a) gerbang tetap, sidik jari dihitung dari **allowlist ekosistem**: setiap perubahan data
+   ekosistem perlu `npm run approve:deployment` sebelum bot memakainya;
+   (b) gerbang hanya untuk jalur `legacy`; jalur `verified` dijaga oleh eval (§8.2) dan
+   pemeriksa klaim.
+2. *Jemput/antar Uluwatu (fakta bisnis).* Apakah jemput hotel di Uluwatu (dan area Bali lain)
+   termasuk standar paket dari Bali? Apakah add-on "Transport to Uluwatu" dikenakan sekali (antar
+   pulang saja) atau per arah? Jawaban ini menjadi kunci eval dan aturan inklusi verifier.
+3. *Batas karangan.* Disarankan: harga, status tanggal, dan aturan tidak boleh dikarang walau
+   jawaban dirangkai bebas. Konfirmasi owner.
+
+**Panggilan saya (pembangun boleh menantang):** sumber link (§5.2), sumber pengetahuan sementara
+dari `catalog/` (§5.2), tidak menyatakan status gunung hari ini (§5.2), Mode 3 tidak diubah
+(§5.10), tempat dan cara eval menahan perubahan (§8.2).
+
+**Panggilan pembangun:** metode pencarian knowledge (§5.5), perilaku saat ekosistem tidak terbaca
+(§5.2), format ringkasan pengecualian (§5.9), cara menjaga webhook tidak tertahan (§6.1).
+
+## 11. Lampiran
+
+- Soal uji, jawaban tiga sistem, dan nilai buta: disalin ke
+  `docs/laporan/2026-12-09-uji-bot/` (`cases.json`, `out-A.json`, `out-B.json`, `out-C.json`,
+  `grades3.json`, `blind3-mapping.json`).
+- Pemetaan alur `orchestrator.ts` (origin/main 5f5b2f6): bagian tengah dimulai ±1851 (setelah
+  gerbang) dan berakhir di `composeVerifiedReply` (959, dipanggil 2846, kembali di 2872);
+  `runNoDestinationBranch` 1391–1614; funnel 6b 2227–2294; verifier dipanggil di 1348/1530/2846.
