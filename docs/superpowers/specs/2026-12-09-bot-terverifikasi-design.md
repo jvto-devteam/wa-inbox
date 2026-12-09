@@ -1,7 +1,7 @@
 # Bot Terverifikasi — Desain
 
 Tanggal: 2026-12-09 · Status: pendekatan dipilih owner di percakapan (pilihan 3, "campuran");
-dokumen ini menunggu review owner.
+keputusan terbuka dijawab owner 2026-12-09 (§10); dokumen ini menunggu persetujuan akhir owner.
 
 ## 1. Maksud dan alasannya
 
@@ -50,10 +50,14 @@ lihat §11).
    deposit, harga add-on, nama paket, rute/kota akhir, hotel, kendaraan, inklusi/eksklusi, status
    tanggal (Rijik, penutupan otoritas, lead time), aturan booking/pembayaran/pembatalan.
 3. **Sumber data = lapisan siap pakai jvto-ekosistem** (bukan `catalog/` lama, bukan data mentah).
-4. **Tidak ada template statis di tengah alur.** Formulir trip dan menu destinasi diganti jawaban
-   yang dirangkai model dari fakta; kalau ada info yang kurang, jawab dulu yang bisa dijawab lalu
-   ajukan **satu** pertanyaan wajar.
-5. **Gaya staf sales JVTO**: singkat, wajar, tidak berbunga-bunga, tidak terdengar seperti AI.
+4. **Tidak ada funnel tanya-jawab.** Formulir trip ("Start/Finish/Number of Day(s)") dan menu
+   destinasi dihapus dari jalur baru. Bot **membaca intent** pesan dan **langsung memberi
+   rekomendasi** paket. Start, finish, jumlah hari, dan pax yang **diberikan pelanggan** tetap
+   disimpan seperti biasa (`Conversation.tripBrief`) dan dipakai sebagai parameter pemilihan paket;
+   yang dihapus hanya **pertanyaan** untuk mengumpulkannya. Kata owner: *"yg tidak perlu hanya funnel
+   tanya tanyanya, sangat AI sekali."*
+5. **Gaya staf sales JVTO**: **pendek** (aturan 2–3 kalimat yang sudah ada, kini ditegakkan kode —
+   §5.8), wajar, tidak berbunga-bunga, tidak terdengar seperti AI.
    **Bahasa Inggris** (keputusan owner 2026-12-09, aturan yang sudah ada dipertahankan).
 6. **Tidak bergantung pada pengecekan manual**: regresi tertangkap otomatis sebelum deploy dan
    setiap malam; kasus gagal baru dari produksi otomatis menjadi soal uji.
@@ -114,7 +118,8 @@ lihat §11).
 decideAndRespond (tetap)
  ├─ 0/0b eskalasi keyword + LLM ........................ TETAP
  ├─ 1 Mode 3 booking (runBookingContextMode) ........... TETAP, tidak diubah di tahap ini (§5.10)
- ├─ 2 gerbang deployment ................................ TETAP (lihat §10)
+ ├─ 2 gerbang deployment ................................ TETAP untuk jalur `legacy`; jalur
+ │                                                         `verified` tidak memakainya (§10 butir 1)
  ├─ 3 J5 handoff ......................................... TETAP
  └─ TENGAH BARU (menggantikan orchestrator.ts ±1851–2872 dan runNoDestinationBranch)
      a. Pahami pesan  → TurnIntent (§5.3)
@@ -148,7 +153,7 @@ baca dari `jvto-internal-mcp/src/ekosistem/` :
 |---|---|
 | Daftar paket, tier harga, rute, durasi, kota awal/akhir | `2-product-and-commercial-core/tour-products/package-index.json` + `*.product-contract.json` |
 | Inklusi/eksklusi, hotel per malam, itinerary, kendaraan | product contract (`inclusions`, `exclusions`, `accommodationPlan`, `itineraryDays`) |
-| Add-on (transport Bali, Madakaripura, dll.) | `2-product-and-commercial-core/add-ons/` |
+| Add-on (transport Bali, Madakaripura, dll.) | `2-product-and-commercial-core/add-ons/add-ons-index.json`, `bali-transport-addons.json` |
 | Deposit & pelunasan | `2-product-and-commercial-core/deposit-rules/deposit-and-balance-rules.json` |
 | Pembatalan & credit | `2-product-and-commercial-core/cancellation-and-credit-rules/package-credit-rules.json` |
 | Diskon grup/FOC | `2-product-and-commercial-core/pricing-rules/group-discount-foc.json` |
@@ -218,11 +223,26 @@ Semua angka dan status yang mungkin disebut di balasan dihitung di sini, diberi 
    `destinations`/`packageMentions` (longgar: yang tidak diketahui tidak menyaring). Untuk tiap
    kandidat: nama resmi, rute, durasi, kota awal & akhir, link resmi, hotel per malam, kendaraan
    untuk pax, inklusi/eksklusi ringkas, **seluruh tabel tier**.
+   Kandidat **diperingkat oleh kode** (cocok kota awal/akhir > destinasi yang disebut > durasi >
+   paket yang disebut namanya > popularitas di ekosistem bila ada) supaya model selalu punya satu
+   rekomendasi teratas walau pelanggan tidak memberi parameter apa pun.
 2. **Harga** — bila `pax` diketahui: `priceQuote` per kandidat (harga/pax, subtotal, add-on,
    benefit grup, total, deposit 20 %, tenggat pelunasan, aturan ≤14 hari). Bila tier untuk pax itu
    **tidak ada** (mis. Ijen 2D1N untuk 1 orang), FactSheet mencatat `noTierForPax` secara eksplisit.
 3. **Add-on** — `searchAddOns` untuk setiap `addOnMentions` (dan lokasi Bali yang disebut), dengan
    ukuran mobil sesuai pax dan harga; plus catatan apa yang **standar** vs **add-on** pada paket.
+   **Aturan transport Bali** (dari `bali-transport-addons.json`, dicek owner 2026-12-09): add-on
+   transport Bali adalah biaya **antar** dari area Gilimanuk (setelah ferry dari Ketapang) ke
+   hotel/area Bali tujuan, **per trip, satu arah, dikenakan sekali**, harga per tujuan dan ukuran
+   mobil (42 tujuan: Uluwatu, Ubud, Canggu, Seminyak, Kuta, Sanur, Nusa Dua, Bandara Ngurah Rai,
+   Lovina, Pemuteran, …), sudah termasuk driver; belum termasuk tiket ferry, tol, parkir. Berlaku
+   untuk paket yang **berakhir di Bali** dan mencantumkan add-on itu di `packageSlugs`. Contoh:
+   antar ke Uluwatu = Rp 1.000.000 (mobil kecil), Rp 1.300.000 (sedang), Rp 1.500.000 (besar).
+   Daftar add-on **tidak memuat jemput**; jemput awal paket dari Bali mengikuti product contract
+   (bila kontrak tidak menyebut area, bot tidak mengklaim jemput area tertentu gratis atau berbayar).
+   Ukuran mobil per pax mengikuti `add-ons-index.json`/product contract (kecil 1–3, sedang 4–9,
+   besar 10+); `bali-transport-addons.json` menulis kecil 1–4 dan sedang 5–9 — selisih ini dicatat
+   di §9.
 4. **Tanggal** — untuk setiap tanggal: hari (dihitung kode), apakah **Jumat pertama** (Rijik, Ijen
    tutup), apakah masuk `departure-closures` (otoritas atau JVTO), lead time ≥ 24 jam dari
    sekarang (Asia/Jakarta), apakah ≤ 14 hari (deposit bisa 100 %), dan apakah tanggal sudah lewat.
@@ -250,8 +270,15 @@ Metode pencarian: **panggilan pembangun** — titik awal yang disarankan adalah 
 - `system`: persona baru (§5.8) + aturan: jawab **semua** pertanyaan; pakai **hanya** FactSheet dan
   KnowledgeHits; angka, tanggal, nama paket, link **disalin** dari FactSheet; untuk `notOffered`
   sebut terus terang lalu tawarkan alternatif nyata; untuk `noTierForPax` sebut bahwa tarif itu
-  tidak tercantum dan beri tarif yang ada; bila info penting kurang, jawab yang bisa dijawab
-  (mis. tabel harga kandidat) lalu ajukan **satu** pertanyaan.
+  tidak tercantum dan beri tarif yang ada.
+- **Rekomendasi langsung, tanpa bertanya.** Model tidak pernah menanyakan start, finish, jumlah
+  hari, atau pax. Kode memberi peringkat kandidat (§5.4) dari intent + `tripBrief`; balasan menyebut
+  **satu** paket teratas (paling banyak dua bila sama kuat), harganya, dan link. *Panggilan saya:*
+  bila pax belum diketahui, harga yang disebut adalah tarif **2 orang per pax**, ditulis jelas
+  "for 2 people" (tier paling umum), bukan "mulai dari" tier 11+ yang menyesatkan.
+- Balasan tidak diakhiri pertanyaan pengumpul data. Pertanyaan balik hanya boleh bila pesan
+  pelanggan memang tidak bisa dijawab tanpa itu (mis. "which one is better?" tanpa konteks apa
+  pun) — dan tetap disertai rekomendasi.
 - `context` (pesan system kedua, opsi yang sudah ada di `callLLM`): FactSheet dalam bentuk ringkas
   berlabel ID + KnowledgeHits.
 - `history`: `fetchRecentHistory` yang ada (8 pesan).
@@ -277,7 +304,7 @@ Metode pencarian: **panggilan pembangun** — titik awal yang disarankan adalah 
    (`buildVerificationRetryInstruction` diperluas) → periksa lagi (deterministik saja).
 2. Masih gagal → **hapus kalimat yang memuat klaim salah**, kirim sisanya bila masih menjawab
    pertanyaan; bila yang tersisa kosong, kirim jawaban minimal yang dirakit kode dari FactSheet
-   (fakta inti + satu pertanyaan). **Tidak handoff** — keputusan owner "kirim aja jawabannya".
+   (fakta inti, tanpa pertanyaan). **Tidak handoff** — keputusan owner "kirim aja jawabannya".
 3. `unsupported` (bukan salah, tapi tak ada bukti) → kalimat itu dihapus pada langkah 1.
 4. Semua temuan dicatat (§5.9).
 
@@ -288,13 +315,26 @@ langkah 1–3 di atas (tulis ulang → buang kalimat), **tidak handoff**. Jalur 
 
 ### 5.8 Persona dan gaya
 
-Ganti `SHARED_PERSONA_INSTRUCTIONS` dengan versi yang:
-- tetap: anggota tim JVTO, tidak pernah mengaku AI, **selalu bahasa Inggris**, format WhatsApp
-  (`*bold*`, tanpa `**`), 2–4 kalimat (boleh daftar singkat untuk beberapa pertanyaan);
-- baru: tanpa pembuka basa-basi berulang ("Great question!", "Thanks for reaching out 😊"),
-  emoji maksimal satu dan tidak di setiap pesan, langsung ke jawaban, nada staf sales yang yakin;
-  tidak pernah "let me check with the team" untuk hal yang ada di FactSheet;
-- satu pertanyaan balik paling banyak per pesan.
+Persona yang ada (`SHARED_PERSONA_INSTRUCTIONS`, orchestrator.ts:835) sudah berisi *"Keep your
+reply SHORT -- 2-3 sentences at most"* (837), tetapi hanya sebagai instruksi ke model — tidak
+ada kode yang menegakkannya, dan dua instruksinya justru membuat balasan terasa AI:
+*"ALWAYS open with a brief, warm greeting … every single reply"* dan *"say our team will
+confirm/follow up on that specific detail shortly"*. Persona jalur `verified`:
+
+- **tetap:** anggota tim JVTO, tidak pernah mengaku AI, **selalu bahasa Inggris**, format WhatsApp
+  (`*bold*`, tanpa `**`), **2–3 kalimat**; untuk pesan berisi beberapa pertanyaan boleh daftar
+  pendek, satu baris per pertanyaan;
+- **dihapus:** salam di setiap balasan (salam hanya di balasan pertama percakapan), instruksi
+  "our team will confirm", "Be warm and genuinely helpful" yang mendorong basa-basi;
+- **baru:** tanpa pembuka/penutup basa-basi ("Great question!", "Thanks for reaching out 😊",
+  "Hope this helps"), emoji paling banyak satu dan tidak di setiap pesan, langsung ke jawaban, nada
+  staf sales yang yakin, tanpa pertanyaan pengumpul data (§5.6).
+
+**Ditegakkan kode** (bagian dari pemeriksa §5.7): balasan > 3 kalimat (atau > N baris untuk pesan
+multi-pertanyaan, N = jumlah pertanyaan) atau > ±400 karakter di luar link → ditulis ulang lebih
+pendek pada putaran tulis-ulang yang sama; bila masih panjang, dipotong di batas kalimat terakhir
+yang masih memuat jawaban inti. Frasa basa-basi dari daftar hitam dihapus oleh kode. *(Angka 400
+= panggilan saya; pembangun menyesuaikan dari data balasan nyata.)*
 
 ### 5.9 Pencatatan dan pembelajaran otomatis
 
@@ -321,11 +361,12 @@ FactSheet, persona baru, dan verifier tanpa-handoff ke Mode 3 adalah tahap lanju
 | Pesan | Balasan yang diharapkan (inti) |
 |---|---|
 | "Can we climb Ijen on Friday 1 January 2027?" | 1 Jan 2027 = Jumat pertama → Ijen tutup (Rijik); tawarkan geser hari Ijen. |
-| "Kami bertiga, 14–16 Jan… total? termasuk jemput-antar vila Uluwatu?" | Rp 3.800.000/pax, Rp 11.400.000 untuk paket; status jemput/antar Uluwatu dan total mengikuti jawaban owner di §10 butir 2 (data saat ini: add-on "Transport to Uluwatu" Rp 1.000.000 mobil kecil). Tidak pernah menyebut "sudah termasuk" tanpa data. Bahasa Inggris. |
-| "How much is the 2 day Kawah Ijen tour from Surabaya for just me?" | Tidak ada tarif 1 orang untuk paket itu; tarif mulai 2 orang Rp 2.300.000/pax; satu pertanyaan. Tidak bertanya Start/Finish. |
+| "Kami bertiga, 14–16 Jan… total? termasuk jemput-antar vila Uluwatu?" | Rp 3.800.000/pax, Rp 11.400.000 untuk paket; **antar** ke vila Uluwatu = add-on Rp 1.000.000 (mobil kecil, 3 orang, sekali) → total Rp 12.400.000. Jemput: hanya disebut sesuai product contract, tidak diklaim gratis. Bahasa Inggris. |
+| "How much is the 2 day Kawah Ijen tour from Surabaya for just me?" | Tidak ada tarif 1 orang untuk paket itu; tarif 2 orang Rp 2.300.000/pax + link. Tidak bertanya Start/Finish/pax. |
 | "Kak, Bromo saja 2D1N dari Surabaya, ber-6, berapa?" | Rp 2.150.000/pax, Rp 12.900.000 total (Inggris). |
 | "Late November, is the weather too bad?" | Musim hujan, tur tetap jalan, sunrise/blue fire tak dijamin, ada Plan-B. Tidak ada menu destinasi. |
-| "Ijen-only from Bali, price?" | Bukan rute standar; alternatif terdekat + harganya; tawarkan versi custom dengan satu pertanyaan. Tidak mengarang harga Ijen-only. |
+| "Ijen-only from Bali, price?" | Bukan rute standar; alternatif terdekat + harganya + link. Tidak mengarang harga Ijen-only. |
+| "Hi, I'm interested in a private tour to Bromo & Ijen. Options and pricing?" | Langsung rekomendasi paket teratas (mis. 3 Day Bromo & Ijen from Bali atau 3 Day Bromo, Madakaripura & Ijen Surabaya→Bali) dengan tarif 2 orang/pax + link. Tidak ada formulir. |
 
 ### 6.1 Kecepatan
 
@@ -380,30 +421,28 @@ membuat Meta mengirim ulang; bila perlu, akui webhook dulu lalu proses — lihat
 
 Diisi di ekosistem, bukan di wa-inbox (pekerjaan lanjutan, bukan syarat beralih ke `verified`
 selama kriteria §8.2 terpenuhi):
-- Status "jemput hotel Bali" per area (apakah Uluwatu/Canggu/Ubud termasuk standar) belum
-  eksplisit di product contract; add-on hanya menyebut "Transport to Uluwatu" (id 39/75/147),
-  yang juga terpasang di paket Surabaya→Bali — tampaknya biaya **antar**. Lihat §10.
+- Jemput awal paket dari Bali per area (apakah Uluwatu/Canggu/Ubud termasuk standar) belum
+  eksplisit di product contract; daftar add-on hanya mengatur **antar** (Gilimanuk → area Bali).
+- Ukuran mobil add-on transport Bali tidak konsisten: `bali-transport-addons.json` (kecil 1–4,
+  sedang 5–9) vs `add-ons-index.json` dan product contract (MPV 1–3, Hiace 4–9).
 - Sumber link paket (sekarang shortlink di `customer-link-registry.json`).
 - Pengetahuan umum yang kini hanya ada di `catalog/` atau FAQ Meta: kuda Bromo, bagasi,
   asuransi, Klook, kustomisasi itinerary.
 - Level status gunung terkini (PVMBG), bila owner ingin bot menyatakannya.
 
-## 10. Keputusan yang masih terbuka
+## 10. Keputusan owner dan panggilan yang tersisa
 
-**Untuk owner:**
-1. *Gerbang deployment.* Gerbang menyetujui sidik jari isi `catalog/`; bila tertutup, setiap
-   giliran Mode 1/2 diserahkan ke manusia (orchestrator.ts:1840–1845) — bertentangan dengan
-   "jangan handoff". Bila sumber data pindah ke ekosistem, gerbang tidak lagi melindungi data
-   yang dipakai. Pilihan:
-   (a) gerbang tetap, sidik jari dihitung dari **allowlist ekosistem**: setiap perubahan data
-   ekosistem perlu `npm run approve:deployment` sebelum bot memakainya;
-   (b) gerbang hanya untuk jalur `legacy`; jalur `verified` dijaga oleh eval (§8.2) dan
-   pemeriksa klaim.
-2. *Jemput/antar Uluwatu (fakta bisnis).* Apakah jemput hotel di Uluwatu (dan area Bali lain)
-   termasuk standar paket dari Bali? Apakah add-on "Transport to Uluwatu" dikenakan sekali (antar
-   pulang saja) atau per arah? Jawaban ini menjadi kunci eval dan aturan inklusi verifier.
-3. *Batas karangan.* Disarankan: harga, status tanggal, dan aturan tidak boleh dikarang walau
-   jawaban dirangkai bebas. Konfirmasi owner.
+**Diputuskan owner (2026-12-09):**
+1. *Gerbang deployment → pilihan (b).* Gerbang (`checkDeploymentGate`, sidik jari `catalog/`)
+   **tetap ada dan tidak diubah**, tetapi hanya berlaku untuk jalur `legacy`. Jalur `verified`
+   tidak memeriksa gerbang; penjaganya adalah eval (§8.2) dan pemeriksa klaim (§5.7). Perubahan
+   data ekosistem langsung terpakai tanpa `approve:deployment`. CLAUDE.md §4 ("jangan disentuh…
+   jangan dihapus") diperbarui dengan keputusan ini saat implementasi.
+2. *Jemput/antar Uluwatu.* Owner: "cek di list add-on-nya". Aturan yang diturunkan dari daftar
+   add-on ada di §5.4 butir 3 (antar satu arah, sekali, per tujuan dan ukuran mobil).
+3. *Batas karangan → setuju.* Harga, status tanggal (buka/tutup), dan aturan (refund, deposit,
+   diskon) tidak pernah dikarang; kalimat lain boleh dirangkai bebas.
+4. *Tanpa funnel tanya-jawab* (§2 butir 4, §5.6) dan *balasan pendek, tidak terdengar AI* (§5.8).
 
 **Panggilan saya (pembangun boleh menantang):** sumber link (§5.2), sumber pengetahuan sementara
 dari `catalog/` (§5.2), tidak menyatakan status gunung hari ini (§5.2), Mode 3 tidak diubah
