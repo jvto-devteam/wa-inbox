@@ -9,7 +9,9 @@ import { upsertChannelIdentity } from '@/lib/channel/identity'
 import { writeBotAuditLog } from '@/lib/bot-control/audit'
 import { cleanup, evalMain, parseEvalArgs, runVerifiedEval } from './run-eval'
 import { collectCandidateCases } from './candidates'
-import { VERIFIED_EVAL_CASES } from './verified-cases'
+import { loadEkoSnapshot } from '@/lib/ekosistem/client'
+import { todayJakarta } from '@/lib/ekosistem/dates'
+import { buildVerifiedEvalCases } from './verified-cases'
 
 // Regression test for a Critical review finding: cleanup() used to be a single
 // `prisma.contact.deleteMany(...)`, on the assumption that deleting a Contact cascades to its
@@ -39,6 +41,7 @@ vi.mock('@/lib/bot/llm', () => ({ callLLM: vi.fn() }))
 vi.mock('@/lib/channel/identity', () => ({ upsertChannelIdentity: vi.fn() }))
 vi.mock('@/lib/bot-control/audit', () => ({ writeBotAuditLog: vi.fn() }))
 vi.mock('./candidates', () => ({ collectCandidateCases: vi.fn() }))
+vi.mock('@/lib/ekosistem/client', () => ({ loadEkoSnapshot: vi.fn() }))
 vi.mock('@/lib/bot/verified/eval-gate', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/bot/verified/eval-gate')>()),
   currentCommit: vi.fn(() => 'abc123'),
@@ -127,6 +130,9 @@ const mockIdentity = vi.mocked(upsertChannelIdentity)
 const mockCandidates = vi.mocked(collectCandidateCases)
 const mockAudit = vi.mocked(writeBotAuditLog)
 
+// Only what the calendar-bound questions read (verified-cases.ts).
+const SNAPSHOT = { packages: [{ slug: 'tours/from-bali/bromo-ijen-3d2n', ijenDayNumber: 3, minLeadTimeHours: 24 }], closures: [] }
+const VERIFIED_EVAL_CASES = buildVerifiedEvalCases(todayJakarta(), SNAPSHOT as never)
 const CASES = VERIFIED_EVAL_CASES.length
 // One reply that carries every required amount of every case and none of the forbidden ones, so the judge's
 // (mocked) verdict alone decides each score.
@@ -150,6 +156,7 @@ beforeEach(() => {
   mockIdentity.mockReset()
   mockCandidates.mockReset()
   mockAudit.mockReset()
+  vi.mocked(loadEkoSnapshot).mockResolvedValue(SNAPSHOT as never)
   mockDecide.mockResolvedValue({ mode: 'faq', draft: GOOD_REPLY, sourceTopic: 't' })
   mockIdentity.mockImplementation(async ({ externalId }) => ({ id: `ident-${externalId}`, contactId: `contact-${externalId}` }))
   mockPrisma.channelIdentity.findUnique.mockResolvedValue(null)
@@ -172,6 +179,22 @@ describe('parseEvalArgs', () => {
       includeCandidates: true,
     })
     expect(parseEvalArgs(['--brain=legacy']).brain).toBe('legacy')
+  })
+
+  it('rejects unknown flags and stray arguments instead of silently running the old suite', () => {
+    expect(() => parseEvalArgs(['--brian', 'verified'])).toThrow(/unknown|--brian/i)
+    expect(() => parseEvalArgs(['--brain', 'verified', 'extra'])).toThrow(/extra/)
+    expect(() => parseEvalArgs(['--brain', 'verified', '--runs', '2', '--bogus'])).toThrow(/--bogus/)
+  })
+
+  it('--record, --runs and --include-candidates need --brain', () => {
+    expect(() => parseEvalArgs(['--record'])).toThrow(/--brain/)
+    expect(() => parseEvalArgs(['--runs', '2'])).toThrow(/--brain/)
+    expect(() => parseEvalArgs(['--include-candidates'])).toThrow(/--brain/)
+  })
+
+  it('a flag value is not mistaken for a flag', () => {
+    expect(parseEvalArgs(['--runs', '2', '--brain', 'legacy'])).toMatchObject({ brain: 'legacy', runs: 2 })
   })
 
   it('rejects a brain that is not legacy or verified, and a runs value that is not a positive integer', () => {
@@ -266,6 +289,45 @@ describe('runVerifiedEval -- fabrication reverts the brain', () => {
   })
 })
 
+describe('runVerifiedEval -- unjudged cases', () => {
+  const lastRun = () => (mockPrisma.botEvalRun.create.mock.calls[0][0] as { data: { passed: boolean; fabricatedCount: number; detail: { rounds: Array<{ unjudged: number }> } } }).data
+
+  it('one judge failure in any round fails the run, even when everything else is perfect, and it is recorded', async () => {
+    let call = 0
+    mockCallLLM.mockImplementation(async () => {
+      if (call++ === CASES + 4) throw new Error('timeout') // round 2, fifth case
+      return verdict(3)
+    })
+    const summary = await runVerifiedEval(RECORD3)
+    expect(summary.passed).toBe(false)
+    expect(summary.unjudgedCount).toBe(1)
+    expect(summary.scoreAvg / summary.maxScore).toBeGreaterThan(0.9)
+    expect(lastRun().passed).toBe(false)
+    expect(lastRun().detail.rounds.map((r) => r.unjudged)).toEqual([0, 1, 0])
+  })
+
+  it('a decideAndRespond that throws also leaves the case unjudged and fails the run', async () => {
+    let call = 0
+    mockDecide.mockImplementation(async () => {
+      if (call++ === 3) throw new Error('boom')
+      return { mode: 'faq', draft: GOOD_REPLY, sourceTopic: 't' }
+    })
+    judgeScores(() => ({ score: 3 }))
+    const summary = await runVerifiedEval(RECORD3)
+    expect(summary.passed).toBe(false)
+    expect(summary.unjudgedCount).toBe(1)
+  })
+
+  it('unjudged cases alone never revert botBrain: only a fabricated claim does', async () => {
+    mockCallLLM.mockRejectedValue(new Error('judge down'))
+    const summary = await runVerifiedEval(RECORD3)
+    expect(summary.unjudgedCount).toBe(3 * CASES)
+    expect(summary.fabricatedCount).toBe(0)
+    expect(mockPrisma.settings.update).not.toHaveBeenCalled()
+    expect(lastRun().passed).toBe(false)
+  })
+})
+
 describe('runVerifiedEval -- conversations', () => {
   it('stores INBOUND and OUTBOUND messages between the turns of a multi-turn case, in order', async () => {
     judgeScores(() => ({ score: 3 }))
@@ -302,6 +364,7 @@ describe('runVerifiedEval -- conversations', () => {
     mockCallLLM.mockRejectedValue(new Error('ollama down'))
     const summary = await runVerifiedEval({ ...RECORD3, runs: 1, record: false })
     expect(summary.rounds[0].score).toBe(0)
+    expect(summary.rounds[0].unjudged).toBe(CASES)
   })
 })
 
@@ -320,6 +383,18 @@ describe('runVerifiedEval -- candidates', () => {
     expect(data.detail.candidates).toMatchObject({ count: 1, scoreAvg: 0, fabricatedCount: 3 })
     expect(summary.passed).toBe(true)
     expect(mockPrisma.settings.update).not.toHaveBeenCalled()
+  })
+})
+
+describe('evalMain -- arguments', () => {
+  it.each([['--brian', 'verified'], ['--record'], ['--runs', '2']])('%s: reports the error, exits 2 and runs nothing (not even the old suite)', async (...argv) => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    mockGate.mockReturnValue({ readyForApproval: true, blocking: [] } as never)
+    expect(await evalMain(argv)).toBe(2)
+    expect(mockDecide).not.toHaveBeenCalled()
+    expect(mockGate).not.toHaveBeenCalled()
+    expect(spy).toHaveBeenCalled()
+    spy.mockRestore()
   })
 })
 

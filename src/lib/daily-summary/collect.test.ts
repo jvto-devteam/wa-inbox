@@ -213,6 +213,12 @@ describe('summarizeBotEval — bagian "Uji bot" di ringkasan harian', () => {
     expect(section?.reasons.join(' ')).toMatch(/2 klaim salah/)
   })
 
+  it('soal yang tidak bisa dinilai (penilai atau jalur bot gagal) disebut, karena itu satu-satunya alasan run gagal', () => {
+    const detail = { rounds: [{ unjudged: 0 }, { unjudged: 2 }, { unjudged: 0 }] }
+    const section = summarizeBotEval([run({ passed: false, scoreAvg: 95, detail })], start, end)
+    expect(section?.reasons.join(' ')).toMatch(/2 soal tidak bisa dinilai/)
+  })
+
   it('skor turun dari run sebelumnya (otak yang sama) -> dilaporkan walau masih lulus', () => {
     const previous = run({ createdAt: new Date(at.getTime() - 24 * HOUR), scoreAvg: 94 })
     const section = summarizeBotEval([run({ scoreAvg: 90 }), previous], start, end)

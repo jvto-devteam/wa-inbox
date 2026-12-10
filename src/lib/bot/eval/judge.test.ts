@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { callLLM } from '@/lib/bot/llm'
 import { formatTranscript, judgeReply, lastBotReply, numbersIn } from './judge'
-import { VERIFIED_EVAL_CASES, type VerifiedEvalCase } from './verified-cases'
+import type { VerifiedEvalCase } from './verified-cases'
 
 vi.mock('@/lib/bot/llm', () => ({ callLLM: vi.fn() }))
 const mockCallLLM = vi.mocked(callLLM)
@@ -89,27 +89,5 @@ describe('transcript helpers', () => {
   it('lastBotReply returns the whole last reply, line breaks included', () => {
     const text = formatTranscript([{ customer: 'hi', bot: 'line one\nline two' }])
     expect(lastBotReply(text)).toBe('line one\nline two')
-  })
-})
-
-describe('VERIFIED_EVAL_CASES', () => {
-  it('has the 32 questions, unique ids, and a key for each', () => {
-    expect(VERIFIED_EVAL_CASES).toHaveLength(32)
-    expect(new Set(VERIFIED_EVAL_CASES.map((x) => x.id)).size).toBe(32)
-    for (const x of VERIFIED_EVAL_CASES) {
-      expect(x.turns.length).toBeGreaterThan(0)
-      expect(x.key.length).toBeGreaterThan(20)
-    }
-  })
-
-  it('carries the updated keys: D17 total, D04 two-person rate, D05 English, R06 no voucher, D08 alternatives', () => {
-    const byId = (prefix: string) => VERIFIED_EVAL_CASES.find((x) => x.id.startsWith(prefix))
-    expect(byId('D17')?.nums).toContain('12400000')
-    expect(byId('D17')?.key).toContain('2,480,000')
-    expect(byId('D04')?.nums).toEqual(['2300000'])
-    expect(byId('D05')?.key).toMatch(/ENGLISH/)
-    expect(byId('R06')?.forbidNums).toContain('voucher')
-    expect(byId('D08')?.key).toContain('2027-01-02')
-    expect(byId('N04')?.turns[0]).toBe('Is there an ATM near the Ijen homestay?')
   })
 })

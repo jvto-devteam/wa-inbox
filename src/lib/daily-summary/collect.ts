@@ -225,6 +225,15 @@ function autoRevertReason(detail: unknown): string | undefined {
   return typeof revert.reason === 'string' ? revert.reason : undefined
 }
 
+/** Jumlah soal yang tidak bisa dinilai (`detail.rounds[].unjudged`, ditulis run-eval.ts) di semua putaran. */
+function unjudgedCount(detail: unknown): number {
+  if (typeof detail !== 'object' || detail === null || !('rounds' in detail) || !Array.isArray(detail.rounds)) return 0
+  return (detail.rounds as unknown[]).reduce<number>((n, round) => {
+    const value = typeof round === 'object' && round !== null && 'unjudged' in round ? round.unjudged : 0
+    return n + (typeof value === 'number' ? value : 0)
+  }, 0)
+}
+
 /**
  * Bagian "Uji bot" untuk hari [start, end): `runs` urut terbaru dulu, sebelum `end`. Ada hanya bila run terakhir
  * jatuh di hari itu DAN (gagal, atau skornya turun dari run sebelumnya dengan otak yang sama, atau botBrain
@@ -247,6 +256,8 @@ export function summarizeBotEval(runs: readonly BotEvalRunRow[], start: Date, en
     )
   }
   if (latest.fabricatedCount > 0) reasons.push(`${latest.fabricatedCount} klaim salah angka/tanggal/inklusi pada evaluasi ini.`)
+  const unjudged = unjudgedCount(latest.detail)
+  if (unjudged > 0) reasons.push(`${unjudged} soal tidak bisa dinilai (penilai atau jalur bot gagal), jadi evaluasi tidak boleh dianggap lulus.`)
   if (dropped) reasons.push(`Skor turun dari ${oneDecimal(previous.scoreAvg)} ke ${oneDecimal(latest.scoreAvg)}.`)
   if (revert) reasons.push(`botBrain dikembalikan ke legacy: ${revert}`)
 

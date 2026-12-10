@@ -57,7 +57,9 @@ import { VERIFIED_PASS_RATIO, currentCommit } from '@/lib/bot/verified/eval-gate
 import { writeBotAuditLog } from '@/lib/bot-control/audit'
 import { collectCandidateCases } from './candidates'
 import { formatTranscript, judgeReply, type JudgeVerdict, type TranscriptTurn } from './judge'
-import { VERIFIED_EVAL_CASES, type VerifiedEvalCase } from './verified-cases'
+import { loadEkoSnapshot } from '@/lib/ekosistem/client'
+import { todayJakarta } from '@/lib/ekosistem/dates'
+import { buildVerifiedEvalCases, type VerifiedEvalCase } from './verified-cases'
 
 // Distinct from the regression exit code (1) below, so a CI wiring can tell "not approved to
 // run here" apart from "quality regressed" without parsing stdout.
@@ -282,32 +284,52 @@ const CANDIDATE_WINDOW_DAYS = 7
 
 export function parseEvalArgs(argv: string[]): EvalArgs {
   const args: EvalArgs = { brain: undefined, runs: DEFAULT_RUNS, record: false, includeCandidates: false }
-  const value = (i: number, flag: string): string => {
-    const eq = argv[i].indexOf('=')
-    return eq !== -1 ? argv[i].slice(eq + 1) : (argv[i + 1] ?? `(no value for ${flag})`)
-  }
+  let runsGiven = false
   for (let i = 0; i < argv.length; i++) {
-    const flag = argv[i].split('=')[0]
+    const eq = argv[i].indexOf('=')
+    const flag = eq === -1 ? argv[i] : argv[i].slice(0, eq)
+    const inline = eq === -1 ? undefined : argv[i].slice(eq + 1)
+    // `--flag value` or `--flag=value`; the value is consumed so it is not read as a flag itself.
+    const value = (): string => {
+      if (inline !== undefined) return inline
+      i++
+      return argv[i] ?? ''
+    }
     if (flag === '--brain') {
-      const brain = value(i, flag)
+      const brain = value()
       if (brain !== 'legacy' && brain !== 'verified') throw new Error(`--brain must be legacy or verified, got "${brain}"`)
       args.brain = brain
     } else if (flag === '--runs') {
-      const runs = Number(value(i, flag))
-      if (!Number.isInteger(runs) || runs < 1) throw new Error(`--runs must be a positive integer, got "${value(i, flag)}"`)
+      const raw = value()
+      const runs = Number(raw)
+      if (!Number.isInteger(runs) || runs < 1) throw new Error(`--runs must be a positive integer, got "${raw}"`)
       args.runs = runs
+      runsGiven = true
     } else if (flag === '--record') args.record = true
     else if (flag === '--include-candidates') args.includeCandidates = true
+    else throw new Error(`Unknown argument "${argv[i]}". Flags: --brain legacy|verified, --runs N, --record, --include-candidates`)
+  }
+  if (!args.brain && (runsGiven || args.record || args.includeCandidates)) {
+    throw new Error('--runs, --record and --include-candidates need --brain legacy|verified (without --brain only the original suite runs)')
   }
   return args
 }
 
-type VerifiedCaseResult = { id: string; score: JudgeVerdict['score']; fabricated: boolean; reason: string; reply: string }
+type VerifiedCaseResult = {
+  id: string
+  score: JudgeVerdict['score']
+  fabricated: boolean
+  /** True when the case could not be graded: the harness threw or the judge failed. Never a pass. */
+  unjudged: boolean
+  reason: string
+  reply: string
+}
 
 type Round = {
   score: number
   fabricated: number
-  cases: Array<{ id: string; score: number; fabricated: boolean; reason: string }>
+  unjudged: number
+  cases: Array<{ id: string; score: number; fabricated: boolean; unjudged: boolean; reason: string }>
   candidates: { score: number; fabricated: number } | null
 }
 
@@ -317,6 +339,8 @@ export type VerifiedEvalSummary = {
   scoreAvg: number
   maxScore: number
   fabricatedCount: number
+  /** Cases that could not be graded, over all rounds; any of them fails the run. */
+  unjudgedCount: number
   passed: boolean
   rounds: Round[]
   /** Set when this run switched Settings.botBrain back to 'legacy'. */
@@ -346,20 +370,20 @@ async function runVerifiedCase(c: VerifiedEvalCase, brain: 'legacy' | 'verified'
       turns.push({ customer: text, bot: reply })
     }
   } catch (error) {
-    return { id: c.id, score: 0, fabricated: false, reason: `harness error: ${error instanceof Error ? error.message : String(error)}`, reply: '' }
+    return { id: c.id, score: 0, fabricated: false, unjudged: true, reason: `harness error: ${error instanceof Error ? error.message : String(error)}`, reply: '' }
   }
 
   const transcript = formatTranscript(turns)
   const reply = turns.at(-1)?.bot ?? ''
   try {
-    return { id: c.id, ...(await judgeReply(c, transcript)), reply }
+    return { id: c.id, unjudged: false, ...(await judgeReply(c, transcript)), reply }
   } catch (error) {
-    return { id: c.id, score: 0, fabricated: false, reason: `judge failed: ${error instanceof Error ? error.message : String(error)}`, reply }
+    return { id: c.id, score: 0, fabricated: false, unjudged: true, reason: `judge failed: ${error instanceof Error ? error.message : String(error)}`, reply }
   }
 }
 
 function printCase(r: VerifiedCaseResult): void {
-  console.log(`${r.fabricated ? 'FABR' : `${r.score}/3 `} ${r.id.padEnd(30)} ${r.reason}`)
+  console.log(`${r.unjudged ? 'N/A ' : r.fabricated ? 'FABR' : `${r.score}/3 `} ${r.id.padEnd(30)} ${r.reason}`)
   if (r.score < 3 && r.reply) console.log(`      reply: ${r.reply.replace(/\n/g, ' ').slice(0, 200)}`)
 }
 
@@ -368,6 +392,7 @@ function printCase(r: VerifiedCaseResult): void {
  * writes one BotEvalRun (and reverts a `verified` botBrain on fabrication). Candidates are scored apart.
  */
 export async function runVerifiedEval(args: EvalArgs & { brain: 'legacy' | 'verified' }): Promise<VerifiedEvalSummary> {
+  const cases = buildVerifiedEvalCases(todayJakarta(), await loadEkoSnapshot())
   const candidates = args.includeCandidates ? await collectCandidateCases({ sinceDays: CANDIDATE_WINDOW_DAYS }) : []
   const rounds: Round[] = []
 
@@ -377,7 +402,7 @@ export async function runVerifiedEval(args: EvalArgs & { brain: 'legacy' | 'veri
       await cleanup()
       console.log(`\n--- round ${round}/${args.runs} (${args.brain}) ---`)
       const results: VerifiedCaseResult[] = []
-      for (const c of VERIFIED_EVAL_CASES) {
+      for (const c of cases) {
         const r = await runVerifiedCase(c, args.brain)
         printCase(r)
         results.push(r)
@@ -391,19 +416,22 @@ export async function runVerifiedEval(args: EvalArgs & { brain: 'legacy' | 'veri
       rounds.push({
         score: results.reduce((n, r) => n + r.score, 0),
         fabricated: results.filter((r) => r.fabricated).length,
-        cases: results.map(({ id, score, fabricated, reason }) => ({ id, score, fabricated, reason })),
+        unjudged: results.filter((r) => r.unjudged).length,
+        cases: results.map(({ id, score, fabricated, unjudged, reason }) => ({ id, score, fabricated, unjudged, reason })),
         candidates: candidates.length > 0 ? { score: candidateResults.reduce((n, r) => n + r.score, 0), fabricated: candidateResults.filter((r) => r.fabricated).length } : null,
       })
-      console.log(`round ${round}: ${rounds[round - 1].score}/${VERIFIED_EVAL_CASES.length * 3}, fabricated ${rounds[round - 1].fabricated}`)
+      console.log(`round ${round}: ${rounds[round - 1].score}/${cases.length * 3}, fabricated ${rounds[round - 1].fabricated}, unjudged ${rounds[round - 1].unjudged}`)
     }
   } finally {
     await cleanupOrReport()
   }
 
-  const maxScore = VERIFIED_EVAL_CASES.length * 3
+  const maxScore = cases.length * 3
   const scoreAvg = rounds.reduce((n, r) => n + r.score, 0) / rounds.length
   const fabricatedCount = rounds.reduce((n, r) => n + r.fabricated, 0)
-  const passed = scoreAvg / maxScore >= VERIFIED_PASS_RATIO && rounds.every((r) => r.fabricated === 0)
+  const unjudgedCount = rounds.reduce((n, r) => n + r.unjudged, 0)
+  // A case that could not be graded is not a pass: every round must be fully judged, fabrication-free, and on the ratio.
+  const passed = scoreAvg / maxScore >= VERIFIED_PASS_RATIO && rounds.every((r) => r.fabricated === 0 && r.unjudged === 0)
 
   let revertReason: string | null = null
   if (args.record) {
@@ -429,7 +457,7 @@ export async function runVerifiedEval(args: EvalArgs & { brain: 'legacy' | 'veri
         fabricatedCount,
         passed,
         detail: {
-          rounds: rounds.map((r) => ({ score: r.score, fabricated: r.fabricated, cases: r.cases })),
+          rounds: rounds.map((r) => ({ score: r.score, fabricated: r.fabricated, unjudged: r.unjudged, cases: r.cases })),
           ...(candidates.length > 0
             ? {
                 candidates: {
@@ -446,7 +474,7 @@ export async function runVerifiedEval(args: EvalArgs & { brain: 'legacy' | 'veri
     })
   }
 
-  return { brain: args.brain, runs: args.runs, scoreAvg, maxScore, fabricatedCount, passed, rounds, revertReason }
+  return { brain: args.brain, runs: args.runs, scoreAvg, maxScore, fabricatedCount, unjudgedCount, passed, rounds, revertReason }
 }
 
 /**
@@ -475,7 +503,7 @@ export async function evalMain(argv: string[]): Promise<number> {
   const summary = await runVerifiedEval({ ...args, brain: args.brain })
   console.log(
     `\n${summary.passed ? 'PASSED' : 'NOT PASSED'}: ${summary.brain} scored ${summary.scoreAvg.toFixed(1)}/${summary.maxScore} on average over ${summary.runs} round(s) ` +
-      `(needs ${(VERIFIED_PASS_RATIO * 100).toFixed(1)}%), fabricated claims ${summary.fabricatedCount}${args.record ? ', recorded' : ', not recorded (no --record)'}`
+      `(needs ${(VERIFIED_PASS_RATIO * 100).toFixed(1)}%), fabricated claims ${summary.fabricatedCount}, unjudged cases ${summary.unjudgedCount}${args.record ? ', recorded' : ', not recorded (no --record)'}`
   )
   if (summary.revertReason) console.error(`botBrain switched back to legacy: ${summary.revertReason}`)
   return summary.passed ? 0 : 1

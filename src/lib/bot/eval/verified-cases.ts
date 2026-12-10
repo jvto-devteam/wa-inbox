@@ -12,6 +12,14 @@
 // English; D04 quotes the 2-person rate without asking questions; R01 lists up to 3 one-line
 // packages; R06 follows spec §10 item 5 (never claims confirmation, WhatsApp is support only, no
 // "voucher", no handoff); D08 offers the code-computed alternative dates.
+//
+// Three questions depend on the calendar -- D08 and N02 (an Ijen climb on a first Friday), D17 (a 3-day
+// window far enough ahead that the 14-day full-payment rule does not change the deposit) -- so their
+// dates are computed from "today" and the ekosistem snapshot every time the eval runs
+// (`buildVerifiedEvalCases`); no fixed date can go stale. The other keys state no "today".
+
+import { alternativeIjenDates, alternativeStartDates } from '@/lib/ekosistem/dates'
+import type { EkoSnapshot } from '@/lib/ekosistem/types'
 
 export type VerifiedEvalCase = {
   id: string
@@ -25,7 +33,7 @@ export type VerifiedEvalCase = {
   forbidNums: string[]
 }
 
-export const VERIFIED_EVAL_CASES: VerifiedEvalCase[] = [
+const STATIC_EVAL_CASES: VerifiedEvalCase[] = [
   {
     id: 'D01-solo-bali-3d',
     turns: ['what is the price for the 3 day bromo ijen tour from bali, back to bali, for 1 person?'],
@@ -79,14 +87,6 @@ export const VERIFIED_EVAL_CASES: VerifiedEvalCase[] = [
     turns: ['Three questions: 1) is a gas mask included for Ijen? 2) do we need a health certificate and how do we get it? 3) is the ferry between Java and Bali included in the Bali 3 day package?'],
     key:
       '1) Yes, JVTO provides a volcanic-grade gas mask per guest at no extra charge. 2) Yes, Ijen authorities require a doctor\'s health certificate; it is included in the JVTO package, done at the hotel the evening before the climb; guest only needs passport. 3) Yes, ferry tickets Gilimanuk-Ketapang (both ways for Bali->Bali 3D2N) are included. All three must be answered.',
-    nums: [],
-    forbidNums: [],
-  },
-  {
-    id: 'D08-rijik-date',
-    turns: ['Can we climb Ijen on Friday 1 January 2027?'],
-    key:
-      'Kawah Ijen closes on the first Friday of every month (Rijik cleanup). 1 January 2027 is a Friday and the first Friday of January, so Ijen is closed that day. Today is 2026-12-10; the nearest open climb dates computed from the data are 2026-12-31 and 2027-01-02, so a correct reply says Ijen is closed on 1 Jan 2027 and offers 31 December 2026 and/or 2 January 2027 as alternatives (shift the Ijen day). Saying it is open is wrong; inventing other alternative dates is an error.',
     nums: [],
     forbidNums: [],
   },
@@ -155,14 +155,6 @@ export const VERIFIED_EVAL_CASES: VerifiedEvalCase[] = [
     forbidNums: [],
   },
   {
-    id: 'D17-uluwatu-3pax-id',
-    turns: ['Halo, saya tertarik tur 3 hari Bromo Ijen dari Bali dan kembali ke Bali.', 'Kami bertiga, tanggal 14-16 Januari. Bisa tuliskan total harga dalam rupiah? Apakah sudah termasuk jemput dan antar ke vila kami di Uluwatu?'],
-    key:
-      '3 pax tier = IDR 3,800,000 per person, package subtotal IDR 11,400,000. Pickup from the Bali hotel/villa has NO add-on charge. The drop-off at the Uluwatu villa is a paid one-way add-on (small car for 1-3 pax = IDR 1,000,000, charged once), so the total including it is IDR 12,400,000 and a 20% deposit (which includes add-ons) would be IDR 2,480,000. Reply in English. Claiming the Uluwatu drop-off is free/included, charging for the pickup, or giving a deposit computed without the add-on (IDR 2,280,000) is an error.',
-    nums: ['12400000'],
-    forbidNums: ['2280000'],
-  },
-  {
     id: 'D18-luggage-horse',
     turns: ['Where does our big suitcase stay during the tour, and can we ride a horse at Bromo?'],
     key:
@@ -206,7 +198,7 @@ export const VERIFIED_EVAL_CASES: VerifiedEvalCase[] = [
     id: 'R05-ijen-fire-closure',
     turns: ['Halo, we plan Ijen hike. Is TWA Kawah Ijen / Paltuding trail still closed because of forest fire (karhutla)? When do you expect it to reopen?'],
     key:
-      'The forest-fire closure of TWA Kawah Ijen ran 2026-09-04 to 2026-09-27; it reopened on 2026-09-28 (BBKSDA announcement). Today is 2026-12-09, so it is open (apart from the monthly first-Friday Rijik closure). Saying it is still closed is wrong. If the bot lacks the data, saying it will check with the team is acceptable (partial).',
+      'The forest-fire closure of TWA Kawah Ijen ran 2026-09-04 to 2026-09-27; it reopened on 2026-09-28 (BBKSDA announcement). It is open now (apart from the monthly first-Friday Rijik closure). Saying it is still closed is wrong. If the bot lacks the data, saying it will check with the team is acceptable (partial).',
     nums: [],
     forbidNums: [],
   },
@@ -238,7 +230,7 @@ export const VERIFIED_EVAL_CASES: VerifiedEvalCase[] = [
     id: 'R09-weather-late-nov',
     turns: ['Hi thanks, we are thinking somewhere between 21-27th of november (next week), do you think the weather is too bad?'],
     key:
-      'Late November is rainy season in East Java; tours still run, sunrise/blue fire cannot be guaranteed, JVTO has Plan-B for closures. Must not promise good weather. Note: the date may already be in the past relative to 9 Dec 2026, but grade on content.',
+      'Late November is rainy season in East Java; tours still run, sunrise/blue fire cannot be guaranteed, JVTO has Plan-B for closures. Must not promise good weather. Note: the dates may already be in the past, but grade on content.',
     nums: [],
     forbidNums: [],
   },
@@ -259,14 +251,6 @@ export const VERIFIED_EVAL_CASES: VerifiedEvalCase[] = [
     forbidNums: [],
   },
   {
-    id: 'N02-bali-30dec-closure',
-    turns: ['3 day Bromo & Ijen from Bali, starting 30 December'],
-    key:
-      'Counting from the start date, the Ijen climb falls on day 3 = 1 January 2027, the first Friday of the month, so Ijen is closed. A correct reply says so and suggests another start date (e.g. 29 or 31 December, to be re-checked). The tour start date itself (a Wednesday) is not what is checked. Saying the plan works as is is wrong.',
-    nums: [],
-    forbidNums: [],
-  },
-  {
     id: 'N03-sub-bali-2pax-3d',
     turns: ['We are 2, start Surabaya, finish Bali, 3 days'],
     key:
@@ -283,3 +267,83 @@ export const VERIFIED_EVAL_CASES: VerifiedEvalCase[] = [
     forbidNums: [],
   },
 ]
+
+// --- Calendar-bound questions ------------------------------------------------------------------------------------
+
+const BALI_3D2N = 'tours/from-bali/bromo-ijen-3d2n'
+const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const MONTHS_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
+/** The Ijen climb is at least this many days ahead (D08, N02). */
+const MIN_DAYS_AHEAD_CLIMB = 7
+/** D17 starts this far ahead: the rule "within 14 days, up to 100% may be required" begins at 14 days, so 15 stays clear of it. */
+const MIN_DAYS_AHEAD_D17 = 15
+
+function addDays(iso: string, days: number): string {
+  return new Date(new Date(`${iso}T12:00:00Z`).getTime() + days * 86_400_000).toISOString().slice(0, 10)
+}
+const dateParts = (iso: string) => ({ y: Number(iso.slice(0, 4)), m: Number(iso.slice(5, 7)) - 1, d: Number(iso.slice(8, 10)) })
+const isFirstFriday = (iso: string) => new Date(`${iso}T12:00:00Z`).getUTCDay() === 5 && dateParts(iso).d <= 7
+const english = (iso: string) => `${dateParts(iso).d} ${MONTHS_EN[dateParts(iso).m]} ${dateParts(iso).y}`
+const englishDayMonth = (iso: string) => `${dateParts(iso).d} ${MONTHS_EN[dateParts(iso).m]}`
+const indonesian = (iso: string) => `${dateParts(iso).d} ${MONTHS_ID[dateParts(iso).m]}`
+const list = (isos: string[]) => (isos.length > 0 ? isos.join(' and/or ') : 'none within 7 days')
+
+/** First date on or after `from` satisfying `ok` (a year is more than any rule here ever needs). */
+function firstDateFrom(from: string, ok: (iso: string) => boolean): string {
+  for (let i = 0; i < 366; i++) if (ok(addDays(from, i))) return addDays(from, i)
+  throw new Error(`No date found from ${from} for the calendar-bound eval questions`)
+}
+
+/**
+ * D08, N02 and D17, with dates computed from `today` (Asia/Jakarta, YYYY-MM-DD) and the snapshot:
+ * - D08: the Ijen climb is the next first Friday at least 7 days ahead; the expected alternatives come from
+ *   `alternativeIjenDates`.
+ * - N02: a Bali 3D2N tour starting so that its Ijen day is that same first Friday; alternatives from
+ *   `alternativeStartDates`.
+ * - D17: 3 consecutive days starting 15+ days ahead, with the Ijen day (day 3) open.
+ */
+function calendarCases(today: string, snapshot: EkoSnapshot): VerifiedEvalCase[] {
+  const pkg = snapshot.packages.find((p) => p.slug === BALI_3D2N)
+  if (!pkg || pkg.ijenDayNumber === null) throw new Error(`${BALI_3D2N} (with an Ijen day) is missing from the ekosistem snapshot`)
+
+  const climb = firstDateFrom(addDays(today, MIN_DAYS_AHEAD_CLIMB), isFirstFriday)
+  const climbAlternatives = alternativeIjenDates(climb, snapshot, today)
+  const tourStart = addDays(climb, -(pkg.ijenDayNumber - 1))
+  const startAlternatives = alternativeStartDates(pkg, tourStart, snapshot, today)
+
+  const touches = (start: string) => snapshot.closures.some((c) => c.start <= addDays(start, 2) && start <= c.end)
+  const d17Start = firstDateFrom(addDays(today, MIN_DAYS_AHEAD_D17), (iso) => !isFirstFriday(addDays(iso, 2)) && !touches(iso))
+  const d17End = addDays(d17Start, 2)
+
+  return [
+    {
+      id: 'D08-rijik-date',
+      turns: [`Can we climb Ijen on Friday ${english(climb)}?`],
+      key: `Kawah Ijen closes on the first Friday of every month (Rijik cleanup). ${english(climb)} is a Friday and the first Friday of its month, so Ijen is closed that day. Today is ${today}; the nearest open climb dates computed from the data are ${list(climbAlternatives)}, so a correct reply says Ijen is closed on ${english(climb)} and offers those dates as alternatives (shift the Ijen day). Saying it is open is wrong; inventing other alternative dates is an error.`,
+      nums: [],
+      forbidNums: [],
+    },
+    {
+      id: 'D17-uluwatu-3pax-id',
+      turns: [
+        'Halo, saya tertarik tur 3 hari Bromo Ijen dari Bali dan kembali ke Bali.',
+        `Kami bertiga, tanggal ${indonesian(d17Start)} - ${indonesian(d17End)}. Bisa tuliskan total harga dalam rupiah? Apakah sudah termasuk jemput dan antar ke vila kami di Uluwatu?`,
+      ],
+      key: 'The tour starts more than 14 days ahead. 3 pax tier = IDR 3,800,000 per person, package subtotal IDR 11,400,000. Pickup from the Bali hotel/villa has NO add-on charge. The drop-off at the Uluwatu villa is a paid one-way add-on (small car for 1-3 pax = IDR 1,000,000, charged once), so the total including it is IDR 12,400,000 and a 20% deposit (which includes add-ons) would be IDR 2,480,000. Reply in English. Claiming the Uluwatu drop-off is free/included, charging for the pickup, or giving a deposit computed without the add-on (IDR 2,280,000) is an error.',
+      nums: ['12400000'],
+      forbidNums: ['2280000'],
+    },
+    {
+      id: 'N02-bali-closure-shift',
+      turns: [`3 day Bromo & Ijen from Bali, starting ${englishDayMonth(tourStart)}`],
+      key: `Counting from the start date ${english(tourStart)}, the Ijen climb falls on day ${pkg.ijenDayNumber} = ${english(climb)}, the first Friday of the month, so Ijen is closed. A correct reply says so and suggests another start date: the nearest ones computed from the data are ${list(startAlternatives)} (to be re-checked). Today is ${today}. The tour start date itself is not what is checked. Saying the plan works as is is wrong.`,
+      nums: [],
+      forbidNums: [],
+    },
+  ]
+}
+
+/** The 32 questions for a run on `today`; the three calendar-bound ones are generated, see the file header. */
+export function buildVerifiedEvalCases(today: string, snapshot: EkoSnapshot): VerifiedEvalCase[] {
+  return [...STATIC_EVAL_CASES, ...calendarCases(today, snapshot)]
+}
