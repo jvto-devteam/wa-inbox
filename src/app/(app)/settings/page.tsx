@@ -13,6 +13,7 @@ import { UserManagementSection } from '@/components/settings/UserManagementSecti
 import { WebhookCredentialsPanel } from '@/components/settings/WebhookCredentialsPanel'
 import { ApiClientsPanel } from '@/components/settings/ApiClientsPanel'
 import { MailAccountsPanel } from '@/components/settings/MailAccountsPanel'
+import { ChatSlotsPanel } from '@/components/settings/ChatSlotsPanel'
 import { BookingApprovalPanel, type ApprovalField, type ApprovalMode } from '@/components/settings/BookingApprovalPanel'
 import { hasAdminPowers } from '@/lib/bot-control/permissions'
 import { fetchJson } from '@/lib/fetch-json'
@@ -32,7 +33,7 @@ type Settings = {
 
 const SAFETY_FIELDS = Object.keys(SAFETY_BOUNDS) as SafetyBoundKey[]
 
-type SettingsSectionId = 'jalur' | 'nomor' | 'persetujuan-booking' | 'pengaman' | 'halaman-lain' | 'pengguna' | 'webhook' | 'api-client' | 'kotak-surat'
+type SettingsSectionId = 'jalur' | 'nomor' | 'persetujuan-booking' | 'pengaman' | 'halaman-lain' | 'pengguna' | 'webhook' | 'api-client' | 'kotak-surat' | 'chat-slots'
 
 /**
  * Bagian-bagian halaman ini, dan urutannya di sidebar kedua.
@@ -54,6 +55,7 @@ const SETTINGS_SECTIONS: ReadonlyArray<{ id: SettingsSectionId; label: string; a
   { id: 'webhook', label: 'Webhook & kredensial', adminOnly: true },
   { id: 'api-client', label: 'API client', adminOnly: true },
   { id: 'kotak-surat', label: 'Kotak surat email', adminOnly: true },
+  { id: 'chat-slots', label: 'Slot sidik jari', adminOnly: true },
 ]
 
 type NumberStatus = { officialTokenValid: boolean; unofficialConfigured: boolean }
@@ -321,6 +323,7 @@ export default function SettingsPage() {
           {activeId === 'webhook' && <WebhookCredentialsPanel />}
           {activeId === 'api-client' && <ApiClientsPanel />}
           {activeId === 'kotak-surat' && <MailAccountsPanel />}
+          {activeId === 'chat-slots' && <ChatSlotsPanel />}
         </SectionNavPane>
       </SectionNavLayout>
     </main>
