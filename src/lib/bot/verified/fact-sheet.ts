@@ -181,11 +181,18 @@ const narrow = <T>(list: T[], keep: (item: T) => boolean): T[] => {
   return kept.length > 0 ? kept : list
 }
 
-const byScoreThenCatalog = (a: Candidate, b: Candidate): number => b.score - a.score || a.pkg.catalogOrder - b.pkg.catalogOrder
+// The score caps the destination points, so a package that meets every requested destination can tie with one that meets
+// fewer of them: on equal score the package with fewer unmet constraints goes first, then the catalog order.
+const byScoreThenCatalog =
+  (intent: TurnIntent) =>
+  (a: Candidate, b: Candidate): number =>
+    b.score - a.score ||
+    unmetConstraints(a.pkg, intent).length - unmetConstraints(b.pkg, intent).length ||
+    a.pkg.catalogOrder - b.pkg.catalogOrder
 
 /**
  * Candidates best first. A package named by the customer is always first (outside the score); a package whose start/finish
- * contradicts the request, or that has an excluded destination, is dropped; ties go by the catalog order.
+ * contradicts the request, or that has an excluded destination, is dropped; ties go by fewer unmet constraints, then the catalog order.
  */
 export function rankCandidates(intent: TurnIntent, snapshot: EkoSnapshot): Candidate[] {
   const named = namedPackages(intent, snapshot)
@@ -197,8 +204,8 @@ export function rankCandidates(intent: TurnIntent, snapshot: EkoSnapshot): Candi
     return { pkg, score, reasons: [...extra, ...reasons] }
   }
   return [
-    ...named.map((p) => candidate(p, ['named'])).sort(byScoreThenCatalog),
-    ...pool.map((p) => candidate(p, [])).sort(byScoreThenCatalog),
+    ...named.map((p) => candidate(p, ['named'])).sort(byScoreThenCatalog(intent)),
+    ...pool.map((p) => candidate(p, [])).sort(byScoreThenCatalog(intent)),
   ]
 }
 
@@ -216,7 +223,8 @@ export function recommendationCount(ranked: Candidate[], intent: TurnIntent): 1 
   if (followUps > 0) return clamp(followUps)
   const top = ranked[0]
   const specific = intent.origin !== null && intent.finish !== null && (intent.days !== null || intent.destinations.length > 0)
-  const unique = ranked.length === 1 || (ranked.length > 1 && top.score > ranked[1].score)
+  // The runner-up may tie on score (the destination points are capped) but still miss part of the request.
+  const unique = ranked.length === 1 || (ranked.length > 1 && (top.score > ranked[1].score || unmetConstraints(ranked[1].pkg, intent).length > 0))
   if (top && specific && unique && unmetConstraints(top.pkg, intent).length === 0) return 1
   return clamp(ranked.length)
 }
@@ -426,7 +434,10 @@ export function buildFactSheet(
 // --- Rendering --------------------------------------------------------------------------------------------------
 
 const idr = (n: number): string => `IDR ${n.toLocaleString('en-US')}`
-const oneLine = (text: string): string => text.replace(/\s*\n\s*/g, ' ').trim()
+// Data tokens such as "bank_wire" or "moderate_to_strenuous" are never shown to the model as raw identifiers.
+const humanize = (text: string): string =>
+  text.replace(/\bbank_wire\b/g, 'bank transfer').replace(/\b[a-z]+(?:_[a-z]+)+\b/g, (token) => token.replace(/_/g, ' '))
+const oneLine = (text: string): string => humanize(text.replace(/\s*\n\s*/g, ' ').trim())
 const weekdayOf = (iso: string): string => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' })
 const dateText = (iso: string): string => `${iso} (${weekdayOf(iso)})`
 
@@ -435,8 +446,12 @@ function tierText(t: { paxMin: number; paxMax: number | null }): string {
   return t.paxMin === t.paxMax ? peopleText(t.paxMin) : `${t.paxMin}-${t.paxMax} people`
 }
 
+function recordedClosures(fact: DateFact): string[] {
+  return fact.closures.map((c) => (c.scope === 'jvto' ? 'JVTO departure closure' : `authority closure${c.area ? ` (${c.area})` : ''}`))
+}
+
 function closureText(fact: DateFact): string {
-  const parts = fact.closures.map((c) => (c.scope === 'jvto' ? 'JVTO departure closure' : `authority closure${c.area ? ` (${c.area})` : ''}`))
+  const parts = recordedClosures(fact)
   if (fact.isFirstFriday) parts.unshift('Rijik monthly Ijen closure (first Friday of the month)')
   return parts.join('; ')
 }
@@ -499,21 +514,27 @@ export function renderFactSheet(fs: FactSheet): string {
     const id = `D${i + 1}`
     if (!d.iso) return add(id, `The date "${d.raw}" is ambiguous or not a real date; do not guess it.`)
     const isClimb = fs.ijenClimbCheck?.fact.iso === d.iso
-    const head = `${isClimb ? 'Ijen climb date' : 'Tour start'} ${dateText(d.iso)}.`
+    // With a climb date in the message, another date's role is not known: it gets a neutral label.
+    const head = `${isClimb ? 'Ijen climb date' : fs.ijenClimbCheck ? 'Date' : 'Tour start'} ${dateText(d.iso)}.`
     if (isClimb) {
       const status = d.ijenClosedIfClimbDay ? `CLOSED for Ijen (${closureText(d)})` : 'no Ijen closure is recorded (this does not confirm the climb is open)'
       const alternatives = d.ijenClosedIfClimbDay ? ` Nearest open climb dates: ${fs.ijenClimbCheck?.alternatives.map(dateText).join(', ') || 'none within 7 days'}.` : ''
       return add(id, `${head} ${status}.${alternatives}`)
     }
-    const jvtoClosure = d.closures.filter((c) => c.scope === 'jvto')
+    const closures = recordedClosures(d)
     add(
       id,
       [
         head,
-        d.isPast ? 'This date is in the past.' : null,
-        d.leadTimeOk === false ? 'It is less than 24 hours away, which is too late to book.' : 'The 24-hour booking lead time is met.',
+        d.isPast
+          ? 'This date has already passed.'
+          : d.leadTimeOk === false
+            ? 'It is less than 24 hours away, which is too late to book.'
+            : 'The 24-hour booking lead time is met.',
         d.within14Days ? 'It is within 14 days: up to 100% full payment may be required.' : null,
-        jvtoClosure.length > 0 ? 'A JVTO departure closure is recorded for this date.' : 'No JVTO departure closure is recorded (this does not confirm availability).',
+        closures.length > 0
+          ? `Closures recorded on this date: ${closures.join('; ')}.`
+          : 'No closure is recorded for this date (this does not confirm availability).',
       ]
         .filter(Boolean)
         .join(' '),

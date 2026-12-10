@@ -138,6 +138,25 @@ describe('recommendations', () => {
   })
 })
 
+describe('ranking when the destination score is capped', () => {
+  it('the only package meeting all four requested destinations ranks first', () => {
+    const ranked = rankCandidates(intent({ destinations: ['bromo', 'ijen', 'madakaripura', 'malang'] }), snap)
+    expect(ranked[0].pkg.slug).toBe('tours/from-surabaya/ijen-bromo-madakaripura-malang-5d4n')
+  })
+
+  it('the only package meeting all five requested destinations ranks first', () => {
+    const ranked = rankCandidates(intent({ origin: 'Surabaya', destinations: ['bromo', 'ijen', 'tumpak sewu', 'papuma', 'malang'] }), snap)
+    expect(ranked[0].pkg.slug).toBe('tours/from-surabaya/ijen-papuma-tumpak-sewu-bromo-malang-6d5n')
+  })
+
+  it('a unique full match is recommended alone even though others tie on score', () => {
+    const i = intent({ origin: 'Surabaya', finish: 'Surabaya', destinations: ['bromo', 'ijen', 'madakaripura', 'malang'] })
+    const ranked = rankCandidates(i, snap)
+    expect(ranked[0].pkg.slug).toBe('tours/from-surabaya/ijen-bromo-madakaripura-malang-5d4n')
+    expect(recommendationCount(ranked, i)).toBe(1)
+  })
+})
+
 describe('recommendationCount', () => {
   it('is 3 without parameters and 2 when only two candidates exist', () => {
     const general = intent({ destinations: ['bromo', 'ijen'] })
@@ -238,6 +257,33 @@ describe('dates', () => {
     const fs = build({ dates: datesOf('3/4/2027'), dateRole: 'tour_start' })
     expect(fs.dates[0].iso).toBeNull()
     expect(renderFactSheet(fs)).toMatch(/ambiguous/i)
+  })
+})
+
+describe('date lines', () => {
+  const lineOf = (text: string, id: string) => text.split('\n').find((l) => l.startsWith(`[F:${id}]`)) ?? ''
+
+  it('a tour start inside an authority closure shows that closure', () => {
+    const fs = buildFactSheet(intent({ destinations: ['ijen'], dates: parseDates('10 September', '2026-09-01'), dateRole: 'tour_start' }), snap, noExtras, '2026-09-01')
+    const line = lineOf(renderFactSheet(fs), 'D1')
+    expect(line).toMatch(/Tour start 2026-09-10/)
+    expect(line).toMatch(/authority closure \(TWA Kawah Ijen\)/)
+    expect(line).not.toMatch(/No closure is recorded/)
+  })
+
+  it('another date next to an Ijen climb date gets a neutral label', () => {
+    const fs = build({ destinations: ['ijen'], dates: parseDates('climb Ijen on 1 January 2027, hotel on 30 December', TODAY), dateRole: 'ijen_climb' })
+    const text = renderFactSheet(fs)
+    expect(lineOf(text, 'D1')).toMatch(/Ijen climb date 2027-01-01/)
+    expect(lineOf(text, 'D2')).toMatch(/\] Date 2026-12-30/)
+    expect(lineOf(text, 'D2')).not.toMatch(/Tour start/)
+  })
+
+  it('a date that has passed says so and has no lead-time sentence', () => {
+    const fs = build({ dates: parseDates('1 December 2026', TODAY), dateRole: 'tour_start' })
+    const line = lineOf(renderFactSheet(fs), 'D1')
+    expect(line).toMatch(/already passed/)
+    expect(line).not.toMatch(/lead time|too late to book/i)
   })
 })
 
@@ -376,6 +422,14 @@ describe('renderFactSheet', () => {
     const ids = factIds(fs)
     expect(ids.size).toBe(lines.length)
     for (const id of ['P1', 'P1-price', 'A1', 'D1', 'POL-deposit', 'POL-booking', 'POL-credit']) expect(ids.has(id)).toBe(true)
+  })
+
+  it('shows no raw data tokens such as bank_wire', () => {
+    const fs = build({ packageMentions: [BALI_3D], topics: ['price', 'cancellation'], dates: parseDates('30 December', TODAY) })
+    const text = renderFactSheet(fs)
+    expect(text).toMatch(/bank transfer or Wise/)
+    expect(text).toMatch(/Physical difficulty: moderate to strenuous/)
+    expect(text.split('\n').filter((l) => /\b[a-z]+_[a-z]+\b/.test(l))).toEqual([])
   })
 
   it('writes "for 2 people" when the pax was not given', () => {
