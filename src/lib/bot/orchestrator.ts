@@ -214,6 +214,8 @@ import { loadCatalog } from './catalog'
 import { checkDeploymentGate } from './deployment-gate'
 import { createNoopPipelineTracer, traceStep, traceClose, type PipelineTracer } from '@/lib/pipeline/tracer'
 import type { BotDecision, Catalog, CatalogPackage, DecisionKnowledge, TraceStep, TripBrief } from './types'
+import { EkoUnavailableError } from '@/lib/ekosistem/client'
+import { runShadowTurn, runVerifiedTurn } from './verified/run'
 
 // Deliberately NOT a list local to this file: see the step-0 note in the header.
 // `HANDOFF_KEYWORDS` is sales-classifier.ts's list, shared so that the pre-booking
@@ -858,7 +860,7 @@ const SHARED_PERSONA_INSTRUCTIONS = `You are a real member of the JVTO (Java Vol
  * Absent outside draft mode, and the `where` clause below then has no `createdAt` key at all
  * (not `createdAt: undefined`) -- the exact shape an existing test asserts byte-for-byte.
  */
-async function fetchRecentHistory(conversationId: string, inboundText: string, historyBefore?: Date): Promise<LLMOptions['history']> {
+export async function fetchRecentHistory(conversationId: string, inboundText: string, historyBefore?: Date): Promise<LLMOptions['history']> {
   const recentMessages = await prisma.message.findMany({
     where: {
       conversationId,
@@ -1623,7 +1625,7 @@ async function runNoDestinationBranch(
 async function recordKnowledgeGap(
   conversationId: string,
   topic: string,
-  reason: 'no_facts_resolved' | 'verification_failed',
+  reason: KnowledgeGapReason,
   messageText: string
 ): Promise<void> {
   try {
@@ -1643,10 +1645,10 @@ async function recordKnowledgeGap(
  * itself, only the later "actually send this draft" step (a different task) does, once the
  * operator has approved it.
  */
-function recordOrQueueKnowledgeGap(
+export function recordOrQueueKnowledgeGap(
   conversationId: string,
   topic: string,
-  reason: 'no_facts_resolved' | 'verification_failed',
+  reason: KnowledgeGapReason,
   messageText: string,
   knowledgeGaps: PendingKnowledgeGap[] | undefined
 ): void {
@@ -1665,9 +1667,23 @@ function recordOrQueueKnowledgeGap(
  */
 export type PendingKnowledgeGap = {
   topic: string
-  reason: 'no_facts_resolved' | 'verification_failed'
+  reason: KnowledgeGapReason
   messageText: string
 }
+
+/**
+ * Every reason this module (and the verified path, Task 11) writes to KnowledgeGapLog. The five
+ * `verified_*`/`eko_unavailable` reasons come only from Settings.botBrain 'verified' (spec §5.9);
+ * their labels live in src/lib/inbox/gap-labels.ts.
+ */
+export type KnowledgeGapReason =
+  | 'no_facts_resolved'
+  | 'verification_failed'
+  | 'verified_not_offered'
+  | 'verified_claim_removed'
+  | 'verified_minimal_reply'
+  | 'verified_no_data'
+  | 'eko_unavailable'
 
 /**
  * Task 1 (draft jawaban dari Inbox): opsi tambahan `decideAndRespond`, bawaannya `{}` sehingga
@@ -1680,6 +1696,11 @@ export type DecisionRunOptions = {
    * `knowledgeGaps` supaya bisa ditulis nanti, saat draftnya benar-benar dikirim.
    */
   draft?: { historyBefore: Date; knowledgeGaps: PendingKnowledgeGap[] }
+  /**
+   * Task 11: menimpa `Settings.botBrain` untuk panggilan ini saja (mis. eval jalur verified sebelum
+   * pengaturannya diubah). Tanpa ini, `Settings.botBrain` yang berlaku.
+   */
+  brainOverride?: 'legacy' | 'verified'
 }
 
 /**
@@ -1735,6 +1756,9 @@ export async function decideAndRespond(
   // sama persis -- diisi di kedua titik perakitan knowledge, dibaca SEKALI oleh
   // attachClassification setelah runDecision() kembali.
   let turnKnowledge: DecisionKnowledge | undefined
+  // Task 11: set by runDecision() when Settings.botBrain is 'shadow' and the turn reached the
+  // Mode 1/2 path; the shadow turn starts only after the legacy decision is complete.
+  const shadowTurn: { pending?: { tripBrief: TripBrief; model: string } } = {}
 
   async function runDecision(): Promise<BotDecision> {
     traceStep(pipeline, 'cek-eskalasi', 'mulai')
@@ -1830,6 +1854,32 @@ export async function decideAndRespond(
     }
     trace.push('Tidak ada booking', 'Kontak ini belum punya booking aktif -- lanjut ke jawaban FAQ berbasis katalog (Mode 1/2).')
     traceStep(pipeline, 'pahami-kebutuhan', 'mulai')
+
+    // Task 11 (spec §5.1, §7): Settings.botBrain picks the brain for Mode 1/2. Escalation and Mode 3
+    // above run unchanged for every brain; the deployment gate below applies to the legacy path only.
+    // 'verified' answers from the ekosistem FactSheet; if the ekosistem data cannot be read at all,
+    // this turn falls through to the legacy path (gate included) and the gap is recorded.
+    // 'shadow' answers with legacy and runs the verified path afterwards, only to record it (never
+    // for a draft: generating a draft has no side effects).
+    const brain = options.brainOverride ?? settings.botBrain
+    if (brain === 'verified') {
+      try {
+        return await runVerifiedTurn({
+          conversationId,
+          inboundText,
+          tripBrief: (conversation.tripBrief as TripBrief | null) ?? {},
+          model: settings.ollamaModel,
+          trace,
+          options,
+        })
+      } catch (error) {
+        if (!(error instanceof EkoUnavailableError)) throw error
+        trace.push('Data ekosistem tidak terbaca', 'Jalur verified tidak bisa berjalan tanpa data ekosistem -- giliran ini dijawab jalur legacy.')
+        recordOrQueueKnowledgeGap(conversationId, 'general', 'eko_unavailable', inboundText, options.draft?.knowledgeGaps)
+      }
+    } else if (brain === 'shadow' && !options.draft) {
+      shadowTurn.pending = { tripBrief: (conversation.tripBrief as TripBrief | null) ?? {}, model: settings.ollamaModel }
+    }
 
     // Mode 1/2 -- catalog-grounded FAQ, gated by deployment approval + route integrity.
     // Deployment gate governs agent-runtime's catalog/release (what Mode 1/2 is
@@ -2880,6 +2930,19 @@ export async function decideAndRespond(
 
   try {
     const decision = await runDecision()
+    // Task 11: not awaited -- the legacy reply goes out without waiting for the shadow turn, which
+    // records itself and never throws.
+    if (shadowTurn.pending) {
+      void runShadowTurn({
+        conversationId,
+        inboundText,
+        tripBrief: shadowTurn.pending.tripBrief,
+        model: shadowTurn.pending.model,
+        trace: createTracer(),
+        options,
+        legacyReply: decisionReplyText(decision) ?? (decision.mode === 'handoff' ? `(diserahkan ke agen: ${decision.reason})` : ''),
+      })
+    }
     // The ONE attachment point (see this function's header) -- whatever runDecision() returned,
     // from whichever of its own internal return points, decorated with whatever
     // turnClassification/turnKnowledge held by the time it returned.

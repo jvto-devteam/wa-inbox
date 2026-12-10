@@ -150,6 +150,16 @@ describe('recordBotDecisionRun', () => {
     expect(createdData()).toMatchObject({ flowKey: 'whatsapp-existing-bot-v1', flowVersion: 1 })
   })
 
+  it("Task 11: a decision from the verified brain is recorded under flowKey 'verified' with no flow version", async () => {
+    await recordBotDecisionRun({ ...base, decision: { mode: 'faq', draft: 'x', brain: 'verified' } })
+    expect(createdData()).toMatchObject({ flowKey: 'verified', flowVersion: null })
+  })
+
+  it('Task 11: a legacy decision (no brain) keeps the existing flow key and version', async () => {
+    await recordBotDecisionRun({ ...base, decision: { mode: 'handoff', reason: 'x' } })
+    expect(createdData()).toMatchObject({ flowKey: 'whatsapp-existing-bot-v1', flowVersion: 1 })
+  })
+
   it('records a failed run with status FAILED and the error message', async () => {
     await recordBotDecisionRun({ ...base, decision: null, error: 'Ollama timeout' })
     expect(createdData()).toMatchObject({ status: 'FAILED', error: 'Ollama timeout' })

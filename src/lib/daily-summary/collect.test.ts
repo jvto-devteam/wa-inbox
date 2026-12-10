@@ -1,6 +1,12 @@
-import { describe, expect, it } from 'vitest'
-import { buildNumberedTranscript, buildTranscript, classifyConversation, messageSnippet, summarizeTripBrief, type ConversationFacts, type TranscriptMessage } from './collect'
+import { describe, expect, it, vi } from 'vitest'
+import { mockDeep, type DeepMockProxy } from 'vitest-mock-extended'
+import type { PrismaClient } from '@prisma/client'
+import { prisma } from '@/lib/db'
+import { buildNumberedTranscript, buildTranscript, classifyConversation, collectDay, messageSnippet, summarizeTripBrief, type ConversationFacts, type TranscriptMessage } from './collect'
 import { jakartaDayRange } from './time'
+
+vi.mock('@/lib/db', () => ({ prisma: mockDeep<PrismaClient>() }))
+const mockPrisma = prisma as unknown as DeepMockProxy<PrismaClient>
 
 const { start, end } = jakartaDayRange('2026-09-21')
 const HOUR = 60 * 60 * 1000
@@ -141,5 +147,36 @@ describe('summarizeTripBrief', () => {
     expect(summarizeTripBrief({ lastTopic: 'price' })).toBeNull()
     expect(summarizeTripBrief(null)).toBeNull()
     expect(summarizeTripBrief(['ijen'])).toBeNull()
+  })
+})
+
+describe('collectDay — label gap', () => {
+  it('Task 11: setiap gap membawa label Indonesia dari peta gap-labels, termasuk lima alasan jalur verified', async () => {
+    const reasons = ['verified_not_offered', 'verified_claim_removed', 'verified_minimal_reply', 'verified_no_data', 'eko_unavailable', 'no_facts_resolved']
+    mockPrisma.conversation.findMany.mockResolvedValue([])
+    mockPrisma.botDecisionRun.findMany.mockResolvedValue([])
+    mockPrisma.knowledgeGapLog.findMany.mockResolvedValueOnce(
+      reasons.map((reason, i) => ({
+        id: `g${i}`,
+        conversationId: 'c1',
+        messageId: null,
+        topic: 'general',
+        reason,
+        messageText: 'q',
+        conversation: { contact: { name: 'Anna', phone: '447700900000' } },
+      })) as never
+    )
+    mockPrisma.knowledgeGapLog.findMany.mockResolvedValueOnce([])
+
+    const day = await collectDay(start, end, { excludeIndonesian: false })
+
+    expect(day.gaps.map((g) => g.label)).toEqual([
+      'Ditanya tapi tidak ditawarkan',
+      'Kalimat dibuang pemeriksa',
+      'Jawaban minimal terkirim',
+      'Belum ada datanya',
+      'Data ekosistem tidak terbaca',
+      'Tidak ada fakta knowledge untuk pertanyaan ini',
+    ])
   })
 })

@@ -79,6 +79,13 @@ describe('runSimulation', () => {
     expect(sendMessage).not.toHaveBeenCalled()
   })
 
+  it('Task 11: never sends a WhatsApp message for a verified-brain decision either', async () => {
+    vi.mocked(decideAndRespond).mockResolvedValue({ mode: 'faq', draft: 'Verified reply.', sourceTopic: 'price', brain: 'verified' })
+    const result = await runSimulation({ message: 'berapa harga ijen?' })
+    expect(result.reply).toBe('Verified reply.')
+    expect(sendMessage).not.toHaveBeenCalled()
+  })
+
   it('does not import the send path at all — a structural guarantee, not a promise', () => {
     // The strongest form of "simulator tidak memanggil sendMessage" (guidebook §21.1): a
     // future edit that adds the import fails here, before anyone has to notice it at runtime.

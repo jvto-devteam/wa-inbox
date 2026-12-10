@@ -13,6 +13,7 @@ import {
 } from './config'
 import type { TripBriefSummary } from './payload-schema'
 import { automatedMessageIds } from '@/lib/summary-items/automated'
+import { knowledgeGapLabel } from '@/lib/inbox/gap-labels'
 
 /**
  * Mengumpulkan bahan ringkasan satu hari WIB. Hanya membaca; tidak ada yang ditulis di sini.
@@ -78,6 +79,8 @@ export type CollectedDay = {
     contactName: string | null
     topic: string
     reason: string
+    /** Label Indonesia dari peta yang sama dengan Inbox (`gap-labels.ts`). */
+    label: string
     messageText: string
   }>
   openGapTotal: number
@@ -297,6 +300,7 @@ export async function collectDay(start: Date, end: Date, options: CollectOptions
       contactName: g.conversation.contact.name,
       topic: g.topic,
       reason: g.reason,
+      label: knowledgeGapLabel(g.reason),
       messageText: g.messageText,
     })),
     openGapTotal,

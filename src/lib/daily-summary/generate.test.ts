@@ -132,7 +132,7 @@ describe('buildPayload', () => {
   })
 
   it('gap dikelompokkan per alasan dan topik', () => {
-    const gap = (id: string, reason: string, topic: string) => ({ id, conversationId: 'open', messageId: null, contactName: null, topic, reason, messageText: 'x' })
+    const gap = (id: string, reason: string, topic: string) => ({ id, conversationId: 'open', messageId: null, contactName: null, topic, reason, label: reason, messageText: 'x' })
     const p = buildPayload(
       DATE,
       day([], { gaps: [gap('g1', 'reply_unsourced', 'ijen'), gap('g2', 'reply_unsourced', 'bromo'), gap('g3', 'no_facts_resolved', 'ijen')], openGapTotal: 9 }),

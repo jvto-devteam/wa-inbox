@@ -24,6 +24,8 @@ import { checkDeploymentGate } from './deployment-gate'
 import { loadPublishedManagedKnowledge } from '@/lib/bot/managed-knowledge'
 import type { CatalogPackage } from './types'
 import { bookingShortCandidate } from '@/lib/booking/short-link'
+import { runVerifiedTurn, runShadowTurn } from './verified/run'
+import { EkoUnavailableError } from '@/lib/ekosistem/client'
 
 // `vi.mock` factories are hoisted above regular imports and `let`/`const`
 // declarations, so the mock instance must be constructed inline inside the
@@ -106,6 +108,9 @@ vi.mock('./deployment-gate')
 // nothing here asserts on managed knowledge, but Task 12 turns `available: false` into a
 // "technical hiccup" reply, which would flip nearly every test in this file at once.
 vi.mock('@/lib/bot/managed-knowledge', () => ({ loadPublishedManagedKnowledge: vi.fn() }))
+// Task 11: the verified path is its own module with its own tests (verified/run.test.ts). Here only
+// the wiring is under test: which brain runs, in what order, and what the legacy path still does.
+vi.mock('./verified/run', () => ({ runVerifiedTurn: vi.fn(), runShadowTurn: vi.fn() }))
 
 const mockPrisma = prisma as unknown as DeepMockProxy<PrismaClient>
 
@@ -5430,5 +5435,161 @@ describe('decideAndRespond -- classifier link dipanggil hemat', () => {
     await decideAndRespond('conv_1', "we'd like to book this tour")
 
     expect(detectsPackageLinkIntentViaLLM).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('Task 11: Settings.botBrain wiring', () => {
+  const VERIFIED_DECISION = { mode: 'faq' as const, draft: 'Verified reply.', sourceTopic: 'price', steps: [], brain: 'verified' as const }
+
+  function brain(botBrain: string) {
+    mockPrisma.settings.findUniqueOrThrow.mockResolvedValue({ ollamaModel: 'gemma4:31b-cloud', botBrain } as never)
+  }
+
+  function stubLegacyTurn() {
+    ;vi.mocked(ensureFreshBookingData).mockResolvedValue(null)
+    ;vi.mocked(classifySalesNeed).mockReturnValue({ job: 'J1', missingInfo: [], needsLiveData: false })
+    ;vi.mocked(checkRouteGate).mockReturnValue({ status: 'clear' })
+    ;vi.mocked(matchDestination).mockReturnValue({ destination: 'ijen', matches: [pkg()] })
+  }
+
+  beforeEach(() => {
+    stubLegacyTurn()
+    ;vi.mocked(runVerifiedTurn).mockResolvedValue(VERIFIED_DECISION)
+    ;vi.mocked(runShadowTurn).mockResolvedValue()
+  })
+
+  it("botBrain 'verified' runs the verified turn, never the deployment gate, and returns its faq decision", async () => {
+    brain('verified')
+    mockPrisma.conversation.findUniqueOrThrow.mockResolvedValue({ id: 'conv_1', tripBrief: { origin: 'Bali' }, contact: { phone: '6281234567890' } } as never)
+
+    const result = await decideAndRespond('conv_1', 'how much is ijen?')
+
+    expect(runVerifiedTurn).toHaveBeenCalledTimes(1)
+    expect(runVerifiedTurn).toHaveBeenCalledWith(
+      expect.objectContaining({ conversationId: 'conv_1', inboundText: 'how much is ijen?', tripBrief: { origin: 'Bali' }, model: 'gemma4:31b-cloud', options: {} })
+    )
+    expect(checkDeploymentGate).not.toHaveBeenCalled()
+    expect(classifySalesNeed).not.toHaveBeenCalled()
+    expect(result).toMatchObject({ mode: 'faq', draft: 'Verified reply.', brain: 'verified' })
+    expect(runShadowTurn).not.toHaveBeenCalled()
+  })
+
+  it('the verified turn continues the same trace the escalation and booking checks started', async () => {
+    brain('verified')
+    await decideAndRespond('conv_1', 'how much is ijen?')
+    const { trace } = vi.mocked(runVerifiedTurn).mock.calls[0][0]
+    expect(trace.steps.map((s) => s.label)).toEqual(expect.arrayContaining(['Pesan diterima', 'Tidak ada eskalasi', 'Tidak ada booking']))
+  })
+
+  it("EkoUnavailableError falls back to the legacy path (gate included) and records an eko_unavailable gap", async () => {
+    brain('verified')
+    ;vi.mocked(runVerifiedTurn).mockRejectedValue(new EkoUnavailableError('no snapshot'))
+    mockPrisma.knowledgeGapLog.create.mockResolvedValue({} as never)
+
+    const result = await decideAndRespond('conv_1', 'how much is ijen?')
+
+    expect(checkDeploymentGate).toHaveBeenCalledTimes(1)
+    expect(classifySalesNeed).toHaveBeenCalled()
+    expect(result.mode).toBe('faq')
+    expect(result).not.toHaveProperty('brain')
+    expect(mockPrisma.knowledgeGapLog.create).toHaveBeenCalledWith({
+      data: { conversationId: 'conv_1', topic: 'general', reason: 'eko_unavailable', messageText: 'how much is ijen?' },
+    })
+  })
+
+  it('any other failure of the verified turn is the ordinary technical-hiccup fallback, not a silent legacy reply', async () => {
+    brain('verified')
+    ;vi.mocked(runVerifiedTurn).mockRejectedValue(new Error('boom'))
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    const result = await decideAndRespond('conv_1', 'how much is ijen?')
+
+    expect(result.mode).toBe('clarify')
+    expect(checkDeploymentGate).not.toHaveBeenCalled()
+    spy.mockRestore()
+  })
+
+  it('a keyword escalation still hands off before the verified turn', async () => {
+    brain('verified')
+    const result = await decideAndRespond('conv_1', 'Saya mau komplain dan minta refund!')
+    expect(result).toMatchObject({ mode: 'handoff', reason: 'Kata kunci eskalasi terdeteksi' })
+    expect(runVerifiedTurn).not.toHaveBeenCalled()
+  })
+
+  it('a customer with a booking still gets Mode 3, not the verified turn', async () => {
+    brain('verified')
+    ;vi.mocked(ensureFreshBookingData).mockResolvedValue({
+      bookingId: 'B1',
+      destination: 'Ijen',
+      dateStart: '2026-08-01',
+      dateEnd: '2026-08-02',
+      pax: 2,
+      amountPaid: 500000,
+      amountDue: 0,
+      status: 'confirmed',
+    })
+    ;vi.mocked(callLLM).mockResolvedValue('Booking Anda ke Ijen tanggal 1 Agustus sudah lunas.')
+
+    const result = await decideAndRespond('conv_1', 'Booking saya sudah lunas belum?')
+
+    expect(result.mode).toBe('booking_context')
+    expect(runVerifiedTurn).not.toHaveBeenCalled()
+  })
+
+  it("botBrain 'shadow' returns exactly the legacy decision and starts one shadow turn without waiting for it", async () => {
+    brain('legacy')
+    const legacy = await decideAndRespond('conv_1', 'i want to go to ijen')
+    expect(runShadowTurn).not.toHaveBeenCalled()
+
+    mockReset(mockPrisma)
+    vi.clearAllMocks()
+    mockPrisma.message.findMany.mockResolvedValue([] as never)
+    mockPrisma.conversation.findUniqueOrThrow.mockResolvedValue({ id: 'conv_1', tripBrief: {}, contact: { phone: '6281234567890' } } as never)
+    brain('shadow')
+    // Never settles: decideAndRespond must not be waiting on it.
+    ;vi.mocked(runShadowTurn).mockReturnValue(new Promise<void>(() => {}))
+
+    const shadow = await decideAndRespond('conv_1', 'i want to go to ijen')
+
+    expect(shadow).toEqual(legacy)
+    expect(runVerifiedTurn).not.toHaveBeenCalled()
+    expect(checkDeploymentGate).toHaveBeenCalledTimes(1)
+    expect(runShadowTurn).toHaveBeenCalledTimes(1)
+    const ctx = vi.mocked(runShadowTurn).mock.calls[0][0]
+    expect(ctx).toMatchObject({ conversationId: 'conv_1', inboundText: 'i want to go to ijen', tripBrief: {}, legacyReply: legacy.mode === 'faq' ? legacy.draft : '' })
+    // Its own trace: the shadow turn never appends to the legacy decision's steps.
+    expect(ctx.trace.steps).not.toBe(shadow.steps)
+  })
+
+  it('a shadow turn is not started for a draft (a draft has no side effects)', async () => {
+    brain('shadow')
+    await decideAndRespond('conv_1', 'i want to go to ijen', undefined, { draft: { historyBefore: new Date(), knowledgeGaps: [] } })
+    expect(runShadowTurn).not.toHaveBeenCalled()
+  })
+
+  it("options.brainOverride 'verified' wins over settings.botBrain 'legacy'", async () => {
+    brain('legacy')
+    const result = await decideAndRespond('conv_1', 'how much is ijen?', undefined, { brainOverride: 'verified' })
+    expect(runVerifiedTurn).toHaveBeenCalledTimes(1)
+    expect(result).toMatchObject({ brain: 'verified' })
+  })
+
+  it("options.brainOverride 'legacy' wins over settings.botBrain 'verified'", async () => {
+    brain('verified')
+    await decideAndRespond('conv_1', 'how much is ijen?', undefined, { brainOverride: 'legacy' })
+    expect(runVerifiedTurn).not.toHaveBeenCalled()
+    expect(checkDeploymentGate).toHaveBeenCalledTimes(1)
+  })
+
+  it('draft mode hands the draft options to the verified turn, and an eko_unavailable gap is queued, not written', async () => {
+    brain('verified')
+    const draft = { historyBefore: new Date('2026-12-01T00:00:00Z'), knowledgeGaps: [] }
+    await decideAndRespond('conv_1', 'how much is ijen?', undefined, { draft })
+    expect(vi.mocked(runVerifiedTurn).mock.calls[0][0].options.draft).toBe(draft)
+
+    ;vi.mocked(runVerifiedTurn).mockRejectedValue(new EkoUnavailableError('no snapshot'))
+    await decideAndRespond('conv_1', 'how much is ijen?', undefined, { draft })
+    expect(draft.knowledgeGaps).toEqual([{ topic: 'general', reason: 'eko_unavailable', messageText: 'how much is ijen?' }])
+    expect(mockPrisma.knowledgeGapLog.create).not.toHaveBeenCalled()
   })
 })

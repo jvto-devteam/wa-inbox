@@ -67,6 +67,21 @@ function asBotDecision(value: unknown): BotDecision | null {
   return typeof record.mode === 'string' ? (value as BotDecision) : null
 }
 
+// Task 11: termasuk lima alasan jalur verified, supaya gap dari draf `verified` tidak hilang saat draf dikirim.
+const PENDING_GAP_REASONS: readonly PendingKnowledgeGap['reason'][] = [
+  'no_facts_resolved',
+  'verification_failed',
+  'verified_not_offered',
+  'verified_claim_removed',
+  'verified_minimal_reply',
+  'verified_no_data',
+  'eko_unavailable',
+]
+
+function isPendingGapReason(value: unknown): value is PendingKnowledgeGap['reason'] {
+  return (PENDING_GAP_REASONS as readonly unknown[]).includes(value)
+}
+
 /** `pendingKnowledgeGaps` dibaca balik dari Json dengan penyempitan runtime; baris rusak dibuang. */
 function readPendingKnowledgeGaps(value: Prisma.JsonValue | null): PendingKnowledgeGap[] {
   if (!Array.isArray(value)) return []
@@ -75,7 +90,7 @@ function readPendingKnowledgeGaps(value: Prisma.JsonValue | null): PendingKnowle
     if (typeof item !== 'object' || item === null) continue
     const { topic, reason, messageText } = item as { topic?: unknown; reason?: unknown; messageText?: unknown }
     if (typeof topic !== 'string' || typeof messageText !== 'string') continue
-    if (reason !== 'no_facts_resolved' && reason !== 'verification_failed') continue
+    if (!isPendingGapReason(reason)) continue
     gaps.push({ topic, reason, messageText })
   }
   return gaps
