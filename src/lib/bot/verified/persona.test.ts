@@ -49,6 +49,26 @@ describe('cleanStyle', () => {
   })
 })
 
+describe('cleanStyle regressions (review round 1)', () => {
+  it('does not treat "air-conditioned" as "as an ai"', () => {
+    const s = 'The hotel has an air-conditioned room {F:P1-hotels}.'
+    expect(cleanStyle(s, later)).toBe(s)
+    expect(BANNED_PHRASES.some((re) => re.test(s))).toBe(false)
+    expect(cleanStyle('As an AI I cannot say. It is open {F:P1}.', later)).toBe('It is open {F:P1}.')
+  })
+
+  it('removes only the filler clause from a tagged or numeric sentence', () => {
+    expect(cleanStyle('The price is *Rp1.000.000* for 2 people {F:P1-price}, hope this helps!', later)).toBe(
+      'The price is *Rp1.000.000* for 2 people {F:P1-price}.',
+    )
+    expect(cleanStyle('Great question, the tour starts at 01:00 {F:P1}.', later)).toBe('The tour starts at 01:00 {F:P1}.')
+  })
+
+  it('still drops a filler-only sentence that has a number', () => {
+    expect(cleanStyle('Our team will confirm in 2 days. It is open {F:P1}.', later)).toBe('It is open {F:P1}.')
+  })
+})
+
 describe('lengthViolation', () => {
   it('multi-question: 3 lines for 3 questions is fine, 5 lines is not', () => {
     const three = 'Open daily. {F:1}\nRp1.000.000 per person. {F:2}\nPickup is 01:00. {F:3}'
@@ -72,6 +92,11 @@ describe('lengthViolation', () => {
     expect(lengthViolation(`See https://x.test/${'a'.repeat(450)}`, { questionCount: 1, packageLines: 0 })).toBe(false)
   })
 
+  it('counts a prose line starting with a decimal as prose, not a list line', () => {
+    const text = '2.5 hours to the crater. Then the sunrise. Then the lake. Then breakfast. Then the drive back.'
+    expect(lengthViolation(text, { questionCount: 1, packageLines: 0 })).toBe(true)
+  })
+
   it('ignores source tags when counting', () => {
     expect(lengthViolation(`${'a'.repeat(395)} {F:123456}`, { questionCount: 1, packageLines: 0 })).toBe(false)
   })
@@ -84,6 +109,8 @@ describe('CONNECTOR_PHRASES', () => {
     expect(matches('Happy to help with your booking.')).toBe(true)
     expect(matches('You can book here:')).toBe(true)
     expect(matches('Hi!')).toBe(true)
+    expect(matches("I don't have the details on that.")).toBe(true)
+    expect(matches('I don’t have that information.')).toBe(true)
     expect(matches('Here are the options from Rp4.050.000:')).toBe(false)
     expect(matches('Bromo is open on Friday.')).toBe(false)
   })
@@ -94,8 +121,18 @@ describe('VERIFIED_PERSONA', () => {
     for (const s of ['{F:', '{K:', 'for 2 people', 'English', '*single asterisks*', 'never **', 'never say you are an AI', 'volcano']) {
       expect(VERIFIED_PERSONA.toLowerCase()).toContain(s.toLowerCase())
     }
+    expect(VERIFIED_PERSONA).not.toMatch(/\{F:\d/)
+    expect(VERIFIED_PERSONA).toContain('{F:P1-price}')
+    expect(VERIFIED_PERSONA).toContain('{K:1}')
     expect(VERIFIED_PERSONA).not.toMatch(/ALWAYS open with/i)
     expect(VERIFIED_PERSONA).not.toMatch(/genuinely helpful/i)
     expect(VERIFIED_PERSONA).not.toMatch(/team will confirm/i)
+  })
+
+  it('every connector named in the persona matches CONNECTOR_PHRASES', () => {
+    const line = VERIFIED_PERSONA.split('\n').find((l) => l.includes('exact connector sentences'))!
+    const named = [...line.matchAll(/"([^"]+)"/g)].map((m) => m[1])
+    expect(named.length).toBeGreaterThanOrEqual(7)
+    for (const n of named) expect(CONNECTOR_PHRASES.some((re) => re.test(n))).toBe(true)
   })
 })
