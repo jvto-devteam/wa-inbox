@@ -371,7 +371,8 @@ Metode pencarian: **panggilan pembangun** — titik awal yang disarankan adalah 
 - **Inklusi/eksklusi:** 17 product contract memakai 12 label inklusi baku (Private Transport, Tour
   Guides, Mineral Water, Health Screening, Full Assistance, Hotel Accommodation, All Entrance Fees &
   Permits, Meals, Private 4WD Jeep, JVTO Travel T-Shirt, Gas Mask, Ferry Tickets) dan 6 label
-  eksklusi baku (Air Tickets, VISA, Travel Insurance, Meals Not Stated, Personal Expenses, Tips),
+  eksklusi baku (International/Domestic Air Tickets, Indonesian VISA, Travel Insurance, Meals Not
+  Stated in Itinerary, Personal Expenses, Tips),
   ditambah daftar add-on. Kode memetakan kata di balasan (mis. "ferry", "jeep", "gas mask",
   "insurance", "tips", "flight", "breakfast", "pick-up/drop-off to <area Bali>") ke label itu dan
   menentukan status per paket: **termasuk / tidak termasuk / add-on berbayar / tidak disebut data**.
@@ -380,7 +381,8 @@ Metode pencarian: **panggilan pembangun** — titik awal yang disarankan adalah 
 - **Kebijakan:** aturan `rules` di `deposit-and-balance-rules.json` (20 %, ≤14 hari s.d. 100 %,
   pelunasan kartu/QRIS H-5, bank/Wise H-3, tunai di kantor hanya dengan persetujuan tertulis),
   `package-credit-rules.json` (batal **seluruh** booking ≥48 jam → 100 % Lifetime Package Credit,
-  bukan tunai; <48 jam/no-show → hangus; batal **sebagian** → refund tunai sesuai jadwal; gangguan
+  bukan tunai; <48 jam/no-show → hangus; batal **sebagian** dengan minimal 2 tamu berbayar tersisa
+  → refund tunai per tamu sesuai jadwal 100 %/50 %/0 %; gangguan
   penerbangan → biaya pemulihan 50 %), dan `booking-channel-policy.json` (booking hanya lewat
   website; WhatsApp/email hanya bantuan; pembayaran di luar checkout/rekening resmi tidak sah).
   Kode mengenali klaim refund tunai, bayar di tempat/saat tiba, booking/bayar lewat chat, persen
@@ -513,7 +515,8 @@ membuat Meta mengirim ulang; bila perlu, akui webhook dulu lalu proses — lihat
 - Verifier: setiap aturan deterministik + jalur "hapus kalimat".
 
 ### 8.2 Eval kualitas (perluasan `npm run eval`)
-- Tambahkan 28 soal uji 2026-12-09 ke `src/lib/bot/eval/` dengan kunci dari ekosistem.
+- Tambahkan 28 soal uji 2026-12-09 + 4 soal baru (3 dari §6, 1 tanpa data) = 32 soal ke
+  `src/lib/bot/eval/` dengan kunci dari ekosistem.
 - Penilaian: angka/tanggal/nama paket **dicek kode** terhadap kunci; sisanya dinilai model
   dengan rubrik 0–3 yang sama dengan uji (penilai tidak tahu jawaban mana dari jalur mana).
 - **Kriteria lulus untuk beralih ke `verified`:** skor ≥ 75/84 (uji: 59) dan **0** klaim salah
@@ -569,7 +572,8 @@ beralih ke `verified` selama kriteria §8.2 terpenuhi):
 2. *Jemput/antar Uluwatu.* Owner: "cek di list add-on-nya". Aturan yang diturunkan dari daftar
    add-on ada di §5.4 butir 3 (antar satu arah, sekali, per tujuan dan ukuran mobil).
 3. *Batas karangan → setuju.* Harga, status tanggal (buka/tutup), dan aturan (refund, deposit,
-   diskon) tidak pernah dikarang; kalimat lain boleh dirangkai bebas.
+   diskon) tidak pernah dikarang; susunan kalimat boleh luwes, tetapi setiap kalimat berisi
+   informasi tetap wajib bersumber (§5.7, butir 7).
 4. *Tanpa funnel tanya-jawab* (§2 butir 4, §5.6) dan *balasan pendek, tidak terdengar AI* (§5.8).
 5. *Permintaan yang butuh tindakan di sistem lain* (mis. "Bisakah saya confirm booking Klook kami
    dengan nomor …?") → **pilihan (a)** (owner 2026-12-10): bot menjawab sendiri tanpa menjanjikan
