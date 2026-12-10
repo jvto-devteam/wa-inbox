@@ -28,7 +28,7 @@ export type ConversationSummary = {
   lastMessage: string | null
   lastMessageSentBy: string | null
   lastMessageAt: string
-  botEnabled: boolean
+  replyMode: 'AUTO' | 'SUGGEST' | 'MANUAL'
   status: string
   // Sorts this conversation to the top of the list (see GET /api/conversations' orderBy) --
   // currently only ever true for the one isTest sandbox conversation.
@@ -138,6 +138,11 @@ export function ConversationListItem({
           ) : (
             <span className={'lb' + (conversation.pipelineStage === 'new' ? ' lb-new' : '')}>
               {STAGE_LABELS[conversation.pipelineStage] ?? conversation.pipelineStage}
+            </span>
+          )}
+          {conversation.replyMode !== 'AUTO' && !isEmail && (
+            <span className="lb" style={{ '--c': conversation.replyMode === 'SUGGEST' ? 'var(--accent)' : 'var(--muted)' } as Css}>
+              {conversation.replyMode === 'SUGGEST' ? 'Suggest' : 'Manual'}
             </span>
           )}
           {(conversation.openChangeRequests ?? 0) > 0 && (

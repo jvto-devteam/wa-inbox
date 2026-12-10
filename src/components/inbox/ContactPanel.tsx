@@ -15,7 +15,7 @@ import { PIPELINE_STAGES } from '@/lib/pipeline'
 import type { ChannelContact } from '@/lib/channel/contact-channel'
 
 type ContactDetail = {
-  botEnabled: boolean
+  replyMode: 'AUTO' | 'SUGGEST' | 'MANUAL'
   contactId: string
   contactName: string | null
   avatarUrl: string | null

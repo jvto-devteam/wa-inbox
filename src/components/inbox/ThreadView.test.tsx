@@ -48,10 +48,10 @@ class FakeEventSource {
 }
 
 // Sakelar bot di kepala thread (desain artifact): checkbox, bukan tombol teks lagi.
-const botSwitch = () => screen.getByRole('checkbox', { name: 'Bot aktif untuk chat ini' })
-const findBotSwitch = () => screen.findByRole('checkbox', { name: 'Bot aktif untuk chat ini' })
+const botSwitch = () => screen.getByRole('radio', { name: 'Otomatis' })
+const findBotSwitch = () => screen.findByRole('radio', { name: 'Otomatis' })
 
-// Aksi per pesan (Balas, Generate draft, Cek topik, ...) ada di menu panah gelembungnya.
+// Aksi per pesan (Balas, Minta usulan, Cek topik, ...) ada di menu panah gelembungnya.
 function openMessageMenu(index = 0) {
   fireEvent.click(screen.getAllByRole('button', { name: 'Aksi pesan' })[index])
 }
@@ -64,7 +64,7 @@ beforeEach(() => {
 
 // ThreadView fires two distinct GET requests per conversation:
 //   /api/conversations/:id/messages  -> Message[]
-//   /api/conversations/:id           -> { botEnabled: boolean }
+//   /api/conversations/:id           -> { replyMode: string }
 // (Tahap "belum ditugaskan tidak perlu" menghapus request ketiga, /api/accounts -- dropdown
 // assign-agent yang memakainya sudah dihapus dari header, lihat 'ThreadView header — toggle
 // bot' di bawah.) A mock that only branches on "does the URL contain the conversation id"
@@ -75,7 +75,7 @@ beforeEach(() => {
 // so the calls can be asserted independently.
 function routeFetchByEndpoint(routes: {
   messages: Record<string, unknown>
-  detail: Record<string, { botEnabled: boolean }>
+  detail: Record<string, { replyMode: string }>
 }) {
   return (url: RequestInfo | URL) => {
     const s = String(url)
@@ -105,7 +105,7 @@ describe('ThreadView keyed by conversationId', () => {
         return Promise.resolve({ ok: true, json: () => Promise.resolve([]) } as Response)
       }
       // conversation-detail requests: resolve immediately, irrelevant to this test
-      return Promise.resolve({ ok: true, json: () => Promise.resolve({ botEnabled: false }) } as Response)
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ replyMode: 'MANUAL' }) } as Response)
     })
 
     render(<Harness />)
@@ -126,7 +126,7 @@ describe('ThreadView keyed by conversationId', () => {
     vi.mocked(fetch).mockImplementation(
       routeFetchByEndpoint({
         messages: { conv_1: [], conv_2: [] },
-        detail: { conv_1: { botEnabled: true }, conv_2: { botEnabled: false } },
+        detail: { conv_1: { replyMode: 'AUTO' }, conv_2: { replyMode: 'MANUAL' } },
       })
     )
 
@@ -141,14 +141,14 @@ describe('ThreadView keyed by conversationId', () => {
     // instead of resetting on remount and re-fetching conv_2's own value,
     // the switch would incorrectly stay checked.
     await waitFor(() => expect(botSwitch()).not.toBeChecked())
-    expect(screen.getByText('Manual')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Manual' })).toBeChecked()
   })
 
   it("does not carry over the previous conversation's botEnabled value after switching (false -> true)", async () => {
     vi.mocked(fetch).mockImplementation(
       routeFetchByEndpoint({
         messages: { conv_1: [], conv_2: [] },
-        detail: { conv_1: { botEnabled: false }, conv_2: { botEnabled: true } },
+        detail: { conv_1: { replyMode: 'MANUAL' }, conv_2: { replyMode: 'AUTO' } },
       })
     )
 
@@ -164,7 +164,7 @@ describe('ThreadView keyed by conversationId', () => {
     // detail fetch resolves, proving the value is freshly sourced per
     // conversation rather than stuck at whatever conv_1 had (or the default).
     await waitFor(() => expect(botSwitch()).toBeChecked())
-    expect(screen.getByText('Bot aktif')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Otomatis' })).toBeChecked()
   })
 })
 
@@ -177,7 +177,7 @@ describe('ThreadView header identity', () => {
       if (s.endsWith('/api/accounts')) return Promise.resolve({ ok: true, json: () => Promise.resolve([]) } as Response)
       return Promise.resolve({
         ok: true,
-        json: () => Promise.resolve({ botEnabled: false, contactName: 'Bruno Figarola', avatarUrl: 'https://x.test/photo.jpg' }),
+        json: () => Promise.resolve({ replyMode: 'MANUAL', contactName: 'Bruno Figarola', avatarUrl: 'https://x.test/photo.jpg' }),
       } as Response)
     })
 
@@ -195,7 +195,7 @@ describe('ThreadView header identity', () => {
       if (s.endsWith('/api/accounts')) return Promise.resolve({ ok: true, json: () => Promise.resolve([]) } as Response)
       return Promise.resolve({
         ok: true,
-        json: () => Promise.resolve({ botEnabled: false, contactName: 'Bruno Figarola', avatarUrl: null }),
+        json: () => Promise.resolve({ replyMode: 'MANUAL', contactName: 'Bruno Figarola', avatarUrl: null }),
       } as Response)
     })
 
@@ -212,14 +212,14 @@ describe('ThreadView header identity', () => {
       if (s.endsWith('/api/accounts')) return Promise.resolve({ ok: true, json: () => Promise.resolve([]) } as Response)
       return Promise.resolve({
         ok: true,
-        json: () => Promise.resolve({ botEnabled: false, platform: 'EMAIL', subject: 'Tur Bromo 3D2N', contactName: 'Sinta' }),
+        json: () => Promise.resolve({ replyMode: 'MANUAL', platform: 'EMAIL', subject: 'Tur Bromo 3D2N', contactName: 'Sinta' }),
       } as Response)
     })
 
     render(<ThreadView conversationId="conv_mail" />)
 
     await waitFor(() => expect(screen.getByText('Tur Bromo 3D2N')).toBeInTheDocument())
-    expect(screen.queryByRole('checkbox', { name: 'Bot aktif untuk chat ini' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('radiogroup', { name: 'Mode balasan' })).not.toBeInTheDocument()
   })
 
   it('shows the "Room Tes" badge when isTest is true', async () => {
@@ -229,7 +229,7 @@ describe('ThreadView header identity', () => {
       if (s.endsWith('/api/accounts')) return Promise.resolve({ ok: true, json: () => Promise.resolve([]) } as Response)
       return Promise.resolve({
         ok: true,
-        json: () => Promise.resolve({ botEnabled: true, isTest: true, contactName: '🧪 Tes Bot (Internal)' }),
+        json: () => Promise.resolve({ replyMode: 'AUTO', isTest: true, contactName: '🧪 Tes Bot (Internal)' }),
       } as Response)
     })
 
@@ -246,7 +246,7 @@ describe('ThreadView clear-chat button', () => {
       if (s.endsWith('/messages')) return Promise.resolve({ ok: true, json: () => Promise.resolve(messages) } as Response)
       if (s.endsWith('/api/accounts')) return Promise.resolve({ ok: true, json: () => Promise.resolve([]) } as Response)
       if (s.endsWith('/clear')) return Promise.resolve({ ok: true, json: () => Promise.resolve({ ok: true }) } as Response)
-      return Promise.resolve({ ok: true, json: () => Promise.resolve({ botEnabled: true, isTest: true }) } as Response)
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ replyMode: 'AUTO', isTest: true }) } as Response)
     })
   }
 
@@ -261,7 +261,7 @@ describe('ThreadView clear-chat button', () => {
       const s = String(url)
       if (s.endsWith('/messages')) return Promise.resolve({ ok: true, json: () => Promise.resolve([]) } as Response)
       if (s.endsWith('/api/accounts')) return Promise.resolve({ ok: true, json: () => Promise.resolve([]) } as Response)
-      return Promise.resolve({ ok: true, json: () => Promise.resolve({ botEnabled: true, isTest: false }) } as Response)
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ replyMode: 'AUTO', isTest: false }) } as Response)
     })
     render(<ThreadView conversationId="conv_1" />)
     await screen.findByText('Tanpa nama')
@@ -326,7 +326,7 @@ describe('ThreadView live delivery-status updates', () => {
       const s = String(url)
       if (s.endsWith('/messages')) return Promise.resolve({ ok: true, json: () => Promise.resolve(messages) } as Response)
       if (s.endsWith('/api/accounts')) return Promise.resolve({ ok: true, json: () => Promise.resolve([]) } as Response)
-      return Promise.resolve({ ok: true, json: () => Promise.resolve({ botEnabled: false, assignedAgentId: null }) } as Response)
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ replyMode: 'MANUAL', assignedAgentId: null }) } as Response)
     })
   }
 
@@ -433,7 +433,7 @@ describe('ThreadView live delivery-status updates', () => {
       const s = String(url)
       if (s.endsWith('/messages')) return Promise.resolve({ ok: true, json: () => Promise.resolve(messages) } as Response)
       if (s.endsWith('/api/accounts')) return Promise.resolve({ ok: true, json: () => Promise.resolve([]) } as Response)
-      return Promise.resolve({ ok: true, json: () => Promise.resolve({ botEnabled: false, assignedAgentId: null }) } as Response)
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ replyMode: 'MANUAL', assignedAgentId: null }) } as Response)
     })
 
     render(<ThreadView conversationId="conv_1" />)
@@ -489,6 +489,7 @@ describe('ThreadView live delivery-status updates', () => {
       mode: 'faq',
       handoffReason: null,
       decision: { mode: 'faq', draft: 'Harga paket Ijen 3D2N mulai Rp1.500.000 per orang.', sourceTopic: 'price' },
+      suggestions: [],
       knowledgeGaps: [],
       generatedAt: new Date().toISOString(),
       generatedByName: null,
@@ -536,9 +537,9 @@ describe('ThreadView live handoff sync', () => {
       const s = String(url)
       if (s.endsWith('/messages')) return Promise.resolve({ ok: true, json: () => Promise.resolve([]) } as Response)
       if (s.endsWith('/api/accounts')) return Promise.resolve({ ok: true, json: () => Promise.resolve([]) } as Response)
-      // Agent manually re-activated the bot for this one chat (botEnabled: true), the scenario
+      // Agent manually re-activated the bot for this one chat (replyMode: 'AUTO'), the scenario
       // where a stale "Bot aktif" switch reads exactly backwards after a handoff.
-      return Promise.resolve({ ok: true, json: () => Promise.resolve({ botEnabled: true, assignedAgentId: null }) } as Response)
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ replyMode: 'AUTO', assignedAgentId: null }) } as Response)
     })
   }
 
@@ -555,8 +556,8 @@ describe('ThreadView live handoff sync', () => {
     })
 
     await waitFor(() => expect(botSwitch()).not.toBeChecked())
-    expect(screen.getByText('Manual')).toBeInTheDocument()
-    expect(screen.queryByText('Bot aktif')).not.toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Manual' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Manual' })).toBeChecked()
   })
 
   it('ignores a handoff.alert event for a different conversation', async () => {
@@ -572,7 +573,7 @@ describe('ThreadView live handoff sync', () => {
     })
 
     await waitFor(() => expect(botSwitch()).toBeChecked())
-    expect(screen.getByText('Bot aktif')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Otomatis' })).toBeChecked()
   })
 })
 
@@ -585,7 +586,7 @@ describe('ThreadView read tracking', () => {
       if (s.endsWith('/read') && init?.method === 'PATCH') {
         return Promise.resolve({ ok: true, json: () => Promise.resolve({ lastReadAt: new Date().toISOString() }) } as Response)
       }
-      return Promise.resolve({ ok: true, json: () => Promise.resolve({ botEnabled: false, assignedAgentId: null, ...detail }) } as Response)
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ replyMode: 'MANUAL', assignedAgentId: null, ...detail }) } as Response)
     })
   }
 
@@ -673,7 +674,11 @@ describe('ThreadView header — toggle bot', () => {
       if (s.endsWith('/toggle-bot') && init?.method === 'POST') {
         return Promise.resolve({ ok: true, json: () => Promise.resolve({ botEnabled: !botEnabled }) } as Response)
       }
-      return Promise.resolve({ ok: true, json: () => Promise.resolve({ botEnabled }) } as Response)
+      if (s.endsWith('/reply-mode') && init?.method === 'PUT') {
+        const { mode } = JSON.parse(String(init.body))
+        return Promise.resolve({ ok: true, json: () => Promise.resolve({ replyMode: mode }) } as Response)
+      }
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ replyMode: botEnabled ? 'AUTO' : 'MANUAL' }) } as Response)
     })
   }
 
@@ -692,7 +697,7 @@ describe('ThreadView header — toggle bot', () => {
 
     await waitForDetail(fetchMock)
     expect(await findBotSwitch()).not.toBeChecked()
-    expect(screen.getByText('Manual')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Manual' })).toBeChecked()
   })
 
   it('sakelar bot tercentang dan berlabel "Bot aktif" saat bot aktif', async () => {
@@ -700,41 +705,36 @@ describe('ThreadView header — toggle bot', () => {
     render(<ThreadView conversationId="conv_1" />)
 
     await waitFor(() => expect(botSwitch()).toBeChecked())
-    expect(screen.getByText('Bot aktif')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Otomatis' })).toBeChecked()
   })
 
-  it('memanggil endpoint toggle-bot dan menukar keadaan sakelarnya begitu server konfirmasi', async () => {
+  it('klik Suggest mengirim PUT reply-mode dan memilihnya', async () => {
     const fetchMock = mockFetchWithBotEnabled(false)
     vi.stubGlobal('fetch', fetchMock)
     render(<ThreadView conversationId="conv_1" />)
     await waitForDetail(fetchMock)
 
-    fireEvent.click(await findBotSwitch())
+    fireEvent.click(await screen.findByRole('radio', { name: 'Suggest' }))
 
-    expect(fetchMock).toHaveBeenCalledWith('/api/conversations/conv_1/toggle-bot', { method: 'POST' })
-    await waitFor(() => expect(botSwitch()).toBeChecked())
-    expect(screen.getByText('Bot aktif')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledWith('/api/conversations/conv_1/reply-mode', expect.objectContaining({ method: 'PUT', body: JSON.stringify({ mode: 'SUGGEST' }) }))
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'Suggest' })).toBeChecked())
   })
 
-  it('menampilkan error inline di bawah header saat endpoint toggle-bot gagal', async () => {
+  it('gagal mengganti mode: pesan error dan pilihan tetap', async () => {
     const fetchMock = vi.fn((url: RequestInfo | URL, init?: RequestInit) => {
       const s = String(url)
       if (s.endsWith('/messages')) return Promise.resolve({ ok: true, json: () => Promise.resolve([]) } as Response)
-      if (s.endsWith('/toggle-bot') && init?.method === 'POST') {
-        return Promise.reject(new Error('network error'))
-      }
-      return Promise.resolve({ ok: true, json: () => Promise.resolve({ botEnabled: false }) } as Response)
+      if (s.endsWith('/reply-mode') && init?.method === 'PUT') return Promise.reject(new Error('network error'))
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ replyMode: 'MANUAL' }) } as Response)
     })
     vi.stubGlobal('fetch', fetchMock)
     render(<ThreadView conversationId="conv_1" />)
     await waitForDetail(fetchMock)
 
-    fireEvent.click(await findBotSwitch())
+    fireEvent.click(await screen.findByRole('radio', { name: 'Suggest' }))
 
-    expect(await screen.findByText('Gagal mengambil alih dari bot')).toBeInTheDocument()
-    // Sakelarnya tetap di keadaan lama -- gagal bukan berarti diam-diam berhasil.
-    expect(botSwitch()).not.toBeChecked()
-    expect(screen.getByText('Manual')).toBeInTheDocument()
+    expect(await screen.findByText('Gagal mengganti mode balasan')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Manual' })).toBeChecked()
   })
 })
 
@@ -763,7 +763,7 @@ describe('ThreadView reply/quote', () => {
       if (s.endsWith('/read') && init?.method === 'PATCH') {
         return Promise.resolve({ ok: true, json: () => Promise.resolve({ lastReadAt: new Date().toISOString() }) } as Response)
       }
-      return Promise.resolve({ ok: true, json: () => Promise.resolve({ botEnabled: false, assignedAgentId: null, lastReadAt: null }) } as Response)
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ replyMode: 'MANUAL', assignedAgentId: null, lastReadAt: null }) } as Response)
     })
   }
 
@@ -825,7 +825,7 @@ describe('ThreadView test-room send/SSE race', () => {
         if (s.endsWith('/messages')) return Promise.resolve({ ok: true, json: () => Promise.resolve([]) } as Response)
         if (s.endsWith('/api/accounts')) return Promise.resolve({ ok: true, json: () => Promise.resolve([]) } as Response)
         if (s.endsWith('/test-message')) return sendPending.then((data) => ({ ok: true, json: () => Promise.resolve(data) }) as Response)
-        return Promise.resolve({ ok: true, json: () => Promise.resolve({ botEnabled: true, isTest: true }) } as Response)
+        return Promise.resolve({ ok: true, json: () => Promise.resolve({ replyMode: 'AUTO', isTest: true }) } as Response)
       })
     )
 
@@ -880,7 +880,7 @@ describe('ThreadView template variable data', () => {
         ok: true,
         json: () =>
           Promise.resolve({
-            botEnabled: false,
+            replyMode: 'MANUAL',
             lastReadAt: null,
             contactName: 'Bruno Figarola',
             bookingData: { financial: { balance: 350000 } },
@@ -936,7 +936,7 @@ describe('ThreadView initial scroll position', () => {
       const s = String(url)
       if (s.endsWith('/messages')) return Promise.resolve({ ok: true, json: () => Promise.resolve(messages) } as Response)
       if (s.endsWith('/api/accounts')) return Promise.resolve({ ok: true, json: () => Promise.resolve([]) } as Response)
-      return Promise.resolve({ ok: true, json: () => Promise.resolve({ botEnabled: false, assignedAgentId: null, lastReadAt }) } as Response)
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ replyMode: 'MANUAL', assignedAgentId: null, lastReadAt }) } as Response)
     })
   }
 
@@ -994,7 +994,7 @@ describe('ThreadView date dividers', () => {
       const s = String(url)
       if (s.endsWith('/messages')) return Promise.resolve({ ok: true, json: () => Promise.resolve(messages) } as Response)
       if (s.endsWith('/api/accounts')) return Promise.resolve({ ok: true, json: () => Promise.resolve([]) } as Response)
-      return Promise.resolve({ ok: true, json: () => Promise.resolve({ botEnabled: false, assignedAgentId: null, lastReadAt: null }) } as Response)
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ replyMode: 'MANUAL', assignedAgentId: null, lastReadAt: null }) } as Response)
     })
   }
 
@@ -1083,7 +1083,7 @@ describe('ThreadView — kepala, layar sempit, dan gulungan', () => {
       if (s.endsWith('/messages')) return Promise.resolve({ ok: true, json: () => Promise.resolve([]) } as Response)
       return Promise.resolve({
         ok: true,
-        json: () => Promise.resolve({ botEnabled: false, contactName: 'Bruno Figarola' }),
+        json: () => Promise.resolve({ replyMode: 'MANUAL', contactName: 'Bruno Figarola' }),
       } as Response)
     })
   }
@@ -1167,7 +1167,7 @@ describe('ThreadView — lompat ke pesan tertentu', () => {
       const s = String(url)
       if (s.endsWith('/messages')) return Promise.resolve({ ok: true, json: () => Promise.resolve(messages) } as Response)
       if (s.endsWith('/api/accounts')) return Promise.resolve({ ok: true, json: () => Promise.resolve([]) } as Response)
-      return Promise.resolve({ ok: true, json: () => Promise.resolve({ botEnabled: false, assignedAgentId: null }) } as Response)
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ replyMode: 'MANUAL', assignedAgentId: null }) } as Response)
     })
   }
 
@@ -1274,6 +1274,7 @@ describe('ThreadView — siap kirim dari antrean', () => {
     mode: 'faq',
     handoffReason: null,
     decision: null,
+    suggestions: [],
     knowledgeGaps: [],
     generatedAt: new Date().toISOString(),
     generatedByName: null,
@@ -1292,7 +1293,7 @@ describe('ThreadView — siap kirim dari antrean', () => {
         return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(draftView) } as Response)
       if (s === '/api/settings') return Promise.resolve({ ok: true, json: () => Promise.resolve({ defaultChannel: 'OFFICIAL' }) } as Response)
       if (s === '/api/templates') return Promise.resolve({ ok: true, json: () => Promise.resolve([]) } as Response)
-      return Promise.resolve({ ok: true, json: () => Promise.resolve({ botEnabled: false, platform: 'WHATSAPP' }) } as Response)
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ replyMode: 'MANUAL', platform: 'WHATSAPP' }) } as Response)
     })
   }
 
@@ -1376,7 +1377,7 @@ describe('ThreadView — siap kirim dari antrean', () => {
       if (s.endsWith('/messages')) return Promise.resolve({ ok: true, json: () => pending } as Response)
       if (s === '/api/settings') return Promise.resolve({ ok: true, json: () => Promise.resolve({ defaultChannel: 'OFFICIAL' }) } as Response)
       if (s === '/api/templates') return Promise.resolve({ ok: true, json: () => Promise.resolve([]) } as Response)
-      return Promise.resolve({ ok: true, json: () => Promise.resolve({ botEnabled: false, platform: 'WHATSAPP' }) } as Response)
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ replyMode: 'MANUAL', platform: 'WHATSAPP' }) } as Response)
     })
 
     render(<ThreadView conversationId="conv_1" followUp />)
@@ -1398,7 +1399,7 @@ describe('ThreadView — siap kirim dari antrean', () => {
     render(<ThreadView conversationId="conv_1" focusMessageId="m_in" />)
     await screen.findByText('berapa harga ATV sekarang?')
     openMessageMenu()
-    expect(screen.getByRole('menuitem', { name: 'Generate draft' })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Minta usulan' })).toBeInTheDocument()
     expect(callsTo((url) => url.endsWith('/draft'))).toHaveLength(0)
   })
 

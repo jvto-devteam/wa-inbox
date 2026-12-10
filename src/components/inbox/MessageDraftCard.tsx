@@ -101,6 +101,24 @@ export function MessageDraftCard({
     }
   }
 
+  async function pickSuggestion(text: string) {
+    if (busy) return
+    setBusy(true)
+    setError(null)
+    try {
+      const updated = await fetchJson<MessageDraftView>(draftUrl, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+      })
+      onDraftChange?.(messageId, updated)
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Gagal memilih usulan')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function savePromptEdit() {
     if (busy) return
     setBusy(true)
@@ -205,6 +223,28 @@ export function MessageDraftCard({
             placeholder="Contoh: buat lebih singkat, tambahkan bahwa pickup dari Surabaya tersedia, jangan sebut EUR."
             disabled={busy}
           />
+        </div>
+      ) : !isSent && draft.suggestions.length > 1 ? (
+        <div className="space-y-1.5">
+          {draft.text && !draft.suggestions.includes(draft.text) && (
+            <p className="whitespace-pre-wrap">{formatWhatsAppText(draft.text)}</p>
+          )}
+          {draft.suggestions.map((suggestion, i) => (
+            <button
+              key={suggestion}
+              type="button"
+              aria-label={`Usulan ${i + 1}: ${suggestion}`}
+              aria-pressed={draft.text === suggestion}
+              disabled={busy}
+              onClick={() => void pickSuggestion(suggestion)}
+              className={cn(
+                'block w-full whitespace-pre-wrap rounded-md border px-2.5 py-2 text-left',
+                draft.text === suggestion ? 'border-accent bg-surface-sunken' : 'border-line hover:bg-surface-sunken'
+              )}
+            >
+              {formatWhatsAppText(suggestion)}
+            </button>
+          ))}
         </div>
       ) : draft.text ? (
         <p className="whitespace-pre-wrap">{formatWhatsAppText(draft.text)}</p>

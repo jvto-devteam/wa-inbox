@@ -211,3 +211,23 @@ describe('MessageDraftCard', () => {
     expect(screen.getByText('alasan bot popover')).toBeInTheDocument()
   })
 })
+
+describe('MessageDraftCard — 3 usulan', () => {
+  it('klik usulan menyimpannya sebagai teks draft', async () => {
+    const updated = baseDraft({ text: 'B', suggestions: ['A', 'B', 'C'] })
+    vi.mocked(fetch).mockResolvedValue({ ok: true, json: () => Promise.resolve(updated) } as Response)
+    const onDraftChange = vi.fn()
+    render(<MessageDraftCard draft={baseDraft({ text: 'A', suggestions: ['A', 'B', 'C'] })} conversationId="c1" messageId="m_in" onDraftChange={onDraftChange} />)
+
+    expect(screen.getAllByRole('button', { name: /^Usulan \d/ })).toHaveLength(3)
+    fireEvent.click(screen.getByRole('button', { name: /^Usulan 2/ }))
+
+    await waitFor(() => expect(onDraftChange).toHaveBeenCalledWith('m_in', updated))
+    expect(fetch).toHaveBeenCalledWith('/api/conversations/c1/messages/m_in/draft', expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ text: 'B' }) }))
+  })
+
+  it('tanpa usulan: tampilan satu teks seperti biasa', () => {
+    render(<MessageDraftCard draft={baseDraft()} conversationId="c1" messageId="m_in" />)
+    expect(screen.queryByRole('button', { name: /^Usulan/ })).not.toBeInTheDocument()
+  })
+})

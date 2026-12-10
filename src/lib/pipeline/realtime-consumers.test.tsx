@@ -48,7 +48,7 @@ const conversationRows = [
     lastMessageSentBy: 'CUSTOMER',
     lastMessageAt: new Date('2026-09-08T03:00:00.000Z').toISOString(),
     unreadCount: 0,
-    botEnabled: true,
+    replyMode: 'AUTO',
     isPinned: false,
     isTest: false,
     status: 'OPEN',
@@ -123,7 +123,7 @@ describe('konsumen SSE lama terhadap event pipeline.step', () => {
         const s = String(url)
         if (s.endsWith('/messages')) return Promise.resolve(jsonResponse(threadMessages))
         if (s.endsWith('/api/accounts')) return Promise.resolve(jsonResponse([]))
-        return Promise.resolve(jsonResponse({ botEnabled: true }))
+        return Promise.resolve(jsonResponse({ replyMode: 'AUTO' }))
       })
     )
     render(<ThreadView conversationId="conv_1" />)
@@ -136,7 +136,7 @@ describe('konsumen SSE lama terhadap event pipeline.step', () => {
 
     expect(screen.getByText('Halo dari pelanggan')).toBeInTheDocument()
     // `handoff.alert` mematikan sakelar bot; sebuah event tak dikenal tidak boleh.
-    expect(screen.getByRole('checkbox', { name: 'Bot aktif untuk chat ini' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Otomatis' })).toBeChecked()
   })
 
   it('NotificationListener mengabaikannya: tidak ada bunyi dan tidak ada notifikasi desktop', () => {

@@ -6,7 +6,7 @@ import { ConversationListItem, formatListTime } from './ConversationListItem'
 const summary = {
   id: 'conv_1', contactName: 'Bruno Figarola', contactPhone: '6281234567890', avatarUrl: null,
   lastMessage: 'Halo!', lastMessageSentBy: 'CUSTOMER', lastMessageAt: new Date().toISOString(),
-  botEnabled: true, status: 'OPEN', isPinned: false, platform: null as Platform | null,
+  replyMode: 'AUTO' as const, status: 'OPEN', isPinned: false, platform: null as Platform | null,
   orderChannel: null, pipelineStage: 'new', unreadCount: 0,
   labels: [{ id: 'lbl_1', name: 'Confirmed Booking', color: '#3C6B42' }],
   bookingGuestName: null as string | null,
@@ -154,7 +154,7 @@ describe('ConversationListItem', () => {
   it('percakapan email menampilkan subjek di depan cuplikan dan TIDAK menampilkan ikon bot', () => {
     render(
       <ConversationListItem
-        conversation={{ ...summary, platform: 'EMAIL', subject: 'Tur Bromo 3D2N', lastMessage: 'Masih ada slot?', botEnabled: false }}
+        conversation={{ ...summary, platform: 'EMAIL', subject: 'Tur Bromo 3D2N', lastMessage: 'Masih ada slot?', replyMode: 'MANUAL' }}
         onClick={() => {}}
       />
     )
@@ -245,5 +245,22 @@ describe('ConversationListItem change-request label', () => {
     expect(screen.queryByTitle('Permintaan perubahan · belum dipenuhi')).not.toBeInTheDocument()
     rerender(<ConversationListItem conversation={summary} onClick={() => {}} />)
     expect(screen.queryByTitle('Permintaan perubahan · belum dipenuhi')).not.toBeInTheDocument()
+  })
+})
+
+describe('ConversationListItem — mode balasan', () => {
+  const row = (replyMode: 'AUTO' | 'SUGGEST' | 'MANUAL') => ({
+    id: 'c1', contactName: 'Ani', contactPhone: '1', avatarUrl: null, lastMessage: 'hai', lastMessageSentBy: 'CUSTOMER',
+    lastMessageAt: new Date().toISOString(), replyMode, status: 'OPEN', isPinned: false, platform: null,
+    orderChannel: null, pipelineStage: 'new', labels: [], unreadCount: 0,
+  })
+  it.each([['SUGGEST', 'Suggest'], ['MANUAL', 'Manual']] as const)('%s menampilkan badge %s', (mode, label) => {
+    render(<ConversationListItem conversation={row(mode) as never} onClick={() => {}} />)
+    expect(screen.getByText(label)).toBeInTheDocument()
+  })
+  it('AUTO tanpa badge mode', () => {
+    render(<ConversationListItem conversation={row('AUTO') as never} onClick={() => {}} />)
+    expect(screen.queryByText('Suggest')).not.toBeInTheDocument()
+    expect(screen.queryByText('Manual')).not.toBeInTheDocument()
   })
 })

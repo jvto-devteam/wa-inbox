@@ -3,7 +3,7 @@ import { render, screen, waitFor, fireEvent, within } from '@testing-library/rea
 import { ContactPanel } from './ContactPanel'
 
 const baseDetail = {
-  botEnabled: true,
+  replyMode: 'AUTO',
   contactId: 'contact_1',
   contactName: 'Bruno Figarola',
   avatarUrl: null as string | null,

@@ -1,4 +1,5 @@
 'use client'
+import type { ReplyMode } from '@/lib/inbox/reply-mode'
 import { useEffect, useRef, useState } from 'react'
 import { MessageBubble, type MessageView } from './MessageBubble'
 import { ComposeBox } from './ComposeBox'
@@ -13,7 +14,7 @@ import { lastInboundAt } from '@/lib/inbox/service-window'
 import { autoDraftTarget, type AutoDraftTarget } from '@/lib/inbox/draft-target'
 
 type ConversationDetail = {
-  botEnabled: boolean
+  replyMode: ReplyMode
   isTest?: boolean
   /** Mode uji tanpa WA (nomor whitelist): chat sebagai tamu/JVTO, tidak ada WhatsApp keluar. */
   dryRun?: boolean
@@ -108,6 +109,12 @@ function ThreadDivider({
   )
 }
 
+const REPLY_MODES: ReadonlyArray<[ReplyMode, string]> = [
+  ['AUTO', 'Otomatis'],
+  ['SUGGEST', 'Suggest'],
+  ['MANUAL', 'Manual'],
+]
+
 export function ThreadView({
   conversationId,
   onBack,
@@ -145,7 +152,7 @@ export function ThreadView({
   followUp?: boolean
 }) {
   const [messages, setMessages] = useState<MessageView[]>([])
-  const [botEnabled, setBotEnabled] = useState(false)
+  const [replyMode, setReplyMode] = useState<ReplyMode>('MANUAL')
   const [isTest, setIsTest] = useState(false)
   const [dryRun, setDryRun] = useState(false)
   const [canDryRun, setCanDryRun] = useState(false)
@@ -189,7 +196,7 @@ export function ThreadView({
   useEffect(() => {
     fetchJson<ConversationDetail>(`/api/conversations/${conversationId}`)
       .then((data) => {
-        setBotEnabled(data.botEnabled)
+        setReplyMode(data.replyMode)
         setIsTest(data.isTest ?? false)
         setDryRun(data.dryRun ?? false)
         setCanDryRun(data.canDryRun ?? false)
@@ -241,7 +248,7 @@ export function ThreadView({
   }, [focusMessageId, messagesLoaded])
 
   // Pindah dari ComposeBox: tombolnya sekarang di header (dekat nama kontak), bukan di dasar
-  // kolom pesan, jadi state botEnabled yang sudah ada di ThreadView bisa diubah langsung tanpa
+  // kolom pesan, jadi state replyMode yang sudah ada di ThreadView bisa diubah langsung tanpa
   // lewat prop callback lagi. Baris error di bawah header (dulu punya "Belum ditugaskan") dipakai
   // ulang untuk ini, bukan dihapus -- kegagalan tetap butuh tempat terlihat.
   async function toggleDryRun() {
@@ -257,16 +264,17 @@ export function ThreadView({
     }
   }
 
-  async function toggleBot() {
+  async function changeMode(mode: ReplyMode) {
     setBotToggleError(null)
     try {
-      const { botEnabled: newValue } = await fetchJson<{ botEnabled: boolean }>(
-        `/api/conversations/${conversationId}/toggle-bot`,
-        { method: 'POST' }
-      )
-      setBotEnabled(newValue)
+      const result = await fetchJson<{ replyMode: ReplyMode }>(`/api/conversations/${conversationId}/reply-mode`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode }),
+      })
+      setReplyMode(result.replyMode)
     } catch {
-      setBotToggleError('Gagal mengambil alih dari bot')
+      setBotToggleError('Gagal mengganti mode balasan')
     }
   }
 
@@ -282,7 +290,7 @@ export function ThreadView({
       const res = await fetch(`/api/conversations/${conversationId}/clear`, { method: 'POST' })
       if (res.ok) {
         setMessages([])
-        setBotEnabled(true)
+        setReplyMode('AUTO')
         setUnreadCutoff(null)
       }
     } finally {
@@ -324,23 +332,23 @@ export function ThreadView({
           prev.map((m) => (m.id === event.message.id ? withPreservedDraftFields(m, event.message) : m))
         )
       }
-      // inbound.ts flips conversation.botEnabled to false server-side the moment the bot hands
+      // inbound.ts switches conversation.replyMode to MANUAL server-side the moment the bot hands
       // off -- broadcasting this alert is the ONLY signal of that, since it happens without any
       // click in THIS browser tab. Without syncing local state to it, an agent who had just
       // manually re-activated the bot for this one chat (see the header's "Aktifkan Bot untuk
       // Chat Ini") kept seeing "Ambil Alih dari Bot" -- implying the bot was still answering --
       // for a chat the bot had already handed straight back off, which is exactly backwards.
       if (event.type === 'handoff.alert' && event.conversationId === conversationId) {
-        setBotEnabled(false)
+        setReplyMode('MANUAL')
       }
       // Another tab (or this one, via its own optimistic update above) cleared this test
       // room -- drop every locally-held message rather than leaving a stale history visible.
       if (event.type === 'conversation.cleared' && event.conversationId === conversationId) {
         setMessages([])
-        setBotEnabled(true)
+        setReplyMode('AUTO')
         setUnreadCutoff(null)
       }
-      if (event.type === 'knowledge.gap' && event.conversationId === conversationId) {
+      if ((event.type === 'knowledge.gap' || event.type === 'draft.ready') && event.conversationId === conversationId) {
         fetchMessages(conversationId)
           .then(setMessages)
           .catch(() => {})
@@ -401,22 +409,23 @@ export function ThreadView({
             {dryRun ? 'Matikan mode uji' : 'Mode uji tanpa WA'}
           </button>
         )}
-        {/* Bot tidak pernah menjawab email (D1) -- sakelar bot tidak berarti apa-apa di sana. */}
-        {!isEmail && (
-          <>
-            <label className="sw" title="Bot untuk chat ini">
-              <input type="checkbox" checked={botEnabled} aria-label="Bot aktif untuk chat ini" onChange={toggleBot} />
-              <i />
-            </label>
-            <span className="sm mut" style={{ width: 62 }}>{botEnabled ? 'Bot aktif' : 'Manual'}</span>
-          </>
-        )}
         {onInfo && (
           <button type="button" className="minfo" aria-label="Info chat" onClick={onInfo}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
           </button>
         )}
       </div>
+      {/* Bot tidak pernah menjawab email (D1) -- mode balasan tidak berarti apa-apa di sana. */}
+      {!isEmail && (
+        <div role="radiogroup" aria-label="Mode balasan" style={{ display: 'flex', gap: 6, padding: '6px 12px', borderBottom: '1px solid var(--line)' }}>
+          {REPLY_MODES.map(([mode, label]) => (
+            <label key={mode} className={'btn sm' + (replyMode === mode ? ' pri' : '')}>
+              <input type="radio" className="sr-only" name={`mode-${conversationId}`} checked={replyMode === mode} onChange={() => void changeMode(mode)} />
+              {label}
+            </label>
+          ))}
+        </div>
+      )}
       {botToggleError && (
         <p role="alert" className="sm" style={{ margin: 0, padding: '6px 14px', background: 'var(--bad-bg)', color: 'var(--bad)' }}>
           {botToggleError}
