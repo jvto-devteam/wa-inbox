@@ -169,7 +169,7 @@ di `docs/laporan/2026-12-10-inventaris-ekosistem.md`):
 | Kapasitas bagasi per mobil | `4-operations-core/vehicle-assignment/vehicle-plans.json` (MPV 3 tas sedang, Hiace 11 tas) |
 | Syarat & proses kesehatan Ijen | `health-requirements/ijen-health-requirements-by-product.json`, `4-operations-core/health-certificate-status/ijen-health-screening-workflow.json` (ready) |
 | Penutupan tanggal (otoritas & JVTO), Plan-B | `4-operations-core/closure-and-plan-b/departure-closures.json` (**needs_owner_review**, lihat di bawah), `closure-plan-b-rules.json` (hanya `alternatives` dengan `ownerApproved: true`) |
-| Pengetahuan destinasi (dingin, pakaian, anak, usia minimum, jeep, blue fire, akses) | `1-knowledge-and-evidence-core/destination-knowledge/*.content.json` (`answerBlocks`, 5 destinasi), `safety-permit-matrix.json`, `ijen-route-profiles.json`, `credentials-and-public-evidence/ijen-crater-tour-requirements.json`, `ijen-screening-sop.json` (hanya `public_points`) |
+| Pengetahuan destinasi (dingin, pakaian, anak, usia minimum, jeep, blue fire, akses) | `1-knowledge-and-evidence-core/destination-knowledge/*.content.json` (`answerBlocks`, 5 destinasi), `1-knowledge-and-evidence-core/destination-knowledge/safety-permit-matrix.json`, `…/destination-knowledge/ijen-route-profiles.json`, `1-knowledge-and-evidence-core/credentials-and-public-evidence/ijen-crater-tour-requirements.json`, `1-knowledge-and-evidence-core/health-and-safety-rules/ijen-screening-sop.json` (hanya `public_points`) |
 | Halaman travel guide & kebijakan (teks penuh) | `1-knowledge-and-evidence-core/**/*.source.json` (50 halaman: travel-guide, policies) |
 | Ringkasan halaman web & FAQ tur | `5-experience-engine/knowledge-feed/public-web-content.feed-output.json`, `tour-spine-faq.feed-output.json` |
 | FAQ & daftar packing portal pelanggan | `5-experience-engine/knowledge-feed/customer-portal-faq-packing-feed.json` (tanpa status, **bertentangan** dengan sumber lain di beberapa angka — prioritas terendah, hanya untuk topik yang tidak dicakup sumber lain, mis. harga kuda Bromo) |
@@ -223,16 +223,22 @@ Satu struktur per giliran, digabung dengan memori percakapan (`Conversation.trip
 
 ```ts
 type TurnIntent = {
-  questions: string[]            // pertanyaan-pertanyaan di pesan, dipecah
-  origin?: 'Surabaya' | 'Bali' | string   // string = kota tak didukung (mis. Malang, Jember)
-  finish?: 'Surabaya' | 'Bali' | string
-  days?: number
-  destinations: string[]         // bromo, ijen, madakaripura, tumpak sewu, papuma, malang, ...
-  packageMentions: string[]      // nama/slug/potongan nama paket yang disebut
-  pax?: number
-  dates: { raw: string; iso?: string }[]   // tanggal yang disebut, dinormalisasi bila bisa
-  addOnMentions: string[]        // uluwatu, ubud, airport, madakaripura, ...
-  topics: string[]               // dari classifyAllTopics yang sudah ada
+  questions: string[]              // pertanyaan-pertanyaan di pesan, dipecah
+  origin: string | null            // Surabaya | Bali
+  unsupportedOrigin: string | null // kota asal yang tidak dilayani (mis. Jember, Malang)
+  finish: string | null
+  days: number | null
+  destinations: string[]           // bromo, ijen, madakaripura, tumpak sewu, papuma, malang, ...
+  excludedDestinations: string[]   // "no Bromo", "tanpa air terjun"
+  onlyListedDestinations: boolean  // "Ijen only", "Bromo saja"
+  outOfScope: string[]             // tujuan di luar cakupan JVTO (Komodo, Lombok, ...)
+  packageMentions: string[]        // paket yang disebut namanya
+  followUpSlugs: string[]          // paket yang direkomendasikan di giliran sebelumnya
+  pax: number | null
+  dates: { raw: string; iso: string | null }[]
+  dateRole: 'tour_start' | 'ijen_climb' | 'unknown'
+  addOnMentions: { area: string; direction: 'dropoff' | 'pickup' | 'both' | 'unknown' }[]
+  topics: string[]                 // dari classifyAllTopics yang sudah ada
 }
 ```
 
@@ -342,8 +348,11 @@ Metode pencarian: **panggilan pembangun** — titik awal yang disarankan adalah 
 - Setiap URL harus ada di `allowedUrls` FactSheet (link resmi paket dari ekosistem + URL yang ada di
   teks pengetahuan yang dikutip giliran ini) atau registri shortlink yang sudah ada. Nominal yang
   muncul di teks pengetahuan yang dikutip (mis. harga kuda Bromo) juga termasuk `allowedAmounts`.
-- Harga tier yang tidak sesuai pax yang dipakai (mis. tier 11+ disebut sebagai harga "from" untuk
-  2 orang) salah — aturan `wrongPaxTierPrices` yang ada tetap dipakai.
+- Harga tier **lain** (bukan tier untuk pax yang dipakai) yang disebut tanpa jumlah orang yang
+  sesuai tier itu salah (mis. tier 11+ disebut sebagai harga "from" untuk 2 orang). Deposit, add-on,
+  total, dan nominal dari pengetahuan **bukan** harga tier dan tidak ikut aturan ini. Nominal dari
+  pengetahuan hanya sah bila disebut persis (tidak menjadi dasar perhitungan turunan).
+- Bila pax belum diketahui, harga per orang harus disertai "for 2 people" (atau setara).
 - Balasan **bukan bahasa Inggris** atau memuat **pertanyaan pengumpul data** (menanyakan tanggal,
   jumlah orang, kota awal/akhir, jumlah hari) salah dan ditulis ulang.
 - Klaim sebuah tanggal "pasti buka/available" hanya karena tidak ada di penutupan tercatat → unsupported.
