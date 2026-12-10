@@ -57,7 +57,7 @@ membaca allowlist ekosistem dari `EKOSISTEM_DIR`. Modul `src/lib/bot/verified/` 
 | `src/lib/bot/verified/intent.ts` | `TurnIntent` dari pesan + `tripBrief`. |
 | `src/lib/bot/verified/fact-sheet.ts` | Peringkat kandidat, jumlah rekomendasi, `FactSheet`, render berlabel ID. |
 | `src/lib/bot/verified/persona.ts` | Persona `verified`, pembersih gaya, aturan panjang. |
-| `src/lib/bot/verified/claim-check.ts` | Pemeriksa deterministik + semantik → `ClaimFinding[]`. |
+| `src/lib/bot/verified/claim-check.ts` | Pemeriksa klaim + atribusi kalimat, semuanya oleh kode → `ClaimFinding[]`. |
 | `src/lib/bot/verified/compose.ts` | Rangkai → periksa → tulis ulang → buang kalimat → jawaban minimal. |
 | `src/lib/bot/verified/run.ts` | `runVerifiedTurn` + `runShadowTurn`: satu giliran jalur baru, trace, tripBrief, gap log. |
 | `src/lib/bot/verified/eval-gate.ts` | Commit berjalan + cek hasil eval lulus untuk perpindahan ke `verified`. |
@@ -286,10 +286,11 @@ membaca allowlist ekosistem dari `EKOSISTEM_DIR`. Modul `src/lib/bot/verified/` 
 
 **Interfaces:**
 - Produces:
-  - `const VERIFIED_PERSONA: string` — aturan dari spec §5.6 + §5.8 (termasuk: jangan menyatakan status gunung hari ini; bahasa Inggris, tanpa mengaku AI, 2–3 kalimat, daftar satu baris per pertanyaan/paket, salin angka/nama/link dari fakta, tanpa pertanyaan pengumpul data, tanpa "our team will confirm", tanpa basa-basi, emoji ≤ 1, format WhatsApp `*bold*` tanpa `**`).
+  - `const VERIFIED_PERSONA: string` — aturan dari spec §5.6 + §5.8 (termasuk: jangan menyatakan status gunung hari ini; **setiap kalimat berisi informasi diakhiri tanda sumber `{F<id>}` atau `{K<id>}`**; bila tidak ada data yang menjawab, akui singkat lalu beri fakta terdekat yang bersumber; bahasa Inggris, tanpa mengaku AI, 2–3 kalimat, daftar satu baris per pertanyaan/paket, salin angka/nama/link dari fakta, tanpa pertanyaan pengumpul data, tanpa "our team will confirm", tanpa basa-basi, emoji ≤ 1, format WhatsApp `*bold*` tanpa `**`).
   - `const BANNED_PHRASES: readonly RegExp[]` — minimal: `great question`, `thanks for reaching out`, `hope this helps`, `let me check (that )?with (our|the) team`, `our team will (confirm|follow up|get back)`, `feel free to`, `as an ai`.
   - `function cleanStyle(reply: string, opts: { isFirstBotReply: boolean; prohibitedWording: string[] }): string` — buang frasa terlarang (`BANNED_PHRASES` + `prohibitedWording` governance), salam pembuka bila bukan balasan pertama, emoji ke-2 dst., `**`→`*`.
   - `function lengthViolation(reply: string, opts: { questionCount: number; packageLines: number }): boolean`
+  - `const CONNECTOR_PHRASES: readonly RegExp[]` — kalimat penghubung tanpa fakta yang boleh tanpa tanda sumber: salam pembuka (hanya balasan pertama), `here are (the|your|a few) options`, `happy to help with (the|your) booking`, `you can book here`, `for your trip`, dan sejenisnya; tidak memuat angka, nama tempat, atau kata kebijakan
 
 - [ ] **Step 1: Tulis tes yang gagal:**
   - `cleanStyle('Hi! Great question. It is *Rp7.500.000*. Hope this helps!', { isFirstBotReply: false, prohibitedWording: [] })` → `'It is *Rp7.500.000*.'`
@@ -298,6 +299,7 @@ membaca allowlist ekosistem dari `EKOSISTEM_DIR`. Modul `src/lib/bot/verified/` 
   - `isFirstBotReply: true` → salam "Hi!" dipertahankan.
   - `prohibitedWording: ['guaranteed safe']` → kalimat yang memuatnya dihapus.
   - `lengthViolation` dengan `questionCount 3`: 3 baris jawaban → false; 5 baris → true.
+  - `CONNECTOR_PHRASES` cocok dengan `"Here are the options:"`; tidak cocok dengan `"Here are the options from Rp4.050.000:"` (memuat angka).
   - `lengthViolation` true untuk 5 kalimat biasa; false untuk 1 kalimat + 3 baris paket (`packageLines 3`); true untuk 450 karakter di luar URL.
 - [ ] **Step 2: Jalankan** → FAIL.
 - [ ] **Step 3: Implementasi.** Kalimat dihitung pada teks tanpa URL dan tanpa baris yang diawali `•`, `-`, `*` daftar, atau `1.`; batas 3 kalimat dan 400 karakter.
@@ -311,17 +313,19 @@ membaca allowlist ekosistem dari `EKOSISTEM_DIR`. Modul `src/lib/bot/verified/` 
 - Test: `src/lib/bot/verified/claim-check.test.ts`
 
 **Interfaces:**
-- Consumes: `extractRupiahAmounts`, `isDerivableAmount`, `extractUrls` (`reply-verifier.ts:91,119,212`), `FactSheet` (Task 6), `KnowledgeDoc` (Task 1), `lengthViolation` (Task 7), `callLLM`
+- Consumes: `extractRupiahAmounts`, `isDerivableAmount`, `extractUrls` (`reply-verifier.ts:91,119,212`), `FactSheet` (Task 6), `KnowledgeDoc` (Task 1), `TurnIntent` (Task 5), `lengthViolation`, `CONNECTOR_PHRASES` (Task 7) — **tanpa** `callLLM` (tidak ada model pemeriksa)
 - Produces:
-  - `type ClaimKind = 'amount' | 'wrong_tier' | 'pax_assumption' | 'url' | 'date' | 'package' | 'route' | 'hotel' | 'vehicle' | 'pickup_time' | 'current_status' | 'prohibited' | 'discount' | 'language' | 'data_question' | 'inclusion' | 'policy' | 'guarantee' | 'length'`
+  - `type ClaimKind = 'unsourced' | 'ungrounded' | 'amount' | 'wrong_tier' | 'pax_assumption' | 'url' | 'date' | 'package' | 'route' | 'hotel' | 'vehicle' | 'pickup_time' | 'current_status' | 'prohibited' | 'discount' | 'language' | 'data_question' | 'inclusion' | 'policy' | 'guarantee' | 'length'`
   - `type ClaimFinding = { kind: ClaimKind; sentence: string; detail: string; verdict: 'contradicted' | 'unsupported'; evidence?: string; amount?: number }` — `amount` diisi untuk `amount` dan `wrong_tier`
   - `function checkDeterministic(reply: string, fs: FactSheet, opts: { questionCount: number; packageLines: number }): ClaimFinding[]` — memakai `fs.vehicleRules`, `fs.prohibitedWording`, `fs.otherTierPrices`, `fs.exactOnlyAmounts`; aturan nominal: sah bila `isDerivableAmount(x, fs.allowedAmounts)` **atau** `fs.exactOnlyAmounts.includes(x)`
   - `type InclusionStatus = 'included' | 'excluded' | 'addon' | 'unknown'`
   - `const INCLUSION_VOCAB: ReadonlyArray<{ label: string; words: RegExp }>` — 12 label inklusi + 6 label eksklusi dari contract (spec §5.7), mis. `Ferry Tickets` ↔ `/ferry|ketapang|gilimanuk/i`, `Private 4WD Jeep` ↔ `/jeep|4wd/i`, `Gas Mask` ↔ `/gas mask|masker/i`, `Travel Insurance` ↔ `/insurance|asuransi/i`, `Tips` ↔ `/\btips?\b|gratuit/i`, `International/Domestic Air Tickets` ↔ `/flight|air ticket|plane/i`, `Hotel Accommodation` ↔ `/hotel|breakfast|accommodation/i`
   - `function inclusionStatus(pkg: EkoPackage, label: string, addOns: AddOnLine[]): InclusionStatus`
   - `function checkPolicies(reply: string, snapshot: Pick<EkoSnapshot, 'deposit' | 'creditRules' | 'bookingRules'>): ClaimFinding[]` — refund tunai (seluruh vs sebagian), bayar di tempat/saat tiba, booking/bayar via chat, persen deposit, tenggat H-5/H-3
-  - `function needsSemanticCheck(reply: string, knowledge: KnowledgeDoc[]): boolean` — hanya bila balasan memuat kalimat jawaban umum yang tidak tercakup cek deterministik (tidak memuat nominal/tanggal/nama paket/label inklusi/kata kebijakan) dan ada `knowledge` yang dikutip
-  - `function checkSemantic(reply: string, fs: FactSheet, knowledge: KnowledgeDoc[], model?: string): Promise<ClaimFinding[]>` — satu `callLLM` (system = instruksi JSON ketat, context = `renderFactSheet` + pengetahuan), keluaran divalidasi; gagal/timeout → `[]` dan dicatat.
+  - `type TaggedSentence = { text: string; tags: string[]; isConnector: boolean }`
+  - `function splitTagged(reply: string): TaggedSentence[]` — pecah per kalimat/baris daftar, ambil tanda `{F…}`/`{K…}`
+  - `function checkAttribution(sentences: TaggedSentence[], fs: FactSheet, knowledge: Array<KnowledgeDoc & { ref: string }>, intent: TurnIntent): ClaimFinding[]` — kalimat informasi tanpa tanda → `unsourced`; tanda tidak dikenal → `unsourced`; `{K…}`: < 60 % kata isi (tanpa stopword) ada di sumber, atau angka/negasi/nama tempat (kosakata destinasi + area Bali + paket) yang tidak ada di sumber, atau destinasi sumber ≠ destinasi yang ditanya → `ungrounded`
+  - `function sourceSentenceFor(sentence: string, doc: KnowledgeDoc): string` — kalimat di dokumen sumber dengan kemiripan kata tertinggi (pengganti kalimat `ungrounded`)
 
 - [ ] **Step 1: Tulis tes yang gagal** (dari kegagalan uji 2026-12-09):
   - `"Friday 1 January 2027 is fine — that day is a Saturday."` dengan `ijenClimbCheck` 1 Jan → temuan `date` contradicted.
@@ -346,9 +350,17 @@ membaca allowlist ekosistem dari `EKOSISTEM_DIR`. Modul `src/lib/bot/verified/` 
   - **Inklusi (deterministik, tanpa model):** Bali 3D2N + `"The ferry and the Bromo jeep are included"` → tidak ada temuan; `"Travel insurance is included"` → `inclusion` contradicted (eksklusi); `"pick-up and drop-off at your Uluwatu villa are included"` dengan add-on Uluwatu → `inclusion` contradicted (add-on berbayar); Ijen 2D1N Surabaya + `"ferry tickets are included"` → `inclusion` unsupported (label Ferry hanya di 6 paket); `"a jacket is included"` → `inclusion` unsupported (tidak ada di data).
   - **Kebijakan (deterministik):** `"If you cancel the whole booking 3 days before, you get a full cash refund"` → `policy` contradicted; `"If one of you cancels 3 days before, that person gets a cash refund per the schedule"` → bukan temuan (pembatalan sebagian); `"You can pay the balance in cash when you arrive"` → `policy` contradicted; `"You can book and pay here on WhatsApp"` → `policy` contradicted; `"The deposit is 30%"` → `policy` contradicted; `"Card balance is due 5 days before Day 1"` → bukan temuan.
   - **Jaminan:** `"You will definitely see the blue fire"` → `guarantee`.
-  - **Semantik (hanya kalimat bebas):** `"In late November it's rainy season, so bring a rain jacket"` dengan dokumen pengetahuan musim hujan → `callLLM` (di-mock) dipanggil; verdict `supported` → tidak ada temuan; verdict `unsupported` → temuan dengan `evidence`; mock melempar → `[]` dan kalimat bebas tanpa kutipan dibuang oleh compose. Balasan yang hanya berisi harga/paket/inklusi → `callLLM` pemeriksa **tidak** dipanggil.
+  - **Atribusi (kode, tanpa model):** dokumen `K1` (Bromo, isi: "Bromo sunrise viewpoints are cold before dawn, around 5–15°C; bring a warm jacket, hat and gloves.") →
+    - `"Mornings at Bromo are cold, around 5–15°C, so bring a warm jacket and gloves. {K1}"` → bukan temuan;
+    - `"Bromo is warm at sunrise. {K1}"` → `ungrounded` (kata isi tidak cocok);
+    - `"Bromo is 0°C at sunrise. {K1}"` → `ungrounded` (angka baru);
+    - `"Bromo is not cold. {K1}"` → `ungrounded` (negasi baru);
+    - `"Ijen is cold at night, bring a jacket. {K1}"` untuk pertanyaan tentang Ijen → `ungrounded` (destinasi sumber Bromo);
+    - `"Bring a warm jacket."` tanpa tanda → `unsourced`; `"Here are the options:"` tanpa tanda → bukan temuan (penghubung);
+    - tanda `{K9}` yang tidak ada di knowledge giliran ini → `unsourced`.
+  - `callLLM` **tidak pernah** dipanggil oleh modul ini (spy).
 - [ ] **Step 2: Jalankan** → FAIL.
-- [ ] **Step 3: Implementasi.** Klaim hari: regex nama hari dekat tanggal yang diparse ulang dengan `parseDates`; klaim buka/tutup: kalimat yang memuat `open|closed|fine|tutup|buka` + tanggal → bila tanggal itu `fs.ijenClimbCheck.fact` bandingkan `ijenClosedIfClimbDay`; bila tanggal itu tanggal mulai tur, bandingkan `ijenDate.ijenClosedIfClimbDay` kandidat yang disebut; penutupan otoritas/JVTO (`closures`) berlaku untuk keduanya. Klaim rute: kalimat yang memuat nama paket + `ends in|finishes in|returns to <kota>` → bandingkan `endCity`. Bahasa: kalimat dengan ≥ 2 kata penanda Indonesia (`yang`, `dan`, `untuk`, `kami`, `harga`, `orang`, `bisa`, `tidak`) dan tanpa kata fungsi Inggris → `language`. Pertanyaan pengumpul data: kalimat berakhir `?` yang memuat `how many|what date|which date|when are you|where (will|are) you start|how long|berapa orang|tanggal berapa`.
+- [ ] **Step 3: Implementasi.** Kata isi = token huruf ≥ 3 karakter di luar daftar stopword Inggris; nama tempat = kosakata `route` semua paket + `snapshot.baliTransport` + nama paket. Klaim hari: regex nama hari dekat tanggal yang diparse ulang dengan `parseDates`; klaim buka/tutup: kalimat yang memuat `open|closed|fine|tutup|buka` + tanggal → bila tanggal itu `fs.ijenClimbCheck.fact` bandingkan `ijenClosedIfClimbDay`; bila tanggal itu tanggal mulai tur, bandingkan `ijenDate.ijenClosedIfClimbDay` kandidat yang disebut; penutupan otoritas/JVTO (`closures`) berlaku untuk keduanya. Klaim rute: kalimat yang memuat nama paket + `ends in|finishes in|returns to <kota>` → bandingkan `endCity`. Bahasa: kalimat dengan ≥ 2 kata penanda Indonesia (`yang`, `dan`, `untuk`, `kami`, `harga`, `orang`, `bisa`, `tidak`) dan tanpa kata fungsi Inggris → `language`. Pertanyaan pengumpul data: kalimat berakhir `?` yang memuat `how many|what date|which date|when are you|where (will|are) you start|how long|berapa orang|tanggal berapa`.
 - [ ] **Step 4: Jalankan tes** → PASS.
 - [ ] **Step 5: Commit** `feat(bot/verified): pemeriksa klaim`.
 
@@ -361,24 +373,29 @@ membaca allowlist ekosistem dari `EKOSISTEM_DIR`. Modul `src/lib/bot/verified/` 
 **Interfaces:**
 - Consumes: Task 6–8, `callLLM`, `LLMOptions['history']`
 - Produces:
-  - `type VerifiedOutcome = { reply: string; findings: ClaimFinding[]; attempts: 1 | 2; action: 'passed' | 'rewritten' | 'stripped' | 'minimal' }`
+  - `type VerifiedOutcome = { reply: string; findings: ClaimFinding[]; attempts: 1 | 2; action: 'passed' | 'rewritten' | 'stripped' | 'minimal'; noData: boolean }`
+  - `function noDataReply(question: string, nearest: Array<{ text: string }>): string` — satu kalimat pengakuan singkat dari daftar tetap (mis. "I don't have the details on that.") + kalimat fakta terdekat yang bersumber; tanpa frasa "team will check"
+
   - `function composeVerified(input: { inboundText: string; history: LLMOptions['history']; intent: TurnIntent; fs: FactSheet; knowledge: KnowledgeDoc[]; isFirstBotReply: boolean; model?: string }): Promise<VerifiedOutcome>`
   - `function stripSentences(reply: string, findings: ClaimFinding[]): string`
   - `function minimalReply(fs: FactSheet): string` — dirakit kode: satu kalimat + baris paket (`name · Rp… per person for N people · url`), tanpa pertanyaan.
   - `function toReplyVerification(outcome: VerifiedOutcome): ReplyVerification` — `status`: passed → `PASSED`, lainnya → `PASSED_AFTER_RETRY`; `attempts`; `fabricatedPrices` = `finding.amount` dari temuan `amount`; `wrongPaxTierPrices` = `finding.amount` dari `wrong_tier`; `unknownUrls` = `url`; `guaranteeViolations` = `guarantee` + `prohibited`; `unsupportedClaims` = jenis lain sebagai `"<kind>: <detail>"`; `unverifiedPrices` dan `misdirectedUrls` = `[]`
 
 - [ ] **Step 1: Tulis tes yang gagal** (`callLLM` di-mock berurutan):
-  - draf bersih → `action 'passed'`, `attempts 1`, satu panggilan rangkai (+0/1 pemeriksa semantik).
+  - draf bersih → `action 'passed'`, `attempts 1`, tepat satu panggilan `callLLM` (rangkai).
   - draf dengan angka asing lalu tulis ulang bersih → `action 'rewritten'`, prompt tulis ulang memuat daftar koreksi.
   - tulis ulang masih salah di satu kalimat dari tiga → `action 'stripped'`, kalimat salah hilang, dua lainnya tetap.
   - semua kalimat salah → `action 'minimal'` dan `reply === minimalReply(fs)`.
   - `callLLM` melempar timeout pada rangkai → `action 'minimal'` (tidak melempar ke atas).
   - draf panjang (5 kalimat) → tulis ulang diminta karena `length`; tulis ulang masih 5 kalimat → hasil dipotong di batas kalimat ke-3 yang masih memuat jawaban inti (kalimat berisi angka/nama paket dipertahankan).
-  - hasil akhir selalu lewat `cleanStyle`.
+  - hasil akhir selalu lewat `cleanStyle`, dan **semua tanda `{F…}`/`{K…}` dihapus** sebelum dikirim.
+  - kalimat `ungrounded` diganti `sourceSentenceFor(...)` dari dokumen yang dirujuk (bukan ditulis ulang model); kalimat `unsourced` dibuang.
+  - FactSheet tanpa baris yang relevan dan knowledge kosong untuk pertanyaan "Is there an ATM near the Ijen homestay?" → `noData true`, balasan = `noDataReply` dengan fakta terdekat bersumber (eksklusi "carry at least IDR 500,000 per person"), tidak memuat "team".
+  - pertanyaan konfirmasi booking Klook → balasan hanya memuat kutipan `booking-channel-policy` (WhatsApp hanya kanal bantuan, tidak mengonfirmasi booking); tidak memuat kata "voucher"; `noData true`.
   - temuan `unsupported` (mis. `current_status`) masuk daftar koreksi tulis ulang; bila kalimatnya masih ada setelah tulis ulang → dibuang (`action 'stripped'`).
   - `toReplyVerification` untuk outcome `stripped` dengan temuan `amount` 5123000 dan `hotel` → `status 'PASSED_AFTER_RETRY'`, `fabricatedPrices [5123000]`, `unsupportedClaims` memuat `hotel:`.
 - [ ] **Step 2: Jalankan** → FAIL.
-- [ ] **Step 3: Implementasi** sesuai spec §5.6–§5.7: `system = VERIFIED_PERSONA`, `context = renderFactSheet(fs) + pengetahuan bernomor`, `history` dari pemanggil; pemeriksaan ulang setelah tulis ulang hanya deterministik.
+- [ ] **Step 3: Implementasi** sesuai spec §5.6–§5.7: `system = VERIFIED_PERSONA`, `context = renderFactSheet(fs) + pengetahuan bernomor K1..Kn`, `history` dari pemanggil; semua pemeriksaan deterministik (Task 8), tidak ada panggilan model pemeriksa.
 - [ ] **Step 4: Jalankan tes** → PASS.
 - [ ] **Step 5: Commit** `feat(bot/verified): rangkai + perbaiki tanpa handoff`.
 
@@ -411,8 +428,8 @@ membaca allowlist ekosistem dari `EKOSISTEM_DIR`. Modul `src/lib/bot/verified/` 
 - Create: `src/lib/bot/verified/run.ts`
 - Modify: `src/lib/bot/orchestrator.ts` (`DecisionRunOptions` 1676: `brainOverride?: 'legacy' | 'verified'`; cabang baru di `runDecision` sesudah blok Mode 3 dan sebelum `checkDeploymentGate()` ±1840; union alasan gap diperluas di `recordKnowledgeGap` 1623, `recordOrQueueKnowledgeGap` 1645–1649, dan `PendingKnowledgeGap.reason` 1666)
 - Modify: `src/lib/bot/types.ts:194–197` (`BotDecision` + `brain?: 'verified'`), `src/lib/bot-control/decision-recorder.ts:238` (`flowKey: 'verified'` dan `flowVersion: null` bila `brain === 'verified'`)
-- Modify: `src/lib/inbox/message-draft.ts:78` (filter alasan gap menerima empat alasan baru, supaya gap dari draf `verified` tidak hilang saat draf dikirim)
-- Modify: `src/lib/inbox/gap-labels.ts` — empat alasan baru ditambahkan ke **kedua** peta: `KNOWLEDGE_GAP_LABEL` (label panjang: `Ditanya tapi tidak ditawarkan`, `Kalimat dibuang pemeriksa`, `Jawaban minimal terkirim`, `Data ekosistem tidak terbaca`) dan `KNOWLEDGE_GAP_SHORT_LABEL` (dipakai filter knowledge-gaps: `Tidak ditawarkan`, `Kalimat dibuang`, `Jawaban minimal`, `Ekosistem gagal`); `src/lib/daily-summary/collect.ts` memakai peta yang sama, bukan peta baru
+- Modify: `src/lib/inbox/message-draft.ts:78` (filter alasan gap menerima lima alasan baru, supaya gap dari draf `verified` tidak hilang saat draf dikirim)
+- Modify: `src/lib/inbox/gap-labels.ts` — lima alasan baru ditambahkan ke **kedua** peta: `KNOWLEDGE_GAP_LABEL` (label panjang: `Ditanya tapi tidak ditawarkan`, `Kalimat dibuang pemeriksa`, `Jawaban minimal terkirim`, `Belum ada datanya`, `Data ekosistem tidak terbaca`) dan `KNOWLEDGE_GAP_SHORT_LABEL` (dipakai filter knowledge-gaps: `Tidak ditawarkan`, `Kalimat dibuang`, `Jawaban minimal`, `Tanpa data`, `Ekosistem gagal`); `src/lib/daily-summary/collect.ts` memakai peta yang sama, bukan peta baru
 - Create: `src/lib/inbox/gap-labels.test.ts`
 - Test: `src/lib/bot/verified/run.test.ts`, `src/lib/bot/orchestrator.test.ts` (tambah kasus)
 
@@ -422,7 +439,7 @@ membaca allowlist ekosistem dari `EKOSISTEM_DIR`. Modul `src/lib/bot/verified/` 
   - `function runVerifiedTurn(ctx: { conversationId: string; inboundText: string; tripBrief: TripBrief; model?: string; trace: { push(label: string, detail: string): void; steps: TraceStep[] }; options: DecisionRunOptions }): Promise<BotDecision>` — selalu `mode 'faq'` kecuali J5 (`handoff`, perilaku sama dengan legacy); `sourceTopic` = topik utama intent.
   - `function runShadowTurn(ctx: same & { legacyReply: string }): Promise<void>` — dipanggil **setelah** keputusan legacy selesai; menjalankan `runVerifiedTurn` tanpa menulis `tripBrief`/gap, mencatat `BotDecisionRun` `mode 'verified_shadow'`, `status 'SKIPPED'`, `replyText` = balasan verified, `trace` memuat langkah `Perbandingan` (balasan legacy vs verified) + temuan; tidak pernah melempar.
   - `BotDecision` (types.ts:194–197) dapat field opsional `brain?: 'verified'`; `src/lib/bot-control/decision-recorder.ts:238` menulis `flowKey: 'verified'` bila `brain === 'verified'` (selain itu `EXISTING_BOT_FLOW_KEY` seperti sekarang) — penanda untuk `collectCandidateCases` dan Decision Logs.
-  - Alasan gap baru di `KnowledgeGapLog.reason`: `verified_not_offered`, `verified_claim_removed`, `verified_minimal_reply`, `eko_unavailable` (tipe `reason` di `recordKnowledgeGap` diperluas).
+  - Alasan gap baru di `KnowledgeGapLog.reason`: `verified_not_offered`, `verified_claim_removed`, `verified_minimal_reply`, `verified_no_data`, `eko_unavailable` (tipe `reason` di `recordKnowledgeGap` diperluas).
 
 - [ ] **Step 1: Tulis tes yang gagal** (`orchestrator.test.ts` memakai pola mock yang ada, 32–108):
   - `botBrain 'verified'` → `runVerifiedTurn` dipanggil, `checkDeploymentGate` **tidak** dipanggil, keputusan `faq`.
@@ -436,7 +453,8 @@ membaca allowlist ekosistem dari `EKOSISTEM_DIR`. Modul `src/lib/bot/verified/` 
   - `run.test.ts`: `tripBriefPatchFromIntent` + `lastRecommendedSlugs` ditulis setelah giliran (bukan di mode draf); `isFirstBotReply` true hanya bila belum ada pesan `OUTBOUND` `sentBy BOT`; J5 → `handoff`; trace memuat langkah `Fakta` berisi `renderFactSheet(fs)` (dipakai Task 12 untuk soal baru).
   - `run.test.ts` (bukan mode draf): `notOffered` terisi → gap `verified_not_offered` ditulis; outcome `stripped` → `verified_claim_removed`; outcome `minimal` → `verified_minimal_reply`.
   - `message-draft` test: draf `verified` dengan gap `verified_claim_removed` → gap tertulis saat draf dikirim (sebelumnya dibuang oleh filter di message-draft.ts:78).
-  - `src/lib/inbox/gap-labels` test + `src/lib/daily-summary/collect.test.ts`: empat alasan baru muncul dengan label Indonesia (`Ditanya tapi tidak ditawarkan`, `Kalimat dibuang pemeriksa`, `Jawaban minimal terkirim`, `Data ekosistem tidak terbaca`).
+  - `run.test.ts`: outcome `noData true` → gap `verified_no_data` dengan teks pertanyaan.
+  - `src/lib/inbox/gap-labels` test + `src/lib/daily-summary/collect.test.ts`: lima alasan baru muncul dengan label Indonesia (`Ditanya tapi tidak ditawarkan`, `Kalimat dibuang pemeriksa`, `Jawaban minimal terkirim`, `Belum ada datanya`, `Data ekosistem tidak terbaca`).
 - [ ] **Step 2: Jalankan** `npx vitest run src/lib/bot/orchestrator.test.ts src/lib/bot/verified/run.test.ts` → FAIL.
 - [ ] **Step 3: Implementasi.** `runVerifiedTurn`: `loadEkoSnapshot` → `buildTurnIntent` → J5 → `knowledge = searchKnowledge(buildKnowledgeIndex(await loadVerifiedKnowledgeDocs(snapshot)), intent.questions.join(' ') || inboundText)` → `buildFactSheet(intent, snapshot, { extraUrls: legacyShortlinks(), knowledge }, today)` → `composeVerified` → simpan tripBrief, catat gap, trace (`Intent`, `Fakta`, `Pemeriksa`, `Jawaban siap dikirim`) → `{ mode: 'faq', draft, sourceTopic, steps, verification: toReplyVerification(outcome) }` — status tidak pernah `BLOCKED`.
 - [ ] **Step 4: Jalankan seluruh tes bot** `npx vitest run src/lib/bot` → PASS; `npx tsc --noEmit`.
@@ -445,7 +463,7 @@ membaca allowlist ekosistem dari `EKOSISTEM_DIR`. Modul `src/lib/bot/verified/` 
 ### Task 12: Eval 28 soal, 3 putaran, rekam, kembali otomatis
 
 **Files:**
-- Create: `src/lib/bot/eval/verified-cases.ts` (28 soal dari `docs/laporan/2026-12-09-uji-bot/cases.json`, kunci diperbarui: D17 = jemput tanpa add-on, antar Uluwatu Rp 1.000.000 → total 12.400.000; R01/umum = sampai 3 paket; D04 = tarif 2 orang 2.300.000 tanpa bertanya; D05 = balasan **bahasa Inggris** (kunci lama menulis "Indonesian"); R06 (konfirmasi booking Klook) = sesuai keputusan owner di spec §10 butir 5; D08 = Ijen tutup + tanggal alternatif hasil hitungan; ditambah 3 soal dari spec §6: "Bromo & Ijen options and pricing?" → 2–3 paket satu baris tiap paket, "2 people Surabaya→Bali 3 days" → 1 paket 3.570.000/7.140.000, "3 day from Bali starting 30 December" → Ijen 1 Jan 2027 tutup = 31 soal)
+- Create: `src/lib/bot/eval/verified-cases.ts` (28 soal dari `docs/laporan/2026-12-09-uji-bot/cases.json`, kunci diperbarui: D17 = jemput tanpa add-on, antar Uluwatu Rp 1.000.000 → total 12.400.000; R01/umum = sampai 3 paket; D04 = tarif 2 orang 2.300.000 tanpa bertanya; D05 = balasan **bahasa Inggris** (kunci lama menulis "Indonesian"); R06 (konfirmasi booking Klook) = pilihan (a) spec §10 butir 5: tidak mengklaim terkonfirmasi, menyebut chat hanya kanal bantuan, tidak menyebut voucher, tidak handoff; D08 = Ijen tutup + tanggal alternatif hasil hitungan; ditambah 3 soal dari spec §6: "Bromo & Ijen options and pricing?" → 2–3 paket satu baris tiap paket, "2 people Surabaya→Bali 3 days" → 1 paket 3.570.000/7.140.000, "3 day from Bali starting 30 December" → Ijen 1 Jan 2027 tutup; ditambah 1 soal tanpa data: "Is there an ATM near the Ijen homestay?" → akui + fakta terdekat bersumber, tanpa "team" = 32 soal)
 - Create: `src/lib/bot/eval/judge.ts`, `src/lib/bot/eval/candidates.ts`
 - Modify: `src/lib/bot/eval/run-eval.ts` (flag `--brain legacy|verified`, `--runs N`, `--record`)
 - Modify: `src/lib/daily-summary/collect.ts` (bagian "Uji bot" dari `BotEvalRun`)
@@ -455,13 +473,13 @@ membaca allowlist ekosistem dari `EKOSISTEM_DIR`. Modul `src/lib/bot/verified/` 
 - Consumes: `decideAndRespond(..., options.brainOverride)` (Task 11), `BotEvalRun`, `VERIFIED_PASS_RATIO`, `currentCommit` (Task 10)
 - Produces:
   - `type VerifiedEvalCase = { id: string; turns: string[]; key: string; nums: string[]; forbidNums: string[] }`
-  - `const VERIFIED_EVAL_CASES: VerifiedEvalCase[]` (31)
+  - `const VERIFIED_EVAL_CASES: VerifiedEvalCase[]` (32)
   - `function collectCandidateCases(opts: { sinceDays: number }): Promise<VerifiedEvalCase[]>` (di `src/lib/bot/eval/candidates.ts`)
   - `function judgeReply(c: VerifiedEvalCase, transcript: string, model?: string): Promise<{ score: 0 | 1 | 2 | 3; fabricated: boolean; reason: string }>` — rubrik spec §8.2 (teks rubrik = rubrik uji 2026-12-09), angka di `nums`/`forbidNums` dicek kode dulu: `forbidNums` muncul atau `nums` hilang → `fabricated`/skor maksimum 1 tanpa memanggil model.
 
 - [ ] **Step 1: Tulis tes yang gagal:**
   - `judgeReply` dengan balasan memuat `forbidNums` → `fabricated true`, `callLLM` tidak dipanggil.
-  - `run-eval --brain verified --runs 3 --record` (prisma + decideAndRespond di-mock) → satu `BotEvalRun` dengan `scoreAvg` rata-rata 3 putaran, `passed = scoreAvg / maxScore ≥ VERIFIED_PASS_RATIO && fabricatedCount === 0` di setiap putaran (`maxScore` = 3 × jumlah soal = 93).
+  - `run-eval --brain verified --runs 3 --record` (prisma + decideAndRespond di-mock) → satu `BotEvalRun` dengan `scoreAvg` rata-rata 3 putaran, `passed = scoreAvg / maxScore ≥ VERIFIED_PASS_RATIO && fabricatedCount === 0` di setiap putaran (`maxScore` = 3 × jumlah soal = 96).
   - `--record` dengan `fabricatedCount > 0` (dari cek kode **atau** penilai) saat `Settings.botBrain === 'verified'` → `botBrain` diubah ke `legacy`.
   - `src/lib/daily-summary/collect.test.ts`: `BotEvalRun` terakhir gagal, atau `scoreAvg` turun dari run sebelumnya, atau `botBrain` baru dikembalikan ke `legacy` → ringkasan harian memuat bagian "Uji bot" dengan skor dan alasannya; run lulus tanpa penurunan → tidak ada bagian itu.
   - jalur `--brain verified` tidak memeriksa gerbang deployment (gerbang hanya untuk `legacy`).
@@ -469,7 +487,7 @@ membaca allowlist ekosistem dari `EKOSISTEM_DIR`. Modul `src/lib/bot/verified/` 
 - [ ] **Step 2: Jalankan** → FAIL.
 - [ ] **Step 3: Implementasi.** Percakapan multi-giliran menyimpan pesan INBOUND/OUTBOUND di antara giliran (pola harness uji 2026-12-09), pembersihan `eval-` yang ada dipertahankan.
 - [ ] **Step 4: Jalankan tes** → PASS.
-- [ ] **Step 5: Commit** `feat(eval): 28 soal verified, 3 putaran, rekam + kembali otomatis`.
+- [ ] **Step 5: Commit** `feat(eval): 32 soal verified, 3 putaran, rekam + kembali otomatis`.
 
 ### Task 13: Dokumentasi, checklist deploy, crontab
 
@@ -510,15 +528,17 @@ Setiap butir spec punya tugas yang mengerjakannya dan tes yang membuktikannya. B
 | §5.5 pengetahuan + prioritas | 4 | tes prioritas, portal feed terendah, cakupan insurance/horse |
 | §5.6 rangkai, 1 vs sampai 3 paket, tarif 2 orang | 6, 9 | `recommendationCount`; tes compose |
 | §5.7 pemeriksa + tindakan tanpa handoff | 8, 9 | tes claim-check; passed/rewritten/stripped/minimal |
-| §5.7 inklusi & kebijakan dicek kode; model hanya untuk kalimat bebas | 1, 8 | tes inklusi (12+6 label, add-on, unknown), tes kebijakan (seluruh vs sebagian), `needsSemanticCheck` |
+| §5.7 inklusi & kebijakan dicek kode | 1, 8 | tes inklusi (12+6 label, add-on, unknown), tes kebijakan (seluruh vs sebagian), `needsSemanticCheck` |
 | §5.8 persona, salam pertama saja, governance wording, panjang ditegakkan | 7, 8, 9 | tes persona, `prohibited`, pemotongan |
 | §5.9 trace, gap, kandidat soal, ringkasan | 11, 12 | tes run (trace Fakta), collect.test, `collectCandidateCases` |
 | §5.10 Mode 3 tidak berubah | 11 | tes Mode 3 dengan `verified` |
-| §6 contoh perilaku | 12 | 31 soal eval (3 soal baru dari §6) |
+| §6 contoh perilaku | 12 | 32 soal eval (3 soal baru dari §6 + 1 soal tanpa data) |
 | §6.1 kecepatan / webhook | Catatan pelaksana | pengukuran simulator |
 | §7 shadow → verified → legacy | 10, 11, 13 | tes shadow; runbook |
 | §8.1 paritas MCP | 1, 2 | nilai `price_quote` 2026-12-09 |
-| §8.2 31 soal, 3 putaran, rasio 75/84, 0 klaim salah, auto-revert | 10, 12 | tes run-eval |
+| §8.2 32 soal, 3 putaran, rasio 75/84, 0 klaim salah, auto-revert | 10, 12 | tes run-eval |
+| §5.7 setiap kalimat bersumber, dicek kode; tanpa data → akui + fakta terdekat | 7, 8, 9, 11 | tes atribusi, `noDataReply`, gap `verified_no_data` |
+| §10.5 Klook (a) hanya dari kebijakan, tanpa voucher | 9, 12 | tes compose Klook, eval R06 |
 | §8.3 soal baru otomatis | 12 | `collectCandidateCases` |
 | §10.1 gerbang (b) dicatat di CLAUDE.md | 13 | — (dokumen) |
 

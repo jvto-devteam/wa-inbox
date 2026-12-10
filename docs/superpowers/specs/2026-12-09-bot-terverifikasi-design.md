@@ -389,11 +389,27 @@ Metode pencarian: **panggilan pembangun** — titik awal yang disarankan adalah 
 - **Jaminan:** "guaranteed/pasti/definitely" untuk blue fire, cuaca, sunrise, akses kawah, atau
   keselamatan → selalu salah (ditambah `prohibitedWording`).
 
-**Semantik (model, 1× `callLLM`) — hanya sisa yang memang berupa kalimat bebas:** jawaban umum
-(cuaca, pakaian, anak-anak, tingkat kesulitan, apa yang dibawa) dicocokkan dengan KnowledgeHits yang
-dikutip. Keluaran terstruktur: daftar klaim → `supported | contradicted | unsupported` + kutipan
-bukti. Ini satu-satunya bagian yang bergantung pada model pemeriksa; kalimat yang tidak didukung
-kutipan dibuang.
+**Setiap kalimat wajib bersumber — dicek kode, tanpa model pemeriksa** (keputusan owner
+2026-12-10). Jawaban umum (cuaca, pakaian, anak-anak, tingkat kesulitan, persiapan, barang bawaan)
+juga ada di ekosistem, jadi diperlakukan sama ketatnya dengan fakta terstruktur:
+- Model menandai **setiap kalimat berisi informasi** dengan sumbernya: `{F…}` untuk baris
+  FactSheet, `{K…}` untuk potongan pengetahuan yang dikutip. Kalimat penghubung tanpa fakta hanya
+  boleh dari daftar tetap (mis. "Hi!", "Here are the options:", "Happy to help with the booking.").
+- Kode memeriksa kalimat bertanda `{K…}` terhadap potongan sumbernya: kata isi mayoritas harus ada
+  di sumber, **tidak boleh** ada angka, negasi ("not", "no", "never", "tidak"), atau nama tempat yang
+  tidak ada di sumber, dan destinasi sumber harus sama dengan destinasi yang ditanya.
+- Kalimat yang gagal **diganti dengan kalimat sumber aslinya** (teks sumber memang ditulis untuk
+  pelanggan, berbahasa Inggris). Kalimat berisi informasi tanpa tanda sumber, atau dengan tanda yang
+  tidak ada, dibuang. Tanda dihapus sebelum dikirim.
+- Dengan aturan ini, setiap kalimat berisi informasi bisa ditelusuri ke data oleh kode; tidak ada
+  bagian yang bergantung pada penilaian model pemeriksa.
+
+**Pertanyaan tanpa data (keputusan owner 2026-12-10, pilihan a):** bila tidak ada baris FactSheet
+maupun potongan pengetahuan yang menjawab, bot mengakui singkat dan wajar bahwa detail itu tidak
+tersedia, lalu memberi fakta terdekat yang **ada** di data (bersumber, dicek seperti di atas).
+Tidak ada "our team will check", tidak handoff. Pertanyaan itu tercatat (`verified_no_data`) agar
+datanya ditambahkan di ekosistem. Contoh: "Is there an ATM near the Ijen homestay?" → tidak punya
+detail ATM; kutip eksklusi "carry at least IDR 500,000 per person for personal expenses".
 
 **Tindakan:**
 1. Ada `contradicted`/angka asing → tulis ulang 1× dengan daftar koreksi eksplisit
@@ -464,13 +480,15 @@ FactSheet, persona baru, dan verifier tanpa-handoff ke Mode 3 adalah tahap lanju
 | "How much is the 2 day Kawah Ijen tour from Surabaya for just me?" | Tidak ada tarif 1 orang untuk paket itu; tarif 2 orang Rp 2.300.000/pax + link. Tidak bertanya Start/Finish/pax. |
 | "Kak, Bromo saja 2D1N dari Surabaya, ber-6, berapa?" | Rp 2.150.000/pax, Rp 12.900.000 total (Inggris). |
 | "Late November, is the weather too bad?" | Musim hujan, tur tetap jalan, sunrise/blue fire tak dijamin, ada Plan-B. Tidak ada menu destinasi. |
+| "Is there an ATM near the Ijen homestay?" | Tidak punya detail ATM (diakui singkat) + eksklusi "carry at least IDR 500,000 per person" (bersumber). Tidak handoff, tidak "team will check". |
+| "Bisakah saya confirm booking Klook kami dengan nomor …?" | (Inggris) Booking tidak bisa dikonfirmasi lewat chat ini; WhatsApp hanya kanal bantuan (kutipan kebijakan). Tidak menyebut voucher Klook, tidak handoff. |
 | "Ijen-only from Bali, price?" | Bukan rute standar; alternatif terdekat + harganya + link. Tidak mengarang harga Ijen-only. |
 | "Hi, I'm interested in a private tour to Bromo & Ijen. Options and pricing?" | Satu kalimat pembuka + sampai 3 paket teratas Bromo & Ijen (satu baris per paket: nama · tarif 2 orang/pax · link). Tidak ada formulir. |
 | "We are 2, start Surabaya, finish Bali, 3 days" | Hanya 1 paket (3 Day Bromo, Madakaripura & Ijen Surabaya→Bali): Rp 3.570.000/pax, Rp 7.140.000 total + link. |
 
 ### 6.1 Kecepatan
 
-Jalur umum: pengklasifikasi yang sudah ada + 1× rangkai + 0–1× pemeriksa semantik. Tulis ulang
+Jalur umum: pengklasifikasi yang sudah ada + 1× rangkai (semua pemeriksaan oleh kode, tanpa panggilan model tambahan). Tulis ulang
 hanya bila ada temuan. Setiap panggilan tetap ≤ 10 detik (`callLLM`). Target p95 total ≤ 15 detik
 untuk satu giliran. *(Pembangun memastikan webhook WhatsApp tidak tertahan melebihi batas yang
 membuat Meta mengirim ulang; bila perlu, akui webhook dulu lalu proses — lihat §10.)*
@@ -499,7 +517,7 @@ membuat Meta mengirim ulang; bila perlu, akui webhook dulu lalu proses — lihat
 - Penilaian: angka/tanggal/nama paket **dicek kode** terhadap kunci; sisanya dinilai model
   dengan rubrik 0–3 yang sama dengan uji (penilai tidak tahu jawaban mana dari jalur mana).
 - **Kriteria lulus untuk beralih ke `verified`:** skor ≥ 75/84 (uji: 59) dan **0** klaim salah
-  angka/tanggal/inklusi. Bila soal bertambah (mis. 3 soal dari §6 → 31 soal), ambang dipakai sebagai
+  angka/tanggal/inklusi. Bila soal bertambah (mis. 3 soal dari §6 + 1 soal tanpa data → 32 soal), ambang dipakai sebagai
   **rasio** yang sama (≥ 75/84 ≈ 89 % dari skor maksimum).
 - Skor dihitung sebagai **rata-rata 3 putaran** (penilaian model bervariasi antar putaran);
   syarat "0 klaim salah angka/tanggal/inklusi" berlaku di **setiap** putaran.
@@ -535,6 +553,10 @@ beralih ke `verified` selama kriteria §8.2 terpenuhi):
 - `departure-closures.json` perlu review owner (rentang tanpa alasan, data terakhir 2026-09-21).
 - `alternatives` Plan-B untuk Papuma dan Bromo belum disetujui owner.
 - Level status gunung terkini (PVMBG), bila owner ingin bot menyatakannya.
+- Booking lewat Klook: `booking-channel-policy.json` menyatakan booking hanya lewat website, padahal
+  booking Klook ada (paket channel-only, ulasan). Belum ada data untuk pelanggan Klook (cara
+  konfirmasi, perubahan, kontak).
+- Setiap pertanyaan `verified_no_data` dari produksi = calon data baru.
 
 ## 10. Keputusan owner dan panggilan yang tersisa
 
@@ -549,12 +571,16 @@ beralih ke `verified` selama kriteria §8.2 terpenuhi):
 3. *Batas karangan → setuju.* Harga, status tanggal (buka/tutup), dan aturan (refund, deposit,
    diskon) tidak pernah dikarang; kalimat lain boleh dirangkai bebas.
 4. *Tanpa funnel tanya-jawab* (§2 butir 4, §5.6) dan *balasan pendek, tidak terdengar AI* (§5.8).
-5. *MENUNGGU OWNER — permintaan yang butuh tindakan manusia di sistem lain* (mis. "Bisakah saya
-   confirm booking Klook kami dengan nomor …?"). Bot tidak bisa memeriksa sistem Klook. Aturan
-   "tanpa 'our team will confirm'" dan "tanpa handoff karena celah konten" bertabrakan di sini.
-   Owner memilih: (a) bot menjawab tanpa menjanjikan cek, mis. menjelaskan bahwa booking Klook
-   dikonfirmasi lewat voucher Klook, dan WhatsApp hanya kanal bantuan; atau (b) diperlakukan
-   seperti eskalasi: bot membalas singkat dan chat diserahkan ke admin.
+5. *Permintaan yang butuh tindakan di sistem lain* (mis. "Bisakah saya confirm booking Klook kami
+   dengan nomor …?") → **pilihan (a)** (owner 2026-12-10): bot menjawab sendiri tanpa menjanjikan
+   pengecekan dan tanpa handoff, **hanya dengan yang ada di data**: `booking-channel-policy.json`
+   ("WhatsApp and email are support channels only; they never create, confirm, modify, cancel, or
+   transfer a booking"). Ekosistem **tidak** punya data tentang konfirmasi booking Klook (Klook hanya
+   muncul di ulasan), jadi bot tidak boleh mengatakan apa pun tentang voucher/aplikasi Klook; kasus
+   ini tercatat `verified_no_data`.
+6. *Pertanyaan tanpa data* → **pilihan (a)**: akui singkat + fakta terdekat yang bersumber (§5.7).
+7. *Jaminan "tidak mengarang"*: setiap kalimat berisi informasi wajib bersumber dan dicek kode
+   (§5.7); model pemeriksa semantik dihapus dari desain.
 
 **Panggilan saya (pembangun boleh menantang):** link dari `package-catalog-index.json` +
 `websiteUrl` (§5.2), pengetahuan `catalog/` sebagai prioritas terendah sementara (§5.2), tidak menyatakan status gunung hari ini (§5.2), Mode 3 tidak diubah
