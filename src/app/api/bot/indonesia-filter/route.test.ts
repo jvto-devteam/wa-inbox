@@ -45,7 +45,7 @@ describe('POST /api/bot/indonesia-filter', () => {
     expect(mockPrisma.settings.update).toHaveBeenCalledWith({ where: { id: 1 }, data: { skipBotForIndonesianNumbers: true } })
     expect(mockPrisma.conversation.updateMany).toHaveBeenCalledWith({
       where: { contact: { phone: { startsWith: '62' } } },
-      data: { botEnabled: false },
+      data: { replyMode: 'MANUAL' },
     })
   })
 
@@ -56,8 +56,8 @@ describe('POST /api/bot/indonesia-filter', () => {
     await POST(request())
 
     expect(mockPrisma.conversation.updateMany).toHaveBeenCalledWith({
-      where: { contact: { phone: { startsWith: '62' } } },
-      data: { botEnabled: true }, // matches botAutoReplyAll, which was true
+      where: { contact: { phone: { startsWith: '62' } }, replyMode: 'MANUAL' },
+      data: { replyMode: 'AUTO' }, // matches botAutoReplyAll, which was true
     })
   })
 
@@ -69,7 +69,7 @@ describe('POST /api/bot/indonesia-filter', () => {
 
     expect(mockPrisma.conversation.updateMany).toHaveBeenCalledWith({
       where: { contact: { phone: { startsWith: '62' } } },
-      data: { botEnabled: false },
+      data: { replyMode: 'MANUAL' },
     })
   })
 

@@ -71,7 +71,7 @@ describe('runAgentChat', () => {
   })
 
   it('usulan aksi divalidasi dan diberi kalimat konfirmasi, tetapi TIDAK dijalankan', async () => {
-    db.conversation.findUnique.mockResolvedValue({ botEnabled: true, contact: { name: 'David', phone: null } } as never)
+    db.conversation.findUnique.mockResolvedValue({ replyMode: 'AUTO', contact: { name: 'David', phone: null } } as never)
     const llm = vi.fn().mockResolvedValue('{"jawab":"Siap, bot dimatikan setelah kamu konfirmasi.","usul":{"aksi":"matikan_bot","args":{"conversationId":"c1"}}}')
     const res = await runAgentChat('bot', ask('Matikan bot di chat David'), ctx, { llm })
     expect(res.proposal).toEqual({ action: 'matikan_bot', args: { conversationId: 'c1' }, summary: 'Matikan bot di chat David', owner: 'bot', ownerName: 'Tarjo' })

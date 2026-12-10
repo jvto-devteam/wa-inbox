@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { requireAdmin } from '@/lib/auth/require-admin'
 import { writeBotAuditLog } from '@/lib/bot-control/audit'
+import { bulkModeUpdate } from '@/lib/inbox/reply-mode'
 import { ALL_PLATFORMS, BOT_TOGGLE_COLUMN_BY_PLATFORM } from '@/lib/channel/platform'
 
 // Flipping the global bot mode reaches every conversation company-wide.
@@ -16,9 +17,9 @@ export async function POST(req: Request) {
 
   // On ("aktif untuk semua chat") bulk-activates every conversation; Off ("aktifkan manual per
   // chat") bulk-deactivates every conversation, leaving per-chat re-activation to agents via
-  // src/app/api/conversations/[id]/toggle-bot. Without this bulk write, the mode toggle would
-  // only affect brand-new conversations (see src/lib/inbound.ts's defaultBotEnabled) and every
-  // existing conversation would keep whatever botEnabled it already had -- not the "for all
+  // src/app/api/conversations/[id]/reply-mode. Without this bulk write, the mode toggle would
+  // only affect brand-new conversations (see src/lib/inbound.ts's defaultReplyMode) and every
+  // existing conversation would keep whatever reply mode it already had -- not the "for all
   // chats" / "manual per chat" behavior the toggle promises.
   //
   // Turning On is NOT unconditional. Two operator switches narrow it, and both narrow it the
@@ -27,7 +28,7 @@ export async function POST(req: Request) {
   //
   //  1. Each platform's own switch (Settings.botEnabled<Platform>,
   //     src/app/api/bot/channel-toggle/route.ts). A single `updateMany` with no `where` set
-  //     botEnabled=true on every Instagram conversation even with botEnabledInstagram=false,
+  //     AUTO on every Instagram conversation even with botEnabledInstagram=false,
   //     and /chatbot would then show "Instagram — Bot: Off" beside Instagram chats the bot was
   //     answering. Cannot happen today (zero non-WhatsApp conversations in production) but
   //     would the day the first new channel ships.
@@ -44,12 +45,14 @@ export async function POST(req: Request) {
     const enabledPlatforms = ALL_PLATFORMS.filter((p) => current[BOT_TOGGLE_COLUMN_BY_PLATFORM[p]])
     const indonesiaCarveOut = current.skipBotForIndonesianNumbers
 
+    const on = bulkModeUpdate(true)
     await prisma.conversation.updateMany({
       where: {
+        ...on.where,
         channelIdentity: { platform: { in: enabledPlatforms } },
         ...(indonesiaCarveOut ? { contact: { phone: { not: { startsWith: '62' } } } } : {}),
       },
-      data: { botEnabled: true },
+      data: on.data,
     })
     // The exact complement of the write above, so no conversation is left holding a stale
     // `true` that contradicts a switch the operator can see on /chatbot.
@@ -60,10 +63,10 @@ export async function POST(req: Request) {
           ...(indonesiaCarveOut ? [{ contact: { phone: { startsWith: '62' } } }] : []),
         ],
       },
-      data: { botEnabled: false },
+      data: bulkModeUpdate(false).data,
     })
   } else {
-    await prisma.conversation.updateMany({ data: { botEnabled: false } })
+    await prisma.conversation.updateMany({ data: bulkModeUpdate(false).data })
   }
 
   // The single biggest lever in the product: On or Off here decides whether EVERY customer gets

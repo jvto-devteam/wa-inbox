@@ -55,8 +55,8 @@ describe('POST /api/bot/channel-toggle', () => {
     await POST(req({ platform: 'FACEBOOK' }))
 
     expect(mockPrisma.conversation.updateMany).toHaveBeenCalledWith({
-      where: { channelIdentity: { platform: 'FACEBOOK' } },
-      data: { botEnabled: true },
+      where: { channelIdentity: { platform: 'FACEBOOK' }, replyMode: 'MANUAL' },
+      data: { replyMode: 'AUTO' },
     })
   })
 
@@ -74,17 +74,17 @@ describe('POST /api/bot/channel-toggle', () => {
     await POST(req({ platform: 'WHATSAPP' }))
 
     expect(mockPrisma.conversation.updateMany).toHaveBeenCalledWith({
-      where: { channelIdentity: { platform: 'WHATSAPP' }, contact: { phone: { not: { startsWith: '62' } } } },
-      data: { botEnabled: true },
+      where: { channelIdentity: { platform: 'WHATSAPP' }, contact: { phone: { not: { startsWith: '62' } } }, replyMode: 'MANUAL' },
+      data: { replyMode: 'AUTO' },
     })
     expect(mockPrisma.conversation.updateMany).toHaveBeenCalledWith({
       where: { channelIdentity: { platform: 'WHATSAPP' }, contact: { phone: { startsWith: '62' } } },
-      data: { botEnabled: false },
+      data: { replyMode: 'MANUAL' },
     })
     // Tidak pernah lagi satu tulisan massal yang menyapu +62 ikut menyala.
     expect(mockPrisma.conversation.updateMany).not.toHaveBeenCalledWith({
-      where: { channelIdentity: { platform: 'WHATSAPP' } },
-      data: { botEnabled: true },
+      where: { channelIdentity: { platform: 'WHATSAPP' }, replyMode: 'MANUAL' },
+      data: { replyMode: 'AUTO' },
     })
   })
 
@@ -96,8 +96,8 @@ describe('POST /api/bot/channel-toggle', () => {
 
     expect(mockPrisma.conversation.updateMany).toHaveBeenCalledTimes(1)
     expect(mockPrisma.conversation.updateMany).toHaveBeenCalledWith({
-      where: { channelIdentity: { platform: 'WHATSAPP' } },
-      data: { botEnabled: true },
+      where: { channelIdentity: { platform: 'WHATSAPP' }, replyMode: 'MANUAL' },
+      data: { replyMode: 'AUTO' },
     })
   })
 
@@ -113,8 +113,8 @@ describe('POST /api/bot/channel-toggle', () => {
 
     expect(mockPrisma.conversation.updateMany).toHaveBeenCalledTimes(1)
     expect(mockPrisma.conversation.updateMany).toHaveBeenCalledWith({
-      where: { channelIdentity: { platform: 'INSTAGRAM' } },
-      data: { botEnabled: true },
+      where: { channelIdentity: { platform: 'INSTAGRAM' }, replyMode: 'MANUAL' },
+      data: { replyMode: 'AUTO' },
     })
   })
 
@@ -127,7 +127,7 @@ describe('POST /api/bot/channel-toggle', () => {
     expect(mockPrisma.conversation.updateMany).toHaveBeenCalledTimes(1)
     expect(mockPrisma.conversation.updateMany).toHaveBeenCalledWith({
       where: { channelIdentity: { platform: 'WHATSAPP' } },
-      data: { botEnabled: false },
+      data: { replyMode: 'MANUAL' },
     })
   })
 

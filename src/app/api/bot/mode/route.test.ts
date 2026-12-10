@@ -61,8 +61,8 @@ describe('POST /api/bot/mode', () => {
 
     expect(mockPrisma.settings.update).toHaveBeenCalledWith({ where: { id: 1 }, data: { botAutoReplyAll: true } })
     expect(mockPrisma.conversation.updateMany).toHaveBeenCalledWith({
-      where: { channelIdentity: { platform: { in: ['WHATSAPP', 'FACEBOOK'] } } },
-      data: { botEnabled: true },
+      where: { channelIdentity: { platform: { in: ['WHATSAPP', 'FACEBOOK'] } }, replyMode: 'MANUAL' },
+      data: { replyMode: 'AUTO' },
     })
   })
 
@@ -73,7 +73,7 @@ describe('POST /api/bot/mode', () => {
     await POST(request())
 
     expect(mockPrisma.settings.update).toHaveBeenCalledWith({ where: { id: 1 }, data: { botAutoReplyAll: false } })
-    expect(mockPrisma.conversation.updateMany).toHaveBeenCalledWith({ data: { botEnabled: false } })
+    expect(mockPrisma.conversation.updateMany).toHaveBeenCalledWith({ data: { replyMode: 'MANUAL' } })
   })
 
   // --- Temuan I-3: sakelar global menimpa keempat sakelar channel ---
@@ -92,16 +92,16 @@ describe('POST /api/bot/mode', () => {
 
     // Yang dinyalakan hanya WhatsApp.
     expect(mockPrisma.conversation.updateMany).toHaveBeenCalledWith({
-      where: { channelIdentity: { platform: { in: ['WHATSAPP'] } } },
-      data: { botEnabled: true },
+      where: { channelIdentity: { platform: { in: ['WHATSAPP'] } }, replyMode: 'MANUAL' },
+      data: { replyMode: 'AUTO' },
     })
     // Dan komplemennya ditulis false, bukan dibiarkan memegang `true` yang basi.
     expect(mockPrisma.conversation.updateMany).toHaveBeenCalledWith({
       where: { OR: [{ channelIdentity: { platform: { notIn: ['WHATSAPP'] } } }] },
-      data: { botEnabled: false },
+      data: { replyMode: 'MANUAL' },
     })
     // Tidak pernah lagi tulisan massal tanpa `where` saat menyalakan.
-    expect(mockPrisma.conversation.updateMany).not.toHaveBeenCalledWith({ data: { botEnabled: true } })
+    expect(mockPrisma.conversation.updateMany).not.toHaveBeenCalledWith({ data: { replyMode: 'AUTO' } })
   })
 
   it('tidak menyalakan apa pun kalau keempat sakelar channel mati', async () => {
@@ -113,8 +113,8 @@ describe('POST /api/bot/mode', () => {
     await POST(request())
 
     expect(mockPrisma.conversation.updateMany).toHaveBeenCalledWith({
-      where: { channelIdentity: { platform: { in: [] } } },
-      data: { botEnabled: true },
+      where: { channelIdentity: { platform: { in: [] } }, replyMode: 'MANUAL' },
+      data: { replyMode: 'AUTO' },
     })
   })
 
@@ -131,10 +131,11 @@ describe('POST /api/bot/mode', () => {
 
     expect(mockPrisma.conversation.updateMany).toHaveBeenCalledWith({
       where: {
+        replyMode: 'MANUAL',
         channelIdentity: { platform: { in: ['WHATSAPP'] } },
         contact: { phone: { not: { startsWith: '62' } } },
       },
-      data: { botEnabled: true },
+      data: { replyMode: 'AUTO' },
     })
     expect(mockPrisma.conversation.updateMany).toHaveBeenCalledWith({
       where: {
@@ -143,10 +144,10 @@ describe('POST /api/bot/mode', () => {
           { contact: { phone: { startsWith: '62' } } },
         ],
       },
-      data: { botEnabled: false },
+      data: { replyMode: 'MANUAL' },
     })
     // Never the old single unconditional bulk write when the filter is active.
-    expect(mockPrisma.conversation.updateMany).not.toHaveBeenCalledWith({ data: { botEnabled: true } })
+    expect(mockPrisma.conversation.updateMany).not.toHaveBeenCalledWith({ data: { replyMode: 'AUTO' } })
   })
 
   it('still does a single unconditional bulk write when flipping On -> Off, even with the Indonesia filter active (turning the whole bot off makes the filter moot)', async () => {
@@ -157,7 +158,7 @@ describe('POST /api/bot/mode', () => {
 
     await POST(request())
 
-    expect(mockPrisma.conversation.updateMany).toHaveBeenCalledWith({ data: { botEnabled: false } })
+    expect(mockPrisma.conversation.updateMany).toHaveBeenCalledWith({ data: { replyMode: 'MANUAL' } })
     expect(mockPrisma.conversation.updateMany).toHaveBeenCalledTimes(1)
   })
 
@@ -173,7 +174,7 @@ describe('POST /api/bot/mode', () => {
     await POST(request())
 
     expect(mockPrisma.conversation.updateMany).toHaveBeenCalledTimes(1)
-    expect(mockPrisma.conversation.updateMany).toHaveBeenCalledWith({ data: { botEnabled: false } })
+    expect(mockPrisma.conversation.updateMany).toHaveBeenCalledWith({ data: { replyMode: 'MANUAL' } })
   })
 
   it('records who turned the global bot switch off, and when', async () => {

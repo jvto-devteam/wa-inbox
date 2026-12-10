@@ -68,3 +68,17 @@ describe('aksi Kantor AI', () => {
     expect(res.result).toContain('belum tertulis')
   })
 })
+
+describe('nyalakan/matikan bot per chat', () => {
+  const chat = (replyMode: string) => ({ replyMode, contact: { name: 'David', phone: null } }) as never
+
+  it('menulis AUTO atau MANUAL, boleh menimpa SUGGEST', async () => {
+    db.conversation.findUnique.mockResolvedValue(chat('SUGGEST'))
+    for (const [aksi, replyMode] of [['nyalakan_bot', 'AUTO'], ['matikan_bot', 'MANUAL']] as const) {
+      const action = findAction(aksi)!
+      expect((await action.describe({ conversationId: 'c1' })).ok).toBe(true)
+      await action.run({ conversationId: 'c1' }, { accountId: 'a1', isAdmin: true, now: new Date() })
+      expect(db.conversation.update).toHaveBeenCalledWith({ where: { id: 'c1' }, data: { replyMode } })
+    }
+  })
+})

@@ -4,13 +4,14 @@ import type { Platform } from '@prisma/client'
 import { prisma } from '@/lib/db'
 import { requireAdmin } from '@/lib/auth/require-admin'
 import { writeBotAuditLog } from '@/lib/bot-control/audit'
+import { bulkModeUpdate } from '@/lib/inbox/reply-mode'
 import { hasPhoneNumber, BOT_TOGGLE_COLUMN_BY_PLATFORM } from '@/lib/channel/platform'
 
 /**
  * Sakelar autoreply bot per platform.
  *
  * Meniru /api/bot/mode: ia PENULIS MASSAL, bukan gerbang runtime kedua. Gerbang saat pesan
- * masuk tetap satu -- Conversation.botEnabled. Kalau sakelar ini dibuat sebagai gerbang
+ * masuk tetap satu -- Conversation.replyMode. Kalau sakelar ini dibuat sebagai gerbang
  * tambahan yang di-AND-kan, mematikan lalu menyalakan sebuah channel tidak akan benar-benar
  * menghidupkan chat-chatnya, dan "Ambil Alih dari Bot" per chat bisa tertimpa diam-diam.
  *
@@ -19,14 +20,14 @@ import { hasPhoneNumber, BOT_TOGGLE_COLUMN_BY_PLATFORM } from '@/lib/channel/pla
  *
  * SATU pengecualian atas "bulk write always wins", dan ia bukan override per-chat melainkan
  * sakelar operator lain: `Settings.skipBotForIndonesianNumbers`. Tanpa itu, operator yang
- * menyalakan filter nomor Indonesia (semua percakapan +62 -> botEnabled false) lalu mematikan
+ * menyalakan filter nomor Indonesia (semua percakapan +62 -> MANUAL) lalu mematikan
  * dan menyalakan lagi sakelar WhatsApp akan mengembalikan SELURUH percakapan +62 ke true,
  * sementara /chatbot masih menampilkan filternya menyala -- bot membalas otomatis pelanggan
  * Indonesia yang secara eksplisit diminta ditangani manusia. Dua tulisan terpisah, persis
  * seperti src/app/api/bot/mode/route.ts, dan hanya untuk platform yang identitasnya memang
  * nomor telepon (hasPhoneNumber) -- filter itu tidak punya arti di IG/FB/email, dan menerapkan
  * where `phone startsWith '62'` di sana hanya akan menghasilkan penyaringan yang tampak berlaku
- * padahal tidak pernah mengenai apa pun. `defaultBotEnabled` sudah menghormati filter ini untuk
+ * padahal tidak pernah mengenai apa pun. `defaultReplyMode` sudah menghormati filter ini untuk
  * percakapan +62 yang baru lahir; sakelar ini dulu membatalkannya untuk yang sudah ada, jadi
  * satu fitur yang sama bertentangan dengan dirinya sendiri.
  */
@@ -57,17 +58,17 @@ export async function POST(req: Request) {
     // dan platform tanpa nomor tidak terpengaruh -- keduanya tetap satu tulisan tanpa syarat.
     if (next && hasPhoneNumber(platform) && current.skipBotForIndonesianNumbers) {
       await prisma.conversation.updateMany({
-        where: { channelIdentity: { platform }, contact: { phone: { not: { startsWith: '62' } } } },
-        data: { botEnabled: true },
+        where: { ...bulkModeUpdate(true).where, channelIdentity: { platform }, contact: { phone: { not: { startsWith: '62' } } } },
+        data: bulkModeUpdate(true).data,
       })
       await prisma.conversation.updateMany({
         where: { channelIdentity: { platform }, contact: { phone: { startsWith: '62' } } },
-        data: { botEnabled: false },
+        data: bulkModeUpdate(false).data,
       })
     } else {
       await prisma.conversation.updateMany({
-        where: { channelIdentity: { platform } },
-        data: { botEnabled: next },
+        where: { ...bulkModeUpdate(next).where, channelIdentity: { platform } },
+        data: bulkModeUpdate(next).data,
       })
     }
 

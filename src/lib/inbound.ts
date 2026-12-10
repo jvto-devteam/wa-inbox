@@ -1,4 +1,4 @@
-import { Prisma, type DeliveryStatus, type TemplateMetaStatus, type Platform } from '@prisma/client'
+import { Prisma, type DeliveryStatus, type TemplateMetaStatus } from '@prisma/client'
 import { prisma } from '@/lib/db'
 import { attachWhatsappPhone, findWhatsappContactId, upsertWhatsappIdentity } from '@/lib/channel/identity'
 import { botRunsOnInbound, botSends, defaultReplyMode } from '@/lib/inbox/reply-mode'

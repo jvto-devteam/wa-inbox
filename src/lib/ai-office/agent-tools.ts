@@ -138,7 +138,7 @@ async function describeConversations(ids: string[]) {
     select: {
       id: true,
       lastMessageAt: true,
-      botEnabled: true,
+      replyMode: true,
       bookingData: true,
       contact: { select: { name: true, phone: true } },
       channelIdentity: { select: { platform: true } },
@@ -156,7 +156,7 @@ async function describeConversations(ids: string[]) {
           nama: contactName(c.contact),
           platform: c.channelIdentity?.platform ?? 'WHATSAPP',
           aktifTerakhir: wibTime(c.lastMessageAt),
-          bot: c.botEnabled ? 'aktif' : 'mati',
+          bot: c.replyMode === 'AUTO' ? 'aktif' : c.replyMode === 'SUGGEST' ? 'suggest' : 'mati',
           punyaBooking: Boolean(c.bookingData),
           kodeBooking: typeof booking?.id === 'string' ? booking.id : null,
           pesanTerakhir: c.messages[0] ? `${c.messages[0].direction === 'INBOUND' ? 'Tamu' : 'Kita'}: ${snippet(c.messages[0].content)}` : null,
@@ -335,14 +335,14 @@ function botToggle(enable: boolean): ActionDef {
     argsHint: '{"conversationId":"..."}',
     args: conversationArg,
     describe: async (args) => {
-      const conv = await prisma.conversation.findUnique({ where: { id: idOf(args) }, select: { botEnabled: true, contact: { select: { name: true, phone: true } } } })
+      const conv = await prisma.conversation.findUnique({ where: { id: idOf(args) }, select: { replyMode: true, contact: { select: { name: true, phone: true } } } })
       if (!conv) return { ok: false, error: 'Chat tidak ditemukan' }
-      if (conv.botEnabled === enable) return { ok: false, error: `Bot di chat ${contactName(conv.contact)} sudah ${enable ? 'aktif' : 'mati'}` }
+      if (conv.replyMode === (enable ? 'AUTO' : 'MANUAL')) return { ok: false, error: `Bot di chat ${contactName(conv.contact)} sudah ${enable ? 'aktif' : 'mati'}` }
       return { ok: true, summary: `${enable ? 'Nyalakan' : 'Matikan'} bot di chat ${contactName(conv.contact)}` }
     },
     run: async (args) => {
       const conversationId = idOf(args)
-      await prisma.conversation.update({ where: { id: conversationId }, data: { botEnabled: enable } })
+      await prisma.conversation.update({ where: { id: conversationId }, data: { replyMode: enable ? 'AUTO' : 'MANUAL' } })
       broadcast({ type: 'conversation.updated', conversationId })
       return { result: `Bot ${enable ? 'dinyalakan' : 'dimatikan'} untuk chat ini.`, conversationId }
     },
