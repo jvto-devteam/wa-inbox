@@ -4,20 +4,22 @@
 //                    compose + check -> tripBrief + gaps -> a `faq` decision (handoff only for J5).
 //   runShadowTurn    Settings.botBrain 'shadow': the same turn run after the legacy decision, without writing tripBrief or
 //                    gaps, recorded as a SKIPPED `verified_shadow` BotDecisionRun next to the legacy reply.
-// EkoUnavailableError is not caught here: the orchestrator answers that turn with the legacy path instead.
+// EkoUnavailableError is not caught here: the orchestrator answers that turn with the legacy path instead. Any other
+// failure before the first side effect (the tripBrief write) is re-thrown as VerifiedTurnError, which the orchestrator
+// treats the same way; a failure after it is an ordinary error.
 
 import { prisma } from '@/lib/db'
 import { recordBotDecisionRun } from '@/lib/bot-control/decision-recorder'
 import { loadPublishedManagedKnowledge } from '@/lib/bot/managed-knowledge'
 import { classifySalesNeed } from '@/lib/bot/sales-classifier'
 import { fetchRecentHistory, recordOrQueueKnowledgeGap, type DecisionRunOptions, type KnowledgeGapReason, type PendingKnowledgeGap } from '@/lib/bot/orchestrator'
-import type { BotDecision, TraceStep, TripBrief } from '@/lib/bot/types'
-import { loadEkoSnapshot } from '@/lib/ekosistem/client'
+import type { BotDecision, SalesClassification, TraceStep, TripBrief } from '@/lib/bot/types'
+import { EkoUnavailableError, loadEkoSnapshot } from '@/lib/ekosistem/client'
 import { todayJakarta } from '@/lib/ekosistem/dates'
 import type { EkoSnapshot } from '@/lib/ekosistem/types'
-import { composeVerified, toReplyVerification } from './compose'
-import { buildFactSheet, legacyShortlinks, renderFactSheet } from './fact-sheet'
-import { buildTurnIntent, tripBriefPatchFromIntent, type TurnIntent } from './intent'
+import { composeVerified, pleasantryReply, toReplyVerification, type VerifiedOutcome } from './compose'
+import { buildFactSheet, legacyShortlinks, renderFactSheet, type FactSheet } from './fact-sheet'
+import { buildTurnIntent, isPleasantryOnly, tripBriefPatchFromIntent, type TurnIntent } from './intent'
 import { buildKnowledgeIndex, loadVerifiedKnowledgeDocs, numberKnowledge, searchKnowledge, type KnowledgeIndex } from './knowledge-search'
 
 type Trace = { push(label: string, detail: string): void; steps: TraceStep[] }
@@ -85,27 +87,74 @@ async function mergeTripBrief(conversationId: string, patch: Partial<TripBrief>)
 
 // --- runVerifiedTurn ------------------------------------------------------------------------------------------------
 
-export async function runVerifiedTurn(ctx: VerifiedTurnContext): Promise<BotDecision> {
+/** A failure of the verified turn before anything was written: the orchestrator answers this turn with the legacy path. */
+export class VerifiedTurnError extends Error {
+  constructor(message: string, options?: { cause?: unknown }) {
+    super(message, options)
+    this.name = 'VerifiedTurnError'
+  }
+}
+
+type Prepared =
+  | { kind: 'decision'; decision: BotDecision }
+  | { kind: 'composed'; intent: TurnIntent; fs: FactSheet; outcome: VerifiedOutcome; job: SalesClassification['job'] }
+
+/** Everything up to the reply, with no side effect: snapshot, J5, pleasantry, intent, knowledge, fact sheet, compose. */
+async function prepareTurn(ctx: VerifiedTurnContext): Promise<Prepared> {
   const { conversationId, inboundText, tripBrief, model, trace, options } = ctx
   const historyBefore = options.draft?.historyBefore
+  const earlierBotReplyOf = () =>
+    prisma.message.findFirst({
+      where: { conversationId, direction: 'OUTBOUND', sentBy: 'BOT', ...(historyBefore ? { createdAt: { lt: historyBefore } } : {}) },
+      select: { id: true },
+    })
 
   const snapshot = await loadEkoSnapshot()
   const today = todayJakarta()
-  const intent = await buildTurnIntent({ inboundText, tripBrief, snapshot, today, model })
-  trace.push('Intent', intentSummary(intent))
 
-  // J5: same classifier, same handoff as the legacy path.
+  // J5: same classifier, same handoff as the legacy path; decided before the intent model calls (M10).
   const classification = classifySalesNeed({ message: inboundText, tripBrief })
   if (classification.job === 'J5') {
     trace.push('Perlu penanganan manusia', 'Klasifikasi J5 (eskalasi manusia/komplain) -- diserahkan ke agen.')
     return {
-      mode: 'handoff',
-      reason: 'Permintaan memerlukan penanganan manusia (eskalasi manusia/komplain)',
-      steps: trace.steps,
-      job: classification.job,
-      brain: 'verified',
+      kind: 'decision',
+      decision: {
+        mode: 'handoff',
+        reason: 'Permintaan memerlukan penanganan manusia (eskalasi manusia/komplain)',
+        steps: trace.steps,
+        job: classification.job,
+        brain: 'verified',
+      },
     }
   }
+
+  // "Hi", "Thanks!": a fixed connector, no model call, no no-data reply and no gap (I7).
+  if (isPleasantryOnly(inboundText)) {
+    const reply = pleasantryReply({
+      isFirstBotReply: (await earlierBotReplyOf()) === null,
+      hasRecommendation: (tripBrief.lastRecommendedSlugs?.length ?? 0) > 0,
+      prohibitedWording: snapshot.prohibitedWording,
+    })
+    trace.push('Basa-basi', 'Pesan hanya salam, terima kasih atau ok: balasan tetap tanpa fakta, tanpa catatan celah.')
+    trace.push('Jawaban siap dikirim', reply)
+    const outcome: VerifiedOutcome = { reply, findings: [], attempts: 1, action: 'passed', noData: false }
+    return {
+      kind: 'decision',
+      decision: {
+        mode: 'faq',
+        draft: reply,
+        sourceTopic: 'general',
+        steps: trace.steps,
+        verification: toReplyVerification(outcome),
+        topic: 'general',
+        job: classification.job,
+        brain: 'verified',
+      },
+    }
+  }
+
+  const intent = await buildTurnIntent({ inboundText, tripBrief, snapshot, today, model })
+  trace.push('Intent', intentSummary(intent))
 
   const knowledge = numberKnowledge(searchKnowledge(await knowledgeIndexFor(snapshot), intent.questions.join(' ') || inboundText))
   const fs = buildFactSheet(intent, snapshot, { extraUrls: legacyShortlinks(), knowledge, inboundText }, today)
@@ -113,19 +162,28 @@ export async function runVerifiedTurn(ctx: VerifiedTurnContext): Promise<BotDeci
   trace.push('Pengetahuan', knowledge.length > 0 ? knowledge.map((k) => `[${k.ref}] ${k.title}`).join('\n') : 'Tidak ada potongan pengetahuan yang cocok.')
 
   // isFirstBotReply: no earlier bot reply in this conversation (in draft mode: none before the drafted message).
-  const [history, earlierBotReply] = await Promise.all([
-    fetchRecentHistory(conversationId, inboundText, historyBefore),
-    prisma.message.findFirst({
-      where: { conversationId, direction: 'OUTBOUND', sentBy: 'BOT', ...(historyBefore ? { createdAt: { lt: historyBefore } } : {}) },
-      select: { id: true },
-    }),
-  ])
+  const [history, earlierBotReply] = await Promise.all([fetchRecentHistory(conversationId, inboundText, historyBefore), earlierBotReplyOf()])
   const outcome = await composeVerified({ inboundText, history, intent, fs, knowledge, isFirstBotReply: earlierBotReply === null, model })
   const findings = outcome.findings.map((f) => `${f.kind}: ${f.detail}`)
   trace.push(
     'Pemeriksa',
     `Tindakan: ${outcome.action}, percobaan ${outcome.attempts}. Temuan: ${findings.length > 0 ? findings.join('; ') : 'tidak ada'}.${outcome.noData ? ' Ada pertanyaan tanpa data.' : ''}`,
   )
+  return { kind: 'composed', intent, fs, outcome, job: classification.job }
+}
+
+export async function runVerifiedTurn(ctx: VerifiedTurnContext): Promise<BotDecision> {
+  const { conversationId, inboundText, trace, options } = ctx
+
+  let prepared: Prepared
+  try {
+    prepared = await prepareTurn(ctx)
+  } catch (error) {
+    if (error instanceof EkoUnavailableError) throw error
+    throw new VerifiedTurnError(error instanceof Error ? error.message : String(error), { cause: error })
+  }
+  if (prepared.kind === 'decision') return prepared.decision
+  const { intent, fs, outcome, job } = prepared
 
   // Memory for the next turn. Nothing is written for a draft; an empty recommendation never erases the last one.
   if (!options.draft) {
@@ -150,7 +208,7 @@ export async function runVerifiedTurn(ctx: VerifiedTurnContext): Promise<BotDeci
     steps: trace.steps,
     verification: toReplyVerification(outcome),
     topic,
-    job: classification.job,
+    job,
     brain: 'verified',
   }
 }

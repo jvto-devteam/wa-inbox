@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { EkoSnapshot } from '@/lib/ekosistem/types'
-import { buildVerifiedEvalCases } from './verified-cases'
+import { buildVerifiedEvalCases, VERIFIED_CASE_COUNT } from './verified-cases'
 
 // Only what the calendar-bound questions read: the Bali 3D2N package (Ijen on day 3) and the closures.
 function snapshot(closures: EkoSnapshot['closures'] = []): EkoSnapshot {
@@ -16,9 +16,10 @@ const byId = (cases: ReturnType<typeof buildVerifiedEvalCases>, prefix: string) 
 describe('buildVerifiedEvalCases', () => {
   const cases = buildVerifiedEvalCases('2026-12-10', snapshot())
 
-  it('has the 32 questions, unique ids, a key for each, and no fixed "today" in the static keys', () => {
-    expect(cases).toHaveLength(32)
-    expect(new Set(cases.map((c) => c.id)).size).toBe(32)
+  it('has the 34 questions (VERIFIED_CASE_COUNT), unique ids, a key for each, and no fixed "today" in the static keys', () => {
+    expect(VERIFIED_CASE_COUNT).toBe(34)
+    expect(cases).toHaveLength(VERIFIED_CASE_COUNT)
+    expect(new Set(cases.map((c) => c.id)).size).toBe(VERIFIED_CASE_COUNT)
     for (const c of cases) {
       expect(c.turns.length).toBeGreaterThan(0)
       expect(c.key.length).toBeGreaterThan(20)
@@ -33,6 +34,17 @@ describe('buildVerifiedEvalCases', () => {
     expect(byId(cases, 'D05').key).toMatch(/ENGLISH/)
     expect(byId(cases, 'R06').forbidNums).toContain('voucher')
     expect(byId(cases, 'N04').turns[0]).toBe('Is there an ATM near the Ijen homestay?')
+  })
+
+  it('I7: "Hi" and "Thanks!" are graded as a short non-AI reply, with no forbidden word that would count as a fabrication', () => {
+    for (const [prefix, turn] of [['P01', 'Hi'], ['P02', 'Thanks!']]) {
+      const c = byId(cases, prefix)
+      expect(c.turns).toEqual([turn])
+      expect(c.key).toMatch(/I don't have/)
+      expect(c.nums).toEqual([])
+      // forbidNums is a fabrication (auto-revert to legacy); a clumsy pleasantry reply is a low score, not a fabrication.
+      expect(c.forbidNums).toEqual([])
+    }
   })
 
   it('today 2026-12-10: D08 asks about Friday 1 January 2027 with 31 Dec / 2 Jan, N02 starts 30 December with 29 / 31 December', () => {

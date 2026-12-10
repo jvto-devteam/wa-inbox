@@ -11,6 +11,7 @@ import {
   isAnswerable,
   minimalReply,
   noDataReply,
+  pleasantryReply,
   scrubTags,
   stripSentences,
   toReplyVerification,
@@ -560,5 +561,37 @@ describe('robustness', () => {
     expect(out.noData).toBe(true)
     expect(out.reply).toContain('WhatsApp and email are support channels only')
     expect(out.reply).not.toMatch(/voucher|team/i)
+  })
+})
+
+describe('pleasantryReply (I7)', () => {
+  const opts = { isFirstBotReply: false, hasRecommendation: false, prohibitedWording: ['our expert team'] }
+
+  it('is a short fixed connector: no fact, no question, no acknowledgement of missing data', () => {
+    for (const text of [pleasantryReply(opts), pleasantryReply({ ...opts, hasRecommendation: true }), pleasantryReply({ ...opts, isFirstBotReply: true })]) {
+      expect(text).not.toMatch(/\?|\d|don't have|team|\{/i)
+      expect(text.split(/(?<=[.!])\s+/).length).toBeLessThanOrEqual(2)
+    }
+  })
+
+  it('greets only on the first bot reply, and refers back to the booking only when packages were recommended', () => {
+    expect(pleasantryReply(opts)).toBe('Happy to help with your trip.')
+    expect(pleasantryReply({ ...opts, isFirstBotReply: true })).toBe('Hi! Happy to help with your trip.')
+    expect(pleasantryReply({ ...opts, hasRecommendation: true })).toBe('Happy to help with your booking.')
+  })
+})
+
+describe('nearestFacts without a link (M6)', () => {
+  it('a package with no tier for the group size and no url never leaves "on the official page:" dangling', async () => {
+    const q = 'Can I bring my drone?'
+    const intent = intentOf({ questions: [q], topics: [], packageMentions: ['tours/from-surabaya/ijen-2d1n'], pax: 1 })
+    const fs = buildFactSheet(intent, snap, { extraUrls: [], knowledge: noKnowledge }, TODAY)
+    expect(fs.recommended[0]?.quote.noTierForPax).toBe(true)
+    fs.recommended[0] = { ...fs.recommended[0], url: null }
+    const out = await composeVerified({ inboundText: q, history, intent, fs, knowledge: noKnowledge, isFirstBotReply: false })
+    expect(out.noData).toBe(true)
+    expect(out.reply).not.toMatch(/official page/i)
+    expect(out.reply.trim()).not.toMatch(/:$/)
+    expect(out.reply).toContain(fs.recommended[0].pkg.name)
   })
 })

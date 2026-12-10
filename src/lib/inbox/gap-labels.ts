@@ -15,6 +15,7 @@ export const KNOWLEDGE_GAP_LABEL: Record<string, string> = {
   verified_minimal_reply: 'Jawaban minimal terkirim',
   verified_no_data: 'Belum ada datanya',
   eko_unavailable: 'Data ekosistem tidak terbaca',
+  verified_error: 'Jalur verified gagal, dijawab jalur lama',
 }
 
 /** Versi pendek untuk daftar dan lencana; urutannya juga urutan opsi saringan. */
@@ -28,6 +29,7 @@ export const KNOWLEDGE_GAP_SHORT_LABEL: Record<string, string> = {
   verified_minimal_reply: 'Jawaban minimal',
   verified_no_data: 'Tanpa data',
   eko_unavailable: 'Ekosistem gagal',
+  verified_error: 'Verified gagal',
 }
 
 export function knowledgeGapLabel(reason: string): string {

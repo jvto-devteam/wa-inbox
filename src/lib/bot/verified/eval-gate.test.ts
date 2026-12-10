@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockDeep, mockReset, type DeepMockProxy } from 'vitest-mock-extended'
 import type { PrismaClient } from '@prisma/client'
 import { prisma } from '@/lib/db'
+import { VERIFIED_CASE_COUNT } from '@/lib/bot/eval/verified-cases'
 
 vi.mock('@/lib/db', () => ({ prisma: mockDeep<PrismaClient>() }))
 vi.mock('node:child_process', () => {
@@ -94,9 +95,22 @@ describe('canSwitchToVerified', () => {
     expect(res.ok === false && res.reason).toMatch(/commit/i)
   })
 
-  it('is ok when the latest run passed for the running commit', async () => {
+  it('is ok when the latest run passed for the running commit, over 3 rounds of the full case set', async () => {
     const { gate } = await load('abc123')
-    mockPrisma.botEvalRun.findFirst.mockResolvedValue({ commit: 'abc123', passed: true } as never)
+    mockPrisma.botEvalRun.findFirst.mockResolvedValue({ commit: 'abc123', passed: true, runs: 3, maxScore: 3 * VERIFIED_CASE_COUNT } as never)
     expect(await gate.canSwitchToVerified()).toEqual({ ok: true })
+  })
+
+  it('M2: a passing run of fewer than 3 rounds, or on a reduced case set, does not unlock verified', async () => {
+    const { gate } = await load('abc123')
+    mockPrisma.botEvalRun.findFirst.mockResolvedValue({ commit: 'abc123', passed: true, runs: 1, maxScore: 3 * VERIFIED_CASE_COUNT } as never)
+    const oneRound = await gate.canSwitchToVerified()
+    expect(oneRound.ok).toBe(false)
+    expect(oneRound.ok === false && oneRound.reason).toMatch(/3 putaran/)
+
+    mockPrisma.botEvalRun.findFirst.mockResolvedValue({ commit: 'abc123', passed: true, runs: 3, maxScore: 3 * VERIFIED_CASE_COUNT - 3 } as never)
+    const reduced = await gate.canSwitchToVerified()
+    expect(reduced.ok).toBe(false)
+    expect(reduced.ok === false && reduced.reason).toMatch(new RegExp(`${VERIFIED_CASE_COUNT} soal`))
   })
 })

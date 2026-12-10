@@ -181,8 +181,25 @@ function nearestFacts(question: string, fs: FactSheet): Array<{ text: string }> 
     if (row && sentence) return [{ text: `${sentence.replace(/\bfor these\b/i, 'for personal expenses')} {F:${row.id}}` }]
   }
   const q = first.quote
-  if (q.noTierForPax || q.pricePerPerson === null) return [{ text: `${first.pkg.name} is on the official page: ${first.url ?? ''} {F:${first.id}}`.trim() }]
+  if (q.noTierForPax || q.pricePerPerson === null) {
+    // Without a link the package line still gives a whole sentence: its route, never a dangling "on the official page:".
+    return first.url
+      ? [{ text: `${first.pkg.name} is on the official page: ${first.url} {F:${first.id}}` }]
+      : [{ text: `The *${first.pkg.name}* starts in ${first.pkg.originCity} and ends in ${first.pkg.endCity} {F:${first.id}}.` }]
+  }
   return [{ text: `The *${first.pkg.name}* is *${rupiah(q.pricePerPerson)}* per person for ${peopleText(first.referencePax)} {F:${first.id}-price}.` }]
+}
+
+// --- pleasantryReply ---------------------------------------------------------------------------------------------
+
+/**
+ * The reply to a message that is only a greeting, thanks or ok (I7): a fixed connector with no fact and no question, never
+ * "I don't have the details". "Hi!" survives cleanStyle only on the first bot reply; with packages already recommended
+ * the line refers back to the booking without saying anything new.
+ */
+export function pleasantryReply(opts: { isFirstBotReply: boolean; hasRecommendation: boolean; prohibitedWording: string[] }): string {
+  const text = `Hi! ${opts.hasRecommendation ? 'Happy to help with your booking.' : 'Happy to help with your trip.'}`
+  return cleanStyle(text, { isFirstBotReply: opts.isFirstBotReply, prohibitedWording: opts.prohibitedWording })
 }
 
 // --- stripSentences ----------------------------------------------------------------------------------------------

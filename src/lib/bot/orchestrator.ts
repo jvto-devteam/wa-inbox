@@ -215,7 +215,7 @@ import { checkDeploymentGate } from './deployment-gate'
 import { createNoopPipelineTracer, traceStep, traceClose, type PipelineTracer } from '@/lib/pipeline/tracer'
 import type { BotDecision, Catalog, CatalogPackage, DecisionKnowledge, TraceStep, TripBrief } from './types'
 import { EkoUnavailableError } from '@/lib/ekosistem/client'
-import { runShadowTurn, runVerifiedTurn } from './verified/run'
+import { runShadowTurn, runVerifiedTurn, VerifiedTurnError } from './verified/run'
 
 // Deliberately NOT a list local to this file: see the step-0 note in the header.
 // `HANDOFF_KEYWORDS` is sales-classifier.ts's list, shared so that the pre-booking
@@ -1672,7 +1672,7 @@ export type PendingKnowledgeGap = {
 }
 
 /**
- * Every reason this module (and the verified path, Task 11) writes to KnowledgeGapLog. The five
+ * Every reason this module (and the verified path, Task 11) writes to KnowledgeGapLog. The six
  * `verified_*`/`eko_unavailable` reasons come only from Settings.botBrain 'verified' (spec §5.9);
  * their labels live in src/lib/inbox/gap-labels.ts.
  */
@@ -1684,6 +1684,7 @@ export type KnowledgeGapReason =
   | 'verified_minimal_reply'
   | 'verified_no_data'
   | 'eko_unavailable'
+  | 'verified_error'
 
 /**
  * Task 1 (draft jawaban dari Inbox): opsi tambahan `decideAndRespond`, bawaannya `{}` sehingga
@@ -1875,9 +1876,16 @@ export async function decideAndRespond(
           options,
         })
       } catch (error) {
-        if (!(error instanceof EkoUnavailableError)) throw error
-        trace.push('Data ekosistem tidak terbaca', 'Jalur verified tidak bisa berjalan tanpa data ekosistem -- giliran ini dijawab jalur legacy.')
-        recordOrQueueKnowledgeGap(conversationId, 'general', 'eko_unavailable', inboundText, options.draft?.knowledgeGaps)
+        if (error instanceof EkoUnavailableError) {
+          trace.push('Data ekosistem tidak terbaca', 'Jalur verified tidak bisa berjalan tanpa data ekosistem -- giliran ini dijawab jalur legacy.')
+          recordOrQueueKnowledgeGap(conversationId, 'general', 'eko_unavailable', inboundText, options.draft?.knowledgeGaps)
+        } else if (error instanceof VerifiedTurnError) {
+          // M1: a crash before the verified turn wrote anything (parser, fact sheet, history read) -- legacy answers instead.
+          trace.push('Jalur verified gagal', `${error.message} -- giliran ini dijawab jalur legacy.`)
+          recordOrQueueKnowledgeGap(conversationId, 'general', 'verified_error', inboundText, options.draft?.knowledgeGaps)
+        } else {
+          throw error
+        }
       }
     } else if (brain === 'shadow' && !options.draft && !isTestTraffic(conversation)) {
       shadowTurn.pending = { tripBrief: (conversation.tripBrief as TripBrief | null) ?? {}, model: settings.ollamaModel }

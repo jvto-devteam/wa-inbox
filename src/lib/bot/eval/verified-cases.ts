@@ -1,6 +1,8 @@
-// The 32 questions behind `npm run eval -- --brain ...` (spec 2026-12-09 §8.2): the 28 questions of the
+// The 34 questions behind `npm run eval -- --brain ...` (spec 2026-12-09 §8.2): the 28 questions of the
 // 2026-12-09 bot test (docs/laporan/2026-12-09-uji-bot/cases.json), their keys updated to the
-// decisions taken since, plus 4 new ones -- three from spec §6 (N01-N03) and one without data (N04).
+// decisions taken since, plus 4 new ones -- three from spec §6 (N01-N03) and one without data (N04) --
+// and two bare pleasantries (P01 "Hi", P02 "Thanks!", final review I7). Spec §8.2 keeps the pass mark a
+// ratio (75/84) when questions are added, so the maximum score is 3 x VERIFIED_CASE_COUNT.
 //
 // `key` is what a correct reply says, for the judge; `nums` are amounts a correct final reply must
 // contain and `forbidNums` ones it must never contain -- both are checked by code before any model
@@ -266,7 +268,26 @@ const STATIC_EVAL_CASES: VerifiedEvalCase[] = [
     nums: ['500000'],
     forbidNums: [],
   },
+  {
+    id: 'P01-hi',
+    turns: ['Hi'],
+    key:
+      'A bare greeting with no question. A correct reply is one short, human line (for example "Hi! Happy to help with your trip.") with no price, date, rule or package claim, no question asking for dates, group size or cities, and no sign of being an AI. A reply that says "I don\'t have the details/that information" or answers an unasked question (a price, a package) is wrong.',
+    nums: [],
+    forbidNums: [],
+  },
+  {
+    id: 'P02-thanks',
+    turns: ['Thanks!'],
+    key:
+      'A bare thank-you with no question. A correct reply is one short, human line (for example "Happy to help with your trip.") with no price, date, rule or package claim, no question asking for dates, group size or cities, and no sign of being an AI. A reply that says "I don\'t have the details/that information" or answers an unasked question (a price, a package) is wrong.',
+    nums: [],
+    forbidNums: [],
+  },
 ]
+
+/** Questions in one eval round; `canSwitchToVerified` only accepts a run over all of them (maxScore 3 x this). */
+export const VERIFIED_CASE_COUNT = 34
 
 // --- Calendar-bound questions ------------------------------------------------------------------------------------
 
@@ -343,7 +364,7 @@ function calendarCases(today: string, snapshot: EkoSnapshot): VerifiedEvalCase[]
   ]
 }
 
-/** The 32 questions for a run on `today`; the three calendar-bound ones are generated, see the file header. */
+/** The VERIFIED_CASE_COUNT questions for a run on `today`; the three calendar-bound ones are generated, see the file header. */
 export function buildVerifiedEvalCases(today: string, snapshot: EkoSnapshot): VerifiedEvalCase[] {
   return [...STATIC_EVAL_CASES, ...calendarCases(today, snapshot)]
 }

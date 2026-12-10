@@ -13,7 +13,7 @@ import { composeVerified, type VerifiedOutcome } from './compose'
 import { buildFactSheet, renderFactSheet, type FactSheet } from './fact-sheet'
 import { buildTurnIntent, type TurnIntent } from './intent'
 import { loadVerifiedKnowledgeDocs } from './knowledge-search'
-import { __resetKnowledgeIndexCacheForTests, runShadowTurn, runVerifiedTurn } from './run'
+import { __resetKnowledgeIndexCacheForTests, runShadowTurn, runVerifiedTurn, VerifiedTurnError } from './run'
 
 vi.mock('@/lib/db', () => ({ prisma: mockDeep<PrismaClient>() }))
 vi.mock('@/lib/ekosistem/client', async (importOriginal) => ({
@@ -48,7 +48,7 @@ vi.mock('./knowledge-search', async (importOriginal) => ({
 
 const mockPrisma = prisma as unknown as DeepMockProxy<PrismaClient>
 
-const SNAPSHOT = { loadedAt: 1000 } as EkoSnapshot
+const SNAPSHOT = { loadedAt: 1000, prohibitedWording: [] as string[] } as EkoSnapshot
 
 const INTENT: TurnIntent = {
   questions: ['How cold is Bromo?'],
@@ -193,6 +193,8 @@ describe('runVerifiedTurn', () => {
     vi.mocked(classifySalesNeed).mockReturnValue({ job: 'J5', missingInfo: [], needsLiveData: false })
     const decision = await runVerifiedTurn(ctx())
     expect(decision).toMatchObject({ mode: 'handoff', reason: 'Permintaan memerlukan penanganan manusia (eskalasi manusia/komplain)', brain: 'verified', job: 'J5' })
+    // M10: J5 is decided before the two intent model calls, so a handoff does not wait for them.
+    expect(buildTurnIntent).not.toHaveBeenCalled()
     expect(buildFactSheet).not.toHaveBeenCalled()
     expect(composeVerified).not.toHaveBeenCalled()
     expect(mockPrisma.$executeRaw).not.toHaveBeenCalled()
@@ -281,6 +283,58 @@ describe('runVerifiedTurn', () => {
     })
     expect(mockPrisma.$executeRaw).not.toHaveBeenCalled()
     expect(recordOrQueueKnowledgeGap).toHaveBeenCalledWith('conv_1', 'general', 'verified_claim_removed', 'How cold is Bromo?', knowledgeGaps)
+  })
+})
+
+describe('runVerifiedTurn: pleasantries (I7)', () => {
+  it('"Thanks!" gets a fixed connector, no model call, no no-data gap and no tripBrief write', async () => {
+    mockPrisma.message.findFirst.mockResolvedValue({ id: 'earlier' } as never)
+    const trace = tracer()
+    const decision = await runVerifiedTurn(ctx({ inboundText: 'Thanks!', trace }))
+    expect(decision).toMatchObject({ mode: 'faq', draft: 'Happy to help with your trip.', brain: 'verified', verification: { status: 'PASSED' } })
+    expect(buildTurnIntent).not.toHaveBeenCalled()
+    expect(composeVerified).not.toHaveBeenCalled()
+    expect(recordOrQueueKnowledgeGap).not.toHaveBeenCalled()
+    expect(mockPrisma.$executeRaw).not.toHaveBeenCalled()
+    expect(trace.steps.at(-1)).toEqual({ label: 'Jawaban siap dikirim', detail: 'Happy to help with your trip.' })
+  })
+
+  it('"Hi" as the first message is greeted; after a recommendation the line refers back to the booking', async () => {
+    expect(await runVerifiedTurn(ctx({ inboundText: 'Hi' }))).toMatchObject({ draft: 'Hi! Happy to help with your trip.' })
+    mockPrisma.message.findFirst.mockResolvedValue({ id: 'earlier' } as never)
+    const decision = await runVerifiedTurn(ctx({ inboundText: 'Ok great, thanks', tripBrief: { lastRecommendedSlugs: ['tours/from-bali/bromo-ijen-3d2n'] } }))
+    expect(decision).toMatchObject({ draft: 'Happy to help with your booking.' })
+  })
+
+  it('a pleasantry with a question still goes the normal way', async () => {
+    await runVerifiedTurn(ctx({ inboundText: 'Hi, how cold is Bromo?' }))
+    expect(composeVerified).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('runVerifiedTurn: failures before the first side effect (M1)', () => {
+  it('a crash in the intent, the fact sheet or the history read is a VerifiedTurnError, and nothing was written', async () => {
+    const crashes: Array<() => void> = [
+      () => vi.mocked(buildTurnIntent).mockRejectedValueOnce(new Error('date parser crashed')),
+      () => vi.mocked(buildFactSheet).mockImplementationOnce(() => { throw new Error('fact sheet crashed') }),
+      () => vi.mocked(fetchRecentHistory).mockRejectedValueOnce(new Error('db hiccup')),
+    ]
+    for (const crash of crashes) {
+      crash()
+      const error = await runVerifiedTurn(ctx()).catch((e: unknown) => e)
+      expect(error).toBeInstanceOf(VerifiedTurnError)
+    }
+    expect(mockPrisma.$executeRaw).not.toHaveBeenCalled()
+    expect(recordOrQueueKnowledgeGap).not.toHaveBeenCalled()
+  })
+
+  it('EkoUnavailableError stays itself, and a failure after the tripBrief write is not a VerifiedTurnError', async () => {
+    vi.mocked(loadEkoSnapshot).mockRejectedValueOnce(new EkoUnavailableError('down'))
+    await expect(runVerifiedTurn(ctx())).rejects.toBeInstanceOf(EkoUnavailableError)
+    mockPrisma.$executeRaw.mockRejectedValueOnce(new Error('write failed'))
+    const error = await runVerifiedTurn(ctx()).catch((e: unknown) => e)
+    expect(error).toBeInstanceOf(Error)
+    expect(error).not.toBeInstanceOf(VerifiedTurnError)
   })
 })
 

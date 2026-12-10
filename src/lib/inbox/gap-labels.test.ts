@@ -8,6 +8,7 @@ const VERIFIED_REASONS: Array<[reason: string, long: string, short: string]> = [
   ['verified_minimal_reply', 'Jawaban minimal terkirim', 'Jawaban minimal'],
   ['verified_no_data', 'Belum ada datanya', 'Tanpa data'],
   ['eko_unavailable', 'Data ekosistem tidak terbaca', 'Ekosistem gagal'],
+  ['verified_error', 'Jalur verified gagal, dijawab jalur lama', 'Verified gagal'],
 ]
 
 describe('gap labels for the verified path', () => {

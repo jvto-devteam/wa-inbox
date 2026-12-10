@@ -76,6 +76,7 @@ const PENDING_GAP_REASONS: readonly PendingKnowledgeGap['reason'][] = [
   'verified_minimal_reply',
   'verified_no_data',
   'eko_unavailable',
+  'verified_error',
 ]
 
 function isPendingGapReason(value: unknown): value is PendingKnowledgeGap['reason'] {

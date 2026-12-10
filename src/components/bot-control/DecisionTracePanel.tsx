@@ -89,7 +89,8 @@ export function DecisionTracePanel({ run }: { run: DecisionRunDetail | null }) {
           {run.latencyMs != null && <span className="font-mono text-xs text-ink-muted">{run.latencyMs} ms</span>}
           {run.flowKey && (
             <span className="font-mono text-xs text-ink-muted">
-              {run.flowKey} v{run.flowVersion ?? 1}
+              {run.flowKey}
+              {run.flowVersion != null && ` v${run.flowVersion}`}
             </span>
           )}
         </div>

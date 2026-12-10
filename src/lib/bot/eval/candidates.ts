@@ -8,7 +8,7 @@ import type { VerifiedEvalCase } from './verified-cases'
  * The key is the FactSheet the turn was composed from (the "Fakta" step of its stored trace), so what a correct
  * answer says is whatever the data said at that moment. `nums` are the per-person amounts of its price rows
  * (the tier list is not one: a tier price is only valid with its own group size); a FactSheet without a price
- * row yields no `nums`, and the case is graded by the rubric only. These cases are reported apart from the 32
+ * row yields no `nums`, and the case is graded by the rubric only. These cases are reported apart from the 34
  * fixed ones (run-eval.ts) and never move the 75/84 threshold.
  */
 

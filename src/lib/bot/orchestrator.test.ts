@@ -24,7 +24,7 @@ import { checkDeploymentGate } from './deployment-gate'
 import { loadPublishedManagedKnowledge } from '@/lib/bot/managed-knowledge'
 import type { CatalogPackage } from './types'
 import { bookingShortCandidate } from '@/lib/booking/short-link'
-import { runVerifiedTurn, runShadowTurn } from './verified/run'
+import { runVerifiedTurn, runShadowTurn, VerifiedTurnError } from './verified/run'
 import { EkoUnavailableError } from '@/lib/ekosistem/client'
 
 // `vi.mock` factories are hoisted above regular imports and `let`/`const`
@@ -110,7 +110,7 @@ vi.mock('./deployment-gate')
 vi.mock('@/lib/bot/managed-knowledge', () => ({ loadPublishedManagedKnowledge: vi.fn() }))
 // Task 11: the verified path is its own module with its own tests (verified/run.test.ts). Here only
 // the wiring is under test: which brain runs, in what order, and what the legacy path still does.
-vi.mock('./verified/run', () => ({ runVerifiedTurn: vi.fn(), runShadowTurn: vi.fn() }))
+vi.mock('./verified/run', () => ({ runVerifiedTurn: vi.fn(), runShadowTurn: vi.fn(), VerifiedTurnError: class VerifiedTurnError extends Error {} }))
 
 const mockPrisma = prisma as unknown as DeepMockProxy<PrismaClient>
 
@@ -5494,6 +5494,21 @@ describe('Task 11: Settings.botBrain wiring', () => {
     expect(result).not.toHaveProperty('brain')
     expect(mockPrisma.knowledgeGapLog.create).toHaveBeenCalledWith({
       data: { conversationId: 'conv_1', topic: 'general', reason: 'eko_unavailable', messageText: 'how much is ijen?' },
+    })
+  })
+
+  it('M1: a VerifiedTurnError (a crash before anything was written) falls back to legacy and records a verified_error gap', async () => {
+    brain('verified')
+    ;vi.mocked(runVerifiedTurn).mockRejectedValue(new VerifiedTurnError('date parser crashed'))
+    mockPrisma.knowledgeGapLog.create.mockResolvedValue({} as never)
+
+    const result = await decideAndRespond('conv_1', 'how much is ijen?')
+
+    expect(checkDeploymentGate).toHaveBeenCalledTimes(1)
+    expect(result.mode).toBe('faq')
+    expect(result).not.toHaveProperty('brain')
+    expect(mockPrisma.knowledgeGapLog.create).toHaveBeenCalledWith({
+      data: { conversationId: 'conv_1', topic: 'general', reason: 'verified_error', messageText: 'how much is ijen?' },
     })
   })
 

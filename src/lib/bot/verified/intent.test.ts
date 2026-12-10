@@ -12,6 +12,7 @@ import {
   OUT_OF_SCOPE_DESTINATIONS,
   UNSUPPORTED_ORIGINS,
   buildTurnIntent,
+  isPleasantryOnly,
   parsePaxVerified,
   tripBriefPatchFromIntent,
 } from './intent'
@@ -400,5 +401,19 @@ describe('tripBriefPatchFromIntent', () => {
   it('an unsupported origin does not write an origin', async () => {
     const patch = tripBriefPatchFromIntent(await intentOf('from Jember with drop off at the harbour to Bali'))
     expect(patch).toEqual({ finishCity: 'Bali' })
+  })
+})
+
+describe('isPleasantryOnly (I7)', () => {
+  it('a greeting, thanks or ok with nothing else is a pleasantry', () => {
+    for (const text of ['Hi', 'Hello!', 'Thanks!', 'Thank you so much!', 'Ok great, thanks', 'Good morning', 'hi there 🙏', 'Terima kasih']) {
+      expect(isPleasantryOnly(text), text).toBe(true)
+    }
+  })
+
+  it('a question, a constraint or any other word is not', () => {
+    for (const text of ['Hi?', 'Hi, how much is Bromo?', 'Thanks, we are 4 people', 'Ok, Bali please', 'Yes', 'Thanks! What about Ijen', '', '🙏']) {
+      expect(isPleasantryOnly(text), text).toBe(false)
+    }
   })
 })

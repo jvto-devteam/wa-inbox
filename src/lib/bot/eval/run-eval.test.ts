@@ -119,7 +119,7 @@ describe('cleanup', () => {
 })
 
 
-// --- Task 12: the 32-question eval (--brain legacy|verified, --runs, --record) -------------------------------------
+// --- Task 12: the 34-question eval (--brain legacy|verified, --runs, --record) -------------------------------------
 //
 // Everything below runs against a mocked prisma, decideAndRespond and callLLM: no database, no model.
 
@@ -134,12 +134,13 @@ const mockAudit = vi.mocked(writeBotAuditLog)
 const SNAPSHOT = { packages: [{ slug: 'tours/from-bali/bromo-ijen-3d2n', ijenDayNumber: 3, minLeadTimeHours: 24 }], closures: [] }
 const VERIFIED_EVAL_CASES = buildVerifiedEvalCases(todayJakarta(), SNAPSHOT as never)
 const CASES = VERIFIED_EVAL_CASES.length
+const MAX = 3 * CASES
 // One reply that carries every required amount of every case and none of the forbidden ones, so the judge's
 // (mocked) verdict alone decides each score.
 const GOOD_REPLY = [...new Set(VERIFIED_EVAL_CASES.flatMap((c) => c.nums))].map((n) => `IDR ${n}`).join(', ')
 const verdict = (score: number, fabricated = false) => JSON.stringify({ score, fabricated, reason: `r${score}` })
 
-/** Verdicts by position: call i belongs to round floor(i / 32), case i % 32. */
+/** Verdicts by position: call i belongs to round floor(i / CASES), case i % CASES. */
 function judgeScores(pick: (round: number, index: number) => { score: number; fabricated?: boolean }) {
   let call = 0
   mockCallLLM.mockImplementation(async () => {
@@ -205,23 +206,23 @@ describe('parseEvalArgs', () => {
 })
 
 describe('runVerifiedEval -- three rounds, one BotEvalRun', () => {
-  it('records the average of the 3 rounds against 3 x 32 = 96, passed when >= 75/84 and no fabrication in any round', async () => {
-    // Rounds score 96, 96 and 92 (four questions at 2): average 94.67, i.e. 98.6 % of 96.
+  it('records the average of the 3 rounds against 3 x CASES, passed when >= 75/84 and no fabrication in any round', async () => {
+    // Rounds score MAX, MAX and MAX - 4 (four questions at 2).
     judgeScores((round, index) => ({ score: round === 2 && index < 4 ? 2 : 3 }))
 
     const summary = await runVerifiedEval(RECORD3)
 
     expect(mockPrisma.botEvalRun.create).toHaveBeenCalledTimes(1)
     const data = (mockPrisma.botEvalRun.create.mock.calls[0][0] as { data: Record<string, unknown> }).data
-    expect(data).toMatchObject({ commit: 'abc123', brain: 'verified', runs: 3, maxScore: 96, fabricatedCount: 0, passed: true })
-    expect(data.scoreAvg).toBeCloseTo((96 + 96 + 92) / 3, 5)
+    expect(data).toMatchObject({ commit: 'abc123', brain: 'verified', runs: 3, maxScore: MAX, fabricatedCount: 0, passed: true })
+    expect(data.scoreAvg).toBeCloseTo((MAX + MAX + MAX - 4) / 3, 5)
     expect(summary.passed).toBe(true)
     expect((data.detail as { rounds: unknown[] }).rounds).toHaveLength(3)
     expect(mockCallLLM).toHaveBeenCalledTimes(3 * CASES)
   })
 
   it('does not pass when the average ratio is below 75/84, even with no fabrication', async () => {
-    judgeScores((round) => ({ score: round === 0 ? 3 : 2 })) // 96, 64, 64 -> 74.67 / 96 = 77.8 %
+    judgeScores((round) => ({ score: round === 0 ? 3 : 2 })) // MAX, 2/3 MAX, 2/3 MAX -> 77.8 %
     const summary = await runVerifiedEval(RECORD3)
     expect(summary.passed).toBe(false)
     expect((mockPrisma.botEvalRun.create.mock.calls[0][0] as { data: { passed: boolean } }).data.passed).toBe(false)
@@ -369,17 +370,17 @@ describe('runVerifiedEval -- conversations', () => {
 })
 
 describe('runVerifiedEval -- candidates', () => {
-  it('are scored apart from the 32: they never change scoreAvg, maxScore, the fabrication count or the verdict', async () => {
+  it('are scored apart from the eval questions: they never change scoreAvg, maxScore, the fabrication count or the verdict', async () => {
     mockCandidates.mockResolvedValue([{ id: 'cand-1', turns: ['a question'], key: 'k', nums: [], forbidNums: [] }])
     judgeScores(() => ({ score: 3 }))
-    // The 33rd judge call of every round is the candidate: give it a fabrication and a zero.
+    // The (CASES + 1)th judge call of every round is the candidate: give it a fabrication and a zero.
     let call = 0
     mockCallLLM.mockImplementation(async () => (call++ % (CASES + 1) === CASES ? verdict(0, true) : verdict(3)))
 
     const summary = await runVerifiedEval({ ...RECORD3, includeCandidates: true })
 
     const data = (mockPrisma.botEvalRun.create.mock.calls[0][0] as { data: { scoreAvg: number; maxScore: number; fabricatedCount: number; passed: boolean; detail: { candidates?: { count: number; scoreAvg: number; fabricatedCount: number } } } }).data
-    expect(data).toMatchObject({ scoreAvg: 96, maxScore: 96, fabricatedCount: 0, passed: true })
+    expect(data).toMatchObject({ scoreAvg: MAX, maxScore: MAX, fabricatedCount: 0, passed: true })
     expect(data.detail.candidates).toMatchObject({ count: 1, scoreAvg: 0, fabricatedCount: 3 })
     expect(summary.passed).toBe(true)
     expect(mockPrisma.settings.update).not.toHaveBeenCalled()
@@ -414,7 +415,7 @@ describe('evalMain -- the deployment gate belongs to the legacy path only', () =
     expect(mockDecide).not.toHaveBeenCalled()
   })
 
-  it('--brain legacy with an open gate runs the 32 questions with brainOverride "legacy"', async () => {
+  it('--brain legacy with an open gate runs the eval questions with brainOverride "legacy"', async () => {
     mockGate.mockReturnValue({ readyForApproval: true, blocking: [] } as never)
     judgeScores(() => ({ score: 3 }))
     await evalMain(['--brain', 'legacy', '--runs', '1'])

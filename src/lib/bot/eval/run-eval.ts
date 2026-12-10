@@ -31,12 +31,12 @@
  * and a closed gate exits honestly instead of producing a misleading score.
  *
  * Two suites. Without flags `npm run eval` runs the original suite above, unchanged. With `--brain
- * legacy|verified` it runs the 32 questions of verified-cases.ts (spec 2026-12-09 §8.2), each replayed
+ * legacy|verified` it runs the 34 questions of verified-cases.ts (spec 2026-12-09 §8.2), each replayed
  * as a real conversation (INBOUND/OUTBOUND messages stored between turns), graded by judge.ts, in
  * `--runs N` rounds (default 3). `--record` writes one BotEvalRun (the gate of the `verified` brain,
  * eval-gate.ts) and, when a round shows a fabricated amount/date/inclusion while Settings.botBrain is
  * 'verified', switches botBrain back to 'legacy'. `--include-candidates` adds the production-derived
- * questions of candidates.ts, scored apart from the 32. The deployment gate applies to the original
+ * questions of candidates.ts, scored apart from the 34. The deployment gate applies to the original
  * suite and `--brain legacy` only; `--brain verified` never consults it (spec §10 item 1). Every turn
  * passes `brainOverride` explicitly, which also keeps the shadow path out of eval conversations.
  *
@@ -275,7 +275,7 @@ async function runOriginalSuite(): Promise<number> {
   return 0
 }
 
-// --- The 32-question suite (spec 2026-12-09 §8.2) ----------------------------------------------------------------
+// --- The 34-question suite (spec 2026-12-09 §8.2) ----------------------------------------------------------------
 
 export type EvalArgs = { brain: 'legacy' | 'verified' | undefined; runs: number; record: boolean; includeCandidates: boolean }
 
@@ -388,7 +388,7 @@ function printCase(r: VerifiedCaseResult): void {
 }
 
 /**
- * Runs `args.runs` rounds of the 32 questions against `args.brain`, scores them and -- with `args.record` --
+ * Runs `args.runs` rounds of the 34 questions against `args.brain`, scores them and -- with `args.record` --
  * writes one BotEvalRun (and reverts a `verified` botBrain on fabrication). Candidates are scored apart.
  */
 export async function runVerifiedEval(args: EvalArgs & { brain: 'legacy' | 'verified' }): Promise<VerifiedEvalSummary> {

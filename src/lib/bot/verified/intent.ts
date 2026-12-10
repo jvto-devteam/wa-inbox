@@ -311,6 +311,21 @@ function splitQuestions(text: string): string[] {
   return out
 }
 
+// Greeting, thanks and ok words. No place, number, date or travel word is here, so a message made only of these carries no
+// constraint and no question.
+const PLEASANTRY_WORDS = new Set(
+  `hi hii hello hallo halo hey hai there dear good morning afternoon evening night day thanks thank thankyou thx ty tq you so very much many a lot again
+   ok okay oke okey okk great nice cool perfect awesome wonderful noted alright all right got it cheers appreciate appreciated bye see
+   terima kasih makasih sip siap mantap baik`.split(/\s+/),
+)
+
+/** "Hi", "Thanks!", "Ok great, thanks": no question mark and every word a greeting, thanks or ok word (I7). */
+export function isPleasantryOnly(text: string): boolean {
+  if (text.includes('?')) return false
+  const words = text.toLowerCase().replace(/['’]/g, '').match(/[\p{L}\p{N}]+/gu) ?? []
+  return words.length > 0 && words.every((w) => PLEASANTRY_WORDS.has(w))
+}
+
 /** The questions in the message; when none is detected the whole message is the question, so the caller always has one. */
 function questionsOf(text: string): string[] {
   const found = splitQuestions(text)

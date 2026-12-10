@@ -38,6 +38,15 @@ describe('DecisionTracePanel', () => {
     expect(screen.getByText('Rp 1.500.000 per orang.')).toBeInTheDocument()
   })
 
+  it('M7: a run without a flow version shows only its flow key, never an invented "v1"', () => {
+    render(<DecisionTracePanel run={run({ flowKey: 'verified', flowVersion: null })} />)
+    expect(screen.getByText('verified')).toBeInTheDocument()
+    expect(screen.queryByText(/verified v1/)).toBeNull()
+    cleanup()
+    render(<DecisionTracePanel run={run()} />)
+    expect(screen.getByText('whatsapp-existing-bot-v1 v1')).toBeInTheDocument()
+  })
+
   it('renders the flow steps as readable text, not raw JSON', () => {
     render(<DecisionTracePanel run={run()} />)
     expect(screen.getByText('Cek booking')).toBeInTheDocument()
