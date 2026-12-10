@@ -1,4 +1,3 @@
-◇ injected env (21) from .env // tip: ⌘ suppress logs { quiet: true }
 -- CreateEnum
 CREATE TYPE "ReplyMode" AS ENUM ('AUTO', 'SUGGEST', 'MANUAL');
 

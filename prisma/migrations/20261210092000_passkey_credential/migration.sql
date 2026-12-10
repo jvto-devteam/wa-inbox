@@ -1,4 +1,3 @@
-◇ injected env (21) from .env // tip: ⌘ override existing { override: true }
 -- CreateTable
 CREATE TABLE "PasskeyCredential" (
     "id" TEXT NOT NULL,
