@@ -555,3 +555,27 @@ describe('no model', () => {
     expect(vi.mocked(callLLM)).not.toHaveBeenCalled()
   })
 })
+
+describe('promise and marketing findings', () => {
+  const fs = (): FactSheet => baliFs()
+  const all = (reply: string): ClaimFinding[] => [...det(reply, fs()), ...checkAttribution(splitTagged(reply), fs(), noKnowledge, intent())]
+
+  it('a promise to check/confirm is a finding even when the tag is valid', () => {
+    for (const text of [
+      'Our team will check the availability for you {F:P1}.',
+      'We can confirm that for you {F:P1}.',
+      "I'll get back to you on that {F:P1}.",
+      'Someone will let you know {F:P1}.',
+    ]) {
+      expect(kindsOf(all(text))).toContain('promise')
+    }
+    expect(kindsOf(all('You can book it on the official website {F:P1}.'))).not.toContain('promise')
+  })
+
+  it('a superlative is unsupported unless the cited source line uses the word', () => {
+    const marketing = all(`The ${BALI_3D_NAME} is the most popular choice {F:P1}.`).filter((f) => f.kind === 'marketing')
+    expect(marketing).toEqual([expect.objectContaining({ verdict: 'unsupported' })])
+    expect(kindsOf(all(`The ${BALI_3D_NAME} is an unforgettable trip, number one {F:P1}.`)).filter((k) => k === 'marketing')).toHaveLength(2)
+    expect(kindsOf(all(`The ${BALI_3D_NAME} is a 3 day trip {F:P1}.`))).not.toContain('marketing')
+  })
+})

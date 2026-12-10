@@ -48,7 +48,7 @@ const baseIntent: TurnIntent = {
   topics: [],
 }
 const intent = (over: Partial<TurnIntent> = {}): TurnIntent => ({ ...baseIntent, ...over })
-const noExtras = { extraUrls: [] as string[], knowledge: [] as Array<KnowledgeDoc & { ref: string }> }
+const noExtras: { extraUrls: string[]; knowledge: Array<KnowledgeDoc & { ref: string }>; inboundText?: string } = { extraUrls: [], knowledge: [] }
 const build = (over: Partial<TurnIntent> = {}, extras = noExtras) => buildFactSheet(intent(over), snap, extras, TODAY)
 const slugsOf = (fs: ReturnType<typeof build>) => fs.recommended.map((r) => r.pkg.slug)
 
@@ -415,6 +415,13 @@ describe('policies', () => {
     expect(policyIds([], ['Bisakah saya confirm booking Klook kami dengan nomor XXX000000?'])).toContain('POL-booking')
     expect(policyIds([], ['I booked via Klook, can you confirm?'])).toContain('POL-booking')
     expect(policyIds([], ['Can I make a reservation for next week?'])).toContain('POL-booking')
+  })
+
+  it('any word form of book / reserve / confirm / Klook counts, and the inbound text stands in for missing questions', () => {
+    expect(policyIds([], ['Is it reserved? Bookings confirmed?'])).toContain('POL-booking')
+    const fs = build({ topics: [], questions: [] }, { ...noExtras, inboundText: 'Bisakah saya confirm booking Klook kami?' })
+    expect(fs.policies.map((p) => p.id)).toContain('POL-booking')
+    expect(build({ topics: [], questions: [] }).policies).toEqual([])
   })
 })
 

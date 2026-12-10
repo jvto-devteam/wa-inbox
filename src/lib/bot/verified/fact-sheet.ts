@@ -261,7 +261,7 @@ function notOfferedFor(intent: TurnIntent, snapshot: EkoSnapshot, ranked: Candid
 const PRICE_TOPICS = new Set(['price', 'payment', 'booking'])
 const PRICE_WORDS = /\b(?:price|prices|cost|how much|deposit|pay|payment|book|booking)\b/i
 // A message about an existing or channel booking (Klook, confirmation, reservation) needs the booking-channel policy too.
-const BOOKING_WORDS = /\b(?:book(?:ed|ing)?|klook|reserv(?:e|ation)|confirm(?:ation)?)\b/i
+const BOOKING_WORDS = /\b(?:book\w*|reserv\w*|confirm\w*|klook)\b/i
 const CANCEL_WORDS = /\b(?:cancel|cancellation|refund|credit)\b/i
 
 function depositText(snapshot: EkoSnapshot): string {
@@ -272,8 +272,8 @@ function depositText(snapshot: EkoSnapshot): string {
   return [`Standard deposit is ${depositPercent}% of total booking value.`, `If Day 1 is within ${fullPaymentWithinDays} days, JVTO may require up to 100% full payment at booking.`, ...balance, `Cash at the office: ${cashAtOfficeCondition}`].join(' ')
 }
 
-function policiesFor(intent: TurnIntent, snapshot: EkoSnapshot): FactSheet['policies'] {
-  const asked = intent.questions.join(' ')
+function policiesFor(intent: TurnIntent, snapshot: EkoSnapshot, inboundText: string): FactSheet['policies'] {
+  const asked = intent.questions.length > 0 ? intent.questions.join(' ') : inboundText
   const out: FactSheet['policies'] = []
   if (intent.topics.some((t) => PRICE_TOPICS.has(t)) || PRICE_WORDS.test(asked) || BOOKING_WORDS.test(asked)) {
     out.push({ id: 'POL-deposit', text: depositText(snapshot) }, { id: 'POL-booking', text: snapshot.bookingChannelText })
@@ -319,7 +319,7 @@ const firstIso = (intent: TurnIntent): string | null => intent.dates.find((d) =>
 export function buildFactSheet(
   intent: TurnIntent,
   snapshot: EkoSnapshot,
-  extras: { extraUrls: string[]; knowledge: Array<KnowledgeDoc & { ref: string }> },
+  extras: { extraUrls: string[]; knowledge: Array<KnowledgeDoc & { ref: string }>; inboundText?: string },
   today: string,
 ): FactSheet {
   const ranked = rankCandidates(intent, snapshot)
@@ -418,7 +418,7 @@ export function buildFactSheet(
     ijenClimbCheck,
     addOns: allAddOns,
     dates: dateFacts(intent.dates, snapshot, today),
-    policies: policiesFor(intent, snapshot),
+    policies: policiesFor(intent, snapshot, extras.inboundText ?? ''),
     notOffered: notOfferedFor(intent, snapshot, ranked, nearest),
     unsupportedOrigin: intent.unsupportedOrigin,
     allowedAmounts: [...allowed],

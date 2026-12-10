@@ -38,6 +38,8 @@ export type ClaimKind =
   | 'policy'
   | 'guarantee'
   | 'length'
+  | 'promise'
+  | 'marketing'
 
 export type ClaimFinding = {
   kind: ClaimKind
@@ -533,6 +535,16 @@ function guaranteeChecks(u: TaggedSentence): ClaimFinding[] {
   return [finding('guarantee', u.text, 'blue fire, weather, sunrise, crater access and safety can never be promised', 'contradicted')]
 }
 
+/** "our team will check / confirm / follow up": a promise the bot cannot keep, wrong even when the sentence carries a valid tag. */
+export const PROMISE_TO_CHECK = /\b(?:team|we|i|someone|staff)\b[^.!?]{0,40}\b(?:will|'ll|can|shall)\b[^.!?]{0,20}\b(?:check|confirm|verify|follow up|get back|update you|let you know)\b/i
+/** Marketing superlatives: unsupported unless the cited source line itself uses the word. */
+export const MARKETING_CLAIM = /\b(?:most popular|best[- ]?sell(?:ing|er)|best|top[- ]rated|highly rated|favou?rite|unforgettable|must[- ]see)\b|#1\b|\bnumber one\b/i
+
+function promiseChecks(u: TaggedSentence): ClaimFinding[] {
+  if (!PROMISE_TO_CHECK.test(u.text)) return []
+  return [finding('promise', u.text, 'the bot cannot promise that anyone will check, confirm or follow up', 'contradicted')]
+}
+
 function prohibitedChecks(u: TaggedSentence, fs: FactSheet): ClaimFinding[] {
   const low = u.text.toLowerCase()
   return fs.prohibitedWording.filter((w) => w.trim() !== '' && low.includes(w.toLowerCase())).map((w) => finding('prohibited', u.text, `"${w}" is prohibited wording`, 'contradicted'))
@@ -558,6 +570,7 @@ export function checkDeterministic(reply: string, fs: FactSheet, opts: { questio
       ...pickupChecks(u, fs),
       ...discountChecks(u, fs),
       ...guaranteeChecks(u),
+      ...promiseChecks(u),
       ...prohibitedChecks(u, fs),
     )
   }
@@ -939,6 +952,10 @@ export function checkAttribution(sentences: TaggedSentence[], fs: FactSheet, kno
     const lineIds = [...new Set(s.tags.filter((t) => t.startsWith('F:')).flatMap((t) => [normaliseFTag(t), /^(P\d+)-/.exec(normaliseFTag(t))?.[1] ?? '']))].filter((id) => id !== '')
     const facts = lineIds.map((id) => withLongDates(factLine(id)))
     const text = s.text.replace(/https?:\/\/\S+/gi, ' ')
+    const sourceText = [...facts, ...docs.map((d) => d.text)].join(' ').toLowerCase()
+    for (const word of new Set((s.text.match(new RegExp(MARKETING_CLAIM.source, 'gi')) ?? []).map((w) => w.toLowerCase()))) {
+      if (!sourceText.includes(word)) out.push(finding('marketing', s.text, `"${word}" is a marketing claim no cited source makes`, 'unsupported'))
+    }
     for (const reason of groundingFailures(text, docs, fs, intent, facts)) {
       out.push(finding('ungrounded', s.text, reason, 'contradicted'))
     }

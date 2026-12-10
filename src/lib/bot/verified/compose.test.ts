@@ -21,6 +21,11 @@ import { VERIFIED_PERSONA } from './persona'
 
 // The model is mocked in sequence: first the compose call, then at most one rewrite call. No checker model exists.
 vi.mock('@/lib/bot/llm', () => ({ callLLM: vi.fn() }))
+// The checkers stay real; checkInclusions is a pass-through spy so one test can make it throw.
+vi.mock('./claim-check', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./claim-check')>()
+  return { ...actual, checkInclusions: vi.fn(actual.checkInclusions) }
+})
 
 const FIXTURES = path.join(__dirname, '../../ekosistem/__fixtures__')
 const SNAPSHOT_FILE = path.join(os.tmpdir(), `compose-snap-${process.pid}.json`)
@@ -383,5 +388,123 @@ describe('the context of the compose call', () => {
     await run({ packageMentions: [], origin: 'Surabaya', questions: ['What do you recommend from Surabaya?'] })
     const n = fsOf({ packageMentions: [], origin: 'Surabaya' }).recommended.length
     expect(callOpts(0)?.context).toMatch(new RegExp(`recommend exactly ${n} packages?`, 'i'))
+  })
+})
+
+describe('send guard: malformed tags never reach the customer', () => {
+  const HOMESTAY = 'You stay at Joglo Kecombrang Bromo and Riverside Homestay'
+  const TAGLIKE = /[{}[\]]|\bP\d+-[a-z]|\b[FK]:/i
+
+  it.each([
+    ['a spaced tag next to a valid one', `${HOMESTAY} {F:P1-hotels} {F: P1-hotels}.`],
+    ['a tag without its F prefix', `${HOMESTAY} {P1-hotels} {F:P1-hotels}.`],
+    ['a bare id in parentheses', `${HOMESTAY} (P1-hotels) {F:P1-hotels}.`],
+    ['a square-bracket tag', `${HOMESTAY} [F:P1-hotels] {F:P1-hotels}.`],
+  ])('%s is removed', async (_label, draft) => {
+    reply(draft)
+    const out = await run()
+    expect(out.reply).toBe(`${HOMESTAY}.`)
+    expect(out.reply).not.toMatch(TAGLIKE)
+  })
+
+  it('a stray brace that cannot be removed falls back to the minimal reply', async () => {
+    reply(`${HOMESTAY} {F:P1-hotels} }`)
+    const out = await run()
+    expect(out.action).toBe('minimal')
+    expect(out.reply).toBe(minimalReply(fsOf()))
+  })
+})
+
+describe('connector-only replies', () => {
+  it('a draft that is only a connector gives the minimal reply', async () => {
+    reply('Here are the options:')
+    const out = await run()
+    expect(out.action).toBe('minimal')
+    expect(out.reply).toBe(minimalReply(fsOf()))
+  })
+
+  it('a connector plus one unsourced line that is dropped after the rewrite gives the minimal reply', async () => {
+    const draft = 'Here are the options:\n• Bali sunrise jeep included for free'
+    reply(draft, draft)
+    const out = await run()
+    expect(callLLM).toHaveBeenCalledTimes(2)
+    expect(out.action).toBe('minimal')
+    expect(out.reply).toBe(minimalReply(fsOf()))
+  })
+
+  it('an acknowledgement alone for an ATM question becomes the acknowledgement plus the nearest sourced fact', async () => {
+    reply("I don't have that information.")
+    const out = await run({ questions: ['Is there an ATM near the hotel?'], topics: [] })
+    expect(out.reply).toMatch(/^I don't have (the details on that|that information)\./)
+    expect(out.reply).toContain('at least IDR 500,000 per person')
+    expect(out.reply).not.toMatch(/team|[{}]/)
+  })
+
+  it('never two acknowledgement sentences in a row (no recommendation + a no-data question)', async () => {
+    const ATM = 'Is there an ATM near the Ijen homestay?'
+    const intent = intentOf({ questions: ['How cold is Bromo and what should I wear?', ATM] })
+    const fs = { ...buildFactSheet(intent, snap, { extraUrls: [], knowledge: [bromoCold] }, TODAY), recommended: [] }
+    vi.mocked(callLLM).mockRejectedValueOnce(new Error('timeout'))
+    const out = await composeVerified({ inboundText: intent.questions.join(' '), history, intent, fs, knowledge: [bromoCold], isFirstBotReply: false })
+    expect(out.action).toBe('minimal')
+    expect((out.reply.match(/I don't have/g) ?? []).length).toBe(1)
+  })
+})
+
+describe('promises and marketing claims', () => {
+  it('"our team will check" is removed even with a valid tag', async () => {
+    const promise = `Our team will check the availability of the ${NAME} for you {F:P1}.`
+    reply(`${PRICE} ${promise}`, `${PRICE} ${promise}`)
+    const out = await run()
+    expect(out.findings.some((f) => f.kind === 'promise')).toBe(true)
+    expect(out.action).toBe('stripped')
+    expect(out.reply).not.toMatch(/team|check/i)
+    expect(out.reply).toContain('Rp4.050.000')
+  })
+
+  it('a promise clause is cut and the correct part of the sentence stays', async () => {
+    const mixed = `The *${NAME}* is *Rp4.050.000* per person for 2 people and the team will check it {F:P1-price}.`
+    reply(mixed, mixed)
+    const out = await run()
+    expect(out.action).toBe('stripped')
+    expect(out.reply).toBe(`The *${NAME}* is *Rp4.050.000* per person for 2 people.`)
+  })
+
+  it('a marketing clause is cut and the price stays', async () => {
+    const mixed = `The *${NAME}* is *Rp4.050.000* per person for 2 people and it is the most popular choice {F:P1-price}.`
+    reply(mixed, mixed)
+    const out = await run()
+    expect(out.findings.some((f) => f.kind === 'marketing' && f.verdict === 'unsupported')).toBe(true)
+    expect(out.reply).toBe(`The *${NAME}* is *Rp4.050.000* per person for 2 people.`)
+  })
+
+  it('a correct price sentence is never touched', async () => {
+    reply(CLEAN)
+    const out = await run()
+    expect(out.action).toBe('passed')
+  })
+})
+
+describe('robustness', () => {
+  it('a checker that throws still gives a reply (the minimal one), never an exception', async () => {
+    const { checkInclusions } = await import('./claim-check')
+    vi.mocked(checkInclusions).mockImplementationOnce(() => {
+      throw new Error('boom')
+    })
+    reply(CLEAN)
+    const out = await run()
+    expect(out.action).toBe('minimal')
+    expect(out.reply).toBe(minimalReply(fsOf()))
+  })
+
+  it('the booking policy is built from the inbound text when the intent has no questions', async () => {
+    const q = 'I booked via Klook, can you confirm?'
+    const intent = intentOf({ questions: [], topics: [] })
+    const fs = buildFactSheet(intent, snap, { extraUrls: [], knowledge: [], inboundText: q }, TODAY)
+    expect(fs.policies.map((p) => p.id)).toContain('POL-booking')
+    const out = await composeVerified({ inboundText: q, history, intent, fs, knowledge: [], isFirstBotReply: false })
+    expect(out.noData).toBe(true)
+    expect(out.reply).toContain('WhatsApp and email are support channels only')
+    expect(out.reply).not.toMatch(/voucher|team/i)
   })
 })

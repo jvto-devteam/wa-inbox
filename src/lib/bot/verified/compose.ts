@@ -6,7 +6,17 @@ import { callLLM, type LLMOptions } from '@/lib/bot/llm'
 import { extractUrls } from '@/lib/bot/reply-verifier'
 import type { ReplyVerification } from '@/lib/bot/reply-verifier'
 import type { KnowledgeDoc } from '@/lib/ekosistem/types'
-import { checkAttribution, checkDeterministic, checkInclusions, checkPolicies, sourceSentenceFor, splitTagged, type ClaimFinding } from './claim-check'
+import {
+  checkAttribution,
+  checkDeterministic,
+  checkInclusions,
+  checkPolicies,
+  MARKETING_CLAIM,
+  PROMISE_TO_CHECK,
+  sourceSentenceFor,
+  splitTagged,
+  type ClaimFinding,
+} from './claim-check'
 import { renderFactSheet, type FactSheet } from './fact-sheet'
 import type { TurnIntent } from './intent'
 import { cleanStyle, lengthViolation, VERIFIED_PERSONA } from './persona'
@@ -43,6 +53,34 @@ function removeTags(text: string): string {
     .filter((l, i, all) => l !== '' || (i > 0 && all[i - 1] !== ''))
     .join('\n')
     .trim()
+}
+
+/** Tags a model may write slightly off ("{F: P1-hotels}", "[F:P1-hotels]") become the canonical `{F:P1-hotels}`. */
+const normaliseTags = (text: string): string =>
+  text.replace(/\{\s*([FK])\s*:?\s*([^}\s]+)\s*\}/g, '{$1:$2}').replace(/\[\s*([FK])\s*:\s*([^\]\s]+)\s*\]/g, '{$1:$2}')
+
+const LOOSE_TAGS: readonly RegExp[] = [/\s*\{[^}]*\}/g, /\s*\[[FK]:[^\]]*\]/g, /\s*\((?:[FK]:?\s*)?P\d+[^)]*\)/gi, /\s*\b[FK]:\s*[A-Z0-9][\w-]*/g, /\s*\bP\d+-[a-z][\w-]*/gi]
+const TAG_RESIDUE = /[{}]|\[[FK]:|\bP\d+-[a-z]|\b[FK]:\s*[A-Z0-9]/i
+
+/** The text with every tag-like token removed, or null when something tag-like is still left (the caller sends the minimal reply). */
+function scrubTags(text: string): string | null {
+  const scrubbed = removeTags(LOOSE_TAGS.reduce((t, re) => t.replace(re, ''), text))
+  return TAG_RESIDUE.test(scrubbed) ? null : scrubbed
+}
+
+const ACK_SENTENCE = /^i (?:don['’]?t|do not) have (?:the details on that|that information)\s*[.!]*$/i
+const ACK_AT_START = /^i (?:don['’]?t|do not) have (?:the details on that|that information)\s*[.!]*\s*/i
+
+/** An acknowledgement sentence is never followed directly by another one (also across lines). */
+function dedupeAcknowledgements(text: string): string {
+  const out: string[] = []
+  for (const line of text.split('\n')) {
+    const previous = out[out.length - 1]
+    const previousIsAck = previous !== undefined && ACK_SENTENCE.test(sentencesOf(previous).pop() ?? '')
+    const next = previousIsAck ? line.replace(ACK_AT_START, '') : line
+    if (next.trim() !== '') out.push(next)
+  }
+  return out.join('\n')
 }
 
 // --- minimalReply ------------------------------------------------------------------------------------------------
@@ -154,6 +192,31 @@ type StripOptions = {
   coreTerms?: string[]
 }
 
+const CLAUSE_SEPARATOR = /(\s*[,;—–]\s*|\s+(?:and|but|so|while)\s+)/i
+const CLAUSE_KINDS = new Set<ClaimFinding['kind']>(['promise', 'marketing'])
+const badClause = (clause: string): boolean => PROMISE_TO_CHECK.test(clause) || MARKETING_CLAIM.test(clause)
+
+/** The sentence without its promise / marketing clause(s), or null when nothing else is left (or the phrase spans clauses). */
+function withoutBadClauses(text: string): string | null {
+  const tail = /[.!?]+$/.exec(text)?.[0] ?? ''
+  const body = text.slice(0, text.length - tail.length)
+  const parts = body.split(CLAUSE_SEPARATOR)
+  let kept = ''
+  let count = 0
+  let separator = ''
+  parts.forEach((part, i) => {
+    if (i % 2 === 1) {
+      separator = part
+      return
+    }
+    if (badClause(part)) return
+    kept += (count > 0 ? separator : '') + part
+    count += 1
+  })
+  if (count === 0 || count === (parts.length + 1) / 2) return null
+  return `${kept.trim()}${tail || '.'}`
+}
+
 type Row = { bullet: boolean; text: string; tags: string[]; core: boolean; line: number }
 
 const render = (rows: Row[]): string => {
@@ -183,6 +246,11 @@ export function stripSentences(reply: string, findings: ClaimFinding[], opts: St
       const mine = byText.get(unit.text) ?? []
       if (mine.length === 0) {
         rows.push({ bullet, text: unit.text, tags: unit.tags, core: isCore(unit.text), line })
+        continue
+      }
+      if (mine.every((f) => CLAUSE_KINDS.has(f.kind))) {
+        const text = withoutBadClauses(unit.text)
+        if (text !== null) rows.push({ bullet, text, tags: unit.tags, core: isCore(text), line })
         continue
       }
       if (!mine.every((f) => f.kind === 'ungrounded')) continue
@@ -236,6 +304,8 @@ function buildContext(input: ComposeInput, questions: string[]): string {
 const KIND_NOTE: Partial<Record<ClaimFinding['kind'], string>> = {
   length: 'The reply is too long: make it shorter (2-3 sentences, or one line per question / per package) and keep the answer.',
   unsourced: 'Add the right source tag, or remove the sentence if no fact or knowledge states it.',
+  promise: 'Remove the promise; state only the facts you have.',
+  marketing: 'Remove the superlative; state the fact plainly.',
   ungrounded: 'The sentence says more than its cited source: copy the source wording, or remove the sentence.',
 }
 
@@ -282,7 +352,7 @@ async function composeBody(input: ComposeInput, questions: string[]): Promise<Bo
 
   let draft: string
   try {
-    draft = cleanStyle(await callLLM(input.inboundText, llm), style)
+    draft = cleanStyle(normaliseTags(await callLLM(input.inboundText, llm)), style)
   } catch {
     return minimal([], 1)
   }
@@ -293,7 +363,7 @@ async function composeBody(input: ComposeInput, questions: string[]): Promise<Bo
 
   let rewrite: string | null = null
   try {
-    const text = cleanStyle(await callLLM(rewritePrompt(input.inboundText, draft, first), llm), style)
+    const text = cleanStyle(normaliseTags(await callLLM(rewritePrompt(input.inboundText, draft, first), llm)), style)
     rewrite = text === '' ? null : text
   } catch {
     rewrite = null
@@ -314,28 +384,62 @@ async function composeBody(input: ComposeInput, questions: string[]): Promise<Bo
 
 /**
  * Composes the reply of the verified path. One compose call, at most one rewrite call, deterministic checks only. Never
- * throws and never hands off: a model failure or a reply that cannot be saved ends in `minimalReply`.
+ * throws and never hands off: a model failure, a crash in a checker or a reply that cannot be saved ends in `minimalReply`.
  */
 export async function composeVerified(input: ComposeInput): Promise<VerifiedOutcome> {
+  try {
+    return await composeUnsafe(input)
+  } catch {
+    return { reply: minimalReply(input.fs), findings: [], attempts: 1, action: 'minimal', noData: false }
+  }
+}
+
+async function composeUnsafe(input: ComposeInput): Promise<VerifiedOutcome> {
   const { fs, knowledge } = input
+  const style = { isFirstBotReply: input.isFirstBotReply, prohibitedWording: fs.prohibitedWording }
   const questions = input.intent.questions.length > 0 ? input.intent.questions : [input.inboundText]
   const answerable = questions.filter((q) => isAnswerable(q, fs, knowledge))
   const noDataQuestions = questions.filter((q) => !answerable.includes(q))
-  const noData = noDataQuestions.length > 0
   const noDataText = noDataQuestions.map((q) => noDataReply(q, nearestFacts(q, fs)))
 
-  const body: Body | null = answerable.length > 0 ? await composeBody(input, answerable) : null
-  const style = { isFirstBotReply: input.isFirstBotReply, prohibitedWording: fs.prohibitedWording }
-  const tagged = [body && body.action !== 'minimal' ? body.reply : null, ...noDataText].filter((p): p is string => p !== null && p !== '').join('\n')
-  const sendable = removeTags(cleanStyle(tagged, style))
-  const reply = body?.action === 'minimal' ? [body.reply, removeTags(noDataText.join('\n'))].filter((p) => p !== '').join('\n') : sendable
+  const composed: Body | null = answerable.length > 0 ? await composeBody(input, answerable) : null
+  let body = composed
+  // Tagged text still to be cleaned and sent, and text that code already built ready to send.
+  let tagged: string | null = body && body.action !== 'minimal' ? body.reply : null
+  let built: string | null = body && body.action === 'minimal' ? body.reply : null
+
+  // A reply made only of connectors states nothing: an acknowledgement alone gets the nearest fact, anything else the minimal reply.
+  if (body && tagged !== null) {
+    const units = splitTagged(tagged)
+    if (units.every((u) => u.isConnector)) {
+      const question = answerable[0]
+      const ackOnly = units.length > 0 && units.every((u) => ACK_SENTENCE.test(u.text))
+      tagged = ackOnly ? noDataReply(question, nearestFacts(question, fs)) : null
+      built = ackOnly ? null : minimalReply(fs)
+      body = { ...body, action: 'minimal' }
+    }
+  }
+
+  const parts: string[] = []
+  if (built !== null) parts.push(built)
+  if (tagged !== null) {
+    const clean = scrubTags(removeTags(cleanStyle(tagged, style)))
+    if (clean === null || clean === '') {
+      parts.push(minimalReply(fs))
+      if (body) body = { ...body, action: 'minimal' }
+    } else {
+      parts.push(clean)
+    }
+  }
+  const noDataPart = removeTags(cleanStyle(noDataText.join('\n'), style))
+  if (noDataPart !== '') parts.push(noDataPart)
 
   return {
-    reply,
+    reply: dedupeAcknowledgements(parts.join('\n')),
     findings: body?.findings ?? [],
     attempts: body?.attempts ?? 1,
     action: body?.action ?? 'passed',
-    noData,
+    noData: noDataQuestions.length > 0,
   }
 }
 
