@@ -36,7 +36,7 @@ beforeEach(() => {
   db.contact.create.mockImplementation(((a: { data: { phone: string | null; name: string | null } }) => Promise.resolve({ id: 'c_new', avatarUrl: 'x', ...a.data })) as never)
   db.contact.update.mockImplementation(((a: { where: { id: string } }) => Promise.resolve({ id: a.where.id, phone: null, name: 'Khairul', avatarUrl: 'x' })) as never)
   db.contact.findUniqueOrThrow.mockImplementation(((a: { where: { id: string } }) => Promise.resolve({ id: a.where.id, phone: null, name: null })) as never)
-  db.conversation.upsert.mockResolvedValue({ id: 'conv_1', contactId: 'c_new', botEnabled: false } as never)
+  db.conversation.upsert.mockResolvedValue({ id: 'conv_1', contactId: 'c_new', replyMode: 'MANUAL' } as never)
   db.message.create.mockResolvedValue({ id: 'msg_new' } as never)
   // Tabel ChannelIdentity kecil di memori: cukup untuk cabang cari-lewat-nomor dan cari-lewat-bsuid.
   db.channelIdentity.findUnique.mockImplementation(((a: { where: { platform_externalId?: { externalId: string }; platform_bsuid?: { bsuid: string } } }) => {
@@ -80,7 +80,7 @@ describe('pesan masuk tanpa nomor', () => {
     expect(res).toMatchObject({ processed: 1, skipped: 0 })
     expect(db.contact.create).toHaveBeenCalledWith({ data: { phone: null, name: 'Khairul' } })
     expect(identities).toEqual([expect.objectContaining({ externalId: BSUID, bsuid: BSUID, contactId: 'c_new' })])
-    expect(db.conversation.upsert.mock.calls[0][0].create).toMatchObject({ botEnabled: false, channelIdentityId: 'ci_1' })
+    expect(db.conversation.upsert.mock.calls[0][0].create).toMatchObject({ replyMode: 'MANUAL', channelIdentityId: 'ci_1' })
     expect(db.settings.findUniqueOrThrow).not.toHaveBeenCalled()
     expect(db.message.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ externalId: 'wamid.IN1', direction: 'INBOUND', content: 'Halo' }) }))
   })

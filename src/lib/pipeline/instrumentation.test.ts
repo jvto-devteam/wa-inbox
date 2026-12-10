@@ -40,7 +40,7 @@ const contactRow = { id: 'contact_1', phone: '6281234567890', name: 'Bruno', ava
 const conversationRow = {
   id: 'conv_1',
   contactId: 'contact_1',
-  botEnabled: true,
+  replyMode: 'AUTO',
   assignedAgentId: null,
   status: 'OPEN' as const,
   pipelineStage: 'new',
@@ -86,7 +86,7 @@ beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
   mockPrisma.settings.findUniqueOrThrow.mockResolvedValue({ botAutoReplyAll: true, skipBotForIndonesianNumbers: false } as never)
   mockPrisma.settings.findUnique.mockResolvedValue({ fallbackReply: null, handoffReply: null } as never)
-  mockPrisma.conversation.findUnique.mockResolvedValue({ botEnabled: true } as never)
+  mockPrisma.conversation.findUnique.mockResolvedValue({ replyMode: 'AUTO' } as never)
   mockPrisma.message.findUnique.mockResolvedValue(null)
   // Task 5b: kontak dicari lewat ChannelIdentity, bukan contact.upsert({ where: { phone } }).
   // channelIdentity.findUnique tidak di-stub (falsy), jadi jalurnya selalu contact.create.
@@ -170,7 +170,7 @@ describe('gerbang: run yang berakhir di jalan keluar ditutup, tidak menggantung'
   })
 
   it('bot nonaktif untuk percakapan ini menutup run di gerbang-bot dengan berhenti', async () => {
-    mockPrisma.conversation.upsert.mockResolvedValue({ ...conversationRow, botEnabled: false } as never)
+    mockPrisma.conversation.upsert.mockResolvedValue({ ...conversationRow, replyMode: 'MANUAL' } as never)
 
     await ingestMetaMessage(payload([textMessage]))
 
@@ -180,7 +180,7 @@ describe('gerbang: run yang berakhir di jalan keluar ditutup, tidak menggantung'
 
   it('bot dimatikan selama jeda burst menutup run di kumpulkan-burst dengan berhenti', async () => {
     // Pengecekan ulang botEnabled saat flush -- agent mengambil alih setelah pesan masuk.
-    mockPrisma.conversation.findUnique.mockResolvedValue({ botEnabled: false, isTest: false } as never)
+    mockPrisma.conversation.findUnique.mockResolvedValue({ replyMode: 'MANUAL', isTest: false } as never)
 
     await ingestMetaMessage(payload([textMessage]))
     await vi.advanceTimersByTimeAsync(5000)
@@ -190,7 +190,7 @@ describe('gerbang: run yang berakhir di jalan keluar ditutup, tidak menggantung'
   })
 
   it('rate limit percakapan menutup run di kumpulkan-burst dengan berhenti', async () => {
-    mockPrisma.conversation.findUnique.mockResolvedValue({ botEnabled: true, isTest: false } as never)
+    mockPrisma.conversation.findUnique.mockResolvedValue({ replyMode: 'AUTO', isTest: false } as never)
 
     // Budget rate limit per percakapan dihabiskan lebih dulu lewat burst-burst sebelumnya.
     for (let i = 0; i < 25; i += 1) {
@@ -212,8 +212,8 @@ describe('gerbang: run yang berakhir di jalan keluar ditutup, tidak menggantung'
     // botEnabled dibaca dua kali: sekali saat flush burst (masih true), sekali setelah
     // orchestrator selesai (sudah false).
     mockPrisma.conversation.findUnique
-      .mockResolvedValueOnce({ botEnabled: true, isTest: false } as never)
-      .mockResolvedValue({ botEnabled: false } as never)
+      .mockResolvedValueOnce({ replyMode: 'AUTO', isTest: false } as never)
+      .mockResolvedValue({ replyMode: 'MANUAL' } as never)
     // Tracer asli menandai step di dalam orchestrator; orchestrator di-mock di sini, jadi
     // step yang terbuka dibuat lewat runBotForConversation langsung.
     vi.mocked(decideAndRespond).mockImplementation(async (_id, _text, pipeline) => {

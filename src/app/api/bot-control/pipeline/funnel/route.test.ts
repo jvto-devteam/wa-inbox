@@ -51,14 +51,14 @@ describe('GET /api/bot-control/pipeline/funnel', () => {
       // yang pertama, jadi baris inilah yang membedakan keduanya.
       {
         id: 'conv_handoff',
-        botEnabled: false,
+        replyMode: 'MANUAL',
         tripBrief: { destination: 'bromo', origin: 'jakarta', dayCount: 3, finishCity: 'malang' },
       },
       // Field bertipe salah adalah data rusak, bukan bukti percakapan berjalan: MASUK, bukan
       // TANYA. Aturan itu hidup di funnel.ts dan tidak boleh ditiru ulang di mana pun.
-      { id: 'conv_rusak', botEnabled: true, tripBrief: { origin: 12 } },
-      { id: 'conv_tujuan', botEnabled: true, tripBrief: { destination: 'ijen' } },
-      { id: 'conv_kosong', botEnabled: true, tripBrief: null },
+      { id: 'conv_rusak', replyMode: 'AUTO', tripBrief: { origin: 12 } },
+      { id: 'conv_tujuan', replyMode: 'AUTO', tripBrief: { destination: 'ijen' } },
+      { id: 'conv_kosong', replyMode: 'AUTO', tripBrief: null },
     ] as never)
 
     const res = await GET(req())

@@ -22,7 +22,7 @@ beforeEach(() => {
   mockReset(mockPrisma)
   vi.clearAllMocks()
   mockPrisma.contactConsent.findUnique.mockResolvedValue(null as never)
-  mockPrisma.conversation.findUnique.mockResolvedValue({ botEnabled: true } as never)
+  mockPrisma.conversation.findUnique.mockResolvedValue({ replyMode: 'AUTO' } as never)
   mockPrisma.message.findFirst.mockResolvedValue(null as never)
   mockPrisma.outboundJob.count.mockResolvedValue(0 as never)
   // The four thresholds now live on Settings. Seeded here with the code's own numbers so every
@@ -70,16 +70,23 @@ describe('consent', () => {
 
 describe('agent takeover', () => {
   it('blocks a bot reply once the conversation is no longer bot-driven', async () => {
-    mockPrisma.conversation.findUnique.mockResolvedValue({ botEnabled: false } as never)
+    mockPrisma.conversation.findUnique.mockResolvedValue({ replyMode: 'MANUAL' } as never)
 
     const result = await checkOutboundSafety({ ...base, sentBy: 'BOT', purpose: 'BOT_REPLY' })
     expect(result.allowed).toBe(false)
     expect(result.blockingReason).toContain('diambil alih agent')
   })
 
+  it('blocks a bot reply in SUGGEST mode and allows it in AUTO', async () => {
+    mockPrisma.conversation.findUnique.mockResolvedValue({ replyMode: 'SUGGEST' } as never)
+    expect((await checkOutboundSafety({ ...base, sentBy: 'BOT', purpose: 'BOT_REPLY' })).allowed).toBe(false)
+    mockPrisma.conversation.findUnique.mockResolvedValue({ replyMode: 'AUTO' } as never)
+    expect((await checkOutboundSafety({ ...base, sentBy: 'BOT', purpose: 'BOT_REPLY' })).allowed).toBe(true)
+  })
+
   it('does not hold a SYSTEM notice (booking ack / "updated" / data request) when an agent has taken over', async () => {
     // Owner 2026-10-20/21: the guest must get these even while an admin handles the chat.
-    mockPrisma.conversation.findUnique.mockResolvedValue({ botEnabled: false } as never)
+    mockPrisma.conversation.findUnique.mockResolvedValue({ replyMode: 'MANUAL' } as never)
 
     const result = await checkOutboundSafety({ ...base, sentBy: 'BOT', purpose: 'SYSTEM' })
     expect(result.allowed).toBe(true)
@@ -87,7 +94,7 @@ describe('agent takeover', () => {
 
   it('does not apply the takeover check to an agent send', async () => {
     // An agent sending in a conversation whose bot is off is the normal case, not a violation.
-    mockPrisma.conversation.findUnique.mockResolvedValue({ botEnabled: false } as never)
+    mockPrisma.conversation.findUnique.mockResolvedValue({ replyMode: 'MANUAL' } as never)
     expect((await checkOutboundSafety({ ...base, purpose: 'ONE_TO_ONE' })).allowed).toBe(true)
   })
 })

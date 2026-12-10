@@ -256,7 +256,7 @@ describe('halaman Alur Live', () => {
 
     // Sub-langkah aslinya, yaitu node registry lama yang dikelompokkan step kasar ini.
     expect(screen.getByText('Debounce pesan beruntun')).toBeInTheDocument()
-    expect(screen.getByText('Cek ulang botEnabled')).toBeInTheDocument()
+    expect(screen.getByText('Cek ulang mode balasan')).toBeInTheDocument()
     expect(screen.getByText('Rate limit percakapan')).toBeInTheDocument()
     // Letaknya di kode — inilah yang membuat kanvas ini bisa diperiksa, bukan sekadar dipercaya.
     expect(screen.getByText('src/lib/bot/rate-limiter.ts · checkAndRecordRateLimit')).toBeInTheDocument()

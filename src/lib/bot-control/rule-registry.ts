@@ -117,7 +117,7 @@ export const BOT_RULES: BotRule[] = [
     name: 'Handoff saat customer minta manusia',
     category: 'Handoff',
     description:
-      'Jika customer meminta bicara dengan manusia/agent atau menunjukkan komplain/frustrasi, bot melakukan handoff: mengirim satu pengakuan generik, mematikan botEnabled percakapan itu, lalu menyiarkan handoff.alert ke agent. Sakelarnya hanya mematikan lapisan LLM tambahan — gerbang kata kunci eksplisit tetap jalan tanpa syarat.',
+      'Jika customer meminta bicara dengan manusia/agent atau menunjukkan komplain/frustrasi, bot melakukan handoff: mengirim satu pengakuan generik, memindahkan percakapan itu ke mode MANUAL, lalu menyiarkan handoff.alert ke agent. Sakelarnya hanya mematikan lapisan LLM tambahan — gerbang kata kunci eksplisit tetap jalan tanpa syarat.',
     sourceFile: 'src/lib/bot/escalation-classifier.ts',
     sourceRef: 'detectsAdditionalEscalationSignal',
     severity: 'HIGH',
@@ -140,7 +140,7 @@ export const BOT_RULES: BotRule[] = [
     description:
       'Jika setting aktif, bot tidak membalas otomatis nomor +62 — percakapan tetap masuk inbox untuk ditangani agent. Dipakai saat pasar domestik ditangani manusia sementara bot melayani customer internasional.',
     sourceFile: 'src/lib/inbound.ts',
-    sourceRef: 'defaultBotEnabled',
+    sourceRef: 'defaultReplyMode',
     severity: 'NORMAL',
     settingsKey: 'skipBotForIndonesianNumbers',
   },

@@ -40,9 +40,9 @@ beforeEach(() => {
   // yang kebetulan berperilaku sama -- dan "kebetulan benar" adalah cara test berbohong.
   mockPrisma.channelIdentity.findUnique.mockResolvedValue(null as never)
   mockPrisma.contact.create.mockResolvedValue({ id: 'contact_fb_1', phone: null } as never)
-  mockPrisma.conversation.upsert.mockResolvedValue({ id: 'conv_fb_1', botEnabled: false } as never)
+  mockPrisma.conversation.upsert.mockResolvedValue({ id: 'conv_fb_1', replyMode: 'MANUAL' } as never)
   mockPrisma.message.create.mockResolvedValue({ id: 'msg_fb_1' } as never)
-  // `botAutoReplyAll` WAJIB ada: sejak perbaikan regresi C-1, defaultBotEnabled membaca
+  // `botAutoReplyAll` WAJIB ada: sejak perbaikan regresi C-1, defaultReplyMode membaca
   // sakelar global DAN sakelar platform. Tanpa kolom ini nilainya undefined, ekspresinya
   // jadi falsy, dan test yang mengharapkan botEnabled=false lulus karena alasan yang salah.
   mockPrisma.settings.findUniqueOrThrow.mockResolvedValue({

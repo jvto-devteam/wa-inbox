@@ -1,7 +1,7 @@
 import { Prisma, type Platform } from '@prisma/client'
 import { prisma } from '@/lib/db'
 import { upsertChannelIdentity } from '@/lib/channel/identity'
-import { defaultBotEnabled } from '@/lib/inbound'
+import { defaultReplyMode } from '@/lib/inbox/reply-mode'
 import { fetchMessengerProfileName } from '@/lib/meta/messenger-profile'
 import { noteInboundForChatReview } from '@/lib/chat-review/auto-refresh'
 import { broadcast } from '@/lib/realtime'
@@ -121,7 +121,7 @@ async function ingestOne(
       channelIdentityId: identity.id,
       externalThreadId: '',
       lastMessageAt: sentAt,
-      botEnabled: await defaultBotEnabled({ platform, phone: null }),
+      replyMode: await defaultReplyMode({ platform, phone: null }),
     },
   })
 

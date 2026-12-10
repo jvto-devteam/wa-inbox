@@ -25,7 +25,7 @@ import { broadcast } from '@/lib/realtime'
 import { withMediaUrl } from '@/lib/serialize-message'
 import { enqueueOutboundJob, type OutboundJobPayload } from '@/lib/outbound/queue'
 import { processOutboundJob } from '@/lib/outbound/worker'
-import { defaultBotEnabled } from '@/lib/inbound'
+import { defaultReplyMode } from '@/lib/inbox/reply-mode'
 import { normalizePhoneNumber } from '@/lib/phone'
 import { renderSystemTemplate } from './render'
 import { parseVariables, type VariableValues } from './types'
@@ -172,7 +172,7 @@ export async function enqueueSystemTemplateSend(params: SystemSendParams): Promi
   })
 
   const now = new Date()
-  const botEnabled = await defaultBotEnabled({ platform: 'WHATSAPP', phone })
+  const replyMode = await defaultReplyMode({ platform: 'WHATSAPP', phone })
 
   const conversation = await upsertOnce(() =>
     prisma.conversation.upsert({
@@ -191,7 +191,7 @@ export async function enqueueSystemTemplateSend(params: SystemSendParams): Promi
         channelIdentityId: identity.id,
         externalThreadId: '',
         lastMessageAt: now,
-        botEnabled,
+        replyMode,
       },
     })
   )

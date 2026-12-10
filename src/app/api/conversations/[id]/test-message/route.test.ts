@@ -31,7 +31,7 @@ beforeEach(() => {
 describe('POST /api/conversations/[id]/test-message', () => {
   it('rejects a conversation that is not isTest, without creating any message', async () => {
     mockPrisma.conversation.findUniqueOrThrow.mockResolvedValue({
-      id: 'conv_1', isTest: false, botEnabled: true, contact: { name: 'Bruno' },
+      id: 'conv_1', isTest: false, replyMode: 'AUTO', contact: { name: 'Bruno' },
     } as never)
 
     const res = await POST(req({ text: 'halo' }), { params: Promise.resolve({ id: 'conv_1' }) })
@@ -45,13 +45,13 @@ describe('POST /api/conversations/[id]/test-message', () => {
     process.env.BOOKING_ACTIONS_TEST_PHONES = '6282143403501'
     try {
       mockPrisma.message.create.mockResolvedValue({ id: 'msg_d', conversationId: 'conv_d', direction: 'INBOUND', content: 'hi', createdAt: new Date() } as never)
-      mockPrisma.conversation.findUniqueOrThrow.mockResolvedValue({ id: 'conv_d', isTest: false, dryRun: true, botEnabled: true, contact: { name: 'David', phone: '6282143403501' } } as never)
+      mockPrisma.conversation.findUniqueOrThrow.mockResolvedValue({ id: 'conv_d', isTest: false, dryRun: true, replyMode: 'AUTO', contact: { name: 'David', phone: '6282143403501' } } as never)
       expect((await POST(req({ text: 'hi' }), { params: Promise.resolve({ id: 'conv_d' }) })).status).toBe(200)
 
-      mockPrisma.conversation.findUniqueOrThrow.mockResolvedValue({ id: 'conv_d', isTest: false, dryRun: false, botEnabled: true, contact: { name: 'David', phone: '6282143403501' } } as never)
+      mockPrisma.conversation.findUniqueOrThrow.mockResolvedValue({ id: 'conv_d', isTest: false, dryRun: false, replyMode: 'AUTO', contact: { name: 'David', phone: '6282143403501' } } as never)
       expect((await POST(req({ text: 'hi' }), { params: Promise.resolve({ id: 'conv_d' }) })).status).toBe(403)
 
-      mockPrisma.conversation.findUniqueOrThrow.mockResolvedValue({ id: 'conv_x', isTest: false, dryRun: true, botEnabled: true, contact: { name: 'Bruno', phone: '4915112345678' } } as never)
+      mockPrisma.conversation.findUniqueOrThrow.mockResolvedValue({ id: 'conv_x', isTest: false, dryRun: true, replyMode: 'AUTO', contact: { name: 'Bruno', phone: '4915112345678' } } as never)
       expect((await POST(req({ text: 'hi' }), { params: Promise.resolve({ id: 'conv_x' }) })).status).toBe(403)
     } finally {
       delete process.env.BOOKING_ACTIONS_TEST_PHONES
@@ -60,7 +60,7 @@ describe('POST /api/conversations/[id]/test-message', () => {
 
   it('creates an INBOUND CUSTOMER message and runs the bot when the conversation is isTest and botEnabled', async () => {
     mockPrisma.conversation.findUniqueOrThrow.mockResolvedValue({
-      id: 'conv_test', isTest: true, botEnabled: true, contact: { name: null },
+      id: 'conv_test', isTest: true, replyMode: 'AUTO', contact: { name: null },
     } as never)
     mockPrisma.message.create.mockResolvedValue({
       id: 'msg_1', conversationId: 'conv_test', direction: 'INBOUND', content: 'Halo bot', createdAt: new Date('2026-08-01T00:00:00Z'),
@@ -78,7 +78,7 @@ describe('POST /api/conversations/[id]/test-message', () => {
 
   it('does not run the bot when botEnabled is false', async () => {
     mockPrisma.conversation.findUniqueOrThrow.mockResolvedValue({
-      id: 'conv_test', isTest: true, botEnabled: false, contact: { name: null },
+      id: 'conv_test', isTest: true, replyMode: 'MANUAL', contact: { name: null },
     } as never)
     mockPrisma.message.create.mockResolvedValue({ id: 'msg_1', createdAt: new Date() } as never)
 
@@ -89,7 +89,7 @@ describe('POST /api/conversations/[id]/test-message', () => {
 
   it('schedules booking extraction for the sandbox message (even with bot off) and survives a throwing scheduler', async () => {
     mockPrisma.conversation.findUniqueOrThrow.mockResolvedValue({
-      id: 'conv_test', isTest: true, botEnabled: false, contact: { name: null },
+      id: 'conv_test', isTest: true, replyMode: 'MANUAL', contact: { name: null },
     } as never)
     mockPrisma.message.create.mockResolvedValue({ id: 'msg_1', createdAt: new Date() } as never)
     vi.spyOn(console, 'error').mockImplementation(() => {})
@@ -105,7 +105,7 @@ describe('POST /api/conversations/[id]/test-message', () => {
 
   it('does not schedule extraction for a non-test conversation', async () => {
     mockPrisma.conversation.findUniqueOrThrow.mockResolvedValue({
-      id: 'conv_1', isTest: false, botEnabled: true, contact: { name: 'Bruno' },
+      id: 'conv_1', isTest: false, replyMode: 'AUTO', contact: { name: 'Bruno' },
     } as never)
     await POST(req({ text: 'halo' }), { params: Promise.resolve({ id: 'conv_1' }) })
     expect(scheduleBookingExtraction).not.toHaveBeenCalled()
@@ -119,7 +119,7 @@ describe('POST /api/conversations/[id]/test-message', () => {
 
   it('mengklasifikasi pesan sandbox tanpa menunggu, juga saat bot mati', async () => {
     mockPrisma.conversation.findUniqueOrThrow.mockResolvedValue({
-      id: 'conv_test', isTest: true, botEnabled: false, contact: { name: null },
+      id: 'conv_test', isTest: true, replyMode: 'MANUAL', contact: { name: null },
     } as never)
     mockPrisma.message.create.mockResolvedValue({
       id: 'msg_1', conversationId: 'conv_test', content: 'Berapa harga Ijen?', createdAt: new Date('2026-08-01T00:00:00Z'),
@@ -135,7 +135,7 @@ describe('POST /api/conversations/[id]/test-message', () => {
   it('kegagalan klasifikasi tidak menggagalkan route', async () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     mockPrisma.conversation.findUniqueOrThrow.mockResolvedValue({
-      id: 'conv_test', isTest: true, botEnabled: false, contact: { name: null },
+      id: 'conv_test', isTest: true, replyMode: 'MANUAL', contact: { name: null },
     } as never)
     mockPrisma.message.create.mockResolvedValue({
       id: 'msg_1', conversationId: 'conv_test', content: 'Berapa harga Ijen?', createdAt: new Date('2026-08-01T00:00:00Z'),

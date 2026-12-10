@@ -20,7 +20,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   // dijadwalkan (tidak ditunggu, gerbang & jeda 5 menit sama dengan pemicu pesan).
   noteChatOpenedForChatReview(id)
   return NextResponse.json({
-    botEnabled: conversation.botEnabled,
+    replyMode: conversation.replyMode,
     isTest: conversation.isTest,
     dryRun: conversation.dryRun,
     canDryRun: canUseDryRun(conversation),

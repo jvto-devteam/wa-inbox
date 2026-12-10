@@ -14,7 +14,7 @@ vi.mock('@/lib/db', () => ({ prisma: mockDeep<PrismaClient>() }))
 vi.mock('@/lib/outbound/queue', () => ({ enqueueOutboundJob: vi.fn() }))
 vi.mock('@/lib/outbound/worker', () => ({ processOutboundJob: vi.fn() }))
 vi.mock('@/lib/realtime', () => ({ broadcast: vi.fn() }))
-vi.mock('@/lib/inbound', () => ({ defaultBotEnabled: vi.fn().mockResolvedValue(true) }))
+vi.mock('@/lib/inbox/reply-mode', () => ({ defaultReplyMode: vi.fn().mockResolvedValue('AUTO') }))
 
 const mockPrisma = prisma as unknown as DeepMockProxy<PrismaClient>
 

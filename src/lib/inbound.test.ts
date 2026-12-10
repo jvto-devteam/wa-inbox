@@ -8,10 +8,11 @@ import {
   ingestMetaMessage,
   scheduleBotRun,
   runBotForConversation,
-  defaultBotEnabled,
   __resetPendingBurstsForTests,
   type MetaWebhookPayload,
 } from './inbound'
+import { defaultReplyMode } from '@/lib/inbox/reply-mode'
+import { generateSuggestionsForLatest } from '@/lib/inbox/suggestions'
 import { decideAndRespond } from '@/lib/bot/orchestrator'
 import { __resetRateLimiterForTests } from '@/lib/bot/rate-limiter'
 import { sendMessage } from '@/lib/send'
@@ -22,6 +23,7 @@ import { ingestMessengerPayload } from '@/lib/inbound-messenger'
 import { runBookingExtractionNow, scheduleBookingExtraction } from '@/lib/booking-actions/schedule'
 
 vi.mock('@/lib/db', () => ({ prisma: mockDeep<PrismaClient>() }))
+vi.mock('@/lib/inbox/suggestions', () => ({ generateSuggestionsForLatest: vi.fn() }))
 vi.mock('@/lib/bot/orchestrator', () => ({ decideAndRespond: vi.fn() }))
 vi.mock('@/lib/send', () => ({ sendMessage: vi.fn() }))
 vi.mock('@/lib/realtime', () => ({ broadcast: vi.fn() }))
@@ -38,7 +40,7 @@ beforeEach(() => {
   vi.mocked(runBookingExtractionNow).mockReset().mockResolvedValue(false)
   // decideAndRespond/sendMessage are plain vi.fn() module mocks (not reset by mockReset(mockPrisma)
   // above), so without this their call history leaks across tests and, absent a default resolved
-  // value, a pre-existing test with botEnabled: true would crash on `decision.mode` being undefined.
+  // value, a pre-existing test with replyMode: 'AUTO' would crash on `decision.mode` being undefined.
   // 'handoff' is a safe no-op default since it triggers no sendMessage call.
   vi.mocked(decideAndRespond).mockReset().mockResolvedValue({ mode: 'handoff', reason: 'default test stub' })
   vi.mocked(sendMessage).mockReset()
@@ -48,7 +50,7 @@ beforeEach(() => {
   // dipanggil pada `undefined` untuk setiap test lama yang membuat pesan berteks.
   vi.mocked(classifyAndStoreTopicLabels).mockReset().mockResolvedValue(null)
   vi.mocked(recordUnsourcedReplyGap).mockReset().mockResolvedValue(undefined)
-  // Read by defaultBotEnabled() whenever a new conversation is created, so a brand-new
+  // Read by defaultReplyMode() whenever a new conversation is created, so a brand-new
   // conversation starts in whatever state the per-platform toggle currently dictates.
   // Matches the schema defaults: only WhatsApp on, the other three platforms off.
   mockPrisma.settings.findUniqueOrThrow.mockResolvedValue({
@@ -64,7 +66,7 @@ beforeEach(() => {
   mockPrisma.settings.findUnique.mockResolvedValue({ fallbackReply: null, handoffReply: null } as never)
   // flushBurst's own fresh re-check (see scheduleBotRun's header) -- default to "still on" so
   // every existing botEnabled:true test doesn't have to know this second read exists.
-  mockPrisma.conversation.findUnique.mockResolvedValue({ botEnabled: true } as never)
+  mockPrisma.conversation.findUnique.mockResolvedValue({ replyMode: 'AUTO' } as never)
   // vi.stubGlobal('fetch', ...) is not undone between tests by default, so a leaked stub from a
   // previous test would silently satisfy an avatar fetch a later test never meant to allow.
   vi.unstubAllGlobals()
@@ -95,6 +97,7 @@ const conversationRow = {
   id: 'conv_1',
   contactId: 'contact_1',
   botEnabled: true,
+  replyMode: 'AUTO' as const,
   assignedAgentId: null,
   status: 'OPEN' as const,
   pipelineStage: 'new',
@@ -324,7 +327,7 @@ describe('pencarian lepas dari kunci unik lama', () => {
   })
 })
 
-describe('defaultBotEnabled (new conversation creation)', () => {
+describe('defaultReplyMode (new conversation creation)', () => {
   const usPayload = {
     entry: [{
       changes: [{
@@ -343,7 +346,7 @@ describe('defaultBotEnabled (new conversation creation)', () => {
     await ingestMetaMessage(samplePayload)
 
     expect(mockPrisma.conversation.upsert).toHaveBeenCalledWith(expect.objectContaining({
-      create: expect.objectContaining({ botEnabled: true }),
+      create: expect.objectContaining({ replyMode: 'AUTO' }),
     }))
   })
 
@@ -357,13 +360,13 @@ describe('defaultBotEnabled (new conversation creation)', () => {
     await ingestMetaMessage(samplePayload) // samplePayload's contact is 6281234567890 -- Indonesian
 
     expect(mockPrisma.conversation.upsert).toHaveBeenCalledWith(expect.objectContaining({
-      create: expect.objectContaining({ botEnabled: false }),
+      create: expect.objectContaining({ replyMode: 'MANUAL' }),
     }))
   })
 
   it('still starts a NON-Indonesian conversation active when the Indonesia filter is on', async () => {
     mockPrisma.settings.findUniqueOrThrow.mockResolvedValue({ botAutoReplyAll: true, botEnabledWhatsapp: true, skipBotForIndonesianNumbers: true } as never)
-    // defaultBotEnabled() now checks message.from straight off the payload (Task 5b), not the
+    // defaultReplyMode() now checks message.from straight off the payload (Task 5b), not the
     // upserted contact's phone -- usPayload's own `from` (12025551234, non-Indonesian) is
     // already enough, no contact override needed.
     stubHappyPath()
@@ -371,13 +374,13 @@ describe('defaultBotEnabled (new conversation creation)', () => {
     await ingestMetaMessage(usPayload)
 
     expect(mockPrisma.conversation.upsert).toHaveBeenCalledWith(expect.objectContaining({
-      create: expect.objectContaining({ botEnabled: true }),
+      create: expect.objectContaining({ replyMode: 'AUTO' }),
     }))
   })
 
   // --- The OR that used to be here ---
   //
-  // `defaultBotEnabled` used to read `settings.skipBotForIndonesianNumbers || skipViaRule`,
+  // `defaultReplyMode` used to read `settings.skipBotForIndonesianNumbers || skipViaRule`,
   // where `skipViaRule` came from a published rule row. Either switch being on won,
   // which made the whole draft -> review -> approve -> publish cycle for that rule a no-op in
   // the direction that mattered: publishing it as DISABLED changed nothing while the Settings
@@ -389,7 +392,7 @@ describe('defaultBotEnabled (new conversation creation)', () => {
     await ingestMetaMessage(samplePayload) // 6281234567890 -- Indonesian
 
     expect(mockPrisma.conversation.upsert).toHaveBeenCalledWith(expect.objectContaining({
-      create: expect.objectContaining({ botEnabled: true }),
+      create: expect.objectContaining({ replyMode: 'AUTO' }),
     }))
     // One read, of one row. A second source consulted here is exactly the bug being pinned.
     expect(mockPrisma.settings.findUniqueOrThrow).toHaveBeenCalledWith({ where: { id: 1 } })
@@ -399,8 +402,8 @@ describe('defaultBotEnabled (new conversation creation)', () => {
     // Asserted against the file because the failure mode is a re-added fallback that no
     // behavioural test would catch: a second reader that agrees with the column today and
     // silently overrides it the day somebody turns the column off.
-    const source = readFileSync(path.resolve(__dirname, 'inbound.ts'), 'utf8')
-    const start = source.indexOf('async function defaultBotEnabled')
+    const source = readFileSync(path.resolve(__dirname, 'inbox/reply-mode.ts'), 'utf8')
+    const start = source.indexOf('async function defaultReplyMode')
     const body = source.slice(start, source.indexOf('\n}', start))
 
     expect(start).toBeGreaterThan(-1)
@@ -408,7 +411,7 @@ describe('defaultBotEnabled (new conversation creation)', () => {
     // The import list is the complete set of Bot Control modules that could influence the
     // decision, so pinning it to the audit recorder alone is what says "no rule loader here".
     const botControlImports = [...source.matchAll(/from '@\/lib\/bot-control\/([\w-]+)'/g)].map((m) => m[1])
-    expect(botControlImports).toEqual(['decision-recorder'])
+    expect(botControlImports).toEqual([])
   })
 
   it('the Indonesia filter never overrides botEnabledWhatsapp being off -- both must independently allow the bot', async () => {
@@ -418,13 +421,13 @@ describe('defaultBotEnabled (new conversation creation)', () => {
     await ingestMetaMessage(usPayload)
 
     expect(mockPrisma.conversation.upsert).toHaveBeenCalledWith(expect.objectContaining({
-      create: expect.objectContaining({ botEnabled: false }),
+      create: expect.objectContaining({ replyMode: 'MANUAL' }),
     }))
   })
 
   // --- Temuan C-1: regresi produksi ---
   //
-  // Saat migrasi multi-channel, baris terakhir defaultBotEnabled berubah dari
+  // Saat migrasi multi-channel, baris terakhir defaultReplyMode berubah dari
   // `return settings.botAutoReplyAll` menjadi `return settings[TOGGLE_BY_PLATFORM[...]]`, dan
   // SETIAP test di blok ini ikut diganti namanya dari `botAutoReplyAll` ke
   // `botEnabledWhatsapp`. Tidak ada satu pun test yang dihapus -- itulah kenapa hilangnya
@@ -442,18 +445,18 @@ describe('defaultBotEnabled (new conversation creation)', () => {
     await ingestMetaMessage(usPayload)
 
     expect(mockPrisma.conversation.upsert).toHaveBeenCalledWith(expect.objectContaining({
-      create: expect.objectContaining({ botEnabled: false }),
+      create: expect.objectContaining({ replyMode: 'MANUAL' }),
     }))
   })
 
   it('needs BOTH switches on: global off + platform off is off too', async () => {
     mockPrisma.settings.findUniqueOrThrow.mockResolvedValue({ botAutoReplyAll: false, botEnabledWhatsapp: false, skipBotForIndonesianNumbers: false } as never)
 
-    await expect(defaultBotEnabled({ platform: 'WHATSAPP', phone: '12025551234' })).resolves.toBe(false)
+    await expect(defaultReplyMode({ platform: 'WHATSAPP', phone: '12025551234' })).resolves.toBe('MANUAL')
   })
 })
 
-describe('defaultBotEnabled per platform', () => {
+describe('defaultReplyMode per platform', () => {
   // Sakelar global mati = semua platform mati, apa pun posisi sakelar per-channel-nya
   // (Temuan C-1). Diuji lewat keempat platform sekaligus supaya penambahan channel baru yang
   // lupa melewati gerbang global langsung terlihat.
@@ -464,10 +467,10 @@ describe('defaultBotEnabled per platform', () => {
       botEnabledInstagram: true, botEnabledEmail: true,
     } as never)
 
-    await expect(defaultBotEnabled({ platform: 'WHATSAPP', phone: '491234567' })).resolves.toBe(false)
-    await expect(defaultBotEnabled({ platform: 'FACEBOOK', phone: null })).resolves.toBe(false)
-    await expect(defaultBotEnabled({ platform: 'INSTAGRAM', phone: null })).resolves.toBe(false)
-    await expect(defaultBotEnabled({ platform: 'EMAIL', phone: null })).resolves.toBe(false)
+    await expect(defaultReplyMode({ platform: 'WHATSAPP', phone: '491234567' })).resolves.toBe('MANUAL')
+    await expect(defaultReplyMode({ platform: 'FACEBOOK', phone: null })).resolves.toBe('MANUAL')
+    await expect(defaultReplyMode({ platform: 'INSTAGRAM', phone: null })).resolves.toBe('MANUAL')
+    await expect(defaultReplyMode({ platform: 'EMAIL', phone: null })).resolves.toBe('MANUAL')
   })
 
   it('memakai sakelar WhatsApp untuk percakapan WhatsApp', async () => {
@@ -477,7 +480,7 @@ describe('defaultBotEnabled per platform', () => {
       botEnabledInstagram: false, botEnabledEmail: false,
     } as never)
 
-    await expect(defaultBotEnabled({ platform: 'WHATSAPP', phone: '491234567' })).resolves.toBe(false)
+    await expect(defaultReplyMode({ platform: 'WHATSAPP', phone: '491234567' })).resolves.toBe('MANUAL')
   })
 
   it('memakai sakelar Facebook untuk percakapan Facebook', async () => {
@@ -487,7 +490,7 @@ describe('defaultBotEnabled per platform', () => {
       botEnabledInstagram: false, botEnabledEmail: false,
     } as never)
 
-    await expect(defaultBotEnabled({ platform: 'FACEBOOK', phone: null })).resolves.toBe(true)
+    await expect(defaultReplyMode({ platform: 'FACEBOOK', phone: null })).resolves.toBe('AUTO')
   })
 
   // Tanpa penjagaan hasPhoneNumber(), PSID Facebook berupa angka panjang bisa lolos ke
@@ -500,8 +503,8 @@ describe('defaultBotEnabled per platform', () => {
       botEnabledInstagram: true, botEnabledEmail: true,
     } as never)
 
-    await expect(defaultBotEnabled({ platform: 'FACEBOOK', phone: '628123456789' })).resolves.toBe(true)
-    await expect(defaultBotEnabled({ platform: 'WHATSAPP', phone: '628123456789' })).resolves.toBe(false)
+    await expect(defaultReplyMode({ platform: 'FACEBOOK', phone: '628123456789' })).resolves.toBe('AUTO')
+    await expect(defaultReplyMode({ platform: 'WHATSAPP', phone: '628123456789' })).resolves.toBe('MANUAL')
   })
 })
 
@@ -525,7 +528,7 @@ describe('ingestMetaMessage batching', () => {
   }
 
   it('ingests every message in a batched delivery, not just the first', async () => {
-    stubHappyPath({ conversation: { botEnabled: false } })
+    stubHappyPath({ conversation: { replyMode: 'MANUAL' } })
 
     const result = await ingestMetaMessage(twoMessagePayload)
 
@@ -538,7 +541,7 @@ describe('ingestMetaMessage batching', () => {
   })
 
   it('iterates multiple entries and multiple changes, sourcing the profile name from each change', async () => {
-    stubHappyPath({ conversation: { botEnabled: false } })
+    stubHappyPath({ conversation: { replyMode: 'MANUAL' } })
 
     const result = await ingestMetaMessage({
       entry: [
@@ -589,7 +592,7 @@ describe('ingestMetaMessage timestamp handling', () => {
   it('falls back to the current time when the Meta timestamp is missing or garbage', async () => {
     // Number(undefined) / Number('not-a-number') is NaN -> `Invalid Date`, which Prisma
     // rejects on write, failing ingestion of an otherwise perfectly good message.
-    stubHappyPath({ conversation: { botEnabled: false } })
+    stubHappyPath({ conversation: { replyMode: 'MANUAL' } })
 
     const before = Date.now()
     await ingestMetaMessage({
@@ -604,7 +607,7 @@ describe('ingestMetaMessage timestamp handling', () => {
 
 describe('ingestMetaMessage media messages', () => {
   it('stores mediaId, mimeType, and the caption as content for an inbound image', async () => {
-    stubHappyPath({ conversation: { botEnabled: false } })
+    stubHappyPath({ conversation: { replyMode: 'MANUAL' } })
 
     await ingestMetaMessage({
       entry: [{
@@ -634,7 +637,7 @@ describe('ingestMetaMessage media messages', () => {
   })
 
   it('stores the filename for an inbound document, with null content when there is no caption', async () => {
-    stubHappyPath({ conversation: { botEnabled: false } })
+    stubHappyPath({ conversation: { replyMode: 'MANUAL' } })
 
     await ingestMetaMessage({
       entry: [{
@@ -666,7 +669,7 @@ describe('ingestMetaMessage media messages', () => {
   it('does not invoke the bot for an image message even when it has a caption', async () => {
     // Wave 2's `botCanAnswer` check is keyed off `message.type === 'text'`; a captioned photo
     // must not be treated as a question the bot should answer.
-    stubHappyPath({ conversation: { botEnabled: true } })
+    stubHappyPath({ conversation: { replyMode: 'AUTO' } })
 
     await ingestMetaMessage({
       entry: [{
@@ -688,7 +691,7 @@ describe('ingestMetaMessage media messages', () => {
   })
 
   it('leaves mediaId/mimeType/fileName null for an ordinary text message', async () => {
-    stubHappyPath({ conversation: { botEnabled: false } })
+    stubHappyPath({ conversation: { replyMode: 'MANUAL' } })
 
     await ingestMetaMessage(samplePayload)
 
@@ -700,7 +703,7 @@ describe('ingestMetaMessage media messages', () => {
 
 describe('ingestMetaMessage quoted replies', () => {
   it('resolves context.id to the local parent message and stores it as replyToId', async () => {
-    stubHappyPath({ conversation: { botEnabled: false } })
+    stubHappyPath({ conversation: { replyMode: 'MANUAL' } })
     mockPrisma.message.findUnique
       .mockResolvedValueOnce(null) // idempotency check for the new message itself
       .mockResolvedValueOnce({ id: 'msg_parent' } as never) // lookup of the quoted parent
@@ -730,7 +733,7 @@ describe('ingestMetaMessage quoted replies', () => {
   })
 
   it('stores a null replyToId when the quoted parent was never ingested locally', async () => {
-    stubHappyPath({ conversation: { botEnabled: false } })
+    stubHappyPath({ conversation: { replyMode: 'MANUAL' } })
     mockPrisma.message.findUnique
       .mockResolvedValueOnce(null) // idempotency check
       .mockResolvedValueOnce(null) // parent lookup: not found
@@ -758,7 +761,7 @@ describe('ingestMetaMessage quoted replies', () => {
   })
 
   it('does not look up a parent at all for an ordinary (non-reply) message', async () => {
-    stubHappyPath({ conversation: { botEnabled: false } })
+    stubHappyPath({ conversation: { replyMode: 'MANUAL' } })
 
     await ingestMetaMessage(samplePayload)
 
@@ -802,7 +805,7 @@ describe('ingestMetaMessage bot dispatch', () => {
   })
 
   it('schedules booking extraction for a text message even when botEnabled=false, without touching the bot', async () => {
-    stubHappyPath({ conversation: { botEnabled: false } })
+    stubHappyPath({ conversation: { replyMode: 'MANUAL' } })
 
     await ingestMetaMessage(samplePayload)
     await vi.advanceTimersByTimeAsync(5000)
@@ -835,12 +838,12 @@ describe('ingestMetaMessage bot dispatch', () => {
     await vi.advanceTimersByTimeAsync(5000)
 
     expect(sendMessage).toHaveBeenCalledWith(expect.objectContaining({ conversationId: 'conv_1', text: 'Anda tertarik jalan-jalan ke mana?', sentBy: 'BOT' }))
-    expect(mockPrisma.conversation.update).not.toHaveBeenCalledWith(expect.objectContaining({ data: { botEnabled: false } }))
+    expect(mockPrisma.conversation.update).not.toHaveBeenCalledWith(expect.objectContaining({ data: { replyMode: 'MANUAL' } }))
     expect(broadcast).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'handoff.alert' }))
   })
 
   it('does not call the orchestrator when botEnabled is false', async () => {
-    stubHappyPath({ conversation: { botEnabled: false } })
+    stubHappyPath({ conversation: { replyMode: 'MANUAL' } })
 
     await ingestMetaMessage(samplePayload)
 
@@ -1050,14 +1053,14 @@ describe('ingestMetaMessage bot dispatch', () => {
     expect(sendMessage).toHaveBeenCalledWith(expect.objectContaining({ text: 'Info paket...', sentBy: 'BOT' }))
     expect(vi.mocked(sendMessage).mock.calls[0][0].text).not.toContain('di luar jam operasional')
     expect(mockPrisma.conversation.update).not.toHaveBeenCalledWith(
-      expect.objectContaining({ data: { botEnabled: false } })
+      expect.objectContaining({ data: { replyMode: 'MANUAL' } })
     )
     expect(broadcast).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'handoff.alert' }))
   })
 
   it('turns the bot off on the conversation when it hands off to a human', async () => {
     // Without this, the conversation stays bot-driven: it never reaches the dashboard's
-    // "needs attention" widget (botEnabled: false, assignedAgentId: null) and every further
+    // "needs attention" widget (replyMode: 'MANUAL', assignedAgentId: null) and every further
     // customer message re-runs the same decision and re-fires handoff.alert.
     stubHappyPath()
     vi.mocked(decideAndRespond).mockResolvedValue({ mode: 'handoff', reason: 'Kata kunci eskalasi terdeteksi' })
@@ -1065,7 +1068,7 @@ describe('ingestMetaMessage bot dispatch', () => {
     await ingestMetaMessage(samplePayload)
     await vi.advanceTimersByTimeAsync(5000)
 
-    expect(mockPrisma.conversation.update).toHaveBeenCalledWith({ where: { id: 'conv_1' }, data: { botEnabled: false } })
+    expect(mockPrisma.conversation.update).toHaveBeenCalledWith({ where: { id: 'conv_1' }, data: { replyMode: 'MANUAL' } })
     expect(broadcast).toHaveBeenCalledWith(expect.objectContaining({ type: 'handoff.alert', conversationId: 'conv_1' }))
   })
 
@@ -1073,8 +1076,8 @@ describe('ingestMetaMessage bot dispatch', () => {
     mockPrisma.message.findUnique.mockResolvedValue(null)
     mockPrisma.contact.create.mockResolvedValue({ ...contactRow, avatarUrl: 'x' })
     mockPrisma.message.create.mockResolvedValue({ id: 'msg_new' } as never)
-    mockPrisma.conversation.upsert.mockResolvedValue({ ...conversationRow, botEnabled: true })
-    mockPrisma.conversation.findUnique.mockResolvedValue({ botEnabled: true, isTest: false } as never)
+    mockPrisma.conversation.upsert.mockResolvedValue({ ...conversationRow, replyMode: 'AUTO' })
+    mockPrisma.conversation.findUnique.mockResolvedValue({ replyMode: 'AUTO', isTest: false } as never)
     vi.mocked(runBookingExtractionNow).mockResolvedValue(true)
 
     await ingestMetaMessage(samplePayload)
@@ -1092,7 +1095,7 @@ describe('ingestMetaMessage bot dispatch', () => {
     mockPrisma.message.findUnique.mockResolvedValue(null)
     mockPrisma.contact.create.mockResolvedValue({ ...contactRow, avatarUrl: 'x' })
     mockPrisma.message.create.mockResolvedValue({ id: 'msg_new' } as never)
-    mockPrisma.conversation.upsert.mockResolvedValue({ ...conversationRow, botEnabled: true })
+    mockPrisma.conversation.upsert.mockResolvedValue({ ...conversationRow, replyMode: 'AUTO' })
     vi.mocked(decideAndRespond).mockResolvedValue({ mode: 'handoff', reason: 'Kata kunci eskalasi terdeteksi' })
 
     await ingestMetaMessage({
@@ -1130,7 +1133,7 @@ describe('ingestMetaMessage bot dispatch', () => {
     await ingestMetaMessage(samplePayload)
     await vi.advanceTimersByTimeAsync(5000)
 
-    expect(mockPrisma.conversation.update).toHaveBeenCalledWith({ where: { id: 'conv_1' }, data: { botEnabled: false } })
+    expect(mockPrisma.conversation.update).toHaveBeenCalledWith({ where: { id: 'conv_1' }, data: { replyMode: 'MANUAL' } })
     expect(broadcast).toHaveBeenCalledWith(expect.objectContaining({ type: 'handoff.alert' }))
     expect(sendMessage).toHaveBeenCalledWith(expect.objectContaining({ sentBy: 'BOT', conversationId: 'conv_1' }))
   })
@@ -1141,7 +1144,7 @@ describe('ingestMetaMessage bot dispatch', () => {
     // The conversation still looked bot-enabled when the message was first ingested, but an
     // agent clicks "Ambil Alih dari Bot" before the debounce window elapses -- flushBurst's own
     // fresh read must see that and skip running the bot entirely.
-    mockPrisma.conversation.findUnique.mockResolvedValue({ botEnabled: false } as never)
+    mockPrisma.conversation.findUnique.mockResolvedValue({ replyMode: 'MANUAL' } as never)
 
     await ingestMetaMessage(samplePayload)
     await vi.advanceTimersByTimeAsync(5000)
@@ -1157,7 +1160,7 @@ describe('runBotForConversation', () => {
     vi.mocked(decideAndRespond).mockResolvedValue({ mode: 'faq', draft: 'Hi!', sourceTopic: 'general' })
     // botEnabled was true when the turn started; the agent flipped it during
     // decideAndRespond.
-    mockPrisma.conversation.findUnique.mockResolvedValue({ botEnabled: false, isTest: false } as never)
+    mockPrisma.conversation.findUnique.mockResolvedValue({ replyMode: 'MANUAL', isTest: false } as never)
 
     await runBotForConversation(conversation, 'halo')
 
@@ -1175,7 +1178,7 @@ describe('scheduleBotRun burst batching', () => {
     // limiter's 20-per-window budget across test-run order instead of starting fresh.
     __resetRateLimiterForTests()
     vi.mocked(decideAndRespond).mockReset().mockResolvedValue({ mode: 'handoff', reason: 'default test stub' })
-    mockPrisma.conversation.findUnique.mockResolvedValue({ botEnabled: true } as never)
+    mockPrisma.conversation.findUnique.mockResolvedValue({ replyMode: 'AUTO' } as never)
     // A resolvable default in case any test in this block exercises a path that still touches
     // prisma.message.create directly (the default 'handoff' mode itself now sends its
     // acknowledgment via the separately-mocked sendMessage(), not this).
@@ -1231,7 +1234,7 @@ describe('scheduleBotRun burst batching', () => {
   })
 
   it('skips running the bot entirely if botEnabled turned false before the window elapsed', async () => {
-    mockPrisma.conversation.findUnique.mockResolvedValue({ botEnabled: false } as never)
+    mockPrisma.conversation.findUnique.mockResolvedValue({ replyMode: 'MANUAL' } as never)
 
     scheduleBotRun(conv, 'halo')
     await vi.advanceTimersByTimeAsync(5000)
@@ -1268,7 +1271,7 @@ describe('scheduleBotRun burst batching', () => {
     __resetRateLimiterForTests()
     vi.useFakeTimers()
     const conversation = { id: 'conv_rate', contactName: null }
-    mockPrisma.conversation.findUnique.mockResolvedValue({ botEnabled: true, isTest: false } as never)
+    mockPrisma.conversation.findUnique.mockResolvedValue({ replyMode: 'AUTO', isTest: false } as never)
     for (let i = 0; i < 21; i++) {
       scheduleBotRun(conversation, `pesan ${i}`)
       await vi.advanceTimersByTimeAsync(6000)
@@ -1344,7 +1347,7 @@ describe('ingestMetaMessage delivery-status callbacks', () => {
       .mockResolvedValueOnce(null) // inbound idempotency check
       .mockResolvedValueOnce({ id: 'msg_out', deliveryStatus: 'SENT' } as never) // status lookup
     mockPrisma.contact.create.mockResolvedValue({ ...contactRow, avatarUrl: 'x' })
-    mockPrisma.conversation.upsert.mockResolvedValue({ ...conversationRow, botEnabled: false })
+    mockPrisma.conversation.upsert.mockResolvedValue({ ...conversationRow, replyMode: 'MANUAL' })
     mockPrisma.message.create.mockResolvedValue({ id: 'msg_in' } as never)
     mockPrisma.message.update.mockResolvedValue({ id: 'msg_out', conversationId: 'conv_1', deliveryStatus: 'READ' } as never)
 
@@ -1439,7 +1442,7 @@ describe('ingestMetaMessage template-status callbacks', () => {
     mockPrisma.template.updateMany.mockResolvedValue({ count: 1 } as never)
     mockPrisma.message.findUnique.mockResolvedValue(null)
     mockPrisma.contact.create.mockResolvedValue({ ...contactRow, avatarUrl: 'x' })
-    mockPrisma.conversation.upsert.mockResolvedValue({ ...conversationRow, botEnabled: false })
+    mockPrisma.conversation.upsert.mockResolvedValue({ ...conversationRow, replyMode: 'MANUAL' })
     mockPrisma.message.create.mockResolvedValue({ id: 'msg_in' } as never)
 
     const result = await ingestMetaMessage({
@@ -1512,7 +1515,7 @@ describe('ingestMetaMessage message echoes (smb_message_echoes)', () => {
   })
 
   it('does not invoke the bot orchestrator for an echoed message', async () => {
-    stubHappyPath({ conversation: { botEnabled: true } })
+    stubHappyPath({ conversation: { replyMode: 'AUTO' } })
 
     await ingestMetaMessage(echoPayload([{
       id: 'wamid.ECHO2', from: '622244788833', to: '6281234567890', timestamp: '1700000000', type: 'text', text: { body: 'Halo' },
@@ -1696,7 +1699,7 @@ describe('runBotForConversation decision recording', () => {
     expect(mockPrisma.botDecisionRun.create.mock.calls[0][0].data).toMatchObject({ status: 'HANDOFF' })
     expect(mockPrisma.conversation.update).toHaveBeenCalledWith({
       where: { id: 'conv_1' },
-      data: { botEnabled: false },
+      data: { replyMode: 'MANUAL' },
     })
   })
 
@@ -1704,7 +1707,7 @@ describe('runBotForConversation decision recording', () => {
     // This is the case Message.botTrace structurally cannot capture: no message is ever
     // created, so before Phase 3 the turn left no trace at all.
     vi.mocked(decideAndRespond).mockResolvedValue({ mode: 'faq', draft: 'x', sourceTopic: 'price' })
-    mockPrisma.conversation.findUnique.mockResolvedValue({ botEnabled: false } as never)
+    mockPrisma.conversation.findUnique.mockResolvedValue({ replyMode: 'MANUAL' } as never)
 
     await runBotForConversation(conversation, 'halo')
 
@@ -1756,7 +1759,7 @@ describe('ingestMetaMessage — label topik otomatis', () => {
   }
 
   it('mengklasifikasi pesan teks masuk dengan source auto, termasuk di percakapan tanpa bot', async () => {
-    stubHappyPath({ conversation: { botEnabled: false } })
+    stubHappyPath({ conversation: { replyMode: 'MANUAL' } })
     mockPrisma.message.create.mockResolvedValue({ id: 'msg_new', conversationId: 'conv_1', content: 'Halo, mau tanya paket Ijen' } as never)
 
     const result = await ingestMetaMessage(samplePayload)
@@ -1778,7 +1781,7 @@ describe('ingestMetaMessage — label topik otomatis', () => {
 
   it('kegagalan klasifikasi hanya dicatat; ingest tetap berhasil', async () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
-    stubHappyPath({ conversation: { botEnabled: false } })
+    stubHappyPath({ conversation: { replyMode: 'MANUAL' } })
     mockPrisma.message.create.mockResolvedValue({ id: 'msg_new', conversationId: 'conv_1', content: 'Halo' } as never)
     vi.mocked(classifyAndStoreTopicLabels).mockRejectedValue(new Error('ollama down'))
 
@@ -1794,7 +1797,7 @@ describe('ingestMetaMessage — label topik otomatis', () => {
   })
 
   it('tidak mengklasifikasi pesan media tanpa teks', async () => {
-    stubHappyPath({ conversation: { botEnabled: false } })
+    stubHappyPath({ conversation: { replyMode: 'MANUAL' } })
     mockPrisma.message.create.mockResolvedValue({ id: 'msg_img', conversationId: 'conv_1', content: null } as never)
 
     await ingestMetaMessage(
@@ -1805,7 +1808,7 @@ describe('ingestMetaMessage — label topik otomatis', () => {
   })
 
   it('mengklasifikasi foto yang punya caption', async () => {
-    stubHappyPath({ conversation: { botEnabled: false } })
+    stubHappyPath({ conversation: { replyMode: 'MANUAL' } })
     mockPrisma.message.create.mockResolvedValue({ id: 'msg_cap', conversationId: 'conv_1', content: 'Ini hotelnya?' } as never)
 
     await ingestMetaMessage(
@@ -1875,6 +1878,54 @@ describe('runBotForConversation — catatan gap tidak bersumber', () => {
     await runBotForConversation(conversation, 'mau bicara dengan orang')
 
     expect(recordUnsourcedReplyGap).not.toHaveBeenCalled()
+  })
+})
+
+describe('mode balasan', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.mocked(generateSuggestionsForLatest).mockReset()
+    vi.mocked(decideAndRespond).mockReset()
+    vi.mocked(sendMessage).mockReset()
+  })
+  afterEach(() => vi.useRealTimers())
+
+  async function inbound(atSchedule: string, atFlush: string = atSchedule) {
+    stubHappyPath({ conversation: { replyMode: atSchedule } })
+    mockPrisma.conversation.findUnique.mockResolvedValue({ replyMode: atFlush } as never)
+    await ingestMetaMessage(samplePayload)
+    await vi.advanceTimersByTimeAsync(60_000)
+  }
+
+  it('SUGGEST: membuat usulan, tidak pernah mengirim', async () => {
+    await inbound('SUGGEST')
+    expect(generateSuggestionsForLatest).toHaveBeenCalledWith('conv_1')
+    expect(decideAndRespond).not.toHaveBeenCalled()
+    expect(sendMessage).not.toHaveBeenCalled()
+  })
+
+  it('MANUAL: bot tidak dijalankan', async () => {
+    await inbound('MANUAL')
+    expect(generateSuggestionsForLatest).not.toHaveBeenCalled()
+    expect(decideAndRespond).not.toHaveBeenCalled()
+  })
+
+  it('diganti MANUAL selama jeda burst: model tidak dipanggil', async () => {
+    await inbound('AUTO', 'MANUAL')
+    expect(decideAndRespond).not.toHaveBeenCalled()
+    expect(sendMessage).not.toHaveBeenCalled()
+  })
+
+  it('diganti SUGGEST saat model berpikir: tidak mengirim', async () => {
+    stubHappyPath()
+    mockPrisma.conversation.findUnique
+      .mockResolvedValueOnce({ replyMode: 'AUTO' } as never)
+      .mockResolvedValue({ replyMode: 'SUGGEST' } as never)
+    vi.mocked(decideAndRespond).mockResolvedValue({ mode: 'faq', draft: 'Info', sourceTopic: 'inclusions' })
+    await ingestMetaMessage(samplePayload)
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(decideAndRespond).toHaveBeenCalled()
+    expect(sendMessage).not.toHaveBeenCalled()
   })
 })
 

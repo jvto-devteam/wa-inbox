@@ -109,9 +109,9 @@ const NODES: ExistingFlowNode[] = [
     name: 'Kebijakan bot default dicek',
     type: 'guard',
     description:
-      'Menentukan apakah percakapan baru dimulai dengan botEnabled true: hanya bila sakelar global (Settings.botAutoReplyAll) DAN sakelar channel platform itu (Settings.botEnabledWhatsapp/Instagram/Facebook/Email) sama-sama menyala — salah satu dimatikan berarti percakapan baru lahir nonaktif. Bila filter nomor Indonesia aktif, nomor +62 tidak dibalas otomatis; filter itu hanya berlaku di platform yang identitasnya memang nomor telepon (WhatsApp), bukan di Instagram/Facebook/Email. Percakapan yang sudah ada mempertahankan nilainya sendiri — agent yang mengambil alih tidak boleh dikembalikan ke bot oleh pesan berikutnya.',
+      'Menentukan apakah percakapan baru dimulai dengan mode AUTO: hanya bila sakelar global (Settings.botAutoReplyAll) DAN sakelar channel platform itu (Settings.botEnabledWhatsapp/Instagram/Facebook/Email) sama-sama menyala — salah satu dimatikan berarti percakapan baru lahir nonaktif. Bila filter nomor Indonesia aktif, nomor +62 tidak dibalas otomatis; filter itu hanya berlaku di platform yang identitasnya memang nomor telepon (WhatsApp), bukan di Instagram/Facebook/Email. Percakapan yang sudah ada mempertahankan nilainya sendiri — agent yang mengambil alih tidak boleh dikembalikan ke bot oleh pesan berikutnya.',
     sourceFile: 'src/lib/inbound.ts',
-    sourceRef: 'defaultBotEnabled',
+    sourceRef: 'defaultReplyMode',
     possibleOutputs: ['bot aktif → lanjut', 'bot nonaktif → berhenti, pesan hanya masuk inbox'],
     relatedRuleKeys: ['bot.skip_indonesian_numbers'],
   },
@@ -130,10 +130,10 @@ const NODES: ExistingFlowNode[] = [
   {
     id: 'fresh-bot-enabled-check',
     order: 7,
-    name: 'Cek ulang botEnabled',
+    name: 'Cek ulang mode balasan',
     type: 'guard',
     description:
-      'botEnabled dibaca ULANG dari database saat burst di-flush, bukan dipercaya dari saat pesan pertama tiba. Agent bisa menekan "Ambil Alih dari Bot" kapan saja selama jeda debounce, dan nilai basi akan tetap mengirim balasan bot tepat setelah manusia mengambil alih.',
+      'mode balasan dibaca ULANG dari database saat burst di-flush, bukan dipercaya dari saat pesan pertama tiba. Agent bisa menekan "Ambil Alih dari Bot" kapan saja selama jeda debounce, dan nilai basi akan tetap mengirim balasan bot tepat setelah manusia mengambil alih.',
     sourceFile: 'src/lib/inbound.ts',
     sourceRef: 'flushBurst',
     possibleOutputs: ['masih bot-driven → lanjut', 'sudah diambil alih → berhenti tanpa membalas'],
@@ -362,10 +362,10 @@ const NODES: ExistingFlowNode[] = [
     name: 'Handoff & notifikasi agent',
     type: 'handoff',
     description:
-      'Setiap handoff mengirim satu pengakuan jujur yang generik ke customer, MEMATIKAN botEnabled untuk percakapan itu, lalu menyiarkan handoff.alert ke agent. Tanpa mematikan botEnabled percakapan tetap bot-driven, tidak pernah muncul di widget "perlu perhatian", dan setiap pesan berikutnya memicu notifikasi baru.',
+      'Setiap handoff mengirim satu pengakuan jujur yang generik ke customer, memindahkan percakapan itu ke mode MANUAL, lalu menyiarkan handoff.alert ke agent. Tanpa pindah ke MANUAL percakapan tetap bot-driven, tidak pernah muncul di widget "perlu perhatian", dan setiap pesan berikutnya memicu notifikasi baru.',
     sourceFile: 'src/lib/inbound.ts',
     sourceRef: 'runBotForConversation',
-    possibleOutputs: ['botEnabled → false', 'handoff.alert disiarkan', 'alasan tersimpan di botTrace'],
+    possibleOutputs: ['replyMode → MANUAL', 'handoff.alert disiarkan', 'alasan tersimpan di botTrace'],
     relatedRuleKeys: ['bot.handoff_on_human_request'],
   },
   {

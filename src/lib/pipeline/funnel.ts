@@ -25,7 +25,7 @@
  * mengubah satu pun tahap.
  *
  * Fakta handoff TIDAK ada di TripBrief dan sengaja diminta sebagai argumen terpisah, supaya modul
- * ini tetap murni. Pemanggil menentukan sendiri sumbernya — `Conversation.botEnabled === false`
+ * ini tetap murni. Pemanggil menentukan sendiri sumbernya — `Conversation.replyMode === false`
  * (dimatikan oleh runBotForConversation setiap kali handoff terjadi) atau status HANDOFF pada
  * BotDecisionRun terakhir.
  *

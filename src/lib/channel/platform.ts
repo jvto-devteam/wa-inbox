@@ -21,7 +21,7 @@ export function hasPhoneNumber(platform: Platform): boolean {
  * Kolom `Settings` yang menyimpan sakelar bot untuk tiap platform.
  *
  * Satu salinan, di sini, karena tiga pihak membutuhkannya dan ketiganya harus setuju:
- * `defaultBotEnabled` (src/lib/inbound.ts, saat percakapan lahir),
+ * `defaultReplyMode` (src/lib/inbound.ts, saat percakapan lahir),
  * `POST /api/bot/channel-toggle` (penulis massal per channel), dan `POST /api/bot/mode`
  * (sakelar global, yang harus menghormati sakelar tiap platform saat menyalakan). Peta yang
  * disalin tiga kali adalah peta yang cepat atau lambat berselisih -- dan selisihnya berupa

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { botRunsOnInbound } from '@/lib/inbox/reply-mode'
 import { z } from 'zod'
 import { prisma } from '@/lib/db'
 import { broadcast } from '@/lib/realtime'
@@ -56,7 +57,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     })
   }
 
-  if (conversation.botEnabled) {
+  if (botRunsOnInbound(conversation.replyMode)) {
     // Not awaited: same debounce/burst-batching as the real webhook path (see
     // scheduleBotRun's header in src/lib/inbound.ts) -- the sandbox room exercises the exact
     // same behavior an admin is testing for, including how rapid-fire messages get combined.

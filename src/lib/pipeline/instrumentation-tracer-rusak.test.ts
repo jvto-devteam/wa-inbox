@@ -58,7 +58,7 @@ const contactRow = { id: 'contact_1', phone: '6281234567890', name: 'Bruno', ava
 const conversationRow = {
   id: 'conv_1',
   contactId: 'contact_1',
-  botEnabled: true,
+  replyMode: 'AUTO',
   assignedAgentId: null,
   status: 'OPEN' as const,
   pipelineStage: 'new',
@@ -101,7 +101,7 @@ beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
   mockPrisma.settings.findUniqueOrThrow.mockResolvedValue({ botAutoReplyAll: true, skipBotForIndonesianNumbers: false } as never)
   mockPrisma.settings.findUnique.mockResolvedValue({ fallbackReply: null, handoffReply: null } as never)
-  mockPrisma.conversation.findUnique.mockResolvedValue({ botEnabled: true, isTest: false } as never)
+  mockPrisma.conversation.findUnique.mockResolvedValue({ replyMode: 'AUTO', isTest: false } as never)
   mockPrisma.message.findUnique.mockResolvedValue(null)
   // Task 5b: kontak dicari lewat ChannelIdentity, bukan contact.upsert({ where: { phone } }).
   // channelIdentity.findUnique tidak di-stub (falsy), jadi jalurnya selalu contact.create.
@@ -185,7 +185,7 @@ describe('tracer yang selalu melempar', () => {
         sentBy: 'BOT',
       })
     )
-    expect(mockPrisma.conversation.update).toHaveBeenCalledWith({ where: { id: 'conv_1' }, data: { botEnabled: false } })
+    expect(mockPrisma.conversation.update).toHaveBeenCalledWith({ where: { id: 'conv_1' }, data: { replyMode: 'MANUAL' } })
     expect(broadcast).toHaveBeenCalledWith({ type: 'handoff.alert', conversationId: 'conv_1', contactName: 'Bruno' })
   })
 
@@ -202,7 +202,7 @@ describe('tracer yang selalu melempar', () => {
   })
 
   it('agent yang mengambil alih saat bot berpikir tetap membatalkan pengiriman', async () => {
-    mockPrisma.conversation.findUnique.mockResolvedValue({ botEnabled: false } as never)
+    mockPrisma.conversation.findUnique.mockResolvedValue({ replyMode: 'MANUAL' } as never)
 
     await runBotForConversation({ id: 'conv_1', contactName: 'Bruno' }, 'halo')
 

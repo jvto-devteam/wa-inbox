@@ -30,7 +30,7 @@ describe('GET /api/conversations', () => {
   it('returns conversations ordered by lastMessageAt desc, with contact + last message + labels', async () => {
     mockPrisma.conversation.findMany.mockResolvedValue([{
       id: 'conv_1',
-      botEnabled: true,
+      replyMode: 'AUTO',
       status: 'OPEN',
       pipelineStage: 'nego',
       lastMessageAt: new Date('2026-07-25T10:00:00Z'),
@@ -49,7 +49,7 @@ describe('GET /api/conversations', () => {
       contactPhone: '6281234567890',
       lastMessage: 'Halo!',
       lastMessageSentBy: 'CUSTOMER',
-      botEnabled: true,
+      replyMode: 'AUTO',
       pipelineStage: 'nego',
       labels: [{ id: 'lbl_1', name: 'Confirmed Booking', color: '#3C6B42' }],
     }))
@@ -58,7 +58,7 @@ describe('GET /api/conversations', () => {
   it('surfaces the messaging platform derived from channelIdentity, alongside orderChannel', async () => {
     mockPrisma.conversation.findMany.mockResolvedValue([{
       id: 'conv_1',
-      botEnabled: true,
+      replyMode: 'AUTO',
       status: 'OPEN',
       pipelineStage: 'nego',
       lastMessageAt: new Date('2026-07-25T10:00:00Z'),
@@ -81,7 +81,7 @@ describe('GET /api/conversations', () => {
   it('surfaces platform as null when the conversation has no channelIdentity', async () => {
     mockPrisma.conversation.findMany.mockResolvedValue([{
       id: 'conv_1',
-      botEnabled: true,
+      replyMode: 'AUTO',
       status: 'OPEN',
       pipelineStage: 'new',
       lastMessageAt: new Date('2026-07-25T10:00:00Z'),
@@ -108,7 +108,7 @@ describe('GET /api/conversations', () => {
   it('surfaces the booking guest name derived from bookingData, next to the contact name', async () => {
     mockPrisma.conversation.findMany.mockResolvedValue([{
       id: 'conv_1',
-      botEnabled: true,
+      replyMode: 'AUTO',
       status: 'OPEN',
       pipelineStage: 'nego',
       lastMessageAt: new Date('2026-07-25T10:00:00Z'),
@@ -127,7 +127,7 @@ describe('GET /api/conversations', () => {
   it('surfaces bookingGuestName as null when there is no booking on file', async () => {
     mockPrisma.conversation.findMany.mockResolvedValue([{
       id: 'conv_1',
-      botEnabled: true,
+      replyMode: 'AUTO',
       status: 'OPEN',
       pipelineStage: 'new',
       lastMessageAt: new Date('2026-07-25T10:00:00Z'),
@@ -146,7 +146,7 @@ describe('GET /api/conversations', () => {
   it('surfaces the last message sender as null when a conversation has no messages yet', async () => {
     mockPrisma.conversation.findMany.mockResolvedValue([{
       id: 'conv_2',
-      botEnabled: true,
+      replyMode: 'AUTO',
       status: 'OPEN',
       lastMessageAt: new Date('2026-07-25T10:00:00Z'),
       contact: { name: null, phone: '6281234567891' },
@@ -237,8 +237,8 @@ describe('GET /api/conversations', () => {
   it('includes each conversation\'s unread inbound message count, counted since its own lastReadAt', async () => {
     const lastReadAt = new Date('2026-07-26T00:00:00Z')
     mockPrisma.conversation.findMany.mockResolvedValue([
-      { id: 'conv_1', botEnabled: true, status: 'OPEN', lastMessageAt: new Date(), lastReadAt, contact: { name: 'A', phone: '1' }, messages: [], labels: [] },
-      { id: 'conv_2', botEnabled: true, status: 'OPEN', lastMessageAt: new Date(), lastReadAt: null, contact: { name: 'B', phone: '2' }, messages: [], labels: [] },
+      { id: 'conv_1', replyMode: 'AUTO', status: 'OPEN', lastMessageAt: new Date(), lastReadAt, contact: { name: 'A', phone: '1' }, messages: [], labels: [] },
+      { id: 'conv_2', replyMode: 'AUTO', status: 'OPEN', lastMessageAt: new Date(), lastReadAt: null, contact: { name: 'B', phone: '2' }, messages: [], labels: [] },
     ] as never)
     mockPrisma.message.count.mockResolvedValueOnce(2).mockResolvedValueOnce(0)
 
@@ -267,7 +267,7 @@ describe('GET /api/conversations', () => {
 
   it('surfaces isPinned and isTest on each conversation', async () => {
     mockPrisma.conversation.findMany.mockResolvedValue([{
-      id: 'conv_test', botEnabled: true, status: 'OPEN', lastMessageAt: new Date(), isPinned: true, isTest: true,
+      id: 'conv_test', replyMode: 'AUTO', status: 'OPEN', lastMessageAt: new Date(), isPinned: true, isTest: true,
       contact: { name: '🧪 Tes Bot (Internal)', phone: '__bot_test__' }, messages: [], labels: [],
     }] as never)
 
@@ -290,7 +290,7 @@ describe('GET /api/conversations', () => {
 
 describe('GET /api/conversations openChangeRequests', () => {
   const conv = (id: string, bookingData: unknown) => ({
-    id, botEnabled: true, status: 'OPEN', pipelineStage: 'nego', lastMessageAt: new Date('2026-07-25T10:00:00Z'),
+    id, replyMode: 'AUTO', status: 'OPEN', pipelineStage: 'nego', lastMessageAt: new Date('2026-07-25T10:00:00Z'),
     contact: { name: 'A', phone: '1' }, messages: [], labels: [], bookingData,
   })
 

@@ -40,7 +40,7 @@ describe('POST /api/conversations/[id]/clear', () => {
     expect(mockPrisma.message.deleteMany).toHaveBeenCalledWith({ where: { conversationId: 'conv_test' } })
     expect(mockPrisma.conversation.update).toHaveBeenCalledWith({
       where: { id: 'conv_test' },
-      data: { tripBrief: {}, botEnabled: true, lastReadAt: null },
+      data: { tripBrief: {}, replyMode: 'AUTO', lastReadAt: null },
     })
     expect(broadcast).toHaveBeenCalledWith({ type: 'conversation.cleared', conversationId: 'conv_test' })
   })

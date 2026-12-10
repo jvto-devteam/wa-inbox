@@ -33,6 +33,7 @@
  *   worth preventing a duplicate. Campaigns get the block, because there the repeat is the
  *   pathology itself.
  */
+import { botSends } from '@/lib/inbox/reply-mode'
 import { prisma } from '@/lib/db'
 import { DEFAULT_SAFETY_THRESHOLDS, type SafetyThresholds } from '@/lib/outbound/safety-bounds'
 
@@ -143,11 +144,11 @@ export async function checkOutboundSafety(params: SafetyCheckParams): Promise<Sa
     if (params.purpose === 'BOT_REPLY') {
       const conversation = await prisma.conversation.findUnique({
         where: { id: params.conversationId },
-        select: { botEnabled: true },
+        select: { replyMode: true },
       })
       // Mirrors the re-read runBotForConversation already does after the orchestrator returns,
       // so this cannot block anything that was still going to be sent.
-      if (conversation && !conversation.botEnabled) {
+      if (conversation && !botSends(conversation.replyMode)) {
         return { allowed: false, warnings, blockingReason: 'Percakapan sudah diambil alih agent — bot tidak boleh mengirim.' }
       }
     }

@@ -1,7 +1,8 @@
 import { Prisma, type DeliveryStatus, type TemplateMetaStatus, type Platform } from '@prisma/client'
 import { prisma } from '@/lib/db'
 import { attachWhatsappPhone, findWhatsappContactId, upsertWhatsappIdentity } from '@/lib/channel/identity'
-import { hasPhoneNumber, BOT_TOGGLE_COLUMN_BY_PLATFORM } from '@/lib/channel/platform'
+import { botRunsOnInbound, botSends, defaultReplyMode } from '@/lib/inbox/reply-mode'
+import { generateSuggestionsForLatest } from '@/lib/inbox/suggestions'
 import { broadcast } from '@/lib/realtime'
 import { decideAndRespond } from '@/lib/bot/orchestrator'
 import { checkAndRecordRateLimit } from '@/lib/bot/rate-limiter'
@@ -9,7 +10,6 @@ import { sendMessage } from '@/lib/send'
 import { withMediaUrl } from '@/lib/serialize-message'
 import { classifyAndStoreTopicLabels } from '@/lib/inbox/topic-labels'
 import { recordUnsourcedReplyGap } from '@/lib/inbox/gap-log'
-import { isIndonesianNumber } from '@/lib/phone'
 import { recordBotDecisionRun, attachMessageToDecisionRun } from '@/lib/bot-control/decision-recorder'
 import { handoffReplyText, offHoursHandoffNotice } from '@/lib/bot/runtime-integration'
 import { openPipelineRun, traceStep, traceClose, traceSnapshot, traceRunId, type PipelineTracer } from '@/lib/pipeline/tracer'
@@ -37,75 +37,6 @@ export type MetaInboundMessage = {
   // Present when this message is a WhatsApp "reply" to an earlier one. `id` is the
   // wamid of the quoted message, matched against Message.externalId below.
   context?: { id?: string }
-}
-
-// A brand-new conversation starts bot-enabled only when BOTH operator switches allow it:
-// the global mode (Settings.botAutoReplyAll, /chatbot's "Aktif untuk semua chat" /
-// "Matikan (Off)") AND that platform's own switch (Settings.botEnabled<Platform>, the four
-// per-channel toggles on the same page). Either one being off means the conversation is born
-// inactive until an agent manually opts it in.
-//
-// Both, not just the platform one: the two switches are written by two different bulk-writer
-// routes (src/app/api/bot/mode/route.ts and src/app/api/bot/channel-toggle/route.ts), and
-// neither touches the other's column. Reading only the platform column here meant pressing
-// the global "Matikan (Off)" left botEnabledWhatsapp true, so a number that had never written
-// before got a conversation born bot-enabled -- the bot answering while /chatbot showed
-// "Bot: Off (Manual per Chat)". Reading BOTH fresh on every new conversation, rather than
-// relying on the schema's static default, is also what keeps a conversation created five
-// minutes after an Off toggle from starting active anyway.
-//
-// `phone` additionally checks Settings.skipBotForIndonesianNumbers (see
-// src/app/api/bot/indonesia-filter/route.ts, src/lib/phone.ts): an Indonesian-number
-// contact's very first conversation must start inactive too when that filter is on, not
-// just existing ones caught by the toggle's own bulk write. That filter applies ONLY to
-// platforms whose identity is a phone number (hasPhoneNumber, src/lib/channel/platform.ts).
-//
-// Peta platform -> kolom sakelar dipakai bersama tiga pihak (di sini, /api/bot/channel-toggle,
-// dan /api/bot/mode), jadi ia hidup di satu tempat: src/lib/channel/platform.ts.
-const TOGGLE_BY_PLATFORM = BOT_TOGGLE_COLUMN_BY_PLATFORM
-
-/**
- * Whether the bot should answer this contact by default.
- *
- * `Settings.skipBotForIndonesianNumbers` is the ONLY thing that decides this, and that is the
- * point of it being one column. It used to be OR'd with a published rule row for
- * `bot.skip_indonesian_numbers`, which made the entire draft → approve → publish ceremony for
- * that rule a no-op in the direction that mattered: an operator could publish the rule as
- * disabled and the bot would still skip every +62 number, because the Settings toggle was on
- * and either switch being on won. One writer means the switch on /chatbot is the answer, both
- * ways.
- *
- * Per-platform: `Settings.botAutoReplyAll` is ANDed with exactly one of the four
- * `botEnabled<Platform>` columns (TOGGLE_BY_PLATFORM). Both are consulted, and both here --
- * when a NEW conversation is born -- and nowhere else at message time. The global switch and
- * the platform switch are independent columns written by two independent bulk-writer routes
- * (src/app/api/bot/mode/route.ts, src/app/api/bot/channel-toggle/route.ts); neither writes the
- * other's column, so reading only one of them here let the other silently disagree with what
- * /chatbot displays. Toggling either bulk-writes every matching conversation's
- * `Conversation.botEnabled` and then gets out of the way.
- *
- * AND, never OR: an operator turning anything OFF must mean off. That is the opposite of the
- * `skipBotForIndonesianNumbers` bug this function already fixed once (two sources OR'd, so
- * either one being ON won and half the control became a no-op).
- *
- * Neither column may ever become a second gate ANDed with `Conversation.botEnabled` at MESSAGE
- * time -- that gate stays the single one in `flushBurst`/`runBotForConversation` above. These
- * two reads happen exactly once, at conversation birth, which is not that.
- *
- * The Indonesia filter is gated through `hasPhoneNumber(platform)`, not left to the regex
- * merely failing to match: Instagram IGSIDs and Facebook PSIDs are long digit strings that
- * `/^62\d+$/` (src/lib/phone.ts) happens not to match today, so without the explicit guard the
- * filter would silently do nothing on those platforms while appearing to apply -- and a filter
- * that silently does nothing is worse than one switched off, because nobody ever reports it.
- */
-export async function defaultBotEnabled(input: { platform: Platform; phone: string | null }): Promise<boolean> {
-  const settings = await prisma.settings.findUniqueOrThrow({ where: { id: 1 } })
-
-  if (hasPhoneNumber(input.platform) && input.phone && isIndonesianNumber(input.phone) && settings.skipBotForIndonesianNumbers) {
-    return false
-  }
-
-  return settings.botAutoReplyAll && settings[TOGGLE_BY_PLATFORM[input.platform]]
 }
 
 // Every media message type Meta can send carries the same {id, mime_type, caption?,
@@ -387,13 +318,13 @@ async function flushBurst(conversation: { id: string; contactName: string | null
 
   // Re-checked fresh, not trusted from whenever the first message in this burst arrived: an
   // agent may have clicked "Ambil Alih dari Bot" (or the bot itself may have handed off, on a
-  // prior message this same tick) at any point during the wait, and a stale botEnabled=true
+  // prior message this same tick) at any point during the wait, and a stale AUTO
   // would still dispatch a reply the moment after a human took over.
   const fresh = await prisma.conversation.findUnique({
     where: { id: conversation.id },
-    select: { botEnabled: true, isTest: true },
+    select: { replyMode: true, isTest: true },
   })
-  if (!fresh?.botEnabled) {
+  if (!fresh || !botRunsOnInbound(fresh.replyMode)) {
     traceStep(burst.tracer, 'kumpulkan-burst', 'berhenti', { alasan: 'bot dinonaktifkan sebelum burst di-flush' })
     return
   }
@@ -405,6 +336,15 @@ async function flushBurst(conversation: { id: string; contactName: string | null
   if (!fresh.isTest && !checkAndRecordRateLimit(conversation.id)) {
     console.warn('flushBurst: rate limit exceeded, skipping bot reply', { conversationId: conversation.id })
     traceStep(burst.tracer, 'kumpulkan-burst', 'berhenti', { alasan: 'rate limit percakapan terlampaui' })
+    return
+  }
+
+  // Suggest memakai jeda burst dan batas yang sama, tetapi hanya menyiapkan usulan -- tidak mengirim apa pun.
+  if (fresh.replyMode === 'SUGGEST') {
+    traceStep(burst.tracer, 'kumpulkan-burst', 'berhenti', { alasan: 'mode Suggest: hanya membuat usulan' })
+    await generateSuggestionsForLatest(conversation.id).catch((error: unknown) => {
+      console.error('generateSuggestionsForLatest gagal', { conversationId: conversation.id, error })
+    })
     return
   }
 
@@ -432,9 +372,9 @@ export function __resetPendingBurstsForTests(): void {
 /**
  * Runs the bot orchestrator against one already-ingested inbound message and dispatches
  * whatever it decides -- called once a burst's debounce window (scheduleBotRun above) has
- * elapsed. Caller is responsible for the initial botEnabled/non-empty-text gate; this function
- * re-reads botEnabled itself right after the orchestrator returns and aborts without dispatching
- * anything if it has since gone false.
+ * elapsed. Caller is responsible for the initial mode/non-empty-text gate; this function
+ * re-reads the reply mode itself right after the orchestrator returns and aborts without dispatching
+ * anything if it is no longer AUTO.
  */
 export async function runBotForConversation(
   conversation: { id: string; contactName: string | null },
@@ -481,7 +421,7 @@ export async function runBotForConversation(
     steps: traceSnapshot(tracer),
   })
 
-  // `botEnabled` was last read before decideAndRespond, which spends up to
+  // `replyMode` was last read before decideAndRespond, which spends up to
   // eight Ollama calls across four sequential waits (see rate-limiter.ts) --
   // tens of seconds. If an agent clicked "Ambil Alih dari
   // Bot" during that window they have almost certainly already replied by hand,
@@ -490,9 +430,9 @@ export async function runBotForConversation(
   // bot one. Re-read and abort before anything is stored or dispatched.
   const stillBotDriven = await prisma.conversation.findUnique({
     where: { id: conversation.id },
-    select: { botEnabled: true },
+    select: { replyMode: true },
   })
-  if (!stillBotDriven?.botEnabled) {
+  if (!stillBotDriven || !botSends(stillBotDriven.replyMode)) {
     // Step terakhir yang masih terbuka ditutup di sini, bukan dibiarkan menggantung: run ini
     // memang berakhir -- sah, tanpa kirim apa pun -- karena manusia sudah masuk.
     traceClose(tracer, 'berhenti', { alasan: 'agent mengambil alih saat bot menyusun jawaban' })
@@ -552,16 +492,16 @@ export async function runBotForConversation(
     traceStep(tracer, 'kirim-balasan', 'selesai')
     await attachMessageToDecisionRun(decisionRunId, sent?.id, traceSnapshot(tracer))
 
-    // A handoff has to actually hand off: without flipping botEnabled the conversation
+    // A handoff has to actually hand off: without switching to MANUAL the conversation
     // stays bot-driven, so it never reaches the dashboard's "needs attention" widget
-    // (which queries botEnabled: false, assignedAgentId: null) AND every further message
+    // (which queries replyMode MANUAL, assignedAgentId: null) AND every further message
     // from that customer re-runs the same decision, writing another audit row and
     // re-firing handoff.alert -- one notification per message. Unlike the old global kill
     // switch, the bot On/Off mode (Settings.botAutoReplyAll) never reaches this far: it is
-    // enforced entirely by the conversation.botEnabled gate above (bulk-set by
+    // enforced entirely by the conversation.replyMode gate above (bulk-set by
     // src/app/api/bot/mode/route.ts), so every handoff reaching this branch is a genuine
-    // per-conversation one and always flips botEnabled off.
-    await prisma.conversation.update({ where: { id: conversation.id }, data: { botEnabled: false } })
+    // per-conversation one and always switches to MANUAL.
+    await prisma.conversation.update({ where: { id: conversation.id }, data: { replyMode: 'MANUAL' } })
     broadcast({ type: 'handoff.alert', conversationId: conversation.id, contactName: conversation.contactName })
   }
 }
@@ -632,7 +572,7 @@ async function ingestSingleMessage(message: MetaInboundMessage, contacts: MetaCo
       externalThreadId: '',
       lastMessageAt: sentAt,
       // Tanpa nomor, bot tidak bisa membalas (jalur kirim WhatsApp butuh nomor): percakapan lahir dengan bot mati.
-      botEnabled: phone ? await defaultBotEnabled({ platform: 'WHATSAPP', phone }) : false,
+      replyMode: phone ? await defaultReplyMode({ platform: 'WHATSAPP', phone }) : 'MANUAL',
     },
   })
 
@@ -697,7 +637,7 @@ async function ingestSingleMessage(message: MetaInboundMessage, contacts: MetaCo
   // answer, and passing '' to decideAndRespond made Mode 3 generate an LLM reply to an
   // empty prompt -- an automated answer to a message nobody read. They are deliberately
   // NOT routed through the handoff branch either: a customer sending a photo is not a
-  // bot failure, and firing handoff.alert (plus flipping botEnabled off) for it would
+  // bot failure, and firing handoff.alert (plus switching to MANUAL) for it would
   // both misreport the dashboard handoff counters and bury the real handoffs in
   // noise. The inbound message itself still broadcasts message.created and bumps the
   // conversation to the top of the inbox, which is the existing "a human should look at
@@ -705,7 +645,7 @@ async function ingestSingleMessage(message: MetaInboundMessage, contacts: MetaCo
   const inboundText = message.type === 'text' ? (message.text?.body ?? '') : ''
   const botCanAnswer = inboundText.trim().length > 0
 
-  if (conversation.botEnabled && botCanAnswer) {
+  if (botRunsOnInbound(conversation.replyMode) && botCanAnswer) {
     traceStep(tracer, 'gerbang-bot', 'selesai')
     // Not awaited: this buffers the message and (re)starts a debounce timer (see
     // scheduleBotRun's header) rather than running the bot inline, so a burst of messages a
@@ -721,7 +661,7 @@ async function ingestSingleMessage(message: MetaInboundMessage, contacts: MetaCo
   }
 
   // Ekstraksi sinyal booking (Chat -> Aksi Booking). Berdiri sendiri dari bot: tidak bergantung
-  // botEnabled, tidak ditunggu, dan dibungkus try/catch di sini juga -- apa pun yang terjadi di
+  // mode balasan, tidak ditunggu, dan dibungkus try/catch di sini juga -- apa pun yang terjadi di
   // dalamnya tidak boleh sampai ke jalur webhook ini.
   if (botCanAnswer) {
     try {
@@ -790,7 +730,7 @@ async function ingestEchoedMessage(echo: MetaMessageEcho, contacts?: MetaContact
       channelIdentityId: identity.id,
       externalThreadId: '',
       lastMessageAt: sentAt,
-      botEnabled: phone ? await defaultBotEnabled({ platform: 'WHATSAPP', phone }) : false,
+      replyMode: phone ? await defaultReplyMode({ platform: 'WHATSAPP', phone }) : 'MANUAL',
     },
   })
 

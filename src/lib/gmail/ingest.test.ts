@@ -66,7 +66,7 @@ describe('ingestGmailMessage — masuk', () => {
 
   it('bot TIDAK PERNAH menyala untuk percakapan email (draf manual saja)', async () => {
     await ingestGmailMessage(account, email())
-    expect(mockPrisma.conversation.upsert.mock.calls[0][0].create).toMatchObject({ botEnabled: false })
+    expect(mockPrisma.conversation.upsert.mock.calls[0][0].create).toMatchObject({ replyMode: 'MANUAL' })
     // Dan tidak membaca Settings sama sekali: tidak ada sakelar yang bisa menyalakannya.
     expect(mockPrisma.settings.findUniqueOrThrow).not.toHaveBeenCalled()
   })

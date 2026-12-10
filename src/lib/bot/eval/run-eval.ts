@@ -72,7 +72,7 @@ async function runCase(c: EvalCase): Promise<CaseResult> {
     where: {
       channelIdentityId_externalThreadId: { channelIdentityId: identity.id, externalThreadId: '' },
     },
-    update: { tripBrief: {}, botEnabled: true },
+    update: { tripBrief: {}, replyMode: 'AUTO' },
     create: {
       // `identity.contactId`, not the locally resolved `contact.id` -- same discipline as
       // src/lib/inbound.ts's ingestSingleMessage, so Conversation.contactId can never disagree
@@ -80,7 +80,7 @@ async function runCase(c: EvalCase): Promise<CaseResult> {
       contactId: identity.contactId,
       channelIdentityId: identity.id,
       externalThreadId: '',
-      botEnabled: true,
+      replyMode: 'AUTO',
       isTest: true,
       tripBrief: {},
     },

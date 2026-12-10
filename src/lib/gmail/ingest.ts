@@ -186,7 +186,7 @@ async function findOrCreateThread(
         mailAccountId: account.id,
         subject: stripNulByte(email.subject),
         lastMessageAt: email.sentAt,
-        botEnabled: false,
+        replyMode: 'MANUAL',
         mailAutomated: automated,
       },
       select: { id: true },

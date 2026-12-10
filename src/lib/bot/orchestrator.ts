@@ -1739,7 +1739,7 @@ export async function decideAndRespond(
   async function runDecision(): Promise<BotDecision> {
     traceStep(pipeline, 'cek-eskalasi', 'mulai')
     // Settings.botAutoReplyAll (the On/Off bot-mode switch) is enforced entirely by
-    // inbound.ts's conversation.botEnabled gate -- On bulk-sets every conversation's
+    // inbound.ts's conversation.replyMode gate -- On bulk-sets every conversation's
     // botEnabled true, Off bulk-sets it false and leaves per-chat manual re-activation
     // to agents (see src/app/api/bot/mode/route.ts) -- so decideAndRespond itself never
     // has to know which global mode is active; it only runs once inbound.ts has already

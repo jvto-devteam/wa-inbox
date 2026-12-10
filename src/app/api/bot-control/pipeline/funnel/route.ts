@@ -17,7 +17,7 @@ import { FUNNEL_STAGES, resolveFunnelStage, type FunnelStage } from '@/lib/pipel
  * --- Dari mana "sudah diserahkan ke manusia" dibaca ---
  *
  * `funnel.ts` sengaja tidak memutuskan itu sendiri (lihat header modulnya) dan meminta
- * pemanggil menentukan sumbernya. Di sini sumbernya `botEnabled === false`, salah satu dari dua
+ * pemanggil menentukan sumbernya. Di sini sumbernya `replyMode !== 'AUTO'`, salah satu dari dua
  * opsi yang disebut modul itu: `runBotForConversation` mematikan kolom itu setiap kali handoff
  * terjadi. Konsekuensinya jujur dan disebut di UI: percakapan yang bot-nya dimatikan MANUAL
  * oleh agent juga terhitung "diteruskan" — dan memang itulah yang terjadi pada percakapan itu,
@@ -44,14 +44,14 @@ export async function GET(req: Request) {
       where: { isTest: false },
       orderBy: { lastMessageAt: 'desc' },
       take: WINDOW_SIZE,
-      select: { id: true, tripBrief: true, botEnabled: true },
+      select: { id: true, tripBrief: true, replyMode: true },
     })
 
     const counts = new Map<FunnelStage, number>(FUNNEL_STAGES.map((stage) => [stage.id, 0]))
     for (const conversation of conversations) {
       const stage = resolveFunnelStage({
         tripBrief: conversation.tripBrief,
-        handedOff: conversation.botEnabled === false,
+        handedOff: conversation.replyMode !== 'AUTO',
       })
       counts.set(stage, (counts.get(stage) ?? 0) + 1)
     }

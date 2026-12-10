@@ -23,7 +23,7 @@ beforeEach(() => {
 describe('GET /api/conversations/[id]', () => {
   it('returns the conversation botEnabled flag plus contact and booking/trip-brief info', async () => {
     mockPrisma.conversation.findUniqueOrThrow.mockResolvedValue({
-      botEnabled: true,
+      replyMode: 'AUTO',
       isTest: false,
       dryRun: false,
       bookingData: { destination: 'Bromo', dateRange: '10-12 Aug', pax: 2, amountPaid: 500000, amountDue: 500000, status: 'CONFIRMED' },
@@ -44,7 +44,7 @@ describe('GET /api/conversations/[id]', () => {
 
     expect(res.status).toBe(200)
     expect(body).toEqual({
-      botEnabled: true,
+      replyMode: 'AUTO',
       isTest: false,
       dryRun: false,
       canDryRun: false,
@@ -74,7 +74,7 @@ describe('GET /api/conversations/[id]', () => {
     // for this conversation (e.g. the kill switch is on).
     const conversationRow = {
       id: 'conv_1',
-      botEnabled: true,
+      replyMode: 'AUTO',
       bookingData: null, // stale/never-fetched in the DB row
       bookingCheckedAt: null,
       tripBrief: null,
@@ -95,7 +95,7 @@ describe('GET /api/conversations/[id]', () => {
 
   it('reflects botEnabled false when the bot has been taken over', async () => {
     mockPrisma.conversation.findUniqueOrThrow.mockResolvedValue({
-      botEnabled: false,
+      replyMode: 'MANUAL',
       bookingData: null,
       tripBrief: null,
       contact: { name: null, avatarUrl: null, source: null },
@@ -107,12 +107,12 @@ describe('GET /api/conversations/[id]', () => {
 
     const res = await GET(new Request('http://localhost/api/conversations/conv_1'), { params: Promise.resolve({ id: 'conv_1' }) })
 
-    expect((await res.json()).botEnabled).toBe(false)
+    expect((await res.json()).replyMode).toBe('MANUAL')
   })
 
   it('returns tripBrief fields when no bookingData exists yet (funnel-only lead)', async () => {
     mockPrisma.conversation.findUniqueOrThrow.mockResolvedValue({
-      botEnabled: true,
+      replyMode: 'AUTO',
       bookingData: null,
       tripBrief: { destination: 'Bali', pax: 4 },
       contact: { name: 'Ayu', avatarUrl: null, source: 'WhatsApp Ads' },
@@ -131,7 +131,7 @@ describe('GET /api/conversations/[id]', () => {
 
   it('returns both bookingData and tripBrief as null for a brand-new conversation with no funnel data', async () => {
     mockPrisma.conversation.findUniqueOrThrow.mockResolvedValue({
-      botEnabled: true,
+      replyMode: 'AUTO',
       bookingData: null,
       tripBrief: null,
       contact: { name: null, avatarUrl: null, source: null },
@@ -150,7 +150,7 @@ describe('GET /api/conversations/[id]', () => {
 
   it('mengembalikan platform dan subjek untuk percakapan email', async () => {
     mockPrisma.conversation.findUniqueOrThrow.mockResolvedValue({
-      botEnabled: false, isTest: false, bookingData: null, tripBrief: null, subject: 'Tur Bromo',
+      replyMode: 'MANUAL', isTest: false, bookingData: null, tripBrief: null, subject: 'Tur Bromo',
       channelIdentity: { platform: 'EMAIL' },
       contact: { id: 'c1', name: 'Sinta', avatarUrl: null, source: null },
       labels: [], pipelineStage: 'new', assignedAgentId: null, lastReadAt: null,

@@ -138,15 +138,15 @@ export const PIPELINE_STEPS: PipelineStep[] = [
     id: 'gerbang-bot',
     label: 'Kelayakan bot dicek',
     summary:
-      'Percakapan baru lahir aktif hanya bila sakelar global (Settings.botAutoReplyAll) DAN sakelar channel platform itu (Settings.botEnabledWhatsapp/Instagram/Facebook/Email) sama-sama menyala. Nomor +62 dilewati bila filter nomor Indonesia menyala — filter itu hanya berlaku di platform berbasis nomor telepon (WhatsApp). Percakapan lama mempertahankan botEnabled-nya sendiri: agent yang mengambil alih tidak boleh dikembalikan ke bot oleh pesan berikutnya.',
-    sourceRef: { file: 'src/lib/inbound.ts', symbol: 'defaultBotEnabled' },
+      'Percakapan baru lahir aktif hanya bila sakelar global (Settings.botAutoReplyAll) DAN sakelar channel platform itu (Settings.botEnabledWhatsapp/Instagram/Facebook/Email) sama-sama menyala. Nomor +62 dilewati bila filter nomor Indonesia menyala — filter itu hanya berlaku di platform berbasis nomor telepon (WhatsApp). Percakapan lama mempertahankan mode-nya sendiri: agent yang mengambil alih tidak boleh dikembalikan ke bot oleh pesan berikutnya.',
+    sourceRef: { file: 'src/lib/inbox/reply-mode.ts', symbol: 'defaultReplyMode' },
     x: 40 + COL * 2,
     y: LANE_MAIN,
     subSteps: [
       {
         id: 'default-bot-policy-checked',
         label: 'Kebijakan bot default dicek',
-        sourceRef: { file: 'src/lib/inbound.ts', symbol: 'defaultBotEnabled' },
+        sourceRef: { file: 'src/lib/inbox/reply-mode.ts', symbol: 'defaultReplyMode' },
       },
     ],
     // Cabang "bot nonaktif" berhenti di sini tanpa step berikutnya: pesan hanya masuk inbox dan
@@ -157,7 +157,7 @@ export const PIPELINE_STEPS: PipelineStep[] = [
     id: 'kumpulkan-burst',
     label: 'Pesan beruntun digabung',
     summary:
-      'Fragment ditahan sampai jeda tenang habis (dibatasi budget max-wait), lalu digabung satu baris per fragment. Saat flush, botEnabled dibaca ULANG dari database dan rate limit percakapan dicek di sini — supaya giliran yang diblok tidak memakan biaya LLM sama sekali.',
+      'Fragment ditahan sampai jeda tenang habis (dibatasi budget max-wait), lalu digabung satu baris per fragment. Saat flush, mode balasan dibaca ULANG dari database dan rate limit percakapan dicek di sini — supaya giliran yang diblok tidak memakan biaya LLM sama sekali.',
     sourceRef: { file: 'src/lib/inbound.ts', symbol: 'scheduleBotRun' },
     x: 40 + COL * 3,
     y: LANE_MAIN,
@@ -169,7 +169,7 @@ export const PIPELINE_STEPS: PipelineStep[] = [
       },
       {
         id: 'fresh-bot-enabled-check',
-        label: 'Cek ulang botEnabled',
+        label: 'Cek ulang mode balasan',
         sourceRef: { file: 'src/lib/inbound.ts', symbol: 'flushBurst' },
       },
       {
@@ -355,7 +355,7 @@ export const PIPELINE_STEPS: PipelineStep[] = [
     id: 'serahkan-agen',
     label: 'Diserahkan ke agen manusia',
     summary:
-      'Satu pengakuan jujur yang generik dikirim ke pelanggan (plus catatan di luar jam kerja bila ada), botEnabled percakapan dimatikan, lalu handoff.alert disiarkan ke agent. Tanpa mematikan botEnabled percakapan tetap bot-driven dan setiap pesan berikutnya memicu notifikasi baru.',
+      'Satu pengakuan jujur yang generik dikirim ke pelanggan (plus catatan di luar jam kerja bila ada), percakapan dipindah ke mode MANUAL, lalu handoff.alert disiarkan ke agent. Tanpa pindah ke MANUAL percakapan tetap bot-driven dan setiap pesan berikutnya memicu notifikasi baru.',
     sourceRef: { file: 'src/lib/inbound.ts', symbol: 'runBotForConversation' },
     x: 40 + COL * 8,
     y: LANE_HANDOFF,

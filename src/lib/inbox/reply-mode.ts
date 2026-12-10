@@ -1,7 +1,7 @@
 // Mode balasan per percakapan. Komponen klien hanya boleh `import type` dari sini (file ini menyentuh Prisma).
-import type { Prisma } from '@prisma/client'
+import type { Prisma, Platform } from '@prisma/client'
 import { prisma } from '@/lib/db'
-import { BOT_TOGGLE_COLUMN_BY_PLATFORM, hasPhoneNumber, type Platform } from '@/lib/channel/platform'
+import { BOT_TOGGLE_COLUMN_BY_PLATFORM, hasPhoneNumber } from '@/lib/channel/platform'
 import { isIndonesianNumber } from '@/lib/phone'
 
 export type ReplyMode = 'AUTO' | 'SUGGEST' | 'MANUAL'

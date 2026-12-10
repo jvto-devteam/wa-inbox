@@ -19,7 +19,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   await prisma.message.deleteMany({ where: { conversationId: conversation.id } })
   await prisma.conversation.update({
     where: { id: conversation.id },
-    data: { tripBrief: {}, botEnabled: true, lastReadAt: null },
+    data: { tripBrief: {}, replyMode: 'AUTO', lastReadAt: null },
   })
   broadcast({ type: 'conversation.cleared', conversationId: conversation.id })
 

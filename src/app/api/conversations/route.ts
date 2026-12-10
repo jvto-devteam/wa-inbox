@@ -99,7 +99,7 @@ export async function GET(req: Request) {
     lastMessage: c.messages[0]?.content ?? null,
     lastMessageSentBy: c.messages[0]?.sentBy ?? null,
     lastMessageAt: c.lastMessageAt.toISOString(),
-    botEnabled: c.botEnabled,
+    replyMode: c.replyMode,
     status: c.status,
     pipelineStage: c.pipelineStage,
     // Which messaging platform this conversation itself is on -- WhatsApp/Facebook/... --
