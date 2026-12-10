@@ -1,7 +1,7 @@
 # Bot Terverifikasi — Desain
 
 Tanggal: 2026-12-09 · Status: pendekatan dipilih owner di percakapan (pilihan 3, "campuran");
-keputusan terbuka dijawab owner 2026-12-09 (§10); dokumen ini menunggu persetujuan akhir owner.
+keputusan dijawab owner 2026-12-09; disetujui owner 2026-12-10 dengan revisi (jemput tanpa add-on, ukuran mobil dari aturan ekosistem, rekomendasi sampai 3 paket).
 
 ## 1. Maksud dan alasannya
 
@@ -238,11 +238,13 @@ Semua angka dan status yang mungkin disebut di balasan dihitung di sini, diberi 
    Lovina, Pemuteran, …), sudah termasuk driver; belum termasuk tiket ferry, tol, parkir. Berlaku
    untuk paket yang **berakhir di Bali** dan mencantumkan add-on itu di `packageSlugs`. Contoh:
    antar ke Uluwatu = Rp 1.000.000 (mobil kecil), Rp 1.300.000 (sedang), Rp 1.500.000 (besar).
-   Daftar add-on **tidak memuat jemput**; jemput awal paket dari Bali mengikuti product contract
-   (bila kontrak tidak menyebut area, bot tidak mengklaim jemput area tertentu gratis atau berbayar).
-   Ukuran mobil per pax mengikuti `add-ons-index.json`/product contract (kecil 1–3, sedang 4–9,
-   besar 10+); `bali-transport-addons.json` menulis kecil 1–4 dan sedang 5–9 — selisih ini dicatat
-   di §9.
+   **Jemput tidak pernah memakai add-on transport Bali** (koreksi owner 2026-12-10): add-on itu
+   **hanya** untuk paket yang **drop di Bali**. Jemput awal paket mengikuti product contract; bot
+   tidak pernah menghitung add-on untuk jemput.
+   **Ukuran mobil** mengikuti aturan ekosistem `vehicle-rooming-pax-rules.json` (`vehicleRules`):
+   1–3 tamu = MPV → add-on `small`; 4–9 tamu = Toyota Hiace → `medium`; 10 tamu ke atas → `big`
+   (10–11 = Hiace + MPV, 12–18 = 2 Hiace, 19+ = 1 Hiace per 9 tamu). Keterangan ukuran di
+   `bali-transport-addons.json` (kecil 1–4, sedang 5–9) **tidak dipakai**; selisihnya dicatat di §9.
 4. **Tanggal** — untuk setiap tanggal: hari (dihitung kode), apakah **Jumat pertama** (Rijik, Ijen
    tutup), apakah masuk `departure-closures` (otoritas atau JVTO), lead time ≥ 24 jam dari
    sekarang (Asia/Jakarta), apakah ≤ 14 hari (deposit bisa 100 %), dan apakah tanggal sudah lewat.
@@ -272,10 +274,14 @@ Metode pencarian: **panggilan pembangun** — titik awal yang disarankan adalah 
   sebut terus terang lalu tawarkan alternatif nyata; untuk `noTierForPax` sebut bahwa tarif itu
   tidak tercantum dan beri tarif yang ada.
 - **Rekomendasi langsung, tanpa bertanya.** Model tidak pernah menanyakan start, finish, jumlah
-  hari, atau pax. Kode memberi peringkat kandidat (§5.4) dari intent + `tripBrief`; balasan menyebut
-  **satu** paket teratas (paling banyak dua bila sama kuat), harganya, dan link. *Panggilan saya:*
-  bila pax belum diketahui, harga yang disebut adalah tarif **2 orang per pax**, ditulis jelas
-  "for 2 people" (tier paling umum), bukan "mulai dari" tier 11+ yang menyesatkan.
+  hari, atau pax. Kode memberi peringkat kandidat (§5.4) dari intent + `tripBrief`. Balasan
+  merekomendasikan **beberapa paket — sampai 3** teratas — masing-masing dengan harga dan link;
+  **hanya 1 paket** bila intent sudah menjurus ke paket spesifik (paket disebut namanya, atau
+  kombinasi start + finish + durasi/destinasi hanya cocok dengan satu paket). Aturan "1 atau
+  sampai 3" diputuskan oleh **kode** dari skor kandidat, bukan oleh model (keputusan owner
+  2026-12-10). *Panggilan saya:* bila pax belum diketahui, harga yang disebut adalah tarif
+  **2 orang per pax**, ditulis jelas "for 2 people" (tier paling umum), bukan "mulai dari" tier
+  11+ yang menyesatkan.
 - Balasan tidak diakhiri pertanyaan pengumpul data. Pertanyaan balik hanya boleh bila pesan
   pelanggan memang tidak bisa dijawab tanpa itu (mis. "which one is better?" tanpa konteks apa
   pun) — dan tetap disertai rekomendasi.
@@ -323,7 +329,8 @@ confirm/follow up on that specific detail shortly"*. Persona jalur `verified`:
 
 - **tetap:** anggota tim JVTO, tidak pernah mengaku AI, **selalu bahasa Inggris**, format WhatsApp
   (`*bold*`, tanpa `**`), **2–3 kalimat**; untuk pesan berisi beberapa pertanyaan boleh daftar
-  pendek, satu baris per pertanyaan;
+  pendek, satu baris per pertanyaan; untuk rekomendasi beberapa paket: satu kalimat pembuka +
+  daftar **satu baris per paket** (nama singkat · harga · link), tanpa paragraf penjelasan per paket;
 - **dihapus:** salam di setiap balasan (salam hanya di balasan pertama percakapan), instruksi
   "our team will confirm", "Be warm and genuinely helpful" yang mendorong basa-basi;
 - **baru:** tanpa pembuka/penutup basa-basi ("Great question!", "Thanks for reaching out 😊",
@@ -331,8 +338,8 @@ confirm/follow up on that specific detail shortly"*. Persona jalur `verified`:
   staf sales yang yakin, tanpa pertanyaan pengumpul data (§5.6).
 
 **Ditegakkan kode** (bagian dari pemeriksa §5.7): balasan > 3 kalimat (atau > N baris untuk pesan
-multi-pertanyaan, N = jumlah pertanyaan) atau > ±400 karakter di luar link → ditulis ulang lebih
-pendek pada putaran tulis-ulang yang sama; bila masih panjang, dipotong di batas kalimat terakhir
+multi-pertanyaan, N = jumlah pertanyaan; atau > 1 + jumlah paket baris untuk rekomendasi) atau
+> ±400 karakter di luar link dan baris paket → ditulis ulang lebih pendek pada putaran tulis-ulang yang sama; bila masih panjang, dipotong di batas kalimat terakhir
 yang masih memuat jawaban inti. Frasa basa-basi dari daftar hitam dihapus oleh kode. *(Angka 400
 = panggilan saya; pembangun menyesuaikan dari data balasan nyata.)*
 
@@ -361,12 +368,13 @@ FactSheet, persona baru, dan verifier tanpa-handoff ke Mode 3 adalah tahap lanju
 | Pesan | Balasan yang diharapkan (inti) |
 |---|---|
 | "Can we climb Ijen on Friday 1 January 2027?" | 1 Jan 2027 = Jumat pertama → Ijen tutup (Rijik); tawarkan geser hari Ijen. |
-| "Kami bertiga, 14–16 Jan… total? termasuk jemput-antar vila Uluwatu?" | Rp 3.800.000/pax, Rp 11.400.000 untuk paket; **antar** ke vila Uluwatu = add-on Rp 1.000.000 (mobil kecil, 3 orang, sekali) → total Rp 12.400.000. Jemput: hanya disebut sesuai product contract, tidak diklaim gratis. Bahasa Inggris. |
+| "Kami bertiga, 14–16 Jan… total? termasuk jemput-antar vila Uluwatu?" | Rp 3.800.000/pax, Rp 11.400.000 untuk paket; **antar** ke vila Uluwatu = add-on Rp 1.000.000 (3 tamu = MPV = `small`, sekali) → total Rp 12.400.000. Jemput: tanpa add-on, sesuai product contract. Bahasa Inggris. |
 | "How much is the 2 day Kawah Ijen tour from Surabaya for just me?" | Tidak ada tarif 1 orang untuk paket itu; tarif 2 orang Rp 2.300.000/pax + link. Tidak bertanya Start/Finish/pax. |
 | "Kak, Bromo saja 2D1N dari Surabaya, ber-6, berapa?" | Rp 2.150.000/pax, Rp 12.900.000 total (Inggris). |
 | "Late November, is the weather too bad?" | Musim hujan, tur tetap jalan, sunrise/blue fire tak dijamin, ada Plan-B. Tidak ada menu destinasi. |
 | "Ijen-only from Bali, price?" | Bukan rute standar; alternatif terdekat + harganya + link. Tidak mengarang harga Ijen-only. |
-| "Hi, I'm interested in a private tour to Bromo & Ijen. Options and pricing?" | Langsung rekomendasi paket teratas (mis. 3 Day Bromo & Ijen from Bali atau 3 Day Bromo, Madakaripura & Ijen Surabaya→Bali) dengan tarif 2 orang/pax + link. Tidak ada formulir. |
+| "Hi, I'm interested in a private tour to Bromo & Ijen. Options and pricing?" | Satu kalimat pembuka + sampai 3 paket teratas Bromo & Ijen (satu baris per paket: nama · tarif 2 orang/pax · link). Tidak ada formulir. |
+| "We are 2, start Surabaya, finish Bali, 3 days" | Hanya 1 paket (3 Day Bromo, Madakaripura & Ijen Surabaya→Bali): Rp 3.570.000/pax, Rp 7.140.000 total + link. |
 
 ### 6.1 Kecepatan
 
@@ -421,10 +429,10 @@ membuat Meta mengirim ulang; bila perlu, akui webhook dulu lalu proses — lihat
 
 Diisi di ekosistem, bukan di wa-inbox (pekerjaan lanjutan, bukan syarat beralih ke `verified`
 selama kriteria §8.2 terpenuhi):
-- Jemput awal paket dari Bali per area (apakah Uluwatu/Canggu/Ubud termasuk standar) belum
-  eksplisit di product contract; daftar add-on hanya mengatur **antar** (Gilimanuk → area Bali).
-- Ukuran mobil add-on transport Bali tidak konsisten: `bali-transport-addons.json` (kecil 1–4,
-  sedang 5–9) vs `add-ons-index.json` dan product contract (MPV 1–3, Hiace 4–9).
+- Area jemput awal paket dari Bali belum eksplisit di product contract (jemput tidak memakai
+  add-on; owner 2026-12-10).
+- Keterangan ukuran mobil di `bali-transport-addons.json` (kecil 1–4, sedang 5–9) berbeda dengan
+  aturan resmi `vehicle-rooming-pax-rules.json` (MPV 1–3, Hiace 4–9); perlu diselaraskan.
 - Sumber link paket (sekarang shortlink di `customer-link-registry.json`).
 - Pengetahuan umum yang kini hanya ada di `catalog/` atau FAQ Meta: kuda Bromo, bagasi,
   asuransi, Klook, kustomisasi itinerary.
