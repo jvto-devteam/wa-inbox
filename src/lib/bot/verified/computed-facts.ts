@@ -45,7 +45,9 @@ function priceFacts(pax: number, asked: string, snapshot: EkoSnapshot): { lines:
     const name = b.destination.toLowerCase().replace(/ kota$|^airport /, '')
     return name !== '' && text.includes(name)
   })
-  const deposit = (n: number) => idr(Math.round((n * snapshot.deposit.depositPercent) / 100))
+  // A deposit nobody asked for gets repeated (and is wrong when a drop-off is added), so it is given only on request.
+  const asksToPay = /deposit|\bdp\b|\bpay|bayar|\bbook/.test(text)
+  const deposit = (n: number) => (asksToPay ? `, deposit ${idr(Math.round((n * snapshot.deposit.depositPercent) / 100))}` : '')
   const totals: ComputedFacts['totals'] = []
   const lines = snapshot.packages.map((p) => {
     const tier = p.tiers.find((t) => pax >= t.paxMin && pax <= (t.paxMax || 999))
@@ -58,10 +60,11 @@ function priceFacts(pax: number, asked: string, snapshot: EkoSnapshot): { lines:
       .map((b) => {
         const sum = total + b.prices[size]
         withDropOff.push(sum)
-        return ` With the one-way drop-off at ${b.destination} (add-on ${idr(b.prices[size])}, once): total ${idr(sum)}, deposit ${deposit(sum)}.`
+        return ` With the one-way drop-off at ${b.destination} (add-on ${idr(b.prices[size])}, once): total ${idr(sum)}${deposit(sum)}.`
       })
+    const own = extra.length ? ` Without the drop-off: total ${idr(total)}.` : `, total ${idr(total)}${deposit(total)}.`
     totals.push({ perPerson: tier.pricePerPerson, total, withDropOff })
-    return `${label}: ${idr(tier.pricePerPerson)} per person, total ${idr(total)}, deposit ${deposit(total)}.${extra.join('')}`
+    return `${label}: ${idr(tier.pricePerPerson)} per person${extra.length ? '.' : ''}${own}${extra.join('')}`
   })
   return { lines, totals }
 }
