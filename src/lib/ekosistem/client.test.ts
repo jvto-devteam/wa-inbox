@@ -310,6 +310,7 @@ describe('loadEkoSnapshot', () => {
     for (const f of await fsp.readdir(contracts)) if (f.endsWith('.product-contract.json')) await rm(path.join(contracts, f))
     const snapshotFile = freshSnapshotFile()
     await expect(load(dir, { snapshotFile })).rejects.toBeInstanceOf(EkoUnavailableError)
+    await expect(load(dir, { snapshotFile })).rejects.toThrow(/snapshot floor/)
     await expect(fsp.access(snapshotFile)).rejects.toThrow()
   })
 

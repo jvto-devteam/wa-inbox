@@ -71,3 +71,17 @@ yang gagal.
 Pilih **"Lama"** di kartu Model LLM (`/bot/pengaturan`) lalu simpan — satu klik, langsung berlaku, tanpa deploy dan tanpa
 gerbang eval. Jalur `legacy` kembali memakai gerbang deployment (`checkDeploymentGate`), jadi pastikan `catalog/` masih
 disetujui. Mode 3 (pelanggan dengan booking) tidak pernah dipengaruhi `botBrain`.
+
+## Data ekosistem tertahan di salinan lama
+
+Data live ekosistem ditolak bila tidak punya paket, atau jumlah paketnya kurang dari 80 % salinan terakhir
+(`.cache/eko-snapshot.json`). Penjaga ini mencegah bot menyangkal tur yang sebenarnya dijual saat sebuah commit ekosistem
+merusak kontrak. Efek sampingnya: bila owner **sengaja** menarik 20 % paket atau lebih, data baru juga ditolak, terus,
+juga setelah restart (salinan di disk tetap jadi pembanding).
+
+- **Gejala:** log aplikasi berulang kali berisi `ekosistem: serving the last good snapshot; snapshot floor: ...`, dan bot
+  masih menawarkan paket yang sudah ditarik, dengan harga lamanya.
+- **Jalan keluar** (hanya setelah memastikan pengurangan paket itu memang disengaja, bukan kontrak yang rusak): hapus
+  `.cache/eko-snapshot.json` di folder aplikasi VPS (atau berkas yang ditunjuk `EKO_SNAPSHOT_FILE`), lalu restart
+  aplikasi. Muatan berikutnya tidak punya pembanding, jadi data live diterima dan menjadi salinan terakhir yang baru.
+  Smoke test sesudahnya: `curl -sI <url produksi>`.

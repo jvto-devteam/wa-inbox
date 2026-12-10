@@ -685,7 +685,7 @@ export function checkInclusions(reply: string, fs: FactSheet): ClaimFinding[] {
 
 // --- Policies ----------------------------------------------------------------------------------------------------
 
-const REFUND = /\b(?:refund(?:s|ed)?|money back|cash back|reimburs\w*|uang kembali)\b/i
+const REFUND = /\b(?:refund(?:s|ed|able)?|money back|cash back|reimburs\w*|uang kembali)\b/i
 const PARTIAL_CANCEL =
   /\b(?:one of (?:you|us|them|the)|some of you|a traveller|a traveler|one traveller|one traveler|one person|someone|a guest|one guest|part of the group|partial|remaining|at least (?:2|two)|the others?|rest of the group)\b/i
 const PAY_ARRIVAL =
@@ -905,8 +905,31 @@ const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'Ju
 const withLongDates = (line: string): string =>
   line.replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (m, y: string, mo: string, d: string) => `${m} ${Number(d)} ${MONTH_NAMES[Number(mo) - 1] ?? ''} ${y}`)
 
-// Clause boundaries for grounding: punctuation (not the thousands comma of "4,050,000") and joining words.
-const GROUNDING_CLAUSE = /,(?!\d)|[;—–]|\b(?:and|but|while|with|which)\b/i
+// Clause boundaries for grounding: punctuation (not the thousands comma of "4,050,000"), brackets and joining words.
+const GROUNDING_CLAUSE = /,(?!\d)|[;—–()]|\b(?:and|but|while|with|which|or|so|because|since|plus)\b/i
+
+// Status and rule predicates (N1). A clause stating one needs the same predicate in a cited line, whatever its word
+// count: "and Ijen is closed", "the deposit is refundable". `said` is the predicate in the reply, `sourced` what in the
+// cited text licenses it ("opening hours" never licenses "open").
+const PREDICATES: ReadonlyArray<{ said: RegExp; sourced: RegExp }> = [
+  { said: /\b(?:closed|closes|closing|shut)\b/i, sourced: /\b(?:clos\w*|shut)\b/i },
+  { said: /\b(?:open|opens|opened|reopen\w*)\b/i, sourced: /\b(?:open|opens|opened|reopen\w*)\b/i },
+  { said: /\bactive\b/i, sourced: /\bactiv\w*/i },
+  { said: /\berupt\w*/i, sourced: /\berupt\w*/i },
+  { said: /\baccessible\b/i, sourced: /\baccessib\w*/i },
+  { said: /\binaccessible\b/i, sourced: /\binaccessib\w*/i },
+  { said: /\b(?:operating|operational|running)\b/i, sourced: /\b(?:operat\w*|running)\b/i },
+  { said: /\bsuspend\w*/i, sourced: /\bsuspend\w*/i },
+  { said: /\bcancell?ed\b/i, sourced: /\bcancel\w*/i },
+  { said: /\bcalm\b/i, sourced: /\bcalm\b/i },
+  { said: /\brefundable\b/i, sourced: /\brefundable\b/i },
+  { said: /\brefund(?:s|ed)?\b/i, sourced: /\brefund\w*/i },
+  { said: /\bwaiv\w*/i, sourced: /\bwaiv\w*/i },
+  { said: /\boptional\b/i, sourced: /\boptional\b/i },
+  { said: /\bmandatory\b/i, sourced: /\bmandatory\b/i },
+  { said: /\brequired\b/i, sourced: /\brequir\w*/i },
+  { said: /\bflexib\w*/i, sourced: /\bflexib\w*/i },
+]
 
 type GroundingFailure = { reason: string; clause?: string }
 
@@ -917,15 +940,19 @@ function groundingFailures(text: string, docs: KnowledgeRef[], fs: FactSheet, in
   const factText = facts.join('\n')
 
   // 1. Content words: at least 60 % of them are in the sources, in every clause. A whole-sentence count lets a short
-  //    unsourced clause ("..., and children travel free") ride on a long grounded head. One paraphrased word next to a
-  //    covered one ("the Uluwatu transfer" for "Transport to Uluwatu") is tolerated; a clause of new words never is.
+  //    unsourced clause ("..., and children travel free") ride on a long grounded head. A status or rule predicate must
+  //    also be in the cited text itself, even when the rest of its clause is covered ("and Mount Bromo is erupting").
   const sourceWords = new Set(contentWords(`${sources.join('\n')}\n${factText}`))
+  const citedText = `${sources.join('\n')}\n${factText}`
   for (const clause of text.split(GROUNDING_CLAUSE).map((c) => c.replace(/[.!?:]+\s*$/, '').trim())) {
     const clauseWords = contentWords(clause)
     const covered = clauseWords.filter((w) => sourceWords.has(w)).length
-    const uncovered = clauseWords.length - covered
-    if (uncovered === 0 || covered / clauseWords.length >= 0.6 || (covered >= 1 && uncovered === 1)) continue
-    failures.push({ reason: `only ${covered} of ${clauseWords.length} content words of "${clause}" are in the source`, clause })
+    if (clauseWords.length > 0 && covered / clauseWords.length < 0.6) {
+      failures.push({ reason: `only ${covered} of ${clauseWords.length} content words of "${clause}" are in the source`, clause })
+      continue
+    }
+    const predicate = PREDICATES.find((p) => p.said.test(clause) && !p.sourced.test(citedText))
+    if (predicate) failures.push({ reason: `"${predicate.said.exec(clause)?.[0] ?? ''}" in "${clause}" is not in the source`, clause })
   }
 
   // 2. Negations the source does not have.

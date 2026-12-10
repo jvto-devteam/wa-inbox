@@ -313,10 +313,10 @@ const MIN_PACKAGE_SHARE = 0.8
  */
 function assertPlausible(snapshot: EkoSnapshot, previous: EkoSnapshot | null): void {
   const count = snapshot.packages.length
-  if (count < 1) throw new EkoUnavailableError('the live ekosistem data has no offered package')
+  if (count < 1) throw new EkoUnavailableError('snapshot floor: the live ekosistem data has no offered package')
   const floor = previous ? Math.ceil(MIN_PACKAGE_SHARE * previous.packages.length) : 0
   if (count < floor) {
-    throw new EkoUnavailableError(`the live ekosistem data has ${count} offered packages, the last good snapshot ${previous?.packages.length} (at least ${floor} expected)`)
+    throw new EkoUnavailableError(`snapshot floor: the live ekosistem data has ${count} offered packages, the last good snapshot ${previous?.packages.length} (at least ${floor} expected)`)
   }
 }
 

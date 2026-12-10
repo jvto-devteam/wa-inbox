@@ -346,7 +346,8 @@ describe('no-data questions', () => {
 
 describe('add-on total', () => {
   it('Bali 3D2N for 4 + Uluwatu: add-on 1.300.000, total 15.500.000, deposit 3.100.000 pass the checks', async () => {
-    const text = `The total with the Uluwatu transfer is *Rp15.500.000* and the deposit is *Rp3.100.000* {F:P1-price}.`
+    // "transport", the price line's own word for the add-on ("add-on Transport to Uluwatu"): a paraphrase is not grounded.
+    const text = `The total with the Uluwatu transport is *Rp15.500.000* and the deposit is *Rp3.100.000* {F:P1-price}.`
     reply(text)
     const out = await run({ pax: 4, addOnMentions: [{ area: 'uluwatu', direction: 'dropoff' }], questions: ['How much for 4 people with a drop-off at Uluwatu?'] })
     expect(out.action).toBe('passed')

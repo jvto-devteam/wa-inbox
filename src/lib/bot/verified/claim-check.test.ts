@@ -667,6 +667,47 @@ describe('final review: compound sentences (C1, I1, M4)', () => {
     }
   })
 
+  it('N1: a short unsourced status or policy predicate never rides on a grounded head', () => {
+    const route = `The ${BALI_3D_NAME} starts in Bali and ends in Bali`
+    for (const reply of [
+      `${HEAD}, and Ijen is closed {F:P1-price}.`,
+      `${HEAD}, and Ijen is open {F:P1-price}.`,
+      `${HEAD}, and Bromo is active {F:P1-price}.`,
+      `${HEAD}, and Bromo is reopening {F:P1-price}.`,
+      `${HEAD}, with the crater reopened {F:P1-price}.`,
+      `${HEAD}, crater accessible {F:P1-price}.`,
+      `${route}, and Bromo is erupting {F:P1}.`,
+      `${route}, and Mount Bromo is erupting {F:P1}.`,
+      `${route}, and Ijen is calm {F:P1}.`,
+      `${route} (Ijen reopened) {F:P1}.`,
+      `${route}, because Ijen reopened {F:P1}.`,
+      `${HEAD} plus a free massage {F:P1-price}.`,
+      'The standard deposit is 20% of the total booking value, and the deposit is refundable {F:POL-deposit}.',
+      'Cancelling 48 hours before Day 1 gives a Lifetime Package Credit, and the credit is refundable {F:POL-credit}.',
+      `${HEAD}, deposit waived {F:P1-price}.`,
+      `${HEAD}, refundable deposit {F:P1-price}.`,
+      'The standard deposit is 20% of the total booking value, and the balance is flexible {F:POL-deposit}.',
+      `${HEAD}, and the jeep is optional {F:P1-price}.`,
+    ]) {
+      expect(all(reply).length, reply).toBeGreaterThan(0)
+    }
+  })
+
+  it('N1: a predicate word the cited line itself states is not flagged; "opening" is not "open"', () => {
+    const fs = policyFs()
+    const screening = fs.inclusionRows.find((r) => r.label === 'Health Screening')?.id
+    expect(screening).toBeTruthy()
+    expect(all(`Ijen authorities require a doctor's health certificate, and it is done at your hotel the evening before the climb {F:${screening}}.`, fs)).toEqual([])
+    expect(all('If you cancel the whole booking 48 hours or more before Day 1, you get a 100% Lifetime Package Credit, with no cash refund {F:POL-credit}.', fs)).toEqual([])
+    const doc = { id: 'k-hours', source: 'eko_feed', title: 'Ijen gate', text: 'The Ijen gate has opening hours from 01:00.', priority: 1, ref: 'K:1' } as KnowledgeDoc & { ref: string }
+    expect(checkAttribution(splitTagged('The Ijen gate has opening hours from 01:00 {K:1}.'), fs, [doc], intent())).toEqual([])
+    expect(kindsOf(checkAttribution(splitTagged('The Ijen gate has opening hours from 01:00, and Ijen is open {K:1}.'), fs, [doc], intent()))).toContain('ungrounded')
+  })
+
+  it('N1: "refundable" is a refund claim', () => {
+    expect(kindsOf(checkPolicies('The deposit is refundable.', policyFs()))).toContain('policy')
+  })
+
   it('C1: the ungrounded finding names the clause without source words', () => {
     const f = checkAttribution(splitTagged(`${HEAD}, payable later {F:P1-price}.`), policyFs(), noKnowledge, intent())
     expect(f).toEqual([expect.objectContaining({ kind: 'ungrounded', clause: 'payable later' })])
