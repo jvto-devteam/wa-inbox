@@ -144,6 +144,15 @@ function parseMeals(days: Rec[], where: string): { day: number; meals: string }[
   return result
 }
 
+function parseItinerary(days: Rec[], where: string): string[] {
+  return days.map((d, i) => {
+    const activities = optRecList(d.activities, `${where}.itineraryDays[${i}].activities`).map((a) =>
+      [strOrNull(a.timeWindow), strOrNull(a.title) ?? strOrNull(a.name)].filter(Boolean).join(' '),
+    )
+    return `Day ${numOrNull(d.day) ?? i + 1} ${strOrNull(d.title) ?? ''}: ${activities.join('; ')}`
+  })
+}
+
 function parseGear(c: Rec, where: string): string[] {
   const gear = isRec(c.gear) ? c.gear : {}
   const items = optRecList(c.gearItems, `${where}.gearItems`).flatMap((g) => {
@@ -250,6 +259,7 @@ export function parseContract(raw: unknown, where: string, ctx: ContractContext)
     closurePlanBNote: affected.length ? `Closures or safety calls affecting these stops trigger Plan B: ${affected.join(', ')}.` : null,
     journeyResponsibility: parseJourneyResponsibility(c, where),
     mealsByDay: parseMeals(days, where),
+    itinerary: parseItinerary(days, where),
     gear: parseGear(c, where),
     travelerNotes: parseTravelerNotes(c, where),
     faqs: optRecList(c.faqs, `${where}.faqs`).flatMap((f) => {

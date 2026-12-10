@@ -65,6 +65,9 @@ export type LLMOptions = {
    * yang boleh menunggu lebih lama, karena tidak ada pelanggan atau webhook yang tertahan.
    */
   timeoutMs?: number
+  /** Hanya dipakai jalur DeepSeek (mesin verified): suhu dan mode JSON. Ollama mengabaikannya. */
+  temperature?: number
+  json?: boolean
 }
 
 // A provider that answers with a non-string or a blank string has not answered.
@@ -122,7 +125,8 @@ async function callDeepSeek(
   system?: string,
   history?: LLMOptions['history'],
   context?: string,
-  timeoutMs?: number
+  timeoutMs?: number,
+  extra: { temperature?: number; json?: boolean } = {}
 ): Promise<string> {
   const apiKey = process.env.DEEPSEEK_API_KEY
   if (!apiKey) throw new Error('DEEPSEEK_API_KEY belum diisi')
@@ -132,6 +136,8 @@ async function callDeepSeek(
     body: JSON.stringify({
       model: process.env.DEEPSEEK_MODEL || DEFAULT_DEEPSEEK_MODEL,
       stream: false,
+      ...(extra.temperature === undefined ? {} : { temperature: extra.temperature }),
+      ...(extra.json ? { response_format: { type: 'json_object' } } : {}),
       messages: [
         ...(system ? [{ role: 'system', content: system }] : []),
         ...(context ? [{ role: 'system', content: context }] : []),
@@ -165,7 +171,7 @@ async function activeProvider(): Promise<'ollama' | 'deepseek'> {
 
 export async function callLLM(prompt: string, opts?: LLMOptions): Promise<string> {
   if ((await activeProvider()) === 'deepseek') {
-    return callDeepSeek(prompt, opts?.system, opts?.history, opts?.context, opts?.timeoutMs)
+    return callDeepSeek(prompt, opts?.system, opts?.history, opts?.context, opts?.timeoutMs, { temperature: opts?.temperature, json: opts?.json })
   }
   return callOllama(prompt, opts?.system, opts?.model, opts?.history, opts?.context, opts?.timeoutMs)
 }

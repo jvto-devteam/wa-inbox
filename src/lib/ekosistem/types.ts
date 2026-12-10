@@ -41,6 +41,8 @@ export type EkoPackage = {
   closurePlanBNote: string | null
   journeyResponsibility: string | null
   mealsByDay: { day: number; meals: string }[]
+  /** One line per itinerary day: title and activities with their time windows. */
+  itinerary: string[]
   gear: string[]
   travelerNotes: string[]
   faqs: { question: string; answer: string }[]

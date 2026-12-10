@@ -1,8 +1,8 @@
 // The verified path's entry points (spec §5.1, §5.9, §7), called by orchestrator.ts's decideAndRespond after the
 // escalation checks and Mode 3, in place of the legacy Mode 1/2 path:
-//   runVerifiedTurn  Settings.botBrain 'verified': ekosistem snapshot -> J5 -> pleasantry -> history -> booked guest's
-//                    operational message (D3) -> TurnIntent -> knowledge -> FactSheet -> compose + check -> tripBrief +
-//                    gaps -> a `faq` decision (handoff only for J5 and D3).
+//   runVerifiedTurn  Settings.botBrain 'verified': ekosistem snapshot -> J5 -> pleasantry -> history -> engine.ts
+//                    (full corpus, write, check, rewrite, fail closed) -> tripBrief + gaps -> a `faq` decision, or a
+//                    handoff (J5, the writer's HANDOFF, or nothing provable left).
 //   runShadowTurn    Settings.botBrain 'shadow': the same turn run after the legacy decision, without writing tripBrief or
 //                    gaps, recorded as a SKIPPED `verified_shadow` BotDecisionRun next to the legacy reply.
 // EkoUnavailableError is not caught here: the orchestrator answers that turn with the legacy path instead. Any other
@@ -11,18 +11,17 @@
 
 import { prisma } from '@/lib/db'
 import { recordBotDecisionRun } from '@/lib/bot-control/decision-recorder'
-import { loadPublishedManagedKnowledge } from '@/lib/bot/managed-knowledge'
+import { extractUrls } from '@/lib/bot/reply-verifier'
 import { classifySalesNeed } from '@/lib/bot/sales-classifier'
 import { fetchRecentHistory, recordOrQueueKnowledgeGap, type DecisionRunOptions, type KnowledgeGapReason, type PendingKnowledgeGap } from '@/lib/bot/orchestrator'
 import type { BotDecision, SalesClassification, TraceStep, TripBrief } from '@/lib/bot/types'
 import { EkoUnavailableError, loadEkoSnapshot } from '@/lib/ekosistem/client'
 import { todayJakarta } from '@/lib/ekosistem/dates'
 import type { EkoSnapshot } from '@/lib/ekosistem/types'
-import { bookedOpsFamily } from './booked-ops'
-import { composeVerified, pleasantryReply, toReplyVerification, type VerifiedOutcome } from './compose'
-import { buildFactSheet, legacyShortlinks, renderFactSheet, type FactSheet } from './fact-sheet'
-import { buildTurnIntent, isPleasantryOnly, tripBriefPatchFromIntent, type TurnIntent } from './intent'
-import { buildKnowledgeIndex, loadVerifiedKnowledgeDocs, numberKnowledge, searchKnowledge, type KnowledgeIndex } from './knowledge-search'
+import { pleasantryReply, toReplyVerification, type VerifiedOutcome } from './compose'
+import { runEngine, type EngineResult } from './engine'
+import { isPleasantryOnly } from './intent'
+import { loadVerifiedKnowledgeDocs } from './knowledge-search'
 
 type Trace = { push(label: string, detail: string): void; steps: TraceStep[] }
 
@@ -35,47 +34,7 @@ export type VerifiedTurnContext = {
   options: DecisionRunOptions
 }
 
-// --- Knowledge index cache ------------------------------------------------------------------------------------------
-
-// Rebuilt only when its inputs change: the ekosistem snapshot (loadedAt) or the operator's published knowledge (loadedAt
-// of the managed-knowledge cache). Both loaders cache on their own, so the key costs nothing on a warm turn.
-let indexCache: { key: string; index: KnowledgeIndex } | null = null
-
-export function __resetKnowledgeIndexCacheForTests(): void {
-  indexCache = null
-}
-
-async function knowledgeIndexFor(snapshot: EkoSnapshot): Promise<KnowledgeIndex> {
-  const managed = await loadPublishedManagedKnowledge()
-  const key = `${snapshot.loadedAt}:${managed.loadedAt}`
-  if (indexCache?.key === key) return indexCache.index
-  const index = buildKnowledgeIndex(await loadVerifiedKnowledgeDocs(snapshot))
-  indexCache = { key, index }
-  return index
-}
-
 // --- Helpers --------------------------------------------------------------------------------------------------------
-
-function intentSummary(intent: TurnIntent): string {
-  return JSON.stringify({
-    questions: intent.questions,
-    origin: intent.origin,
-    unsupportedOrigin: intent.unsupportedOrigin,
-    finish: intent.finish,
-    days: intent.days,
-    pax: intent.pax,
-    destinations: intent.destinations,
-    excludedDestinations: intent.excludedDestinations,
-    outOfScope: intent.outOfScope,
-    packageMentions: intent.packageMentions,
-    followUpSlugs: intent.followUpSlugs,
-    dates: intent.dates.map((d) => d.iso ?? d.raw),
-    dateRole: intent.dateRole,
-    addOns: intent.addOnMentions,
-    topics: intent.topics,
-    shopping: intent.shopping,
-  })
-}
 
 /** Same server-side jsonb merge as orchestrator.ts's persistTripBrief: a concurrent turn's fields are never lost. */
 async function mergeTripBrief(conversationId: string, patch: Partial<TripBrief>): Promise<void> {
@@ -100,11 +59,11 @@ export class VerifiedTurnError extends Error {
 
 type Prepared =
   | { kind: 'decision'; decision: BotDecision }
-  | { kind: 'composed'; intent: TurnIntent; fs: FactSheet; outcome: VerifiedOutcome; job: SalesClassification['job'] }
+  | { kind: 'engine'; result: EngineResult; snapshot: EkoSnapshot; job: SalesClassification['job'] }
 
-/** Everything up to the reply, with no side effect: snapshot, J5, pleasantry, intent, knowledge, fact sheet, compose. */
+/** Everything up to the reply, with no side effect: snapshot, J5, pleasantry, history, engine. */
 async function prepareTurn(ctx: VerifiedTurnContext): Promise<Prepared> {
-  const { conversationId, inboundText, tripBrief, model, trace, options } = ctx
+  const { conversationId, inboundText, tripBrief, trace, options } = ctx
   const historyBefore = options.draft?.historyBefore
   const earlierBotReplyOf = () =>
     prisma.message.findFirst({
@@ -156,42 +115,11 @@ async function prepareTurn(ctx: VerifiedTurnContext): Promise<Prepared> {
     }
   }
 
-  // The recent conversation: trip facts the customer gave earlier (T1), a booking they already have (D3), and compose.
-  const [history, earlierBotReply] = await Promise.all([fetchRecentHistory(conversationId, inboundText, historyBefore), earlierBotReplyOf()])
-
-  // D3: an operational message about a booking that already exists goes to staff, before any model call.
-  const opsFamily = bookedOpsFamily(inboundText, history ?? [])
-  if (opsFamily !== null) {
-    trace.push('Tamu sudah booking', `Pesan operasional untuk booking yang sudah ada (${opsFamily}) -- diserahkan ke staf.`)
-    recordOrQueueKnowledgeGap(conversationId, 'general', 'verified_booked_ops', inboundText, options.draft?.knowledgeGaps)
-    return {
-      kind: 'decision',
-      decision: {
-        mode: 'handoff',
-        reason: 'Pesan operasional dari tamu yang sudah booking (driver, jemput, pembayaran, barang, kaus, foto)',
-        steps: trace.steps,
-        job: classification.job,
-        brain: 'verified',
-      },
-    }
-  }
-
-  const intent = await buildTurnIntent({ inboundText, tripBrief, snapshot, today, model, history: history ?? [] })
-  trace.push('Intent', intentSummary(intent))
-
-  const knowledge = numberKnowledge(searchKnowledge(await knowledgeIndexFor(snapshot), intent.questions.join(' ') || inboundText))
-  const fs = buildFactSheet(intent, snapshot, { extraUrls: legacyShortlinks(), knowledge, inboundText }, today)
-  trace.push('Fakta', renderFactSheet(fs))
-  trace.push('Pengetahuan', knowledge.length > 0 ? knowledge.map((k) => `[${k.ref}] ${k.title}`).join('\n') : 'Tidak ada potongan pengetahuan yang cocok.')
-
-  // isFirstBotReply: no earlier bot reply in this conversation (in draft mode: none before the drafted message).
-  const outcome = await composeVerified({ inboundText, history, intent, fs, knowledge, isFirstBotReply: earlierBotReply === null, model })
-  const findings = outcome.findings.map((f) => `${f.kind}: ${f.detail}`)
-  trace.push(
-    'Pemeriksa',
-    `Tindakan: ${outcome.action}, percobaan ${outcome.attempts}. Temuan: ${findings.length > 0 ? findings.join('; ') : 'tidak ada'}.${outcome.noData ? ' Ada pertanyaan tanpa data.' : ''}`,
-  )
-  return { kind: 'composed', intent, fs, outcome, job: classification.job }
+  const [history, docs] = await Promise.all([fetchRecentHistory(conversationId, inboundText, historyBefore), loadVerifiedKnowledgeDocs(snapshot)])
+  const result = await runEngine({ inboundText, history: history ?? [], snapshot, docs, today })
+  const problems = result.problems.map((p) => `- ${p.problem}: ${p.quote}`).join('\n')
+  trace.push('Pemeriksa', problems || 'Tidak ada temuan.')
+  return { kind: 'engine', result, snapshot, job: classification.job }
 }
 
 export async function runVerifiedTurn(ctx: VerifiedTurnContext): Promise<BotDecision> {
@@ -205,31 +133,44 @@ export async function runVerifiedTurn(ctx: VerifiedTurnContext): Promise<BotDeci
     throw new VerifiedTurnError(error instanceof Error ? error.message : String(error), { cause: error })
   }
   if (prepared.kind === 'decision') return prepared.decision
-  const { intent, fs, outcome, job } = prepared
+  const { result, snapshot, job } = prepared
+  const gap = (reason: KnowledgeGapReason) => recordOrQueueKnowledgeGap(conversationId, 'general', reason, inboundText, options.draft?.knowledgeGaps)
 
-  // Memory for the next turn. Nothing is written for a draft; an empty recommendation never erases the last one.
-  if (!options.draft) {
-    const slugs = fs.recommended.map((r) => r.pkg.slug)
-    const patch: Partial<TripBrief> = { ...tripBriefPatchFromIntent(intent), ...(slugs.length > 0 ? { lastRecommendedSlugs: slugs } : {}) }
-    if (Object.keys(patch).length > 0) await mergeTripBrief(conversationId, patch)
+  if (result.kind === 'handoff') {
+    gap(result.why === 'writer' ? 'verified_booked_ops' : 'verified_minimal_reply')
+    const reason =
+      result.why === 'writer'
+        ? 'Perlu data booking/pembayaran tamu atau tindakan staf'
+        : 'Tidak ada kalimat jawaban yang terbukti dari data'
+    trace.push('Diserahkan ke staf', reason)
+    return { mode: 'handoff', reason, steps: trace.steps, job, brain: 'verified' }
   }
 
-  const topic = intent.topics[0] ?? 'general'
-  const gaps: KnowledgeGapReason[] = []
-  if (fs.notOffered.length > 0) gaps.push('verified_not_offered')
-  if (outcome.action === 'stripped') gaps.push('verified_claim_removed')
-  if (outcome.action === 'minimal') gaps.push('verified_minimal_reply')
-  if (outcome.noData) gaps.push('verified_no_data')
-  for (const reason of gaps) recordOrQueueKnowledgeGap(conversationId, topic, reason, inboundText, options.draft?.knowledgeGaps)
+  // Memory for the next turn: the tours the reply linked. Nothing is written for a draft.
+  const linked = new Set(extractUrls(result.reply).map((u) => u.replace(/\/$/, '')))
+  const slugs = snapshot.packages.filter((p) => p.url && linked.has(p.url)).map((p) => p.slug)
+  if (!options.draft && slugs.length > 0) await mergeTripBrief(conversationId, { lastRecommendedSlugs: slugs })
 
-  trace.push('Jawaban siap dikirim', outcome.reply)
+  if (result.removed.length > 0) gap('verified_claim_removed')
+
+  trace.push('Jawaban siap dikirim', result.reply)
   return {
     mode: 'faq',
-    draft: outcome.reply,
-    sourceTopic: topic,
+    draft: result.reply,
+    sourceTopic: 'general',
     steps: trace.steps,
-    verification: toReplyVerification(outcome),
-    topic,
+    verification: {
+      status: result.problems.length > 0 ? 'PASSED_AFTER_RETRY' : 'PASSED',
+      attempts: result.attempts,
+      fabricatedPrices: [],
+      unverifiedPrices: [],
+      wrongPaxTierPrices: [],
+      unknownUrls: [],
+      misdirectedUrls: [],
+      unsupportedClaims: result.problems.map((p) => `${p.problem}: ${p.quote}`),
+      guaranteeViolations: [],
+    },
+    topic: 'general',
     job,
     brain: 'verified',
   }

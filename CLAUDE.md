@@ -31,7 +31,7 @@ key hanya dari env `DEEPSEEK_API_KEY`, model dari env `DEEPSEEK_MODEL`, bawaan `
 keputusan owner 2026-11-11 saat Ollama cloud menjawab 402 karena saldo $0). Selama `deepseek` dipilih,
 teks pelanggan dan data booking keluar dari VPS ke DeepSeek. OpenAI dkk tetap tidak dipakai.
 Komentar kepala `src/lib/bot/llm.ts` (dulu menyebut "no other hosted-API fallback") sudah disamakan dengan ini
-(2026-12-10); semua panggilan model, termasuk jalur `verified`, tetap lewat `callLLM` dengan timeout bawaan 10 detik.
+(2026-12-10); semua panggilan model, termasuk jalur `verified`, tetap lewat `callLLM` (timeout bawaan 10 detik; `verified` 60 detik).
 **Model produksi saat ini, `gemma4:31b-cloud`, adalah tag cloud:** daemon meneruskan inferensi
 ke server ollama.com, jadi teks pelanggan — dan data booking di Mode 3 — **keluar dari VPS**
 untuk diproses di sana. Hanya tag model lokal (tanpa `-cloud`) yang menjaga inferensi tetap di
@@ -560,9 +560,13 @@ Balon nama dirender sebagai DOM di atas kanvas (diproyeksikan per frame), bukan 
 
 ### Bot terverifikasi (`Settings.botBrain`, spec 2026-12-09, keputusan owner 2026-12-09/10)
 Jalur Mode 1/2 baru yang menggantikan bagian tengah `decideAndRespond` (kode di `src/lib/bot/verified/`, data di
-`src/lib/ekosistem/`): baca ekosistem → `TurnIntent` → `FactSheet` (kode menghitung harga, tanggal, add-on) →
-**satu** `callLLM` merangkai → pemeriksa klaim oleh **kode** (`claim-check.ts`, `compose.ts`) → kirim. Desain lengkap:
-`docs/superpowers/specs/2026-12-09-bot-terverifikasi-design.md`. Langkah beralih: `docs/superpowers/runbooks/2026-12-10-beralih-ke-verified.md`.
+`src/lib/ekosistem/`). Sejak 2026-12-10 mesinnya `engine.ts`: seluruh korpus ekosistem (± 94 ribu token, tanpa
+pencarian potongan, tanpa langkah intent) → penulis → pemeriksa model yang wajib mengutip bukti dari data + cek kode
+(harga, tanggal, jam, tautan resmi `official-pages.json`, harga sesuai jumlah orang) → satu tulis ulang → kalimat tanpa
+bukti dibuang; `HANDOFF` untuk urusan booking/pembayaran tamu atau tindakan staf. Sampai 4 panggilan `callLLM`
+(timeout 60 detik, DeepSeek memakai mode JSON untuk pemeriksa). Modul lama (`intent.ts` selain `isPleasantryOnly`,
+`fact-sheet.ts`, `compose.ts` selain basa-basi, `claim-check.ts`, `booked-ops.ts`) tidak lagi dipanggil `run.ts`.
+Spec 2026-12-09 menggambarkan mesin lama. Langkah beralih: `docs/superpowers/runbooks/2026-12-10-beralih-ke-verified.md`.
 
 - **Otak bot** (`Settings.botBrain`): `legacy` = jalur lama; `shadow` = jalur lama membalas, jalur `verified` dijalankan di
   belakang dan hanya dicatat (`BotDecisionRun` mode `verified_shadow`, SKIPPED; tidak untuk draf, percakapan `isTest`, atau
@@ -580,25 +584,11 @@ Jalur Mode 1/2 baru yang menggantikan bagian tengah `decideAndRespond` (kode di 
   klaim; perubahan data ekosistem langsung terpakai tanpa `approve:deployment`. Bila ekosistem tidak terbaca sama sekali
   (`EkoUnavailableError`, belum ada snapshot), giliran itu dijawab jalur `legacy` — **lengkap dengan gerbangnya** — dan
   dicatat sebagai celah `eko_unavailable`.
-- **Aturan owner untuk balasan `verified`** (2026-12-09/10, ditegakkan kode, bukan hanya prompt): hanya **bahasa Inggris**;
-  **tanpa funnel** (tidak menanyakan start/finish/jumlah hari/pax; yang diberikan pelanggan tetap disimpan ke
-  `tripBrief`; asal/hari/pax/tanggal/destinasi/paket juga dibaca dari pesan customer di riwayat, pesan ini > riwayat >
-  `tripBrief`); rekomendasi **sampai 3 paket**, **1** bila intent menjurus ke paket spesifik (`recommendationCount`,
-  `fact-sheet.ts`), tarif 2 orang bila pax belum diketahui, ditulis "for 2 people"; **daftar paket dan harga paket hanya
-  untuk pembeli tur** (`TurnIntent.shopping`, keputusan D2), baris paketnya dirender kode (`packageList`, `compose.ts`);
-  **setiap kalimat berisi informasi wajib bersumber** (`{F…}`/`{K…}`) dan dicek kode, **tidak ada model pemeriksa**; tidak
-  ada janji ("team will check/confirm", "passed to our team", "adjusts it from our side") dan tidak handoff karena celah
-  konten; **tanpa data** (keputusan D1) → tidak pernah "I don't have the details", tidak pernah harga paket sebagai fakta
-  terdekat; jawab yang ada datanya, satu kalimat ke halaman resmi setopik untuk yang tidak, website bila tidak ada yang
-  terjawab (celah `verified_no_data`); **pesan operasional tamu yang sudah booking** (driver, jemput hari ini/besok,
-  "we paid", barang tertinggal, ukuran kaus, foto trip, "we are at the airport now") → handoff ke staf tanpa balasan
-  (`bookedOpsFamily`, `booked-ops.ts`, celah `verified_booked_ops`, keputusan D3); konfirmasi booking **Klook** → dijawab
-  dari `booking-channel-policy` (tanpa menyebut voucher);
-  add-on transport Bali **hanya untuk drop di Bali**, satu arah, sekali (jemput tidak pernah memakai add-on); ukuran mobil
-  dari `vehicle-rooming-pax-rules.json` (1–3 `small`, 4–9 `medium`, 10+ `big`); **deposit dihitung dari total termasuk
-  add-on**; salam "Hi!" hanya di balasan bot pertama; pesan yang hanya salam/terima kasih/ok dijawab satu kalimat tetap
-  (`pleasantryReply`) tanpa celah. **Mode 3 (`runBookingContextMode`) tidak berubah** dan tidak
-  dikendalikan `botBrain` (spec §5.10).
+- **Aturan owner untuk balasan `verified`** ada di teks `OWNER`/`WRITER` di `engine.ts`: hanya bahasa Inggris; tidak
+  mengarang dan tidak menjanjikan; data ada = dijawab; harga/paket hanya untuk pencari tur; jumlah orang belum diketahui =
+  tarif 2 orang; tamu solo hanya paket bertarif 1 orang; maksimal 3 paket + tautannya saat merekomendasikan. J5 dan pesan
+  basa-basi tetap diputuskan kode di `run.ts`. **Mode 3 (`runBookingContextMode`) tidak berubah** dan tidak dikendalikan
+  `botBrain` (spec §5.10).
 - **Env** (`.env.example`): `EKOSISTEM_DIR` (di VPS `/var/www/jvto-ekosistem`; hanya dibaca) dan `EKO_SNAPSHOT_FILE`
   (salinan data terakhir yang berhasil dibaca; tidak ditulis atau kosong = `.cache/eko-snapshot.json`). Tanpa
   `EKOSISTEM_DIR`, loader memakai snapshot itu bila ada; tanpa keduanya `EkoUnavailableError` (`src/lib/ekosistem/client.ts`).
