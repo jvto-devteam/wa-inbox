@@ -38,6 +38,9 @@ export type TripBrief = {
   // never asked about. Same bug class already fixed once for origin/dayCount/finishCity/pax,
   // just never applied to this field since it was introduced later.
   requestedTokens?: string[]
+  // Slugs of the packages the bot recommended in its last reply (verified path), so a follow-up like "how much for 4?"
+  // is about those packages without the customer naming them again.
+  lastRecommendedSlugs?: string[]
   // True once orchestrator.ts has asked a customer for their start/finish/day-count at least
   // once (see orchestrator.ts's TripPreferences clarify branch) -- kept for trace/observability.
   // Reported 2026-08-06: does NOT gate whether the funnel asks again (see

@@ -1,0 +1,430 @@
+// Turn understanding for the verified bot (spec §5.3): one TurnIntent per inbound message, merged with the
+// conversation memory (Conversation.tripBrief). Deterministic wherever the wording allows it; the only model
+// calls are the two existing ones (extractTripPreferences, classifyAllTopics), run in parallel. Dates come from
+// parseDates (Task 3), never from a second parser.
+
+import { parseDates, type ParsedDate } from '@/lib/ekosistem/dates'
+import type { EkoSnapshot } from '@/lib/ekosistem/types'
+import { classifyAllTopics } from '@/lib/bot/multi-topic-classifier'
+import { titleCaseCity } from '@/lib/bot/package-match'
+import { extractTripPreferences } from '@/lib/bot/trip-preferences-extractor'
+import type { TripBrief } from '@/lib/bot/types'
+
+export type AddOnDirection = 'dropoff' | 'pickup' | 'both' | 'unknown'
+
+export type TurnIntent = {
+  questions: string[]
+  origin: string | null
+  unsupportedOrigin: string | null
+  finish: string | null
+  days: number | null
+  destinations: string[]
+  excludedDestinations: string[]
+  onlyListedDestinations: boolean
+  outOfScope: string[]
+  packageMentions: string[]
+  followUpSlugs: string[]
+  pax: number | null
+  dates: ParsedDate[]
+  dateRole: 'tour_start' | 'ijen_climb' | 'unknown'
+  addOnMentions: Array<{ area: string; direction: AddOnDirection }>
+  topics: string[]
+}
+
+// --- Place lists ---------------------------------------------------------------------------------------------
+
+// Places a customer may name as a start/pick-up point that JVTO does not serve. This is the verified path's own list:
+// package-match.ts's UNSUPPORTED_ORIGIN_CITIES minus the Bali areas (Canggu, Padangbai: a Bali origin is served) plus the
+// East Java / Lombok places customers really ask from. Every Bali transport destination is removed again at runtime
+// (see placeSets), so a destination added to bali-transport-addons.json can never be called "unsupported".
+export const UNSUPPORTED_ORIGINS: readonly string[] = [
+  'yogyakarta', 'yogjakarta', 'jogjakarta', 'jogja', 'jakarta', 'bandung', 'semarang', 'solo', 'surakarta', 'malang',
+  'jember', 'banyuwangi', 'probolinggo', 'lombok',
+]
+
+/** Places outside what JVTO sells (spec §5.4 item 6a). Canonical names; aliases are in OUT_OF_SCOPE_ALIASES. */
+export const OUT_OF_SCOPE_DESTINATIONS: readonly string[] = [
+  'komodo', 'labuan bajo', 'lombok', 'rinjani', 'gili', 'nusa penida', 'borobudur', 'prambanan', 'yogyakarta', 'raja ampat',
+]
+
+const OUT_OF_SCOPE_ALIASES: Record<string, string[]> = {
+  yogyakarta: ['yogjakarta', 'jogjakarta', 'jogja'],
+  'nusa penida': ['penida'],
+}
+
+// Extra spellings of Bali transport destinations (keyed by the destination name in the snapshot).
+const BALI_AREA_EXTRA_ALIASES: Record<string, string[]> = {
+  PADANGBAY: ['padang bai', 'padangbai', 'padang bay'],
+  NUSADUA: ['nusa dua'],
+  TANAHLOT: ['tanah lot'],
+  'AIRPORT NGURAH RAI': ['ngurah rai'],
+  'BALIAN BEACH': ['balian'],
+}
+
+// Words dropped from a route entry to get the destination word ("Mount Bromo" -> "bromo").
+const ROUTE_NOISE = /\b(?:crater|mount|mt|waterfalls?|falls|volcano|national park|kawah|gunung|air terjun|beach|pantai|area|park)\b/g
+const WATERFALL_TERMS = ['madakaripura', 'tumpak sewu']
+const WATERFALL_PATTERN = /\bwaterfalls?\b|\bair terjun\b/
+const BLUE_FIRE_PATTERN = /\bblue\s*fire\b/
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const phraseRe = (term: string) => escapeRe(term).replace(/\s+/g, '\\s+')
+
+type Mention = { term: string; canonical: string; index: number; end: number }
+
+/** All mentions of the given terms (term -> canonical) in `low`, in reading order, longest term first at each position. */
+function findMentions(low: string, terms: Map<string, string>): Mention[] {
+  if (terms.size === 0) return []
+  const alternation = [...terms.keys()].sort((a, b) => b.length - a.length).map(phraseRe).join('|')
+  const out: Mention[] = []
+  for (const m of low.matchAll(new RegExp(`\\b(?:${alternation})\\b`, 'g'))) {
+    const index = m.index ?? 0
+    const term = m[0].replace(/\s+/g, ' ')
+    out.push({ term, canonical: terms.get(term) ?? term, index, end: index + m[0].length })
+  }
+  return out
+}
+
+// "from X", "pick us up from X", "start in X", "Start / Pick-up: X", "jemput di X", "dari X": X is where the customer
+// starts. A place after anything else ("to X", "visit X", "X tour") is a destination.
+const ORIGIN_CUE = new RegExp(
+  '(?:\\bfrom|\\bdari|\\bdeparting|\\bstart(?:ing|s)?|\\bpick(?:ed)?[\\s-]?(?:(?:us|me|them|him|her)\\s+)?up|\\bpick-?up\\s+point' +
+    '|\\bjemput(?:\\s+(?:kami|saya))?)' +
+    '(?:\\s*[/&,-]\\s*(?:start|pick[\\s-]?up)(?:\\s+point)?)?' +
+    '\\s*(?:(?:in|at|from|di|dari|on)\\s+)?:?\\s*(?:the\\s+)?$'
+)
+
+function inOriginPosition(low: string, index: number): boolean {
+  return ORIGIN_CUE.test(low.slice(Math.max(0, index - 50), index))
+}
+
+const titleWords = (s: string) => s.replace(/\b\w/g, (c) => c.toUpperCase())
+
+type PlaceSets = {
+  baliAreas: Map<string, string> // alias -> snapshot destination (e.g. "uluwatu" -> "ULUWATU")
+  unsupported: Map<string, string> // alias -> alias (origin position: unsupportedOrigin)
+  outOfScope: Map<string, string> // alias -> canonical out-of-scope name
+}
+
+function placeSets(snapshot: EkoSnapshot): PlaceSets {
+  const baliAreas = new Map<string, string>()
+  const addArea = (alias: string, destination: string) => baliAreas.set(alias, destination)
+  for (const { destination } of snapshot.baliTransport) {
+    const lower = destination.toLowerCase()
+    addArea(lower, destination)
+    addArea(lower.replace(/\s+kota$/, ''), destination)
+    addArea(lower.replace(/^airport\s+/, ''), destination)
+    for (const alias of BALI_AREA_EXTRA_ALIASES[destination] ?? []) addArea(alias, destination)
+  }
+  const unsupported = new Map<string, string>()
+  const outOfScope = new Map<string, string>()
+  for (const name of OUT_OF_SCOPE_DESTINATIONS) {
+    for (const alias of [name, ...(OUT_OF_SCOPE_ALIASES[name] ?? [])]) outOfScope.set(alias, name)
+  }
+  for (const name of [...UNSUPPORTED_ORIGINS, ...outOfScope.keys()]) unsupported.set(name, name)
+  for (const area of baliAreas.keys()) {
+    unsupported.delete(area)
+    outOfScope.delete(area)
+  }
+  return { baliAreas, unsupported, outOfScope }
+}
+
+// --- Pax ---------------------------------------------------------------------------------------------------
+
+const NUMBER_WORDS: Record<string, number> = {
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+}
+const BER_WORDS: Record<string, number> = {
+  berdua: 2, bertiga: 3, berempat: 4, berlima: 5, berenam: 6, bertujuh: 7, berdelapan: 8, bersembilan: 9, bersepuluh: 10,
+}
+const NUM = `(\\d{1,3}|${Object.keys(NUMBER_WORDS).join('|')})`
+const MONTH_WORDS =
+  'jan(?:uary|uari)?|feb(?:ruary|ruari)?|mar(?:ch|et)?|apr(?:il)?|mei|may|june?|juni|july|juli|aug(?:ust)?|agu(?:stus)?|sep(?:t|tember)?|' +
+  'oct(?:ober)?|okt(?:ober)?|nov(?:ember)?|dec(?:ember)?|des(?:ember)?'
+// A number followed by a unit, a date or a time is not a head count ("for 2 days", "for 5 January", "for 3 nights").
+const NOT_A_COUNT = `(?!\\s*(?:days?\\b|nights?\\b|hours?\\b|hrs?\\b|jam\\b|hari\\b|malam\\b|minutes?\\b|mins?\\b|years?\\b|yrs?\\b|yo\\b|km\\b|kg\\b|(?:st|nd|rd|th)\\b|am\\b|pm\\b|(?:${MONTH_WORDS})\\b|d\\d|[\\d:.\\/-]))`
+const KIN =
+  'wife|husband|partner|girlfriend|boyfriend|fianc[eé]e?|spouse|friend|brother|sister|mother|father|mom|dad|son|daughter|colleague|boss'
+const MINORS = 'kids?|children|child|toddlers?|babies|baby|infants?'
+
+function countOf(token: string): number {
+  return /^\d/.test(token) ? Number(token) : NUMBER_WORDS[token] ?? 0
+}
+const sane = (n: number): number | null => (n >= 1 && n <= 200 ? n : null)
+
+/**
+ * Head count from the customer's own words, deterministic, used before the extractor's answer. "Just me and my wife"
+ * is 2, not 1; a duration, a date or a time is never a head count; a count of kids is added only when it is clearly
+ * part of the party ("me and my husband and 2 kids"). null when the text does not say.
+ */
+export function parsePaxVerified(text: string): number | null {
+  const low = text.toLowerCase()
+
+  const withKin = low.match(new RegExp(`\\b(?:me|i)\\s*(?:and|&|\\+)\\s*(?:my|our)\\s+(?:${KIN})\\b|\\bmy\\s+(?:${KIN})\\s*(?:and|&|\\+)\\s*(?:me|i)\\b`))
+  if (withKin) {
+    const after = low.slice((withKin.index ?? 0) + withKin[0].length)
+    const extra = after.match(new RegExp(`^\\s*(?:and|&|\\+|,)\\s*(?:my\\s+)?${NUM}\\s+(?:${MINORS}|friends?|others?)\\b`))
+    return sane(2 + (extra ? countOf(extra[1]) : 0))
+  }
+  const meAndMany = low.match(new RegExp(`\\b(?:me|i)\\s*(?:and|&|\\+)\\s*(?:my\\s+)?${NUM}\\s+(?:${MINORS}|friends?|colleagues?)\\b`))
+  if (meAndMany) return sane(1 + countOf(meAndMany[1]))
+
+  if (/\b(?:just|only)\s+(?:me|myself)\b(?!\s*(?:and|&|\+|,))|\bby\s+myself\b|\bon\s+my\s+own\b|\balone\b/.test(low)) return 1
+  if (/\b(?:solo|myself)\b/.test(low) && !/\b(?:from|to|in|at|via|near)\s+solo\b/.test(low)) return 1
+  if (/\b(?:a\s+)?couple\b(?!\s+of\b)/.test(low)) return 2
+
+  const ber = low.match(/\bber[\s-]?(\d{1,3})\b/)
+  if (ber) return sane(Number(ber[1]))
+  const berWord = low.match(new RegExp(`\\b(${Object.keys(BER_WORDS).join('|')})\\b`))
+  if (berWord) return BER_WORDS[berWord[1]]
+
+  const group = low.match(new RegExp(`\\b(?:family|party|group|team|crew)\\s+of\\s+${NUM}\\b${NOT_A_COUNT}`))
+  if (group) return sane(countOf(group[1]))
+  const ofUs = low.match(new RegExp(`\\b${NUM}\\s+of\\s+us\\b`))
+  if (ofUs) return sane(countOf(ofUs[1]))
+  const weAre = low.match(new RegExp(`\\b(?:we\\s+are|we're|we\\s+will\\s+be|there\\s+(?:are|will\\s+be)|kami(?:\\s+ada)?)\\s+${NUM}\\b${NOT_A_COUNT}`))
+  if (weAre) return sane(countOf(weAre[1]))
+
+  const people = low.match(new RegExp(`\\b${NUM}\\s*(?:people|persons?|pax|ppl|orang|travell?ers?|guests?|adults?|tourists?|participants?)\\b`))
+  if (people) {
+    const after = low.slice((people.index ?? 0) + people[0].length)
+    const minors = after.match(new RegExp(`^\\s*(?:and|&|\\+|,)\\s*${NUM}\\s+(?:${MINORS})\\b`))
+    return sane(countOf(people[1]) + (minors ? countOf(minors[1]) : 0))
+  }
+
+  const forN = low.match(new RegExp(`\\bfor\\s+${NUM}\\b${NOT_A_COUNT}`))
+  if (forN) return sane(countOf(forN[1]))
+  return null
+}
+
+// --- Destinations ----------------------------------------------------------------------------------------------
+
+/** Destination words of every package route, lowercase ("Mount Bromo" -> "bromo"). */
+function destinationVocabulary(snapshot: EkoSnapshot): string[] {
+  const words = new Set<string>()
+  for (const pkg of snapshot.packages) {
+    for (const stop of pkg.route) {
+      const word = stop.toLowerCase().replace(ROUTE_NOISE, ' ').replace(/\s+/g, ' ').trim()
+      if (word.length >= 3) words.add(word)
+    }
+  }
+  return [...words]
+}
+
+type DestMention = { index: number; end: number; values: string[] }
+
+function destinationMentions(low: string, vocabulary: string[], originOnlyPlaces: Map<string, string>): DestMention[] {
+  const out: DestMention[] = []
+  const vocab = new Map(vocabulary.map((w) => [w, w]))
+  for (const m of findMentions(low, vocab)) {
+    if (originOnlyPlaces.has(m.term) && inOriginPosition(low, m.index)) continue // "pick up from Malang" is not a trip to Malang
+    out.push({ index: m.index, end: m.end, values: [m.canonical] })
+  }
+  for (const m of low.matchAll(new RegExp(WATERFALL_PATTERN.source, 'g'))) {
+    const index = m.index ?? 0
+    out.push({ index, end: index + m[0].length, values: WATERFALL_TERMS })
+  }
+  for (const m of low.matchAll(new RegExp(BLUE_FIRE_PATTERN.source, 'g'))) {
+    const index = m.index ?? 0
+    out.push({ index, end: index + m[0].length, values: ['ijen'] })
+  }
+  return out.sort((a, b) => a.index - b.index)
+}
+
+const EXCLUSION_CUE = new RegExp(
+  "\\b(?:no|not|without|exclude|excluding|except|skip|skipping|tanpa|jangan|bukan|minus|neither|nor)\\b|\\b(?:don'?t|do not|dont)\\s+(?:want|need)\\b|\\bnot\\s+interested\\s+in\\b",
+  'g'
+)
+const LIST_FILLER =
+  /\b(?:the|any|a|an|to|visit|visiting|go|going|do|doing|need|needed|for|want|include|including|climb|climbing|see|seeing|of|or|and|nor|also|in|at|on|trip|tour|please|need)\b|[,&/]/g
+
+/** "no Bromo", "without waterfalls", "no Bromo or Madakaripura": the cue governs everything in the list after it. */
+function isExcluded(low: string, mention: DestMention, allWords: RegExp): boolean {
+  const clauseStart = Math.max(low.lastIndexOf('.', mention.index), low.lastIndexOf(';', mention.index), low.lastIndexOf('\n', mention.index), low.lastIndexOf('?', mention.index), low.lastIndexOf('!', mention.index)) + 1
+  const clause = low.slice(clauseStart, mention.index)
+  let cueEnd = -1
+  for (const m of clause.matchAll(EXCLUSION_CUE)) cueEnd = (m.index ?? 0) + m[0].length
+  if (cueEnd < 0) return false
+  return clause.slice(cueEnd).replace(allWords, ' ').replace(LIST_FILLER, ' ').trim() === ''
+}
+
+const ONLY_BEFORE = /\b(?:only|just|solely|cuma|hanya)\s+(?:(?:the|to|visit|see|do|go|go to)\s+)*$/
+const ONLY_AFTER = /^(?:\s+[\w-]+){0,3}?\s+(?:only|saja|aja|doang|alone)\b/
+
+// --- Questions ---------------------------------------------------------------------------------------------------
+
+const QUESTION_START =
+  /^(?:how|what|when|where|which|who|why|can|could|do|does|did|is|are|was|were|will|would|should|may|might|have|has|any|apakah|apa|berapa|bagaimana|gimana|kapan|dimana|di mana|bisa|boleh|ada|kenapa|mengapa|siapa)\b/i
+const MARK = '\u0001'
+
+function sentencesOf(text: string): string[] {
+  const out: string[] = []
+  for (const line of text.split('\n')) {
+    for (const m of line.matchAll(/[\s\S]*?(?:[.!?]+(?=\s|$)|$)/g)) {
+      const sentence = m[0].trim()
+      if (sentence) out.push(sentence)
+    }
+  }
+  return out
+}
+
+function splitQuestions(text: string): string[] {
+  const marked = text
+    .replace(/(^|\n)[ \t]*\(?\d{1,2}[).][ \t]+/g, `$1${MARK}`)
+    .replace(/(^|\s)\(?\d{1,2}\)\s+/g, `$1${MARK}`)
+    .replace(/([?:]\s+)\d{1,2}\.\s+/g, `$1${MARK}`)
+  const pieces = marked.split(MARK)
+  const out: string[] = []
+  const plain = (chunk: string) => {
+    for (const s of sentencesOf(chunk)) if (s.endsWith('?') || QUESTION_START.test(s)) out.push(s)
+  }
+  plain(pieces[0])
+  for (const piece of pieces.slice(1)) {
+    const [item, ...rest] = piece.split('\n')
+    if (item.trim()) out.push(item.trim())
+    plain(rest.join('\n'))
+  }
+  return out
+}
+
+// --- Packages, dates, add-ons -----------------------------------------------------------------------------------
+
+const normalizePhrase = (s: string) => ` ${s.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim()} `
+
+function packageMentions(low: string, snapshot: EkoSnapshot): string[] {
+  const text = normalizePhrase(low)
+  return snapshot.packages
+    .filter((pkg) => {
+      const name = normalizePhrase(pkg.name)
+      const core = normalizePhrase(pkg.name.replace(/^\s*\d+\s*(?:days?|d)\s+/i, '').replace(/\s+from\s+\w+\s*$/i, ''))
+      const leaf = normalizePhrase(pkg.slug.split('/').pop() ?? pkg.slug)
+      return text.includes(name) || (core.trim().split(' ').length >= 3 && text.includes(core)) || text.includes(leaf)
+    })
+    .map((pkg) => pkg.slug)
+}
+
+const CLIMB_WORD = /\b(?:climb(?:ing)?|hik(?:e|ing)|trek(?:king)?|summit|ascen[dt]\w*|mendaki|naik)\b/
+const START_WORD = /\b(?:start(?:ing|s|ed)?|begin(?:ning)?|depart(?:ing|ure)?|leav(?:e|ing)|arriv(?:e|es|ing|al)|pick(?:ed)?[\s-]?(?:us\s+)?up|check[\s-]?in|mulai|berangkat|tiba)\b/
+
+function dateRoleOf(text: string, today: string): TurnIntent['dateRole'] {
+  const roles = new Set<'tour_start' | 'ijen_climb'>()
+  for (const sentence of sentencesOf(text)) {
+    if (parseDates(sentence, today).length === 0) continue
+    const low = sentence.toLowerCase()
+    if (CLIMB_WORD.test(low) && (/\bijen\b/.test(low) || BLUE_FIRE_PATTERN.test(low))) roles.add('ijen_climb')
+    if (START_WORD.test(low)) roles.add('tour_start')
+  }
+  if (roles.size !== 1) return 'unknown' // none, or both cues (which date is which is not guessed)
+  return [...roles][0]
+}
+
+const DROPOFF_CUE =
+  /\bdrop(?:ped)?[\s-]?(?:off|us|me|them)?\b|\bantar\w*|\bback\s+(?:to|in|at)\b|\bafter\s+(?:the\s+)?(?:tour|trip)\b|\bfinish(?:ing|ed)?\b|\bend(?:ing)?\s+(?:in|at)\b|\btake\s+(?:us|me)\s+(?:to|back)\b|\btransfer\s+to\b/
+const PICKUP_CUE = /\bpick(?:ed)?[\s-]?(?:(?:us|me|them)\s+)?up\b|\bpickup\b|\bjemput\w*|\bstart(?:ing)?\s+(?:from|in|at)\b/
+
+function directionOf(sentence: string): AddOnDirection {
+  const drop = DROPOFF_CUE.test(sentence)
+  const pick = PICKUP_CUE.test(sentence)
+  if (drop && pick) return 'both'
+  return drop ? 'dropoff' : pick ? 'pickup' : 'unknown'
+}
+
+function mergeDirections(a: AddOnDirection, b: AddOnDirection): AddOnDirection {
+  if (a === b || b === 'unknown') return a
+  if (a === 'unknown') return b
+  return 'both'
+}
+
+function addOnMentions(low: string, areas: Map<string, string>): TurnIntent['addOnMentions'] {
+  const byArea = new Map<string, AddOnDirection>()
+  for (const sentence of sentencesOf(low)) {
+    for (const m of findMentions(sentence, areas)) {
+      const direction = directionOf(sentence)
+      byArea.set(m.canonical, mergeDirections(byArea.get(m.canonical) ?? 'unknown', direction))
+    }
+  }
+  return [...byArea].map(([area, direction]) => ({ area, direction }))
+}
+
+// --- Entry points -------------------------------------------------------------------------------------------------
+
+export async function buildTurnIntent(input: {
+  inboundText: string
+  tripBrief: TripBrief
+  snapshot: EkoSnapshot
+  today: string
+  model?: string
+}): Promise<TurnIntent> {
+  const { inboundText, tripBrief, snapshot, today, model } = input
+  const [extraction, topics] = await Promise.all([
+    extractTripPreferences(inboundText, model),
+    classifyAllTopics(inboundText, model),
+  ])
+  const prefs = extraction.preferences
+  const low = inboundText.toLowerCase()
+  const { baliAreas, unsupported, outOfScope } = placeSets(snapshot)
+
+  // Origin. A place in origin position is only ever an origin: a Bali area means Bali, an unserved place is
+  // unsupportedOrigin (and never also outOfScope); an explicit served origin beats an unserved one in the same message.
+  const servedOrigins = new Map<string, string>([['surabaya', 'Surabaya'], ['juanda', 'Surabaya'], ['bali', 'Bali'], ['denpasar', 'Bali']])
+  for (const area of baliAreas.keys()) servedOrigins.set(area, 'Bali')
+  const explicitServed = findMentions(low, servedOrigins).find((m) => inOriginPosition(low, m.index))
+  const unsupportedMention = findMentions(low, unsupported).find((m) => inOriginPosition(low, m.index))
+  const unsupportedOrigin = explicitServed || !unsupportedMention ? null : titleWords(unsupportedMention.term)
+  const statedOrigin = explicitServed?.canonical ?? (prefs.origin ? titleCaseCity(prefs.origin.toLowerCase()) : null)
+  const origin = unsupportedOrigin ? null : statedOrigin ?? tripBrief.origin ?? null
+
+  const outOfScopeFound: string[] = []
+  for (const m of findMentions(low, outOfScope)) {
+    if (!inOriginPosition(low, m.index) && !outOfScopeFound.includes(m.canonical)) outOfScopeFound.push(m.canonical)
+  }
+
+  // Destinations, exclusions and "only".
+  const vocabulary = destinationVocabulary(snapshot)
+  const mentions = destinationMentions(low, vocabulary, unsupported)
+  const wordPatterns = [...vocabulary, ...WATERFALL_TERMS].map(phraseRe).concat(['waterfalls?', 'air\\s+terjun', 'blue\\s*fire'])
+  const allWords = new RegExp(`\\b(?:${wordPatterns.join('|')})\\b`, 'g')
+  const destinations: string[] = []
+  const excludedDestinations: string[] = []
+  let onlyListedDestinations = false
+  for (const mention of mentions) {
+    const bucket = isExcluded(low, mention, allWords) ? excludedDestinations : destinations
+    for (const value of mention.values) if (!bucket.includes(value)) bucket.push(value)
+    if (bucket === destinations) {
+      const before = low.slice(Math.max(0, mention.index - 25), mention.index)
+      const after = low.slice(mention.end, mention.end + 40).split(/[,.;!?\n]/)[0]
+      if (ONLY_BEFORE.test(before) || ONLY_AFTER.test(after)) onlyListedDestinations = true
+    }
+  }
+
+  const dates = parseDates(inboundText, today)
+  return {
+    questions: splitQuestions(inboundText),
+    origin,
+    unsupportedOrigin,
+    finish: prefs.finishCity ? titleCaseCity(prefs.finishCity.toLowerCase()) : tripBrief.finishCity ?? null,
+    days: prefs.dayCount ?? tripBrief.dayCount ?? null,
+    destinations,
+    excludedDestinations,
+    onlyListedDestinations,
+    outOfScope: outOfScopeFound,
+    packageMentions: packageMentions(low, snapshot),
+    followUpSlugs: tripBrief.lastRecommendedSlugs ?? [],
+    pax: parsePaxVerified(inboundText) ?? prefs.pax ?? tripBrief.pax ?? null,
+    dates,
+    dateRole: dates.length > 0 ? dateRoleOf(inboundText, today) : 'unknown',
+    addOnMentions: addOnMentions(low, baliAreas),
+    topics,
+  }
+}
+
+/** What the customer's message established, for Conversation.tripBrief. Nulls and empty lists never overwrite memory. */
+export function tripBriefPatchFromIntent(intent: TurnIntent): Partial<TripBrief> {
+  const patch: Partial<TripBrief> = {}
+  if (intent.origin) patch.origin = intent.origin
+  if (intent.finish) patch.finishCity = intent.finish
+  if (intent.days !== null) patch.dayCount = intent.days
+  if (intent.pax !== null) patch.pax = intent.pax
+  if (intent.destinations.length > 0) patch.requestedTokens = intent.destinations
+  return patch
+}
