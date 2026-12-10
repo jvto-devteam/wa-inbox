@@ -305,15 +305,15 @@ describe('no-data questions', () => {
       ...checkPolicies(text, fs),
       ...checkAttribution(splitTagged(text), fs, [bromoCold], intentOf({ questions: [ATM] })),
     ]
-    // With the group size known there is nothing to flag. Without it the checker's "per person needs for 2 people" rule
-    // fires on the quoted exclusion; the amount itself is never an `amount` finding.
+    // An exclusion amount with "per person" is not a package price: nothing is flagged, whether or not the group size is known.
     expect(verdicts(fsOf({ questions: [ATM], topics: [], pax: 2 }))).toEqual([])
-    expect(verdicts(fsOf({ questions: [ATM], topics: [] })).map((f) => f.kind)).not.toContain('amount')
+    expect(verdicts(fsOf({ questions: [ATM], topics: [] }))).toEqual([])
   })
 
   it('a Klook confirmation question gets only the booking-channel-policy quote, with no "voucher"', async () => {
     const q = 'I booked through Klook, can you confirm my booking?'
-    const out = await run({ questions: [q] }, { inboundText: q })
+    expect(fsOf({ questions: [q], topics: [] }).policies.map((p) => p.id)).toContain('POL-booking')
+    const out = await run({ questions: [q], topics: [] }, { inboundText: q })
     expect(out.noData).toBe(true)
     expect(out.reply).toContain('WhatsApp and email are support channels only')
     expect(out.reply).toContain('never create, confirm, modify, cancel, or transfer a booking')

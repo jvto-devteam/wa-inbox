@@ -410,6 +410,12 @@ describe('policies', () => {
     expect(policyIds([], ['Can I get a refund if I cancel?'])).toContain('POL-credit')
     expect(policyIds([], ['How much is the deposit?'])).toContain('POL-deposit')
   })
+
+  it('a message about a booking, Klook, a reservation or a confirmation carries the booking-channel policy', () => {
+    expect(policyIds([], ['Bisakah saya confirm booking Klook kami dengan nomor XXX000000?'])).toContain('POL-booking')
+    expect(policyIds([], ['I booked via Klook, can you confirm?'])).toContain('POL-booking')
+    expect(policyIds([], ['Can I make a reservation for next week?'])).toContain('POL-booking')
+  })
 })
 
 describe('renderFactSheet', () => {

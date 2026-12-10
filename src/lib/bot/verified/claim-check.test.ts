@@ -163,6 +163,16 @@ describe('checkDeterministic: amounts', () => {
     // a known pax needs no such words
     expect(kindsOf(det('The tour is Rp3.550.000 per person for 4 people.', baliPax4()))).not.toContain('pax_assumption')
   })
+
+  it('an exact-only amount (an exclusion row) with "per person" is not a package price: no pax_assumption', () => {
+    const fs = baliFs()
+    expect(fs.exactOnlyAmounts).toContain(500000)
+    const row = fs.inclusionRows.find((r) => r.label === 'Personal Expenses')
+    expect(row).toBeDefined()
+    const sentence = `Carry at least IDR 500,000 per person for personal expenses {F:${row?.id}}.`
+    expect(det(sentence, fs)).toEqual([])
+    expect(kindsOf(det('It is Rp4.050.000 per person {F:P1-price}.', fs))).toContain('pax_assumption')
+  })
 })
 
 describe('checkDeterministic: language, questions, urls, prohibited, discount, guarantee', () => {

@@ -260,6 +260,8 @@ function notOfferedFor(intent: TurnIntent, snapshot: EkoSnapshot, ranked: Candid
 
 const PRICE_TOPICS = new Set(['price', 'payment', 'booking'])
 const PRICE_WORDS = /\b(?:price|prices|cost|how much|deposit|pay|payment|book|booking)\b/i
+// A message about an existing or channel booking (Klook, confirmation, reservation) needs the booking-channel policy too.
+const BOOKING_WORDS = /\b(?:book(?:ed|ing)?|klook|reserv(?:e|ation)|confirm(?:ation)?)\b/i
 const CANCEL_WORDS = /\b(?:cancel|cancellation|refund|credit)\b/i
 
 function depositText(snapshot: EkoSnapshot): string {
@@ -273,7 +275,7 @@ function depositText(snapshot: EkoSnapshot): string {
 function policiesFor(intent: TurnIntent, snapshot: EkoSnapshot): FactSheet['policies'] {
   const asked = intent.questions.join(' ')
   const out: FactSheet['policies'] = []
-  if (intent.topics.some((t) => PRICE_TOPICS.has(t)) || PRICE_WORDS.test(asked)) {
+  if (intent.topics.some((t) => PRICE_TOPICS.has(t)) || PRICE_WORDS.test(asked) || BOOKING_WORDS.test(asked)) {
     out.push({ id: 'POL-deposit', text: depositText(snapshot) }, { id: 'POL-booking', text: snapshot.bookingChannelText })
   }
   if (intent.topics.includes('cancellation') || CANCEL_WORDS.test(asked)) out.push({ id: 'POL-credit', text: snapshot.creditPolicyText })

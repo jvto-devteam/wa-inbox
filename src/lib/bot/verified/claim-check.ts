@@ -347,7 +347,10 @@ function amountChecks(u: TaggedSentence, fs: FactSheet): ClaimFinding[] {
   const assumed = fs.recommended.filter((r) => r.paxIsAssumed)
   if (assumed.length > 0) {
     const isAssumedPrice = amounts.some((x) => assumed.some((r) => r.quote.pricePerPerson !== null && sameAmount(r.quote.pricePerPerson, x)))
-    const perPersonWords = PER_PERSON.test(u.text)
+    // "per person" next to an exact-only amount (an exclusion row or knowledge text, e.g. "carry at least IDR 500,000 per
+    // person") is not a package price: only package price amounts need the group size.
+    const exactOnly = (x: number): boolean => fs.exactOnlyAmounts.some((a) => sameAmount(a, x)) && !fs.allowedAmounts.some((a) => sameAmount(a, x))
+    const perPersonWords = PER_PERSON.test(u.text) && amounts.some((x) => !exactOnly(x))
     const stated = isAssumedPrice ? FOR_TWO.test(u.text) || pax.includes(2) : pax.length > 0
     if ((isAssumedPrice || perPersonWords) && !stated) {
       out.push(finding('pax_assumption', u.text, 'the group size is not known: a per-person price must say "for 2 people"', 'contradicted'))
