@@ -45,9 +45,12 @@ afterEach(() => {
 
 describe('loadEkoSnapshot', () => {
   it('drops hidden packages', async () => {
-    // Real data: id 86 is only in excludedFromMainPublicSnapshot, and only two contracts exist in the fixtures.
+    // Real data: id 86 is only in excludedFromMainPublicSnapshot; the 16 other packages of the index are all offered.
     const real = await load()
-    expect(real.packages.map((p) => p.slug).sort()).toEqual(['tours/from-bali/bromo-ijen-3d2n', 'tours/from-surabaya/ijen-2d1n'])
+    const offered = real.packages.map((p) => p.slug)
+    expect(offered).toHaveLength(16)
+    expect(offered).toEqual(expect.arrayContaining(['tours/from-bali/bromo-ijen-3d2n', 'tours/from-surabaya/ijen-2d1n']))
+    expect(offered).not.toContain(TUMPAK)
 
     // Test-only copy: id 86 is put into packages[] with its order channel switched on, so only
     // excludedFromMainPublicSnapshot can hide it; a synthetic package has every channel off.

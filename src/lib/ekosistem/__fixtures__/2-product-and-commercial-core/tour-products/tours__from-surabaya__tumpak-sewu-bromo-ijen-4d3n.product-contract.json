@@ -1,0 +1,3503 @@
+{
+  "id": "34",
+  "packageId": "package-SUB-4D3N-003",
+  "slug": "tours/from-surabaya/tumpak-sewu-bromo-ijen-4d3n",
+  "name": "4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali",
+  "shortLabel": "4D3N Tumpak Sewu, Bromo & Ijen (SUB-BALI)",
+  "seoDescription": "Private 4D3N Tumpak Sewu, Bromo sunrise and Ijen blue fire from Surabaya, ending in Bali. Tourist Police-led. From IDR 4.55M/pax (2 travelers).",
+  "status": "active",
+  "version": "1.0.0",
+  "category": {
+    "id": "reluger",
+    "name": "Reguler Package"
+  },
+  "originCity": "Surabaya",
+  "endCity": "Bali",
+  "duration": {
+    "days": 4,
+    "nights": 3,
+    "label": "4D3N",
+    "durationId": "3"
+  },
+  "route": [
+    "Mount Bromo",
+    "Tumpak Sewu Waterfall",
+    "Ijen Crater"
+  ],
+  "keyExperiences": [
+    {
+      "name": "Mount Bromo",
+      "highlight": "Sunrise over Tengger Caldera and sacred Hindu ceremonies"
+    },
+    {
+      "name": "Tumpak Sewu Waterfall",
+      "highlight": "Java's Niagara — ~120m multi-tiered waterfall curtain. Thousand-stream waterfall curtain with Mount Semeru backdrop"
+    },
+    {
+      "name": "Ijen Crater",
+      "highlight": "Acidic crater lake"
+    }
+  ],
+  "physicalDifficulty": "strenuous",
+  "description": "Private 4-day overland: Surabaya → Tumpak Sewu canyon waterfall → Bromo sunrise → Ijen crater → Bali. Tourist Police-led operator.",
+  "answerFirst": "Private tour of 4 days and 3 nights from Surabaya, covering Tumpak Sewu Waterfall (about 120 m high), Mount Bromo (2,329 m) and Kawah Ijen (2,386 m), and ending in Bali. Included are a private vehicle with a dedicated driver, a private 4WD jeep for the Bromo sunrise, gas masks for Ijen, entrance fees, permits and hotel accommodation with breakfast. Ijen requires a doctor's health certificate under BBKSDA SE.35/K2/BIDTEK.1/KSA/1/2024, and JVTO includes the screening for every guest, done the evening before the climb.",
+  "inclusions": [
+    "Private Transport: Air-conditioned private vehicles (MPV for 1-3 guests, Toyota Hiace for 4-9 guests, Toyota Hiace plus MPV for 10-11 guests, and one Toyota Hiace for every 9 guests above that) with a dedicated driver. This includes fuel, tolls, and parking fees.",
+    "Tour Guides: English-speaking guides. For 1-3 guests, a driver-guide. For 4+ guests, a separate local guide will be provided at each main destination (Bromo, Tumpak Sewu, Ijen).",
+    "Mineral Water: Daily supply.",
+    "Health Screening: Ijen authorities require a doctor's health certificate. Included in your JVTO package, done at your hotel the evening before the climb. You only need your passport.",
+    "Full Assistance: From your arrival to your final drop-off.",
+    "Hotel Accommodation: including daily breakfast.",
+    "All Entrance Fees & Permits: to attractions",
+    "Meals: As mentioned in the itinerary",
+    "Private 4WD Jeep: For the Mount Bromo sunrise tour.",
+    "JVTO Travel T-Shirt: One complimentary JVTO branded T-shirt per person on every confirmed booking. Available in sizes XXS–XXL. Groups of 10+ pax receive a custom-designed group T-shirt.",
+    "Gas Mask: Volcanic-grade gas mask, owned and provided by JVTO for each guest on Ijen Crater routes at no extra charge. Worn at the crater rim, where H₂S/SO₂ gas drifts up from the crater floor.",
+    "Ferry Tickets: From Ketapang Harbour to Gilimanuk Harbour, Bali."
+  ],
+  "exclusions": [
+    "International/Domestic Air Tickets: To and from your tour's starting and ending points.",
+    "Indonesian VISA: (If applicable).",
+    "Travel Insurance: JVTO recommends a policy covering trip interruptions, medical emergencies, and lost luggage.",
+    "Meals Not Stated in Itinerary: Specific lunches and additional dinners are at your own expense.",
+    "Personal Expenses: Such as snacks, souvenirs, beverages, laundry, etc. It is recommended to carry at least IDR 500,000 per person for these.",
+    "Tips: For drivers and guides (at your discretion)."
+  ],
+  "travelerRequirements": [],
+  "accommodationPlan": [
+    {
+      "night": 1,
+      "name": "Artha Cottage",
+      "area": "Tumpak Sewu Waterfall",
+      "status": "confirmed",
+      "image": "https://legacy.jvto.me/assets/img/hotels/artha-cottages.webp"
+    },
+    {
+      "night": 2,
+      "name": "Joglo Kecombrang Bromo",
+      "area": "Mount Bromo",
+      "status": "confirmed",
+      "image": "https://legacy.jvto.me/assets/img/hotels/kecombrang.jpg"
+    },
+    {
+      "night": 3,
+      "name": "Riverside Homestay",
+      "area": "Ijen Crater",
+      "status": "confirmed",
+      "image": "https://legacy.jvto.me/assets/img/hotels/riverside.png"
+    }
+  ],
+  "gear": {
+    "provided": [
+      "Gas masks (Ijen)",
+      "Headlamps",
+      "Trekking poles"
+    ],
+    "recommended": [
+      "Warm layers (5–15°C)",
+      "Sturdy hiking shoes & water shoes",
+      "Waterproof bag",
+      "Rain jacket",
+      "Sunscreen",
+      "Personal medications"
+    ]
+  },
+  "marketing": {
+    "perfectFor": [
+      "Travelers starting in Surabaya",
+      "Travelers who want one operator across a multi-stop route",
+      "Travelers combining waterfall terrain and volcano landscapes",
+      "Travelers ready for Ijen's entry preparation",
+      "Private groups wanting one accountable operator from pickup to handover"
+    ],
+    "highlightsBullets": [
+      "Tumpak Sewu magnificent multi-tiered waterfall",
+      "Bromo sunrise and the volcanic sand sea",
+      "Ijen turquoise crater lake",
+      "One-way adventure Surabaya to Bali"
+    ],
+    "uniqueSellingPoints": [
+      "Tumpak Sewu magnificent multi-tiered waterfall",
+      "Bromo sunrise and the volcanic sand sea",
+      "Ijen turquoise crater lake"
+    ],
+    "safetyPositioning": "JVTO provides the route equipment listed in this contract and follows official access or closure instructions."
+  },
+  "provider": {
+    "brand": "Java Volcano Tour Operator (JVTO)",
+    "legalEntity": "PT Java Volcano Rendezvous",
+    "nib": "1102230032918",
+    "tdup": "1102230032918",
+    "official": {
+      "website": "https://javavolcano-touroperator.com",
+      "whatsapp": "+62 822-4478-8833",
+      "email": "hello@javavolcano-touroperator.com",
+      "googleBusinessProfileId": "2182713168697300120"
+    },
+    "policyRef": {
+      "booking": "/policy/booking.json",
+      "inclusions": "/policy/inclusions_exclusions.json"
+    },
+    "policyVersion": "2025-11-09"
+  },
+  "compliance": {
+    "destinationsWhitelist": true,
+    "itineraryTablesGenerated": true,
+    "healthScreeningIncluded": true,
+    "touristPoliceSupport": true
+  },
+  "operationalComplexityNote": "Waterfall footing, Bromo sunrise timing, Ijen screening, and the Bali handoff make this a demanding but very coherent one-way East Java route.",
+  "canonical_id": "package-SUB-4D3N-003",
+  "effectiveFrom": "2026-08-07",
+  "effective_date": "2026-08-07",
+  "effective_date_basis": "data_extraction_date; replace when JVTO defines formal commercial effective dates",
+  "lastReviewed": "2026-12-07",
+  "pickup_coverage": {
+    "origin_city": "Surabaya",
+    "end_city": "Bali",
+    "supported_pickup_cities": [
+      "Surabaya"
+    ],
+    "supported_dropoff_cities": [
+      "Bali"
+    ],
+    "min_lead_time_hours": 24,
+    "requires_availability_check": false,
+    "source_ref": "2-product-and-commercial-core/channel-availability/tours__from-surabaya__tumpak-sewu-bromo-ijen-4d3n.channel-availability.json"
+  },
+  "pricing": {
+    "pricing_rule_ref": "archive/orphan-copies-2026-11-22/pricing-rules/tours__from-surabaya__tumpak-sewu-bromo-ijen-4d3n.pricing.json",
+    "currency": "IDR",
+    "low_price": 3125000,
+    "high_price": 8050000,
+    "tiers_count": 7
+  },
+  "deposit": {
+    "deposit_rule_ref": "2-product-and-commercial-core/deposit-rules/deposit-and-balance-rules.json",
+    "standard_deposit_rule_id": "standard-deposit",
+    "standard_deposit_value": 20,
+    "standard_deposit_unit": "percent_of_total_booking_value"
+  },
+  "add_ons": {
+    "add_on_index_ref": "2-product-and-commercial-core/add-ons/add-ons-index.json",
+    "product_add_ons_count": 109
+  },
+  "luggage_constraints": {
+    "rule_ref": "2-product-and-commercial-core/luggage-and-pax-rules/vehicle-rooming-pax-rules.json",
+    "max_pax_recommended": 100,
+    "min_pax_operational": 1
+  },
+  "health_requirements": {
+    "requirement_ref": "2-product-and-commercial-core/health-requirements/ijen-health-requirements-by-product.json",
+    "includes_ijen": true,
+    "health_screening_included": true,
+    "requirement_summary": "Ijen health screening required before crater-zone access"
+  },
+  "closure_plan_b": {
+    "rule_ref": "4-operations-core/closure-and-plan-b/closure-plan-b-rules.json",
+    "road_situation_ref": "4-operations-core/closure-and-plan-b/road-situation-profiles.json",
+    "affected_destination_names": [
+      "Mount Bromo",
+      "Tumpak Sewu Waterfall",
+      "Ijen Crater"
+    ]
+  },
+  "cancellation_policy": {
+    "commercial_rule_ref": "2-product-and-commercial-core/cancellation-and-credit-rules/package-credit-rules.json",
+    "public_policy_ref": "1-knowledge-and-evidence-core/policies/booking-payment-cancellation.source.json"
+  },
+  "channel_availability": {
+    "channel_availability_ref": "2-product-and-commercial-core/channel-availability/tours__from-surabaya__tumpak-sewu-bromo-ijen-4d3n.channel-availability.json",
+    "order_channel_enabled": {
+      "JVTO": true,
+      "KLOOK": false,
+      "TRAVELOKA": false,
+      "TIKETCOM": false,
+      "OTHERS": false
+    },
+    "is_freesale": true,
+    "status": "active"
+  },
+  "contract_refs": {
+    "itinerary_ref": "archive/orphan-copies-2026-11-22/routes-and-itineraries/tours__from-surabaya__tumpak-sewu-bromo-ijen-4d3n.itinerary.json",
+    "website_output_ref": "5-experience-engine/public-website/tours__from-surabaya__tumpak-sewu-bromo-ijen-4d3n.website-output.json",
+    "json_ld_ref": "5-experience-engine/json-ld/schema-types-index.json"
+  },
+  "tags": [
+    "Surabaya",
+    "Bali"
+  ],
+  "gallery": [
+    "/uploads/4-day-tumpak-sewu-bromo-ijen-adventure-from-surabaya-to-bali_0.webp",
+    "/uploads/4-day-tumpak-sewu-bromo-ijen-adventure-from-surabaya-to-bali_1.webp",
+    "/uploads/4-day-tumpak-sewu-bromo-ijen-adventure-from-surabaya-to-bali_2.webp",
+    "/uploads/4-day-tumpak-sewu-bromo-ijen-adventure-from-surabaya-to-bali_3.webp",
+    "/uploads/4-day-tumpak-sewu-bromo-ijen-adventure-from-surabaya-to-bali_4.webp",
+    "/uploads/4-day-tumpak-sewu-bromo-ijen-adventure-from-surabaya-to-bali_5.webp"
+  ],
+  "imageUrl": "/uploads/4-day-tumpak-sewu-bromo-ijen-adventure-from-surabaya-to-bali_0.webp",
+  "heroImageRights": {
+    "holder": "jvto",
+    "decision": "pdp-hero-image-rights"
+  },
+  "itineraryDays": [
+    {
+      "day": 1,
+      "title": "Surabaya to the Tumpak Sewu Side",
+      "summary": "The route opens by moving south from Surabaya toward the Tumpak Sewu side. This first day is about stable positioning for the waterfall segment and the broader eastbound journey ahead.",
+      "activities": [
+        {
+          "type": "TravelAction",
+          "name": "Pickup and Transfer to Tumpak Sewu",
+          "description": "Pickup at your location in Surabaya and begin the transfer to the Tumpak Sewu area (Lumajang). This segment is the overland journey from the city to the waterfall area accommodation zone.",
+          "fromLocation": "Surabaya City",
+          "toLocation": "Tumpak Sewu Area",
+          "timeWindow": "12:00",
+          "durationMinutes": 210,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_tumpak_sewu_area.webp",
+          "locationGeo": {
+            "lat": -8.230531,
+            "lng": 112.92016
+          }
+        },
+        {
+          "type": "CheckInAction",
+          "name": "Check-in at Tumpak Sewu Homestay",
+          "description": "Arrive at the Tumpak Sewu area and check in at the homestay/cottage. This is the scheduled arrival and check-in process so you can settle at the accommodation near the Tumpak Sewu area.",
+          "location": "Tumpak Sewu Hotel",
+          "timeWindow": "15:30",
+          "durationMinutes": 30,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/1764650032945-926940542-tumpak-sewu1.jpg",
+          "locationGeo": {
+            "lat": -8.227,
+            "lng": 112.915
+          }
+        }
+      ],
+      "mealsPlan": {
+        "breakfast": "own expense",
+        "lunch": "own expense",
+        "dinner": "own expense"
+      },
+      "mealsNotes": "",
+      "overnight": "Tumpak Sewu Hotel"
+    },
+    {
+      "day": 2,
+      "title": "Tumpak Sewu and Continue Toward the Bromo Side",
+      "summary": "After the Tumpak Sewu segment, the route continues toward the Bromo side for overnight staging. This day introduces the route's terrain-heavy character before the mountain sequence begins.",
+      "activities": [
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Tumpak Sewu Trekking",
+          "description": "Starting the Tumpak Sewu trekking. Begin the scheduled trekking session at Tumpak Sewu Waterfall, following the planned route on-site to experience the waterfall area during the allocated activity block.",
+          "location": "Tumpak Sewu Waterfall",
+          "timeWindow": "07:30",
+          "durationMinutes": 240,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/1764650032945-926940542-tumpak-sewu1.jpg",
+          "locationGeo": {
+            "lat": -8.227,
+            "lng": 112.915
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Lunch",
+          "description": "Lunch at a local restaurant (included). Take the planned lunch break after the trekking session, with time to sit down and eat before the long afternoon transfer.",
+          "location": "Local Restaurant",
+          "timeWindow": "11:30",
+          "durationMinutes": 60
+        },
+        {
+          "type": "TravelAction",
+          "name": "Transfer to Mount Bromo Area",
+          "description": "Starting the journey to the Mount Bromo area. Depart from the Tumpak Sewu area and begin the overland transfer to the Mount Bromo accommodation zone as scheduled.",
+          "fromLocation": "Tumpak Sewu Area",
+          "toLocation": "Bromo Area",
+          "timeWindow": "12:30",
+          "durationMinutes": 270,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_bromo_area.webp",
+          "locationGeo": {
+            "lat": -7.918183,
+            "lng": 113.02834
+          }
+        },
+        {
+          "type": "CheckInAction",
+          "name": "Check-in at Bromo Hotel",
+          "description": "Arrive at Bromo area and check-in hotel. Reach the Bromo area and complete hotel check-in, concluding the day’s relocation and preparing for the next morning’s Bromo program.",
+          "location": "Bromo Hotel",
+          "timeWindow": "16:30",
+          "durationMinutes": 10,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_joglo_kecombrang.webp",
+          "locationGeo": {
+            "lat": -7.918183,
+            "lng": 113.02834
+          }
+        }
+      ],
+      "mealsPlan": {
+        "breakfast": "included",
+        "lunch": "included",
+        "dinner": "own expense"
+      },
+      "mealsNotes": "",
+      "overnight": "Bromo Area"
+    },
+    {
+      "day": 3,
+      "title": "Bromo Sunrise and Transfer to the Ijen Side",
+      "summary": "The third day completes the Bromo sunrise sequence before the route continues east toward the Ijen side. This remains one of the key transfer days and works when treated as part of the full route logic.",
+      "activities": [
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Bromo Jeep Tour Experience",
+          "description": "Starting the Bromo Jeep tour. Begin the scheduled early-morning Jeep-based Bromo program, following the sunrise tour sequence in the Mount Bromo area within the allocated time window.",
+          "location": "Sea of Sand & Bromo Crater",
+          "timeWindow": "02:00",
+          "durationMinutes": 390,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/1764649856442-820608003-bromo-new.jpg",
+          "locationGeo": {
+            "lat": -7.942,
+            "lng": 112.953
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Hotel Breakfast",
+          "description": "Back to the hotel for breakfast. Return from the morning Bromo program to the hotel and take a proper breakfast break before the mid-day check-out and onward transfer.",
+          "location": "Bromo Hotel",
+          "timeWindow": "08:30",
+          "durationMinutes": 60,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_joglo_kecombrang.webp",
+          "locationGeo": {
+            "lat": -7.918183,
+            "lng": 113.02834
+          }
+        },
+        {
+          "type": "CheckOutAction",
+          "name": "Bromo Hotel Check-out",
+          "description": "Check-out hotel. Complete the hotel check-out process and prepare luggage and departure logistics for the overland journey to Bondowoso (Ijen area).",
+          "location": "Bromo Hotel",
+          "timeWindow": "12:00",
+          "durationMinutes": 10,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_joglo_kecombrang.webp",
+          "locationGeo": {
+            "lat": -7.918183,
+            "lng": 113.02834
+          }
+        },
+        {
+          "type": "TravelAction",
+          "name": "Transfer to Bondowoso",
+          "description": "Travel to Bondowoso (about 3-4 hours). Start the overland transfer from the Bromo area to Bondowoso, transitioning from the volcanic highlands toward the Ijen-area base town as scheduled.",
+          "fromLocation": "Bromo Area",
+          "toLocation": "Transit Stop",
+          "timeWindow": "12:10",
+          "durationMinutes": 90
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Lunch Break (Own Expense)",
+          "description": "Stop for lunch on the way (cost not included). Take a short meal break during the transfer, allowing time to order food and rest briefly before continuing to Bondowoso.",
+          "location": "Transit Stop",
+          "timeWindow": "13:40",
+          "durationMinutes": 30
+        },
+        {
+          "type": "TravelAction",
+          "name": "Transit Stop to Bondowoso Transfer",
+          "description": "Continue the overland journey from the rest stop toward Bondowoso, arriving in time for hotel check-in.",
+          "fromLocation": "Transit Stop",
+          "toLocation": "Bondowoso Hotel",
+          "timeWindow": "14:10",
+          "durationMinutes": 90,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_riverside_homestay.webp",
+          "locationGeo": {
+            "lat": -7.911725,
+            "lng": 113.82174
+          }
+        },
+        {
+          "type": "CheckInAction",
+          "name": "Bondowoso Hotel Check-in",
+          "description": "Arrive in Bondowoso, check-in hotel. Reach the Bondowoso accommodation and complete the check-in procedure so you can settle in after the transfer day.",
+          "location": "Bondowoso Hotel",
+          "timeWindow": "15:40",
+          "durationMinutes": 10,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_riverside_homestay.webp",
+          "locationGeo": {
+            "lat": -7.911725,
+            "lng": 113.82174
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Ijen health screening",
+          "description": "A health screening will be conducted by medical personnel directly at your hotel. This is a quick vital-signs check scheduled as a prerequisite before the Ijen climbing program.",
+          "location": "Bondowoso Hotel",
+          "timeWindow": "17:30",
+          "durationMinutes": 15,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_riverside_homestay.webp",
+          "locationGeo": {
+            "lat": -7.911725,
+            "lng": 113.82174
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Included Dinner at Hotel",
+          "description": "Dinner is served at the accommodation (included). Conclude the day with the planned dinner at the hotel, allowing time to rest and recover after an early start and long transfer.",
+          "location": "Bondowoso Hotel",
+          "timeWindow": "19:00",
+          "durationMinutes": 60,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_riverside_homestay.webp",
+          "locationGeo": {
+            "lat": -7.911725,
+            "lng": 113.82174
+          }
+        }
+      ],
+      "mealsPlan": {
+        "breakfast": "included",
+        "lunch": "own expense",
+        "dinner": "included"
+      },
+      "mealsNotes": "",
+      "overnight": "Bondowoso Hotel"
+    },
+    {
+      "day": 4,
+      "title": "Ijen Climb and Finish into Bali",
+      "summary": "The final day completes the Ijen segment before the route continues through Ketapang and onward into Bali. It is a strong fit for travelers who want the journey to end with a clear cross-island handoff instead of a Surabaya return.",
+      "activities": [
+        {
+          "type": "TravelAction",
+          "name": "Hotel check-out and transfer to Ijen",
+          "description": "Check out from the hotel in Bondowoso at midnight and depart for the Ijen trailhead. Travel through the early morning toward Paltuding Base Camp, where the Ijen hiking experience begins.",
+          "fromLocation": "Bondowoso Hotel",
+          "toLocation": "Ijen Area",
+          "timeWindow": "00:00",
+          "durationMinutes": 120,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/1764649921055-338810628-1687447803_whatsapp_image_2019-05-12_at_4.46.53_pm.jpeg",
+          "locationGeo": {
+            "lat": -8.058,
+            "lng": 114.242
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Ijen sunrise hike and crater lake viewpoint",
+          "description": "Begin the hike from Paltuding Base Camp toward the Ijen viewpoint. Spend time at the upper viewing area for sunrise, the blue crater lake view, and the surrounding mountain scenery when weather, visibility, and official access conditions allow. Afterwards, descend along the designated trail and return to Paltuding Base Camp.",
+          "location": "Ijen Area",
+          "timeWindow": "02:00",
+          "durationMinutes": 360,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/1764649921055-338810628-1687447803_whatsapp_image_2019-05-12_at_4.46.53_pm.jpeg",
+          "locationGeo": {
+            "lat": -8.058,
+            "lng": 114.242
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Descent to Paltuding Base Camp",
+          "description": "Begin the descent from the upper Ijen viewing area and follow the designated trail back to Paltuding Base Camp. The descent includes sufficient time for a steady walking pace and short stops along the route.",
+          "location": "Ijen Area",
+          "timeWindow": "06:30",
+          "durationMinutes": 90,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/1764649921055-338810628-1687447803_whatsapp_image_2019-05-12_at_4.46.53_pm.jpeg",
+          "locationGeo": {
+            "lat": -8.058,
+            "lng": 114.242
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Short break after the hike",
+          "description": "Short break after Ijen Hike. Use this short recovery window in the Ijen area to rest briefly after the hike, reorganize personal items, and prepare for the onward transfer to the harbor.",
+          "location": "Ijen Area",
+          "timeWindow": "08:00",
+          "durationMinutes": 30,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/1764649921055-338810628-1687447803_whatsapp_image_2019-05-12_at_4.46.53_pm.jpeg",
+          "locationGeo": {
+            "lat": -8.058,
+            "lng": 114.242
+          }
+        },
+        {
+          "type": "TravelAction",
+          "name": "Transfer to Ketapang",
+          "description": "Start the journey to Ketapang Harbor. Depart from the Ijen area and begin the road transfer to Ketapang Harbor to connect with the ferry crossing to Bali.",
+          "fromLocation": "Ijen Area",
+          "toLocation": "Ketapang Harbour",
+          "timeWindow": "09:00",
+          "durationMinutes": 60,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_ketapang_harbour.webp",
+          "locationGeo": {
+            "lat": -8.1518,
+            "lng": 114.3859
+          }
+        },
+        {
+          "type": "TravelAction",
+          "name": "Ferry to Gilimanuk Harbor",
+          "description": "Arrive at Ketapang Port and board the ferry. Proceed through the port arrival and boarding flow to begin the ferry crossing toward Gilimanuk Harbor in Bali.",
+          "fromLocation": "Ketapang Harbour",
+          "toLocation": "Gilimanuk Harbour",
+          "timeWindow": "10:00",
+          "durationMinutes": 60,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_gilimanuk_harbour.webp",
+          "locationGeo": {
+            "lat": -8.170173,
+            "lng": 114.43565
+          }
+        },
+        {
+          "type": "TravelAction",
+          "name": "Arrival at Bali",
+          "description": "Arrive at Gilimanuk Harbor, Bali (+1 hour time zone). Disembark at Gilimanuk and adjust to the time zone difference, completing the crossing segment upon arrival in Bali.",
+          "fromLocation": "Gilimanuk Harbour",
+          "toLocation": "Bali Hotel",
+          "timeWindow": "12:00",
+          "durationMinutes": 10,
+          "locationGeo": {
+            "lat": -8.727787,
+            "lng": 115.17325
+          }
+        }
+      ],
+      "mealsPlan": {
+        "breakfast": "included",
+        "lunch": "own expense",
+        "dinner": "own expense"
+      },
+      "mealsNotes": "",
+      "overnight": null
+    }
+  ],
+  "source_trace": {
+    "migration_note": "Editorial fields (name, description, marketing, keyExperiences, physicalDifficulty, inclusions/exclusions, travelerRequirements, accommodationPlan, gear, itineraryDays, provider, compliance, tags, gallery, imageUrl, category, duration, route) synced 1:1 from the live Prisma `packages` row as part of the single-content-source (ekosistem-only) consolidation, 2026-08-18. itineraryDays added — previously absent from this file. Operational/transactional fields (pricing, deposit, add_ons pricing, channel_availability, aggregateRating) intentionally left untouched — they remain Prisma-sourced at read time per the standing editorial-vs-operational split. Phase 2 (2026-08-18): pricing (offers), add-on prices, compliance, and channelMetadata also snapshotted from Prisma into ekosistem per owner decision to use ekosistem as the sole source for pricing/availability too, not just editorial content. No live sync exists going forward -- price changes must be edited directly in this file and deployed. Phase 3 (2026-08-18): faqs[] added (published package_faqs snapshot from Prisma, 48 items) -- replaces the live Prisma FAQ join that previously backed the tour-page FAQPage schema.",
+    "generated_at": "2026-08-18T00:00:00.000Z"
+  },
+  "offers": {
+    "currency": "IDR",
+    "aggregateOffer": {
+      "lowPrice": 3125000,
+      "highPrice": 8050000
+    },
+    "tiers": [
+      {
+        "sku": "package-SUB-4D3N-003-1",
+        "paxMin": 11,
+        "paxMax": 0,
+        "pricePerPerson": 3125000
+      },
+      {
+        "sku": "package-SUB-4D3N-003-2",
+        "paxMin": 8,
+        "paxMax": 10,
+        "pricePerPerson": 3275000
+      },
+      {
+        "sku": "package-SUB-4D3N-003-3",
+        "paxMin": 6,
+        "paxMax": 7,
+        "pricePerPerson": 3750000
+      },
+      {
+        "sku": "package-SUB-4D3N-003-4",
+        "paxMin": 4,
+        "paxMax": 5,
+        "pricePerPerson": 4050000
+      },
+      {
+        "sku": "package-SUB-4D3N-003-5",
+        "paxMin": 3,
+        "paxMax": 3,
+        "pricePerPerson": 4350000
+      },
+      {
+        "sku": "package-SUB-4D3N-003-6",
+        "paxMin": 2,
+        "paxMax": 2,
+        "pricePerPerson": 4550000
+      },
+      {
+        "sku": "package-SUB-4D3N-003-7",
+        "paxMin": 1,
+        "paxMax": 1,
+        "pricePerPerson": 8050000
+      }
+    ]
+  },
+  "addOns": [
+    {
+      "id": "2",
+      "name": "Madakaripura Waterfall",
+      "type": "madakaripura",
+      "description": "",
+      "transportType": null,
+      "transportDestination": "Madakaripura Waterfall",
+      "price": 200000
+    },
+    {
+      "id": "21",
+      "name": "Transport to Pemuteran",
+      "type": "transport",
+      "description": "Transport to Pemuteran - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "PEMUTERAN",
+      "price": 500000
+    },
+    {
+      "id": "22",
+      "name": "Transport to Negara Kota",
+      "type": "transport",
+      "description": "Transport to Negara Kota - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "NEGARA KOTA",
+      "price": 500000
+    },
+    {
+      "id": "23",
+      "name": "Transport to Medewi",
+      "type": "transport",
+      "description": "Transport to Medewi - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "MEDEWI",
+      "price": 650000
+    },
+    {
+      "id": "24",
+      "name": "Transport to Lovina",
+      "type": "transport",
+      "description": "Transport to Lovina - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "LOVINA",
+      "price": 700000
+    },
+    {
+      "id": "25",
+      "name": "Transport to Munduk",
+      "type": "transport",
+      "description": "Transport to Munduk - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "MUNDUK",
+      "price": 700000
+    },
+    {
+      "id": "26",
+      "name": "Transport to Bedugul",
+      "type": "transport",
+      "description": "Transport to Bedugul - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "BEDUGUL",
+      "price": 850000
+    },
+    {
+      "id": "27",
+      "name": "Transport to Singaraja Kota",
+      "type": "transport",
+      "description": "Transport to Singaraja Kota - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "SINGARAJA KOTA",
+      "price": 750000
+    },
+    {
+      "id": "28",
+      "name": "Transport to Tabanan Kota",
+      "type": "transport",
+      "description": "Transport to Tabanan Kota - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "TABANAN KOTA",
+      "price": 850000
+    },
+    {
+      "id": "29",
+      "name": "Transport to Balian Beach",
+      "type": "transport",
+      "description": "Transport to Balian Beach - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "BALIAN BEACH",
+      "price": 750000
+    },
+    {
+      "id": "30",
+      "name": "Transport to Kuta",
+      "type": "transport",
+      "description": "Transport to Kuta - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "KUTA",
+      "price": 900000
+    },
+    {
+      "id": "31",
+      "name": "Transport to Sanur",
+      "type": "transport",
+      "description": "Transport to Sanur - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "SANUR",
+      "price": 900000
+    },
+    {
+      "id": "32",
+      "name": "Transport to Ubud",
+      "type": "transport",
+      "description": "Transport to Ubud - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "UBUD",
+      "price": 900000
+    },
+    {
+      "id": "33",
+      "name": "Transport to Canggu",
+      "type": "transport",
+      "description": "Transport to Canggu - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "CANGGU",
+      "price": 900000
+    },
+    {
+      "id": "34",
+      "name": "Transport to Seminyak",
+      "type": "transport",
+      "description": "Transport to Seminyak - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "SEMINYAK",
+      "price": 900000
+    },
+    {
+      "id": "35",
+      "name": "Transport to Tanahlot",
+      "type": "transport",
+      "description": "Transport to Tanahlot - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "TANAHLOT",
+      "price": 900000
+    },
+    {
+      "id": "36",
+      "name": "Transport to Gianyar Kota",
+      "type": "transport",
+      "description": "Transport to Gianyar Kota - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "GIANYAR KOTA",
+      "price": 950000
+    },
+    {
+      "id": "37",
+      "name": "Transport to Jimbaran",
+      "type": "transport",
+      "description": "Transport to Jimbaran - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "JIMBARAN",
+      "price": 950000
+    },
+    {
+      "id": "38",
+      "name": "Transport to Nusadua",
+      "type": "transport",
+      "description": "Transport to Nusadua - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "NUSADUA",
+      "price": 950000
+    },
+    {
+      "id": "39",
+      "name": "Transport to Uluwatu",
+      "type": "transport",
+      "description": "Transport to Uluwatu - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "ULUWATU",
+      "price": 1000000
+    },
+    {
+      "id": "40",
+      "name": "Transport to Padangbay",
+      "type": "transport",
+      "description": "Transport to Padangbay - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "PADANGBAY",
+      "price": 1050000
+    },
+    {
+      "id": "41",
+      "name": "Transport to Candidasa",
+      "type": "transport",
+      "description": "Transport to Candidasa - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "CANDIDASA",
+      "price": 1050000
+    },
+    {
+      "id": "42",
+      "name": "Transport to Karangasem Kota",
+      "type": "transport",
+      "description": "Transport to Karangasem Kota - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "KARANGASEM KOTA",
+      "price": 1050000
+    },
+    {
+      "id": "43",
+      "name": "Transport to Amed",
+      "type": "transport",
+      "description": "Transport to Amed - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "AMED",
+      "price": 1000000
+    },
+    {
+      "id": "44",
+      "name": "Transport to Tulamben",
+      "type": "transport",
+      "description": "Transport to Tulamben - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "TULAMBEN",
+      "price": 950000
+    },
+    {
+      "id": "45",
+      "name": "Transport to Tejakula",
+      "type": "transport",
+      "description": "Transport to Tejakula - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "TEJAKULA",
+      "price": 900000
+    },
+    {
+      "id": "46",
+      "name": "Transport to Yeh Sanih",
+      "type": "transport",
+      "description": "Transport to Yeh Sanih - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "YEH SANIH",
+      "price": 900000
+    },
+    {
+      "id": "47",
+      "name": "Transport to Tirta Gangga",
+      "type": "transport",
+      "description": "Transport to Tirta Gangga - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "TIRTA GANGGA",
+      "price": 1050000
+    },
+    {
+      "id": "48",
+      "name": "Transport to Sidemen",
+      "type": "transport",
+      "description": "Transport to Sidemen - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "SIDEMEN",
+      "price": 1050000
+    },
+    {
+      "id": "49",
+      "name": "Transport to Kintamani",
+      "type": "transport",
+      "description": "Transport to Kintamani - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "KINTAMANI",
+      "price": 1000000
+    },
+    {
+      "id": "50",
+      "name": "Transport to Jatiluwih",
+      "type": "transport",
+      "description": "Transport to Jatiluwih - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "JATILUWIH",
+      "price": 900000
+    },
+    {
+      "id": "51",
+      "name": "Transport to Bangli Kota",
+      "type": "transport",
+      "description": "Transport to Bangli Kota - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "BANGLI KOTA",
+      "price": 1000000
+    },
+    {
+      "id": "52",
+      "name": "Transport to Klungkung Kota",
+      "type": "transport",
+      "description": "Transport to Klungkung Kota - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "KLUNGKUNG KOTA",
+      "price": 1000000
+    },
+    {
+      "id": "53",
+      "name": "Transport to Denpasar Kota",
+      "type": "transport",
+      "description": "Transport to Denpasar Kota - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "DENPASAR KOTA",
+      "price": 900000
+    },
+    {
+      "id": "54",
+      "name": "Transport to Airport Ngurah Rai",
+      "type": "transport",
+      "description": "Transport to Airport Ngurah Rai - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "AIRPORT NGURAH RAI",
+      "price": 950000
+    },
+    {
+      "id": "55",
+      "name": "Transport to Sebatu",
+      "type": "transport",
+      "description": "Transport to Sebatu - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "SEBATU",
+      "price": 950000
+    },
+    {
+      "id": "56",
+      "name": "Transport to Tegalalang",
+      "type": "transport",
+      "description": "Transport to Tegalalang - Small Car (1-3 Pax)",
+      "transportType": "small",
+      "transportDestination": "TEGALALANG",
+      "price": 950000
+    },
+    {
+      "id": "57",
+      "name": "Transport to Pemuteran",
+      "type": "transport",
+      "description": "Transport to Pemuteran - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "PEMUTERAN",
+      "price": 700000
+    },
+    {
+      "id": "58",
+      "name": "Transport to Negara Kota",
+      "type": "transport",
+      "description": "Transport to Negara Kota - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "NEGARA KOTA",
+      "price": 700000
+    },
+    {
+      "id": "59",
+      "name": "Transport to Medewi",
+      "type": "transport",
+      "description": "Transport to Medewi - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "MEDEWI",
+      "price": 750000
+    },
+    {
+      "id": "60",
+      "name": "Transport to Lovina",
+      "type": "transport",
+      "description": "Transport to Lovina - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "LOVINA",
+      "price": 1000000
+    },
+    {
+      "id": "61",
+      "name": "Transport to Munduk",
+      "type": "transport",
+      "description": "Transport to Munduk - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "MUNDUK",
+      "price": 1100000
+    },
+    {
+      "id": "62",
+      "name": "Transport to Bedugul",
+      "type": "transport",
+      "description": "Transport to Bedugul - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "BEDUGUL",
+      "price": 1200000
+    },
+    {
+      "id": "63",
+      "name": "Transport to Singaraja Kota",
+      "type": "transport",
+      "description": "Transport to Singaraja Kota - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "SINGARAJA KOTA",
+      "price": 1100000
+    },
+    {
+      "id": "64",
+      "name": "Transport to Tabanan Kota",
+      "type": "transport",
+      "description": "Transport to Tabanan Kota - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "TABANAN KOTA",
+      "price": 1100000
+    },
+    {
+      "id": "65",
+      "name": "Transport to Balian Beach",
+      "type": "transport",
+      "description": "Transport to Balian Beach - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "BALIAN BEACH",
+      "price": 1000000
+    },
+    {
+      "id": "66",
+      "name": "Transport to Kuta",
+      "type": "transport",
+      "description": "Transport to Kuta - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "KUTA",
+      "price": 1200000
+    },
+    {
+      "id": "67",
+      "name": "Transport to Sanur",
+      "type": "transport",
+      "description": "Transport to Sanur - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "SANUR",
+      "price": 1200000
+    },
+    {
+      "id": "68",
+      "name": "Transport to Ubud",
+      "type": "transport",
+      "description": "Transport to Ubud - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "UBUD",
+      "price": 1200000
+    },
+    {
+      "id": "69",
+      "name": "Transport to Canggu",
+      "type": "transport",
+      "description": "Transport to Canggu - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "CANGGU",
+      "price": 1200000
+    },
+    {
+      "id": "70",
+      "name": "Transport to Seminyak",
+      "type": "transport",
+      "description": "Transport to Seminyak - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "SEMINYAK",
+      "price": 1200000
+    },
+    {
+      "id": "71",
+      "name": "Transport to Tanahlot",
+      "type": "transport",
+      "description": "Transport to Tanahlot - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "TANAHLOT",
+      "price": 1200000
+    },
+    {
+      "id": "72",
+      "name": "Transport to Gianyar Kota",
+      "type": "transport",
+      "description": "Transport to Gianyar Kota - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "GIANYAR KOTA",
+      "price": 1250000
+    },
+    {
+      "id": "73",
+      "name": "Transport to Jimbaran",
+      "type": "transport",
+      "description": "Transport to Jimbaran - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "JIMBARAN",
+      "price": 1250000
+    },
+    {
+      "id": "74",
+      "name": "Transport to Nusadua",
+      "type": "transport",
+      "description": "Transport to Nusadua - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "NUSADUA",
+      "price": 1250000
+    },
+    {
+      "id": "75",
+      "name": "Transport to Uluwatu",
+      "type": "transport",
+      "description": "Transport to Uluwatu - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "ULUWATU",
+      "price": 1300000
+    },
+    {
+      "id": "76",
+      "name": "Transport to Padangbay",
+      "type": "transport",
+      "description": "Transport to Padangbay - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "PADANGBAY",
+      "price": 1300000
+    },
+    {
+      "id": "77",
+      "name": "Transport to Candidasa",
+      "type": "transport",
+      "description": "Transport to Candidasa - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "CANDIDASA",
+      "price": 1300000
+    },
+    {
+      "id": "78",
+      "name": "Transport to Karangasem Kota",
+      "type": "transport",
+      "description": "Transport to Karangasem Kota - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "KARANGASEM KOTA",
+      "price": 1300000
+    },
+    {
+      "id": "79",
+      "name": "Transport to Amed",
+      "type": "transport",
+      "description": "Transport to Amed - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "AMED",
+      "price": 1300000
+    },
+    {
+      "id": "80",
+      "name": "Transport to Tulamben",
+      "type": "transport",
+      "description": "Transport to Tulamben - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "TULAMBEN",
+      "price": 1250000
+    },
+    {
+      "id": "81",
+      "name": "Transport to Tejakula",
+      "type": "transport",
+      "description": "Transport to Tejakula - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "TEJAKULA",
+      "price": 1200000
+    },
+    {
+      "id": "82",
+      "name": "Transport to Yeh Sanih",
+      "type": "transport",
+      "description": "Transport to Yeh Sanih - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "YEH SANIH",
+      "price": 1200000
+    },
+    {
+      "id": "83",
+      "name": "Transport to Tirta Gangga",
+      "type": "transport",
+      "description": "Transport to Tirta Gangga - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "TIRTA GANGGA",
+      "price": 1300000
+    },
+    {
+      "id": "84",
+      "name": "Transport to Sidemen",
+      "type": "transport",
+      "description": "Transport to Sidemen - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "SIDEMEN",
+      "price": 1300000
+    },
+    {
+      "id": "85",
+      "name": "Transport to Kintamani",
+      "type": "transport",
+      "description": "Transport to Kintamani - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "KINTAMANI",
+      "price": 1250000
+    },
+    {
+      "id": "86",
+      "name": "Transport to Jatiluwih",
+      "type": "transport",
+      "description": "Transport to Jatiluwih - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "JATILUWIH",
+      "price": 1200000
+    },
+    {
+      "id": "87",
+      "name": "Transport to Bangli Kota",
+      "type": "transport",
+      "description": "Transport to Bangli Kota - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "BANGLI KOTA",
+      "price": 1150000
+    },
+    {
+      "id": "88",
+      "name": "Transport to Klungkung Kota",
+      "type": "transport",
+      "description": "Transport to Klungkung Kota - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "KLUNGKUNG KOTA",
+      "price": 1250000
+    },
+    {
+      "id": "89",
+      "name": "Transport to Denpasar Kota",
+      "type": "transport",
+      "description": "Transport to Denpasar Kota - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "DENPASAR KOTA",
+      "price": 1200000
+    },
+    {
+      "id": "90",
+      "name": "Transport to Airport Ngurah Rai",
+      "type": "transport",
+      "description": "Transport to Airport Ngurah Rai - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "AIRPORT NGURAH RAI",
+      "price": 1200000
+    },
+    {
+      "id": "91",
+      "name": "Transport to Sebatu",
+      "type": "transport",
+      "description": "Transport to Sebatu - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "SEBATU",
+      "price": 1200000
+    },
+    {
+      "id": "92",
+      "name": "Transport to Tegalalang",
+      "type": "transport",
+      "description": "Transport to Tegalalang - Medium Car (4-9 Pax)",
+      "transportType": "medium",
+      "transportDestination": "TEGALALANG",
+      "price": 1200000
+    },
+    {
+      "id": "129",
+      "name": "Transport to Pemuteran",
+      "type": "transport",
+      "description": "Transport to Pemuteran - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "PEMUTERAN",
+      "price": 900000
+    },
+    {
+      "id": "130",
+      "name": "Transport to Negara Kota",
+      "type": "transport",
+      "description": "Transport to Negara Kota - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "NEGARA KOTA",
+      "price": 900000
+    },
+    {
+      "id": "131",
+      "name": "Transport to Medewi",
+      "type": "transport",
+      "description": "Transport to Medewi - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "MEDEWI",
+      "price": 1000000
+    },
+    {
+      "id": "132",
+      "name": "Transport to Lovina",
+      "type": "transport",
+      "description": "Transport to Lovina - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "LOVINA",
+      "price": 1200000
+    },
+    {
+      "id": "133",
+      "name": "Transport to Munduk",
+      "type": "transport",
+      "description": "Transport to Munduk - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "MUNDUK",
+      "price": 1300000
+    },
+    {
+      "id": "134",
+      "name": "Transport to Bedugul",
+      "type": "transport",
+      "description": "Transport to Bedugul - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "BEDUGUL",
+      "price": 1300000
+    },
+    {
+      "id": "135",
+      "name": "Transport to Singaraja Kota",
+      "type": "transport",
+      "description": "Transport to Singaraja Kota - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "SINGARAJA KOTA",
+      "price": 1300000
+    },
+    {
+      "id": "136",
+      "name": "Transport to Tabanan Kota",
+      "type": "transport",
+      "description": "Transport to Tabanan Kota - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "TABANAN KOTA",
+      "price": 1300000
+    },
+    {
+      "id": "137",
+      "name": "Transport to Balian Beach",
+      "type": "transport",
+      "description": "Transport to Balian Beach - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "BALIAN BEACH",
+      "price": 1250000
+    },
+    {
+      "id": "138",
+      "name": "Transport to Kuta",
+      "type": "transport",
+      "description": "Transport to Kuta - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "KUTA",
+      "price": 1400000
+    },
+    {
+      "id": "139",
+      "name": "Transport to Sanur",
+      "type": "transport",
+      "description": "Transport to Sanur - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "SANUR",
+      "price": 1400000
+    },
+    {
+      "id": "140",
+      "name": "Transport to Ubud",
+      "type": "transport",
+      "description": "Transport to Ubud - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "UBUD",
+      "price": 1400000
+    },
+    {
+      "id": "141",
+      "name": "Transport to Canggu",
+      "type": "transport",
+      "description": "Transport to Canggu - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "CANGGU",
+      "price": 1400000
+    },
+    {
+      "id": "142",
+      "name": "Transport to Seminyak",
+      "type": "transport",
+      "description": "Transport to Seminyak - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "SEMINYAK",
+      "price": 1400000
+    },
+    {
+      "id": "143",
+      "name": "Transport to Tanahlot",
+      "type": "transport",
+      "description": "Transport to Tanahlot - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "TANAHLOT",
+      "price": 1400000
+    },
+    {
+      "id": "144",
+      "name": "Transport to Gianyar Kota",
+      "type": "transport",
+      "description": "Transport to Gianyar Kota - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "GIANYAR KOTA",
+      "price": 1450000
+    },
+    {
+      "id": "145",
+      "name": "Transport to Jimbaran",
+      "type": "transport",
+      "description": "Transport to Jimbaran - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "JIMBARAN",
+      "price": 1450000
+    },
+    {
+      "id": "146",
+      "name": "Transport to Nusadua",
+      "type": "transport",
+      "description": "Transport to Nusadua - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "NUSADUA",
+      "price": 1450000
+    },
+    {
+      "id": "147",
+      "name": "Transport to Uluwatu",
+      "type": "transport",
+      "description": "Transport to Uluwatu - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "ULUWATU",
+      "price": 1500000
+    },
+    {
+      "id": "148",
+      "name": "Transport to Padangbay",
+      "type": "transport",
+      "description": "Transport to Padangbay - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "PADANGBAY",
+      "price": 1500000
+    },
+    {
+      "id": "149",
+      "name": "Transport to Candidasa",
+      "type": "transport",
+      "description": "Transport to Candidasa - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "CANDIDASA",
+      "price": 1500000
+    },
+    {
+      "id": "150",
+      "name": "Transport to Karangasem Kota",
+      "type": "transport",
+      "description": "Transport to Karangasem Kota - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "KARANGASEM KOTA",
+      "price": 1500000
+    },
+    {
+      "id": "151",
+      "name": "Transport to Amed",
+      "type": "transport",
+      "description": "Transport to Amed - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "AMED",
+      "price": 1500000
+    },
+    {
+      "id": "152",
+      "name": "Transport to Tulamben",
+      "type": "transport",
+      "description": "Transport to Tulamben - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "TULAMBEN",
+      "price": 1400000
+    },
+    {
+      "id": "153",
+      "name": "Transport to Tejakula",
+      "type": "transport",
+      "description": "Transport to Tejakula - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "TEJAKULA",
+      "price": 1400000
+    },
+    {
+      "id": "154",
+      "name": "Transport to Yeh Sanih",
+      "type": "transport",
+      "description": "Transport to Yeh Sanih - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "YEH SANIH",
+      "price": 1400000
+    },
+    {
+      "id": "155",
+      "name": "Transport to Tirta Gangga",
+      "type": "transport",
+      "description": "Transport to Tirta Gangga - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "TIRTA GANGGA",
+      "price": 1500000
+    },
+    {
+      "id": "156",
+      "name": "Transport to Sidemen",
+      "type": "transport",
+      "description": "Transport to Sidemen - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "SIDEMEN",
+      "price": 1500000
+    },
+    {
+      "id": "157",
+      "name": "Transport to Kintamani",
+      "type": "transport",
+      "description": "Transport to Kintamani - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "KINTAMANI",
+      "price": 1500000
+    },
+    {
+      "id": "158",
+      "name": "Transport to Jatiluwih",
+      "type": "transport",
+      "description": "Transport to Jatiluwih - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "JATILUWIH",
+      "price": 1400000
+    },
+    {
+      "id": "159",
+      "name": "Transport to Bangli Kota",
+      "type": "transport",
+      "description": "Transport to Bangli Kota - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "BANGLI KOTA",
+      "price": 1400000
+    },
+    {
+      "id": "160",
+      "name": "Transport to Klungkung Kota",
+      "type": "transport",
+      "description": "Transport to Klungkung Kota - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "KLUNGKUNG KOTA",
+      "price": 1500000
+    },
+    {
+      "id": "161",
+      "name": "Transport to Denpasar Kota",
+      "type": "transport",
+      "description": "Transport to Denpasar Kota - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "DENPASAR KOTA",
+      "price": 1400000
+    },
+    {
+      "id": "162",
+      "name": "Transport to Airport Ngurah Rai",
+      "type": "transport",
+      "description": "Transport to Airport Ngurah Rai - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "AIRPORT NGURAH RAI",
+      "price": 1400000
+    },
+    {
+      "id": "163",
+      "name": "Transport to Sebatu",
+      "type": "transport",
+      "description": "Transport to Sebatu - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "SEBATU",
+      "price": 1400000
+    },
+    {
+      "id": "164",
+      "name": "Transport to Tegalalang",
+      "type": "transport",
+      "description": "Transport to Tegalalang - Big Car (10 Pax Above)",
+      "transportType": "big",
+      "transportDestination": "TEGALALANG",
+      "price": 1400000
+    }
+  ],
+  "channelMetadata": {
+    "internalPackageId": "package-SUB-4D3N-003",
+    "orderChannelEnabled": {
+      "JVTO": true,
+      "KLOOK": false,
+      "TRAVELOKA": false,
+      "TIKETCOM": false,
+      "OTHERS": false
+    },
+    "externalPackageIds": {
+      "klook": "",
+      "traveloka": "",
+      "tiketcom": "",
+      "googleThingsToDo": "package-SUB-4D3N-003"
+    },
+    "isFreesale": true,
+    "requiresAvailabilityCheck": false,
+    "supportedPickupCities": [
+      "Surabaya"
+    ],
+    "supportedDropoffCities": [
+      "Bali"
+    ],
+    "languageOffered": [
+      "en"
+    ],
+    "status": "active",
+    "minLeadTimeHours": 24,
+    "maxPaxRecommended": 100,
+    "minPaxOperational": 1
+  },
+  "faqs": [
+    {
+      "id": "derived-pickup",
+      "derived": true,
+      "question": "Where does the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali pick me up?",
+      "answer": "Pickup is in Surabaya. Day 1 begins at 12:00 with \"Pickup and Transfer to Tumpak Sewu\" from Surabaya City. Book at least 24 hours before Day 1."
+    },
+    {
+      "id": "derived-route",
+      "derived": true,
+      "question": "In what order does the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali run, and where does it end?",
+      "answer": "Day 1: transfer to Tumpak Sewu Area. Day 2: Tumpak Sewu. Day 3: Mount Bromo. Day 4: Kawah Ijen. The tour starts in Surabaya and ends in Bali. The last step, on Day 4 at 12:00, is \"Arrival at Bali\"."
+    },
+    {
+      "id": "derived-group-size",
+      "derived": true,
+      "question": "Can I book the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali as a solo traveller?",
+      "answer": "Yes. This tour has a 1-guest price tier: its tiers are 1, 2, 3, 4-5, 6-7, 8-10 and 11 or more guests. The per-person price falls as the group grows."
+    },
+    {
+      "id": "derived-vehicle-luggage",
+      "derived": true,
+      "question": "Which vehicle carries my group and luggage on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali?",
+      "answer": "MPV (Toyota Avanza/Innova): up to 3 guests, with space for 3 medium bags; Toyota Hiace: up to 9 guests, with space for 11 medium bags. Larger groups add vehicles by group size. On Day 3 at Mount Bromo: Private jeep(s) for sunrise and crater viewpoints; max about 4 guests per jeep for comfort and safety."
+    },
+    {
+      "id": "derived-stop-requirements",
+      "derived": true,
+      "question": "What does each stop on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali require?",
+      "answer": "Tumpak Sewu (Day 2): effort strenuous; gear: wet-grip footwear and quick-dry clothing. Mount Bromo (Day 3): effort moderate; gear: warm layers and closed shoes. Kawah Ijen (Day 4): effort moderate to strenuous, minimum age 10; gear: gas mask (provided), headlamp (provided), warm layers and trekking shoes. Every guest must pass the Ijen health screening before crater-zone access."
+    },
+    {
+      "id": "derived-closure-plan-b",
+      "derived": true,
+      "question": "What happens if a stop on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali is closed or restricted?",
+      "answer": "If a stop is closed or restricted, JVTO contacts you in advance where possible, explains what changed and why, and proposes alternatives such as different viewpoints, adjusted timing, replacement destinations, or route reorder. On this route JVTO watches Bromo volcanic alert levels and national park restrictions; the Yadnya Kasada ceremony window at Bromo, with its access restrictions and crowds; Ijen first-Friday Rijik monthly closure; Ijen gas and BBKSDA safety closures; Tumpak Sewu rainfall and canyon descent safety. JVTO does not bypass official restrictions from BBKSDA, BBTNBTS, BNPB, park management, or safety authorities."
+    },
+    {
+      "id": "derived-deposit",
+      "derived": true,
+      "question": "How much is the deposit on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali, and when is the balance due?",
+      "answer": "For 2 guests at IDR 4,550,000 per person (IDR 9,100,000 in all), the deposit is IDR 1,820,000 when you book well ahead; a booking close to Day 1 can require a larger payment, as the deposit answer above explains. The balance is due no later than 5 days before Day 1 by card or QRIS, and 3 days before Day 1 by bank wire or Wise."
+    },
+    {
+      "id": "derived-hotel",
+      "derived": true,
+      "question": "Which hotels are booked on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali, and how are rooms shared?",
+      "answer": "Night 1: Artha Cottage (Tumpak Sewu Waterfall); Night 2: Joglo Kecombrang Bromo (Mount Bromo); Night 3: Riverside Homestay (Ijen Crater). Each hotel named here is confirmed when you book. Rooms: Even-numbered groups: 1 room per 2 guests, king or twin. Odd-numbered groups: 1 room per 2 guests plus 1 extra bed in one room. A standard room holds 2 guests, plus the designated extra bed where one is added. Separate rooms or extra rooms can be requested subject to confirmation and supplement."
+    }
+  ],
+  "destinationModules": [
+    "dest:tumpak-sewu",
+    "dest:bromo",
+    "dest:ijen"
+  ],
+  "gearItems": [
+    {
+      "item": "wet-grip footwear",
+      "kind": "required",
+      "dayNumbers": [
+        2
+      ],
+      "destination": "dest:tumpak-sewu"
+    },
+    {
+      "item": "quick-dry clothing",
+      "kind": "required",
+      "dayNumbers": [
+        2
+      ],
+      "destination": "dest:tumpak-sewu"
+    },
+    {
+      "item": "warm layers",
+      "kind": "required",
+      "dayNumbers": [
+        3
+      ],
+      "destination": "dest:bromo"
+    },
+    {
+      "item": "closed shoes",
+      "kind": "required",
+      "dayNumbers": [
+        3
+      ],
+      "destination": "dest:bromo"
+    },
+    {
+      "item": "gas mask",
+      "kind": "provided",
+      "dayNumbers": [
+        4
+      ],
+      "destination": "dest:ijen"
+    },
+    {
+      "item": "headlamp",
+      "kind": "provided",
+      "dayNumbers": [
+        4
+      ],
+      "destination": "dest:ijen"
+    },
+    {
+      "item": "warm layers",
+      "kind": "required",
+      "dayNumbers": [
+        4
+      ],
+      "destination": "dest:ijen"
+    },
+    {
+      "item": "trekking shoes",
+      "kind": "required",
+      "dayNumbers": [
+        4
+      ],
+      "destination": "dest:ijen"
+    },
+    {
+      "item": "Trekking poles",
+      "kind": "provided",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Warm layers (5–15°C)",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Sturdy hiking shoes & water shoes",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Waterproof bag",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Rain jacket",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Sunscreen",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Personal medications",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    }
+  ],
+  "difficulty": {
+    "overall": "strenuous",
+    "scale": [
+      "easy",
+      "moderate",
+      "moderate_to_strenuous",
+      "strenuous"
+    ],
+    "source": "destination pdpModule.fitness",
+    "days": [
+      {
+        "dayNumber": 1,
+        "effort": null,
+        "destinations": []
+      },
+      {
+        "dayNumber": 2,
+        "effort": "strenuous",
+        "destinations": [
+          "dest:tumpak-sewu"
+        ]
+      },
+      {
+        "dayNumber": 3,
+        "effort": "moderate",
+        "destinations": [
+          "dest:bromo"
+        ]
+      },
+      {
+        "dayNumber": 4,
+        "effort": "moderate_to_strenuous",
+        "destinations": [
+          "dest:ijen"
+        ]
+      }
+    ]
+  },
+  "ratings": {
+    "route": {
+      "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/reviews.json",
+      "select": "reviews where packageSlug == contract.slug (hub-eligible)",
+      "checkedAt": "lastSynced"
+    },
+    "operator": {
+      "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/review-platforms.json",
+      "platform": "Google Maps",
+      "checkedAt": "verifiedAt"
+    },
+    "channel": [
+      {
+        "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/review-platforms.json",
+        "platform": "Trustpilot",
+        "checkedAt": "verifiedAt"
+      },
+      {
+        "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/review-platforms.json",
+        "platform": "TripAdvisor",
+        "checkedAt": "verifiedAt"
+      }
+    ]
+  },
+  "availability": {
+    "source": "ops_closure_calendar",
+    "status": "calendar",
+    "leadTimeHours": 24,
+    "instantConfirmationEligible": true,
+    "availabilityResponseSla": "instant",
+    "closuresRef": "4-operations-core/closure-and-plan-b/departure-closures.json"
+  },
+  "publicationBlockers": [],
+  "pdpLayout": "v2",
+  "pdpLayoutEnabled": true,
+  "beforeYouGo": null,
+  "dayImages": [
+    {
+      "dayNumber": 1,
+      "image": "https://javavolcano-touroperator.com/uploads/location_tumpak_sewu_area.webp",
+      "source": "itineraryDays[0].activities[0].locationImage"
+    },
+    {
+      "dayNumber": 2,
+      "image": "https://javavolcano-touroperator.com/uploads/1764650032945-926940542-tumpak-sewu1.jpg",
+      "source": "itineraryDays[1].activities[0].locationImage"
+    },
+    {
+      "dayNumber": 3,
+      "image": "https://javavolcano-touroperator.com/uploads/1764649856442-820608003-bromo-new.jpg",
+      "source": "itineraryDays[2].activities[0].locationImage"
+    },
+    {
+      "dayNumber": 4,
+      "image": "https://javavolcano-touroperator.com/uploads/1764649921055-338810628-1687447803_whatsapp_image_2019-05-12_at_4.46.53_pm.jpeg",
+      "source": "itineraryDays[3].activities[1].locationImage"
+    }
+  ],
+  "pickup": {
+    "startTime": "12:00",
+    "startTimeRef": "itineraryDays[0].activities[0].timeWindow",
+    "origin": {
+      "ref": "itineraryDays[0].activities[0].fromLocation",
+      "node": "surabaya",
+      "name": "Surabaya",
+      "lat": -7.2575,
+      "lng": 112.7521
+    },
+    "waypoints": [
+      {
+        "ref": "destinationModules[0]",
+        "node": "tumpak-sewu",
+        "name": "Tumpak Sewu Waterfall",
+        "lat": -8.2306,
+        "lng": 112.917
+      },
+      {
+        "ref": "destinationModules[1]",
+        "node": "bromo",
+        "name": "Bromo",
+        "lat": -7.9046,
+        "lng": 112.9525
+      },
+      {
+        "ref": "destinationModules[2]",
+        "node": "ijen",
+        "name": "Ijen",
+        "lat": -8.059,
+        "lng": 114.22
+      }
+    ],
+    "destination": {
+      "ref": "itineraryDays[3].activities[6].toLocation",
+      "node": "bali",
+      "name": "Bali",
+      "lat": -8.6705,
+      "lng": 115.2126
+    },
+    "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=-7.2575,112.7521&destination=-8.6705,115.2126&waypoints=-8.2306,112.917%7C-7.9046,112.9525%7C-8.059,114.22&travelmode=driving"
+  },
+  "vehicleImages": {
+    "plansSource": "4-operations-core/vehicle-assignment/vehicle-plans.json",
+    "rulesSource": "2-product-and-commercial-core/luggage-and-pax-rules/vehicle-rooming-pax-rules.json",
+    "rows": [
+      {
+        "ruleIndex": 0,
+        "groupSize": "1-3 guests",
+        "images": [
+          {
+            "type": "MPV",
+            "src": "https://legacy.jvto.me/assets/img/cars/avanza.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[0].banner"
+          }
+        ]
+      },
+      {
+        "ruleIndex": 1,
+        "groupSize": "4-9 guests",
+        "images": [
+          {
+            "type": "Hiace",
+            "src": "https://legacy.jvto.me/assets/img/cars/hiace.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[1].banner"
+          }
+        ]
+      },
+      {
+        "ruleIndex": 2,
+        "groupSize": "10-11 guests",
+        "images": [
+          {
+            "type": "Hiace",
+            "src": "https://legacy.jvto.me/assets/img/cars/hiace.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[1].banner"
+          },
+          {
+            "type": "MPV",
+            "src": "https://legacy.jvto.me/assets/img/cars/avanza.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[0].banner"
+          }
+        ]
+      },
+      {
+        "ruleIndex": 3,
+        "groupSize": "12-18 guests",
+        "images": [
+          {
+            "type": "Hiace",
+            "src": "https://legacy.jvto.me/assets/img/cars/hiace.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[1].banner"
+          }
+        ]
+      },
+      {
+        "ruleIndex": 4,
+        "groupSize": "19 guests and above",
+        "images": [
+          {
+            "type": "Hiace",
+            "src": "https://legacy.jvto.me/assets/img/cars/hiace.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[1].banner"
+          }
+        ]
+      }
+    ],
+    "jeep": {
+      "src": "/assets/img/cars/jeep.webp",
+      "source": "jvto-web public/assets/img/cars/jeep.webp (v1 TourDetail.tsx jeep slide)",
+      "specsRef": "vehiclePlans[0].vehiclePlan.jeepSpecs"
+    }
+  },
+  "goodToKnow": [
+    {
+      "id": "ijen-health-screening",
+      "kind": "health",
+      "ref": "health_requirements.requirement_summary"
+    },
+    {
+      "id": "effort",
+      "kind": "effort",
+      "ref": "difficulty.overall",
+      "value": "strenuous"
+    }
+  ],
+  "reviewDistribution": {
+    "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/reviews.json",
+    "select": "hub-eligible reviews where packageSlug == contract.slug",
+    "minReviews": 5,
+    "scale": [
+      5,
+      4,
+      3,
+      2,
+      1
+    ]
+  },
+  "packageCode": "SUB-4D3N-003",
+  "featuredReviews": {
+    "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/reviews.json",
+    "rule": "hub-eligible reviews of this tour; star desc, crewCodes first, text >= 200 chars first, date desc, length desc",
+    "ids": [
+      133,
+      132,
+      131
+    ]
+  },
+  "audienceFit": [
+    {
+      "audienceId": "origin-surabaya",
+      "label": "Travelers starting in Surabaya",
+      "dimension": "origin",
+      "fitReason": "The private itinerary begins in Surabaya and manages the route through to Bali.",
+      "tripEvidence": [
+        "Start: Surabaya",
+        "Final handover: Bali"
+      ],
+      "preparationNeeded": [
+        "Confirm the exact pickup and final drop-off details before travel."
+      ],
+      "evidenceRefs": [
+        "2-product-and-commercial-core/tour-products/tours__from-surabaya__tumpak-sewu-bromo-ijen-4d3n.product-contract.json"
+      ]
+    },
+    {
+      "audienceId": "multi-stop-overland",
+      "label": "Travelers who want one operator across a multi-stop route",
+      "dimension": "pace",
+      "fitReason": "JVTO coordinates 4 days across 3 principal stops instead of selling each transfer separately.",
+      "tripEvidence": [
+        "Route: Mount Bromo · Tumpak Sewu Waterfall · Ijen Crater",
+        "Waterfall footing, Bromo sunrise timing, Ijen screening, and the Bali handoff make this a demanding but very coherent one-way East Java route."
+      ],
+      "preparationNeeded": [
+        "Effort level: strenuous.",
+        "Pre-dawn starts: Day 3 at 02:00, Day 4 at 00:00.",
+        "Plan for repeated hotel departures, road transfers and destination-specific start times."
+      ],
+      "evidenceRefs": [
+        "2-product-and-commercial-core/tour-products/tours__from-surabaya__tumpak-sewu-bromo-ijen-4d3n.product-contract.json",
+        "4-operations-core/closure-and-plan-b/closure-plan-b-rules.json"
+      ]
+    },
+    {
+      "audienceId": "waterfall-volcano-route",
+      "label": "Travelers combining waterfall terrain and volcano landscapes",
+      "dimension": "interest",
+      "fitReason": "The itinerary includes both mountain and wet-terrain stages, each with different timing and footwear needs.",
+      "tripEvidence": [
+        "Route: Mount Bromo · Tumpak Sewu Waterfall · Ijen Crater"
+      ],
+      "preparationNeeded": [
+        "Bring footwear and clothing suitable for both mountain temperatures and wet waterfall access."
+      ],
+      "evidenceRefs": [
+        "2-product-and-commercial-core/tour-products/tours__from-surabaya__tumpak-sewu-bromo-ijen-4d3n.product-contract.json"
+      ]
+    },
+    {
+      "audienceId": "ijen-screening-prepared",
+      "label": "Travelers ready for Ijen's entry preparation",
+      "dimension": "accessibility",
+      "fitReason": "The Ijen permit is included in the package; guests prepare the two items listed here.",
+      "tripEvidence": [
+        "Ijen health screening required before crater-zone access"
+      ],
+      "preparationNeeded": [
+        "Share relevant health information with the medical professional and follow the resulting guidance.",
+        "Bring a printed passport copy for the Ijen permit."
+      ],
+      "evidenceRefs": [
+        "2-product-and-commercial-core/tour-products/tours__from-surabaya__tumpak-sewu-bromo-ijen-4d3n.product-contract.json",
+        "1-knowledge-and-evidence-core/health-and-safety-rules/ijen-screening-sop.json"
+      ]
+    },
+    {
+      "audienceId": "private-accountable-operator",
+      "label": "Private groups wanting one accountable operator from pickup to handover",
+      "dimension": "group",
+      "fitReason": "A dedicated private vehicle and operating team coordinate the booked journey rather than combining unrelated guests.",
+      "tripEvidence": [
+        "Private Transport: Air-conditioned private vehicles (MPV for 1-3 guests, Toyota Hiace for 4-9 guests, Toyota Hiace plus MPV for 10-11 guests, and one Toyota Hiace for every 9 guests above that) with a dedicated driver. This includes fuel, tolls, and parking fees.",
+        "Final handover: Bali"
+      ],
+      "preparationNeeded": [
+        "Provide complete pickup, luggage and onward-connection details before the tour."
+      ],
+      "evidenceRefs": [
+        "2-product-and-commercial-core/tour-products/tours__from-surabaya__tumpak-sewu-bromo-ijen-4d3n.product-contract.json",
+        "1-knowledge-and-evidence-core/policies/inclusions-exclusions.source.json",
+        "1-knowledge-and-evidence-core/people-and-crew/people.json"
+      ]
+    }
+  ],
+  "journeyResponsibility": {
+    "summary": "JVTO manages the booked journey as one operating sequence—people, timing, transport, destination coordination, required preparation, changed conditions and final handover.",
+    "responsibleTeam": "JVTO operations team, assigned drivers and guides, with the responsible physician for clinical assessment before the Ijen climb.",
+    "stages": [
+      {
+        "stage": "Pickup and trip start",
+        "commitment": "JVTO confirms the pickup details in Surabaya and assigns the private transport stated in this product contract.",
+        "sourceRefs": [
+          "2-product-and-commercial-core/tour-products/tours__from-surabaya__tumpak-sewu-bromo-ijen-4d3n.product-contract.json"
+        ]
+      },
+      {
+        "stage": "Daily execution",
+        "commitment": "The JVTO operations team coordinates the booked vehicle, destination sequence, accommodation handovers and the inclusions stated for each day.",
+        "sourceRefs": [
+          "2-product-and-commercial-core/tour-products/tours__from-surabaya__tumpak-sewu-bromo-ijen-4d3n.product-contract.json",
+          "1-knowledge-and-evidence-core/people-and-crew/people.json"
+        ]
+      },
+      {
+        "stage": "Ijen health preparation",
+        "commitment": "JVTO coordinates the required pre-climb screening. Clinical interpretation and the final medical assessment remain with the responsible physician.",
+        "sourceRefs": [
+          "2-product-and-commercial-core/tour-products/tours__from-surabaya__tumpak-sewu-bromo-ijen-4d3n.product-contract.json",
+          "1-knowledge-and-evidence-core/health-and-safety-rules/ijen-screening-sop.json"
+        ]
+      },
+      {
+        "stage": "Changed conditions and Plan B",
+        "commitment": "When official access or operating conditions change, JVTO applies the documented closure and Plan B process and explains the available route or commercial options.",
+        "sourceRefs": [
+          "2-product-and-commercial-core/tour-products/tours__from-surabaya__tumpak-sewu-bromo-ijen-4d3n.product-contract.json",
+          "4-operations-core/closure-and-plan-b/closure-plan-b-rules.json"
+        ]
+      },
+      {
+        "stage": "Final handover",
+        "commitment": "The operating responsibility continues through the confirmed final handover in Bali.",
+        "sourceRefs": [
+          "2-product-and-commercial-core/tour-products/tours__from-surabaya__tumpak-sewu-bromo-ijen-4d3n.product-contract.json"
+        ]
+      }
+    ],
+    "proofLinks": [
+      {
+        "label": "Verify JVTO",
+        "href": "/verify-jvto"
+      },
+      {
+        "label": "Meet the operating team",
+        "href": "/why-jvto/our-team"
+      },
+      {
+        "label": "Booking, payment and cancellation policy",
+        "href": "/policy/booking-payment-cancellation"
+      }
+    ]
+  },
+  "fieldGallery": [
+    {
+      "src": "/images/trips/tp-15e93949957e.webp",
+      "thumbnail": "/images/trips/tp-15e93949957e-480.webp",
+      "caption": "A guide takes a selfie with two guests seated in the back of the tour car.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "f5480c9c466f0aadd0512a23433ee7a0e8eec6e03b1604d47b8edfb3045b49d9",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-67c8f581f927.webp",
+      "thumbnail": "/images/trips/tp-67c8f581f927-480.webp",
+      "caption": "Two guests smile from the back seat of the tour vehicle while a man takes a selfie in front.",
+      "creator": "gufron",
+      "credit": "Photo: Gufron, JVTO guide",
+      "width": 1080,
+      "height": 811,
+      "sha256": "d32e7f2fba78fc8d2d6754968d7453a0d746abf00e010efd2d7d64983eba1246",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-ae6dbd3d6de7.webp",
+      "thumbnail": "/images/trips/tp-ae6dbd3d6de7-480.webp",
+      "caption": "Four people share a selfie inside the tour vehicle, with two guests smiling from the back seat.",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "65617dc60c35605164eec3d58f0ca7b32db23bcbba1970182567065e21964e5b",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-befb042f2a87.webp",
+      "thumbnail": "/images/trips/tp-befb042f2a87-480.webp",
+      "caption": "Pickup at the start of the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (trip 88fa3c).",
+      "creator": "joyo",
+      "credit": "Photo: Joyo, JVTO driver",
+      "width": 1080,
+      "height": 810,
+      "sha256": "47df8e48113e68218ee00eb4c0224b15cea795d63755ee617ba066d619b1e7be",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-e44d19e692bd.webp",
+      "thumbnail": "/images/trips/tp-e44d19e692bd-480.webp",
+      "caption": "Two guests share a hug on the sand sea below the slopes of Mount Batok near Mount Bromo.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "8691964ad6de6d1f2c626c29f3f3afd6716056e1c4214d27b5b99b80d8ac2606",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-e4744f31cc85.webp",
+      "thumbnail": "/images/trips/tp-e4744f31cc85-480.webp",
+      "caption": "A uniformed guide, a crew member in a red cap and two guests smile inside the tour vehicle.",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "49dadf3ba34b739f7c08a6c3e492cc5de5a56f4279b64f482fbf83d1aa5460b0",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-e861956f5ea7.webp",
+      "thumbnail": "/images/trips/tp-e861956f5ea7-480.webp",
+      "caption": "A guest with a camera stands at a viewpoint above the misty Bromo caldera, with Semeru on the horizon at sunrise.",
+      "creator": "yandi",
+      "credit": "Photo: Yandi, JVTO driver",
+      "width": 1080,
+      "height": 810,
+      "sha256": "3de778fcc6806d56df738a96a099a39ed95d3934d8a0d90ca79c6c4bab8694f0",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-31f9bc187a86.webp",
+      "thumbnail": "/images/trips/tp-31f9bc187a86-480.webp",
+      "caption": "A guide in a JVTO shirt takes a selfie with a guest seated in the back of a car.",
+      "creator": "yandi",
+      "credit": "Photo: Yandi, JVTO driver",
+      "width": 1080,
+      "height": 810,
+      "sha256": "111269e9b458a4721ba74af2f0d32ab18de9062f4e489dc7c3f14eec9dd17eba",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-330d39525c09.webp",
+      "thumbnail": "/images/trips/tp-330d39525c09-480.webp",
+      "caption": "Guests flash peace signs from the back seat as the guide takes a selfie inside the car.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "f0a995aa5b98221fb19ed58f0e121614bba02700b687de2efa0585741cc32dc5",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-3a95ab87865b.webp",
+      "thumbnail": "/images/trips/tp-3a95ab87865b-480.webp",
+      "caption": "Two guests wade hand in hand across the river at the base of Tumpak Sewu waterfall.",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "b106cfbdd81baf22108b60726acdd803626b76efdc3beb7f18850ef8c75e410c",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-67a3c208868e.webp",
+      "thumbnail": "/images/trips/tp-67a3c208868e-480.webp",
+      "caption": "Two guests pose at the viewpoint railing with the misty curtain of Tumpak Sewu waterfall behind them.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "fd793260a17527627ff8df793f73ed7be04e1e736b8dc565c5bda72c766d5e20",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-b50a27091019.webp",
+      "thumbnail": "/images/trips/tp-b50a27091019-480.webp",
+      "caption": "A guest stands on a rock among wet foliage, looking up at the misty falls of Tumpak Sewu waterfall.",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "ab97c98f49a08a82a6922b42772a1bb1b932031d4ad0f4cd84fdb0a0e49079d2",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-ea0ebefc5d9d.webp",
+      "thumbnail": "/images/trips/tp-ea0ebefc5d9d-480.webp",
+      "caption": "Guests at Tumpak Sewu Waterfall on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (trip 88fa3c, photo 1 of 2).",
+      "creator": "joyo",
+      "credit": "Photo: Joyo, JVTO driver",
+      "width": 640,
+      "height": 480,
+      "sha256": "dda80ac44cdc6af69f77248921aaea5dfb15f06a28325f36206c44e80ac8170d",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-edb22f2dc710.webp",
+      "thumbnail": "/images/trips/tp-edb22f2dc710-480.webp",
+      "caption": "Guests at Tumpak Sewu Waterfall on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (trip ad56a7).",
+      "creator": "gufron",
+      "credit": "Photo: Gufron, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "0e54bb5e0d04c0772e5343c60328465fec2a308b9b059dae79de7a7693ec9738",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-07179fb2d8bb.webp",
+      "thumbnail": "/images/trips/tp-07179fb2d8bb-480.webp",
+      "caption": "Guests at Tumpak Sewu Waterfall on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (trip 88fa3c, photo 2 of 2).",
+      "creator": "joyo",
+      "credit": "Photo: Joyo, JVTO driver",
+      "width": 1080,
+      "height": 810,
+      "sha256": "b4aa694291928db85d81696f49392da4cd2df90947202404c86b5a9f31adc7e5",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-079ef0ed2c7d.webp",
+      "thumbnail": "/images/trips/tp-079ef0ed2c7d-480.webp",
+      "caption": "Two guests pose inside a painted gateway in front of a hillside of brightly coloured houses.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "width": 960,
+      "height": 720,
+      "sha256": "3ce0b21cc7d1a663c39d25cd76c50127d8fc4ba279f24fc44ec31fce6fb768b3",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-2179ff06aa10.webp",
+      "thumbnail": "/images/trips/tp-2179ff06aa10-480.webp",
+      "caption": "Guests on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (trip ad56a7, photo 1 of 2).",
+      "creator": "gufron",
+      "credit": "Photo: Gufron, JVTO guide",
+      "width": 960,
+      "height": 720,
+      "sha256": "d52e0056ffa9b2bc383ffd57b208c3ffc446b01adefff8d3674f25e951c00f48"
+    },
+    {
+      "src": "/images/trips/tp-3bd0c9287a89.webp",
+      "thumbnail": "/images/trips/tp-3bd0c9287a89-480.webp",
+      "caption": "Guests at Tumpak Sewu Waterfall on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (trip 923a29, photo 2 of 2).",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "4a42afb66bee1483d02b933c3042e15bf7e38eaa00155f3c176d0079be9bd3e5",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-ed96e9e03edf.webp",
+      "thumbnail": "/images/trips/tp-ed96e9e03edf-480.webp",
+      "caption": "Guests at Mount Bromo on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (trip 43bcb3, photo 2 of 3).",
+      "creator": "yandi",
+      "credit": "Photo: Yandi, JVTO driver",
+      "width": 1080,
+      "height": 810,
+      "sha256": "8f967ce2ccd5f3e7ec8b624f4fe635853e7be1d58b0f3566164528993a7f6663",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-f1ad290017c5.webp",
+      "thumbnail": "/images/trips/tp-f1ad290017c5-480.webp",
+      "caption": "Two guests pose at the railed viewpoint above the amphitheatre of falls at Tumpak Sewu waterfall.",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "width": 960,
+      "height": 720,
+      "sha256": "a10804c914db0f61829ee99c120557e137595829856b2300544eb9c12860f2ce",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-f99ddd4d36e6.webp",
+      "thumbnail": "/images/trips/tp-f99ddd4d36e6-480.webp",
+      "caption": "Guests at Tumpak Sewu Waterfall on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (trip 1f9469, photo 2 of 2).",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "width": 812,
+      "height": 609,
+      "sha256": "42712c59ab60c922a1a8dfd2446adcdf6cfc5bb59b40a546b38756a05ab9a4e5",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-2db96898a6b5.webp",
+      "thumbnail": "/images/trips/tp-2db96898a6b5-480.webp",
+      "caption": "A guest stands on the roof of a yellow 4x4 jeep in dry grassland below a steep slope in the Bromo caldera.",
+      "creator": "yandi",
+      "credit": "Photo: Yandi, JVTO driver",
+      "width": 960,
+      "height": 720,
+      "sha256": "4055c0aaa0528220f1709954c7d23cb063e76c3dcca722ea41c95af996c7cf02",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-4e7972c6a34c.webp",
+      "thumbnail": "/images/trips/tp-4e7972c6a34c-480.webp",
+      "caption": "Guests at Mount Bromo on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (trip 88fa3c, photo 1 of 3).",
+      "creator": "joyo",
+      "credit": "Photo: Joyo, JVTO driver",
+      "width": 720,
+      "height": 540,
+      "sha256": "95e393d7080ff80213d6571f59e248510780ba85949956acc18a149dd6e748b1",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-77b0fe1596e7.webp",
+      "thumbnail": "/images/trips/tp-77b0fe1596e7-480.webp",
+      "caption": "Two guests raise their arms at the viewpoint railing facing the wide amphitheatre of Tumpak Sewu waterfall.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "4d55bc074a9cd4eff841f3d6889883ba81b2131ff9cec3c8ba5ed0bd8b94029b",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-7ba4f0fdc471.webp",
+      "thumbnail": "/images/trips/tp-7ba4f0fdc471-480.webp",
+      "caption": "Two guests wave from a ridge path framed by tree branches above the misty Mount Bromo caldera.",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "fbd8df51aa8ad81925a4d53efc5c096659b39c5f1a385b3f03afb151e22082fc",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-7faf307c9482.webp",
+      "thumbnail": "/images/trips/tp-7faf307c9482-480.webp",
+      "caption": "Guests on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (trip 1f9469).",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "24450563fa83caed0a3f7f2283cbc7dd9326638269536f1ca8247518e1425ef2"
+    },
+    {
+      "src": "/images/trips/tp-df2db4f677d1.webp",
+      "thumbnail": "/images/trips/tp-df2db4f677d1-480.webp",
+      "caption": "Two guests smile at a Mount Bromo viewpoint, with Batok, Semeru and a sea of clouds filling the caldera behind.",
+      "creator": "gufron",
+      "credit": "Photo: Gufron, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "883f43f200df850f01052894279ee41b4359f585a6fd9763d53aa3485e1669e9",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-f86be3e3869e.webp",
+      "thumbnail": "/images/trips/tp-f86be3e3869e-480.webp",
+      "caption": "A guest seen from behind spreads his arms toward the steaming Mount Bromo crater and Batok cone.",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "44c42bff47660f08dfb3176cd858be860fbc9626ac44c8742c00def3dab2837d",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-1dbb9948883d.webp",
+      "thumbnail": "/images/trips/tp-1dbb9948883d-480.webp",
+      "caption": "Guests on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (trip ad56a7, photo 2 of 2).",
+      "creator": "gufron",
+      "credit": "Photo: Gufron, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "85527fdeefa71b4f87c0b6bb57312d514e406f01452b6c34b5c53de8cd51bd34"
+    },
+    {
+      "src": "/images/trips/tp-4488ab2710ee.webp",
+      "thumbnail": "/images/trips/tp-4488ab2710ee-480.webp",
+      "caption": "Guests at Mount Bromo on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (trip 1f9469, photo 1 of 4).",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "width": 813,
+      "height": 610,
+      "sha256": "70c800e4409efc15297a975b4f4a58788188d8a825dcc060b5eba448ed53ec07",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-7549e9f1cfbe.webp",
+      "thumbnail": "/images/trips/tp-7549e9f1cfbe-480.webp",
+      "caption": "Guests at Mount Bromo on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (trip bcc86e, photo 2 of 3).",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "fe316d64724fc1e98d5a46ce9168880e6e2e694c334323527d9e191cbd0dd32e",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-9dfad9642793.webp",
+      "thumbnail": "/images/trips/tp-9dfad9642793-480.webp",
+      "caption": "Two people take a selfie on a path through a leafy tropical garden at drop-off.",
+      "creator": "yandi",
+      "credit": "Photo: Yandi, JVTO driver",
+      "width": 1080,
+      "height": 810,
+      "sha256": "712b4b80ed791fa1e6a08364a1e4a59c08c761af1d4924bf992bc2585eca50ef",
+      "location": {
+        "id": "bali",
+        "name": "Bali",
+        "lat": -8.6705,
+        "lng": 115.2126
+      }
+    },
+    {
+      "src": "/images/trips/tp-9e04ae794fbe.webp",
+      "thumbnail": "/images/trips/tp-9e04ae794fbe-480.webp",
+      "caption": "Guests at Mount Bromo on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (trip 923a29, photo 2 of 2).",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "b8b5e14e357afe03251cd1e53f8fe0f97378a886c2e80c231923ac27d702f4a7",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-9f9eb00b01fa.webp",
+      "thumbnail": "/images/trips/tp-9f9eb00b01fa-480.webp",
+      "caption": "Two guests stand on a boulder at the base of Tumpak Sewu, dwarfed by the curved wall of falling water.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "width": 800,
+      "height": 600,
+      "sha256": "abcb5d0a61f155591e7992927e75d5792030c83fc6d51f3ab7786414ff2b825f",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-d17f09f06fd5.webp",
+      "thumbnail": "/images/trips/tp-d17f09f06fd5-480.webp",
+      "caption": "Guests at Mount Bromo on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (trip 88fa3c, photo 2 of 3).",
+      "creator": "joyo",
+      "credit": "Photo: Joyo, JVTO driver",
+      "width": 720,
+      "height": 540,
+      "sha256": "9b9bf3539aaafae3ead585f14092a3d18cc7c91cc7fc1e7f5355c466c10458ba",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-0051fc7185df.webp",
+      "thumbnail": "/images/trips/tp-0051fc7185df-480.webp",
+      "caption": "Guests at Mount Bromo on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (trip 88fa3c, photo 3 of 3).",
+      "creator": "joyo",
+      "credit": "Photo: Joyo, JVTO driver",
+      "width": 960,
+      "height": 720,
+      "sha256": "318bab1ec8d09c5e4a4c11c2c5df69e7ccffad4f3029ffb0f243762149e0b01b",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-598377066f51.webp",
+      "thumbnail": "/images/trips/tp-598377066f51-480.webp",
+      "caption": "A selfie of three people on a sandy ridge above the clouds near Mount Bromo.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "width": 800,
+      "height": 600,
+      "sha256": "a4a8e8b6f663fea4b34302283af024e7d3019528457c2c313621c68186c6e898",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-7d8170824cf7.webp",
+      "thumbnail": "/images/trips/tp-7d8170824cf7-480.webp",
+      "caption": "Two guests pose at a Mount Bromo viewpoint above clouds, with Semeru releasing a plume of ash beyond.",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "03a6053fddee71cd97ff68670f29dd2d147c059ab09f09efb872c74960e3873a",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-b5f893c4ae69.webp",
+      "thumbnail": "/images/trips/tp-b5f893c4ae69-480.webp",
+      "caption": "Two guests in beanies smile at a Mount Bromo viewpoint as sunrise colours the sky over the caldera.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "width": 960,
+      "height": 720,
+      "sha256": "1fcbdd81b2fc83b5a18f3219827049267c8b7ef723f5deac1bb71b945e11f8c8",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-b90f13e0b32d.webp",
+      "thumbnail": "/images/trips/tp-b90f13e0b32d-480.webp",
+      "caption": "Two guests smile on the Ijen trail as the sunrise glows above a sea of clouds.",
+      "creator": "gufron",
+      "credit": "Photo: Gufron, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "87df293dc5d9c5967a61ee3fe1b8ebb19c6445501ebdca4e56ad62366183197c",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-697608793217.webp",
+      "thumbnail": "/images/trips/tp-697608793217-480.webp",
+      "caption": "Two guests look out over Mount Batok, the smoking Bromo crater and distant Semeru above a sea of clouds.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "37fd13bdd4d35a3f2a24548aff28b6de1f4af1f73d814c04d52e14311ae52d38",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-796311107891.webp",
+      "thumbnail": "/images/trips/tp-796311107891-480.webp",
+      "caption": "Guests at Ijen Crater on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (trip 88fa3c, photo 1 of 2).",
+      "creator": "joyo",
+      "credit": "Photo: Joyo, JVTO driver",
+      "width": 1080,
+      "height": 810,
+      "sha256": "153b4268fa37dfcb129e9656d6484ab47b6fb3f6435855464ad82f9c8e8e294f",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-7fa21dc8abb2.webp",
+      "thumbnail": "/images/trips/tp-7fa21dc8abb2-480.webp",
+      "caption": "Guests at Mount Bromo on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (trip 6bb4b7, photo 3 of 3).",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "8ce8cc22f9b707fcef3a4ed3a19de1c081bfc93c82750a4b9cac59f410b77ac9",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-d3a624eff07a.webp",
+      "thumbnail": "/images/trips/tp-d3a624eff07a-480.webp",
+      "caption": "Two guests stand on pale rocks at the Ijen crater rim with the turquoise lake and smoke behind.",
+      "creator": "gufron",
+      "credit": "Photo: Gufron, JVTO guide",
+      "width": 960,
+      "height": 720,
+      "sha256": "a585b5f4341fc65e4f53ee7b73b99aaaa03c1e5df25a54816fbb1546cb619c98",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-ead31a36ee5e.webp",
+      "thumbnail": "/images/trips/tp-ead31a36ee5e-480.webp",
+      "caption": "Guests at Ijen Crater on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (trip 923a29).",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "963c15e21253a80f22c1d55596ce57f5ad505461a9631ecd1c6fda80fb43164b",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-fe1dcf60abd8.webp",
+      "thumbnail": "/images/trips/tp-fe1dcf60abd8-480.webp",
+      "caption": "Two guests stand beside a wooden railing on the Ijen crater rim, the lake veiled in sulphur steam behind.",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "1c884ac95b88f9143ebbcdb4e97f87dcb016fa9d22faf42eb9069cc0d1998267",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-03a72cd59022.webp",
+      "thumbnail": "/images/trips/tp-03a72cd59022-480.webp",
+      "caption": "A guest sits on a lobby sofa while her blood pressure is measured with an arm cuff.",
+      "creator": "gufron",
+      "credit": "Photo: Gufron, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "4e50ded7efb1692cb4eff2fdff59e35d78063edabec5441f2d38c9a7c1921f38",
+      "location": {
+        "id": "bondowoso",
+        "name": "Bondowoso",
+        "lat": -7.9111849,
+        "lng": 113.82271
+      }
+    },
+    {
+      "src": "/images/trips/tp-058b57838e44.webp",
+      "thumbnail": "/images/trips/tp-058b57838e44-480.webp",
+      "caption": "Guests at Mount Bromo on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (trip 1f9469, photo 4 of 4).",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "width": 813,
+      "height": 610,
+      "sha256": "0c892c6064f9b7b9fbe8ae52a1de9a14265dcb9fe0017dabe4a1c2c2c7c428ec",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-0f3aee38b861.webp",
+      "thumbnail": "/images/trips/tp-0f3aee38b861-480.webp",
+      "caption": "Drop-off at the end of the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (trip 923a29).",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "ab05c664e7ac364b5daf35454415980873432c9febc17198955aa52e0c76c7f6",
+      "location": {
+        "id": "bali",
+        "name": "Bali",
+        "lat": -8.6705,
+        "lng": 115.2126
+      }
+    },
+    {
+      "src": "/images/trips/tp-6939def803a6.webp",
+      "thumbnail": "/images/trips/tp-6939def803a6-480.webp",
+      "caption": "Guests at Ijen Crater on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (trip 88fa3c, photo 2 of 2).",
+      "creator": "joyo",
+      "credit": "Photo: Joyo, JVTO driver",
+      "width": 800,
+      "height": 600,
+      "sha256": "8930698ce42093b149899619bdf35d4b18d3617d929fc893ff18f663d6a52407",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-84cc0452d21f.webp",
+      "thumbnail": "/images/trips/tp-84cc0452d21f-480.webp",
+      "caption": "A guest sits on the Ijen crater rim with sulphur steam and the turquoise lake behind her.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "f59925bbe946100060f9d3fb66c472df2c30eb295c1e54da9e731c476d94bc1c",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-b8ae746351e3.webp",
+      "thumbnail": "/images/trips/tp-b8ae746351e3-480.webp",
+      "caption": "A health worker in a red cross vest checks a seated guest's blood pressure in a bright hotel lobby.",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "6888bbf6cc819c274ee533244ddc32b801c181ed2d4a6a95160e2793a99b1922",
+      "location": {
+        "id": "bondowoso",
+        "name": "Bondowoso",
+        "lat": -7.9111849,
+        "lng": 113.82271
+      }
+    },
+    {
+      "src": "/images/trips/tp-21ac6498e831.webp",
+      "thumbnail": "/images/trips/tp-21ac6498e831-480.webp",
+      "caption": "Guests at Ijen Crater on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (trip 1f9469).",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "width": 812,
+      "height": 609,
+      "sha256": "2488dbe4464fdff5adf43150f932da7410994c67db9ba61f4b27425dff6a82c4",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-7a1b3c5de7f3.webp",
+      "thumbnail": "/images/trips/tp-7a1b3c5de7f3-480.webp",
+      "caption": "Pre-Ijen health screening for guests on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (trip 6bb4b7).",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "4c24de9b56eed533b4f296f7d67c9e00d0e02dccefe0d9bd7af81f1ab4fa060f",
+      "location": {
+        "id": "bondowoso",
+        "name": "Bondowoso",
+        "lat": -7.9111849,
+        "lng": 113.82271
+      }
+    },
+    {
+      "src": "/images/trips/tp-86d95bed5a14.webp",
+      "thumbnail": "/images/trips/tp-86d95bed5a14-480.webp",
+      "caption": "Drop-off at the end of the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (trip bcc86e).",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "37db5f43e952dd04056717aa895a60fc53abf946d7f2228eefc0d47be7775d22",
+      "location": {
+        "id": "bali",
+        "name": "Bali",
+        "lat": -8.6705,
+        "lng": 115.2126
+      }
+    },
+    {
+      "src": "/images/trips/tp-9a1c31f661fc.webp",
+      "thumbnail": "/images/trips/tp-9a1c31f661fc-480.webp",
+      "caption": "Drop-off at the end of the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (trip 88fa3c).",
+      "creator": "joyo",
+      "credit": "Photo: Joyo, JVTO driver",
+      "width": 960,
+      "height": 720,
+      "sha256": "2ffabe34be220986ad1128d1721eaa5e2fd4193d264700e6616edad5e0caeb7d",
+      "location": {
+        "id": "bali",
+        "name": "Bali",
+        "lat": -8.6705,
+        "lng": 115.2126
+      }
+    },
+    {
+      "src": "/images/trips/tp-de863078cfca.webp",
+      "thumbnail": "/images/trips/tp-de863078cfca-480.webp",
+      "caption": "Two guests with their suitcases stand with two crew members in front of a ticket counter.",
+      "creator": "gufron",
+      "credit": "Photo: Gufron, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "2fa7b5143e6ba8bf3e22eb9f89baa94c2675dc9481a8f40ad10ab882df6af7cd",
+      "location": {
+        "id": "bali",
+        "name": "Bali",
+        "lat": -8.6705,
+        "lng": 115.2126
+      }
+    },
+    {
+      "src": "/images/trips/tp-58cbe85ae930.webp",
+      "thumbnail": "/images/trips/tp-58cbe85ae930-480.webp",
+      "caption": "Two guests stand with crew beside a tour car with its tailgate open in a sunny paved parking area.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "7a4eef1e4a67bc92b854f8bb31e3c537f8179eef5e7268fe615282603cd401f7",
+      "location": {
+        "id": "gilimanuk-harbor",
+        "name": "Gilimanuk Ferry Port",
+        "lat": -8.1623,
+        "lng": 114.4366
+      }
+    },
+    {
+      "src": "/images/trips/tp-93b4ab596e1c.webp",
+      "thumbnail": "/images/trips/tp-93b4ab596e1c-480.webp",
+      "caption": "Drop-off at Ngurah Rai at the end of the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (trip 6bb4b7).",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "16c2ff45d26f387e1969befbb4f60d370711505b54b2fbf7641621f288224c46",
+      "location": {
+        "id": "denpasar-airport",
+        "name": "Ngurah Rai",
+        "lat": -8.7482,
+        "lng": 115.1672
+      }
+    },
+    {
+      "src": "/images/trips/tp-fc1921128ff2.webp",
+      "thumbnail": "/images/trips/tp-fc1921128ff2-480.webp",
+      "caption": "Two guests embrace on the path at the bottom of Tumpak Sewu waterfall under a blue sky.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "uploadDate": "2026-11-24",
+      "width": 800,
+      "height": 600,
+      "sha256": "1e190e8e4225bfdcd2872f798cef39538b7ba26ed55b8ae63f04e96f125ec5e6",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-2ccee7cdb30b.webp",
+      "thumbnail": "/images/trips/tp-2ccee7cdb30b-480.webp",
+      "caption": "Pickup at Juanda Intl Airport at the start of the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (posted 24 November 2026).",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "uploadDate": "2026-11-24",
+      "width": 1080,
+      "height": 810,
+      "sha256": "8c5ad53899de4c02b4f9c061ea7086f2e032cb6920b1a39d8b4d3e209093e728",
+      "location": {
+        "id": "surabaya-airport",
+        "name": "Juanda Intl Airport",
+        "lat": -7.3748,
+        "lng": 112.7949
+      }
+    },
+    {
+      "src": "/images/trips/tp-0b781fa89946.webp",
+      "thumbnail": "/images/trips/tp-0b781fa89946-480.webp",
+      "caption": "Guests at Tumpak Sewu Waterfall on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (posted 24 November 2026, photo 2 of 5).",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "uploadDate": "2026-11-24",
+      "width": 960,
+      "height": 720,
+      "sha256": "f9075369b7c7958c3ea224c6ef1952d46c87544b2001ba4a799d4f4dd6e999a9",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-2ac7f63f636e.webp",
+      "thumbnail": "/images/trips/tp-2ac7f63f636e-480.webp",
+      "caption": "A guest sits on a rock among green foliage, looking out at the curtain of water at Tumpak Sewu waterfall.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "uploadDate": "2026-11-24",
+      "width": 1080,
+      "height": 810,
+      "sha256": "3fabb8b8c9cadef7c4de347f4f278c234916768fd508952c630be704ffa3b77d",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-d5ff32847e0e.webp",
+      "thumbnail": "/images/trips/tp-d5ff32847e0e-480.webp",
+      "caption": "A shirtless guest flexes his arms in front of the curtain of falls at the base of Tumpak Sewu waterfall.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "uploadDate": "2026-11-24",
+      "width": 960,
+      "height": 720,
+      "sha256": "39b186c028df8011896db92f183db9372b2c55094e17b8127989cf2ac86da41d",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-ede19a3fa02a.webp",
+      "thumbnail": "/images/trips/tp-ede19a3fa02a-480.webp",
+      "caption": "Two guests stand at the railed viewpoint overlooking the full amphitheatre of Tumpak Sewu waterfall.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "uploadDate": "2026-11-24",
+      "width": 800,
+      "height": 600,
+      "sha256": "b596778e44388a790f12524e8eb1655c0c4b2468af24fc4dd7ae0de4b02319db",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-ec2579e445ed.webp",
+      "thumbnail": "/images/trips/tp-ec2579e445ed-480.webp",
+      "caption": "Two guests watch the sunrise glow on the horizon from a ridge near Mount Bromo, village lights below.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "uploadDate": "2026-11-24",
+      "width": 1080,
+      "height": 810,
+      "sha256": "ff5caf7a9137e022c17373d577f072f8d77c70034cee6ce75775e839faf9cee2",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-8ce447d6b3f7.webp",
+      "thumbnail": "/images/trips/tp-8ce447d6b3f7-480.webp",
+      "caption": "Two guests sit on the edge of a Mount Bromo viewpoint overlooking Batok cone, the misty caldera and Semeru.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "uploadDate": "2026-11-24",
+      "width": 1080,
+      "height": 810,
+      "sha256": "480e4bb32a9c24ced1abbdc5844668ca861866c28f91994733c0bc0e2973d12a",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-efbdd361c227.webp",
+      "thumbnail": "/images/trips/tp-efbdd361c227-480.webp",
+      "caption": "A guest smiles at a Mount Bromo viewpoint with Batok cone, drifting mist and Semeru behind her.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "uploadDate": "2026-11-24",
+      "width": 1080,
+      "height": 810,
+      "sha256": "d422183ac55b6f930f7367a4b8d21ade52e1200506fb50536143ad4877eedd2d",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-edaaf73ada72.webp",
+      "thumbnail": "/images/trips/tp-edaaf73ada72-480.webp",
+      "caption": "Two guests and crew take a selfie in a covered terminal walkway at the end of the tour.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "uploadDate": "2026-11-24",
+      "width": 1080,
+      "height": 810,
+      "sha256": "d4591be44b9158284ed51f50aeee9c6d46b56fec839cdb73be6f18f0da6dccf3",
+      "location": {
+        "id": "denpasar-airport",
+        "name": "Ngurah Rai",
+        "lat": -8.7482,
+        "lng": 115.1672
+      }
+    },
+    {
+      "src": "/images/trips/tp-4bf504b06acc.webp",
+      "thumbnail": "/images/trips/tp-4bf504b06acc-480.webp",
+      "caption": "Two guests in hiking gear turn toward the camera on the trail beneath the falls of Tumpak Sewu waterfall.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-09-27",
+      "width": 1080,
+      "height": 810,
+      "sha256": "d622258f65b71c75355fc46d623de64afd7f4db47ec03cd44283ecb0d92046a9",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-950961bb9633.webp",
+      "thumbnail": "/images/trips/tp-950961bb9633-480.webp",
+      "caption": "Pickup at Juanda Intl Airport at the start of the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (posted 27 September 2026).",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-09-27",
+      "width": 1080,
+      "height": 810,
+      "sha256": "6aeba857a856205693023614ce33bb3d94c71ef0cf11234012e84353900e0e86",
+      "location": {
+        "id": "surabaya-airport",
+        "name": "Juanda Intl Airport",
+        "lat": -7.3748,
+        "lng": 112.7949
+      }
+    },
+    {
+      "src": "/images/trips/tp-7baeb83e6f1e.webp",
+      "thumbnail": "/images/trips/tp-7baeb83e6f1e-480.webp",
+      "caption": "Two guests stand on a rock beneath the circular canyon opening and cascading falls of Tumpak Sewu waterfall.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-09-27",
+      "width": 1080,
+      "height": 810,
+      "sha256": "703681623b2e373dd3700ab4147c9999424fa062fb76472e460601c33e0c6026",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-a21fe8cd1c49.webp",
+      "thumbnail": "/images/trips/tp-a21fe8cd1c49-480.webp",
+      "caption": "Three people pose on rocks at the base of Tumpak Sewu waterfall, with cascades and green cliffs behind them.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-09-27",
+      "width": 800,
+      "height": 600,
+      "sha256": "af88a92b1f8d31dfc450532defe3453e4538c46bfb0c00161a07dbd198951141",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-12c30c789cc0.webp",
+      "thumbnail": "/images/trips/tp-12c30c789cc0-480.webp",
+      "caption": "Two guests sit on the roof of a vintage jeep under a clear blue sky in the Mount Bromo area.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-09-27",
+      "width": 1080,
+      "height": 810,
+      "sha256": "7dd9b2e5dea055af893d6aa1e249b5418d1fa75b7697fd6b137c8ee845832297",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-a67b2760b7ff.webp",
+      "thumbnail": "/images/trips/tp-a67b2760b7ff-480.webp",
+      "caption": "Guests on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (posted 27 September 2026, photo 1 of 2).",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-09-27",
+      "width": 1080,
+      "height": 810,
+      "sha256": "b0cca02df942bd1da52735d488cf08a59ada7bdc4d6d2866cf55a5c8e0eb6345"
+    },
+    {
+      "src": "/images/trips/tp-e9f697b67bc0.webp",
+      "thumbnail": "/images/trips/tp-e9f697b67bc0-480.webp",
+      "caption": "Guests on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (posted 27 September 2026, photo 2 of 2).",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-09-27",
+      "width": 800,
+      "height": 600,
+      "sha256": "aee51baf57cc5e73935a0525d8bb02e50dc27bfa71273bc06ab6e80c3a84c91f"
+    },
+    {
+      "src": "/images/trips/tp-642be3b67268.webp",
+      "thumbnail": "/images/trips/tp-642be3b67268-480.webp",
+      "caption": "Guests at Ijen Crater on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (posted 27 September 2026).",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-09-27",
+      "width": 800,
+      "height": 600,
+      "sha256": "0e909f95d3b27992421ed1ce6c0657941b15a143d8ee941e2797961123225ea1",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-41591696a625.webp",
+      "thumbnail": "/images/trips/tp-41591696a625-480.webp",
+      "caption": "A guest in a rain jacket kicks up a leg inside the narrow, moss-covered canyon of Madakaripura Waterfall.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-09-27",
+      "width": 720,
+      "height": 540,
+      "sha256": "f5b2ced9daaceb94285c515bc11450af996183f2965beb5db1250ad9d053f2ab",
+      "location": {
+        "ref": "/destinations/madakaripura-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-2ea6561eccaa.webp",
+      "thumbnail": "/images/trips/tp-2ea6561eccaa-480.webp",
+      "caption": "Guests stand in front of the open tailgate of their car with luggage at drop-off.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-09-27",
+      "width": 1080,
+      "height": 810,
+      "sha256": "61096ac79d72726233766809677a2a62bb8616c3d923fe4897e00d21977871f3",
+      "location": {
+        "id": "bali",
+        "name": "Bali",
+        "lat": -8.6705,
+        "lng": 115.2126
+      }
+    },
+    {
+      "src": "/images/trips/tp-edbb0e58d7cf.webp",
+      "thumbnail": "/images/trips/tp-edbb0e58d7cf-480.webp",
+      "caption": "A guest sits on a wet rock in the misty canyon below Tumpak Sewu waterfall, framed by cliff walls.",
+      "creator": "anjas",
+      "credit": "Photo: Anjas, JVTO guide",
+      "uploadDate": "2026-09-25",
+      "width": 1080,
+      "height": 810,
+      "sha256": "ec10c2ada5846fbcb4e4447e91c52eb16abd593190cc1fc5f08b5e35ade50106",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-c7310d547039.webp",
+      "thumbnail": "/images/trips/tp-c7310d547039-480.webp",
+      "caption": "Three guests smile from the rear seats of a car during the pickup drive.",
+      "creator": "anjas",
+      "credit": "Photo: Anjas, JVTO guide",
+      "uploadDate": "2026-09-25",
+      "width": 1080,
+      "height": 810,
+      "sha256": "00bf52d9543b7acb310ae1757b1648fa6e6480dd3b92eaafd4e083181fbfc38a",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-19afd5f78ef9.webp",
+      "thumbnail": "/images/trips/tp-19afd5f78ef9-480.webp",
+      "caption": "A guest jumps in the air on the rocky path at the base of Tumpak Sewu waterfall, with mist rising behind.",
+      "creator": "anjas",
+      "credit": "Photo: Anjas, JVTO guide",
+      "uploadDate": "2026-09-25",
+      "width": 800,
+      "height": 600,
+      "sha256": "6f34c13b574900e4c7428dbc201634f30845de99ef05c5b220d9ffad004b440d",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-d6c5be89224d.webp",
+      "thumbnail": "/images/trips/tp-d6c5be89224d-480.webp",
+      "caption": "Three guests stand on rocks looking up at the falling water and spray at the base of Tumpak Sewu waterfall.",
+      "creator": "anjas",
+      "credit": "Photo: Anjas, JVTO guide",
+      "uploadDate": "2026-09-25",
+      "width": 1080,
+      "height": 810,
+      "sha256": "2f11cf87fd37d9be7819b31aeec7bf3f95c70f996cba91274d7e411015dd1151",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-906c08371c2c.webp",
+      "thumbnail": "/images/trips/tp-906c08371c2c-480.webp",
+      "caption": "Guests at Tumpak Sewu Waterfall on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (posted 25 September 2026, photo 4 of 4).",
+      "creator": "anjas",
+      "credit": "Photo: Anjas, JVTO guide",
+      "uploadDate": "2026-09-25",
+      "width": 1080,
+      "height": 810,
+      "sha256": "5f07853b565b8d0389ee0cebe0e9de9fe9601fa0dce40ae27b258f4d31956f04",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-3b93ad77e774.webp",
+      "thumbnail": "/images/trips/tp-3b93ad77e774-480.webp",
+      "caption": "Three guests pose around a white 4x4 jeep parked on the Bromo sand sea, with the caldera wall behind.",
+      "creator": "anjas",
+      "credit": "Photo: Anjas, JVTO guide",
+      "uploadDate": "2026-09-25",
+      "width": 1080,
+      "height": 810,
+      "sha256": "0c6193e025d9042feeecd4ce316dd611e388aa078c923424efe3c9c3d8ea7540",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-70589ab43e03.webp",
+      "thumbnail": "/images/trips/tp-70589ab43e03-480.webp",
+      "caption": "Three guests stand at a viewpoint above the Bromo caldera, with the smoking crater and Semeru beyond at sunrise.",
+      "creator": "anjas",
+      "credit": "Photo: Anjas, JVTO guide",
+      "uploadDate": "2026-09-25",
+      "width": 1080,
+      "height": 810,
+      "sha256": "d2edfbcd5205336bd8ae8af8c7a02e942ea6ada573da20be0d6c2b433459d493",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-4b18f4f0510e.webp",
+      "thumbnail": "/images/trips/tp-4b18f4f0510e-480.webp",
+      "caption": "Three guests stand on the rocks in front of a tall stream of water at Madakaripura Waterfall.",
+      "creator": "anjas",
+      "credit": "Photo: Anjas, JVTO guide",
+      "uploadDate": "2026-09-25",
+      "width": 1080,
+      "height": 810,
+      "sha256": "7e73cccc4bd6315ec7e410c43ff8afe26549927a63b90e1318e7f8c84d10b271",
+      "location": {
+        "ref": "/destinations/madakaripura-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-935979e6be96.webp",
+      "thumbnail": "/images/trips/tp-935979e6be96-480.webp",
+      "caption": "Guests give a thumbs up in front of a ferry terminal building at the end of the tour.",
+      "creator": "anjas",
+      "credit": "Photo: Anjas, JVTO guide",
+      "uploadDate": "2026-09-25",
+      "width": 1080,
+      "height": 810,
+      "sha256": "babc35e640a6800a61869707044b0dea0694cff2f639dbceef8b8b5a1f1df895",
+      "location": {
+        "id": "denpasar-airport",
+        "name": "Ngurah Rai",
+        "lat": -8.7482,
+        "lng": 115.1672
+      }
+    },
+    {
+      "src": "/images/trips/tp-6128ec1a59e0.webp",
+      "thumbnail": "/images/trips/tp-6128ec1a59e0-480.webp",
+      "caption": "Guests at Mount Bromo on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (posted 9 September 2026, photo 1 of 3).",
+      "credit": "Photo: JVTO crew",
+      "uploadDate": "2026-09-09",
+      "width": 800,
+      "height": 600,
+      "sha256": "c75c46cbb9e2af40e80289b6acbdcd023cde32fcb008718a048e468f08e990e4",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-dadce3e4dde3.webp",
+      "thumbnail": "/images/trips/tp-dadce3e4dde3-480.webp",
+      "caption": "Pickup at the start of the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (posted 9 September 2026).",
+      "credit": "Photo: JVTO crew",
+      "uploadDate": "2026-09-09",
+      "width": 811,
+      "height": 608,
+      "sha256": "3b84bc2363dcf0902b39466db5a9c8957bd9400677c1c52af1a4bb7746b8ca64",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-70b7860a94dd.webp",
+      "thumbnail": "/images/trips/tp-70b7860a94dd-480.webp",
+      "caption": "Guests at Mount Bromo on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (posted 9 September 2026, photo 2 of 3).",
+      "credit": "Photo: JVTO crew",
+      "uploadDate": "2026-09-09",
+      "width": 1080,
+      "height": 810,
+      "sha256": "8794681e97b7daf42a1204b4c8e9a9598019981f7c79af972eed3e203eba6619",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-194a3f636533.webp",
+      "thumbnail": "/images/trips/tp-194a3f636533-480.webp",
+      "caption": "Guests at Mount Bromo on the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (posted 9 September 2026, photo 3 of 3).",
+      "credit": "Photo: JVTO crew",
+      "uploadDate": "2026-09-09",
+      "width": 1080,
+      "height": 810,
+      "sha256": "fd9dcab36cffcdfa8313eab891e005e9292bbaf27e7dd4bcc929a83d7d3200c6",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-ac0e6354e718.webp",
+      "thumbnail": "/images/trips/tp-ac0e6354e718-480.webp",
+      "caption": "Drop-off at the end of the 4 Day Tumpak Sewu, Bromo & Ijen Adventure from Surabaya to Bali (posted 9 September 2026).",
+      "credit": "Photo: JVTO crew",
+      "uploadDate": "2026-09-09",
+      "width": 1080,
+      "height": 810,
+      "sha256": "ace259468d4af71bc713ab7b52c74da8f443545289ab9e542084248250220fd3",
+      "location": {
+        "id": "bali",
+        "name": "Bali",
+        "lat": -8.6705,
+        "lng": 115.2126
+      }
+    }
+  ]
+}
