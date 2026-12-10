@@ -128,7 +128,7 @@ describe('quote', () => {
   })
 
   // Bali 3D2N, tier 11+ = 2,850,000 per person. FOC = focSeats x price; the 5% (3rd rule only) applies to
-  // (pax - focSeats) x price, rounded. Rules: 18 -> 1 FOC, 35 -> 2 FOC, 50 -> 3 FOC + 5%, minPayingGuests after FOC.
+  // (pax - focSeats) x price, rounded. Rules are min PAYING guests (N - focSeats >= min): 18 paying -> 1 FOC (from 19 pax), 35 -> 2 FOC (from 37), 50 -> 3 FOC + 5% (from 53).
   it.each([
     // pax, subtotal, focSeats, discountPercent, discount, total, deposit (20%)
     [18, 51300000, 0, 0, 0, 51300000, 10260000],
