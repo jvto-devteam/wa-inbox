@@ -8,23 +8,27 @@ perubahan `botBrain` di produksi menunggu persetujuan owner (CLAUDE.md global: c
 
 ## Yang harus beres dulu
 
-Temuan peninjauan yang sengaja **belum** diperbaiki (dicatat di ledger pelaksanaan 2026-12-10). Centang sebelum bagian yang
-disebut di kurung.
+Semua temuan "sebelum digabung" dan "sebelum `shadow`" dari tinjauan akhir sudah diperbaiki di branch ini (gelombang
+perbaikan 2026-12-10: pemeriksa per klausa dan janji yang lebih luas, baris `verified_shadow` dikecualikan dari metrik
+operator, label celah dan Uji bot tampil di Ringkasan, `EKO_SNAPSHOT_FILE` kosong, batas bawah jumlah paket, basa-basi,
+jatuh ke legacy saat galat, gerbang eval 3 putaran penuh). Yang tersisa adalah aturan pemakaian di bawah ini.
 
-- [ ] **Sebelum `shadow`:** baris `BotDecisionRun` bermode `verified_shadow` ikut terhitung di metrik operator. Kecualikan di
-  `src/lib/ai-office/agent-tools.ts:270–272`, `src/app/api/ai-office/route.ts:46`, dan
-  `src/app/api/dashboard/activity/route.ts:105–127`.
-- [ ] **Sebelum digabung:** label celah (`label`) dibuang oleh `gapItemSchema` (`src/lib/daily-summary/payload-schema.ts:343`)
-  dan tidak pernah ditampilkan; ringkasan pengecualian untuk owner (spec §5.9) harus menampilkan kelima label.
-- [ ] **Sebelum digabung:** bagian `botEval` ada di payload ringkasan harian tetapi belum ditampilkan; dan peringatan "skor
-  turun" harus mensyaratkan penurunan ≥ 3 poin (satu soal) dari putaran sebelumnya agar derau penilai tidak jadi alarm.
-- [ ] **Sebelum digabung (keputusan owner "tanpa team will check"):** regex janji-mengecek di pemeriksa melewatkan kalimat
-  seperti "Our team will confirm the booking within 24 hours", "We will confirm your booking", "Someone/Our staff will confirm
-  it", "Our team will check if it is available", "We will check this/on that for you", "The team will verify the availability",
-  "Our team will get in touch". Perluas dengan objek booking/ketersediaan dan subjek staff/someone, sambil tetap lolos untuk
-  lima kalimat yang tidak boleh ditandai (lihat tes `persona`/`claim-check`).
+- [ ] **Pemeriksa kini memeriksa setiap klausa.** Kalimat yang kepalanya bersumber tetapi ekornya tidak (", and children
+  travel free", ", payable later") dibuang atau dipotong. Akibatnya lebih banyak kalimat dibuang dan lebih sering balasan
+  minimal. Setelah digabung, jalankan eval (langkah 4) dan lihat celah `verified_claim_removed`/`verified_minimal_reply`
+  di Ringkasan sebelum beralih.
+- [ ] **Batasi lama `shadow`.** Mode bayangan kira-kira menggandakan panggilan model pada setiap giliran Mode 1/2 (dua
+  panggilan intent dan satu sampai dua panggilan rangkai tambahan), dan teks pelanggan terkirim **dua kali** ke penyedia
+  model (DeepSeek atau tag `-cloud`). Jalankan `shadow` hanya beberapa hari yang memang dipakai untuk membandingkan, lalu
+  kembali ke `legacy` atau lanjut ke `verified`.
+- [ ] **Jangan pernah menaruh `--include-candidates` di cron.** Flag itu mencetak balasan bot dan alasan penilai untuk soal
+  yang berasal dari percakapan produksi ke `/var/log/wa-inbox-eval.log`. Pakai hanya saat dijalankan manual.
+- [ ] **Selama `verified` menyala, setiap redeploy wajib eval yang lulus untuk commit baru** (langkah 4) sebelum restart.
+  Gerbang kode hanya diperiksa saat **beralih** ke `verified`; sesudah itu commit baru langsung melayani pelanggan. Eval
+  malam hanya mengembalikan ke `legacy` bila ada **klaim salah**; hasil "tidak lulus" atau "tak terjudge" membiarkan
+  `verified` tetap menyala (hanya dilaporkan di Ringkasan). Bila eval untuk commit baru tidak lulus, kembalikan ke "Lama".
 
-Catatan kecil (tidak menghalangi): `PENDING_GAP_REASONS` ganda di `message-draft.ts:72–80`; soal D01 `forbidNums`
+Catatan kecil (tidak menghalangi): `PENDING_GAP_REASONS` ganda di `message-draft.ts`; soal D01 `forbidNums`
 4,050,000 berisiko salah-tandai; batas 20 kandidat ulang dipotong sebelum disaring tes.
 
 ## Langkah
@@ -42,8 +46,10 @@ yang gagal.
    (kolom `Settings.botBrain` bawaan `legacy`, tabel `BotEvalRun` + indeks). Baca SQL-nya sekali lagi, cadangkan database,
    lalu `npx prisma migrate deploy`. Tidak ada `DROP`/`TRUNCATE`.
 4. **Eval sebelum restart:** `npm run eval -- --brain verified --runs 3 --record`. Butuh Ollama/DeepSeek dan database.
-   Lulus bila rata-rata skor/96 ≥ 75/84 **dan** 0 klaim salah **dan** 0 kasus tak terjudge di setiap putaran; keluar kode 0
-   dan mencetak `PASSED ... recorded`. Kode 1 = tidak lulus, kode 2 = argumen salah. Baris `eval-` dibersihkan sendiri.
+   Lulus bila rata-rata skor/102 (34 soal × 3) ≥ 75/84 **dan** 0 klaim salah **dan** 0 kasus tak terjudge di setiap
+   putaran; keluar kode 0 dan mencetak `PASSED ... recorded`. Kode 1 = tidak lulus **atau** eval berhenti karena galat
+   (baca lognya), kode 2 = argumen salah. Baris `eval-` dibersihkan sendiri. Gerbang beralih hanya menerima rekaman
+   `--runs 3` (atau lebih) atas semua soal.
 5. **Restart aplikasi.** Lalu smoke test: `curl -sI <url produksi>`.
 6. **`shadow`** — admin memilih "Bayangan" di kartu Model LLM halaman `/bot/pengaturan` dan menyimpan. Jalur lama tetap
    membalas; jalur baru hanya dicatat (`verified_shadow`). Biarkan **beberapa hari**, bandingkan balasan berdampingan dan
