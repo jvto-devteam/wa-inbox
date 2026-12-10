@@ -18,6 +18,12 @@ enum AccountRole {
   BOT_MANAGER
 }
 
+enum ReplyMode {
+  AUTO
+  SUGGEST
+  MANUAL
+}
+
 model Account {
   id                    String         @id @default(cuid())
   email                 String         @unique
@@ -161,7 +167,9 @@ model Conversation {
   id               String                @id @default(cuid())
   contactId        String
   contact          Contact               @relation(fields: [contactId], references: [id])
+  // USANG: digantikan replyMode, dihapus di migrasi berikutnya — jangan dibaca/ditulis.
   botEnabled       Boolean               @default(true)
+  replyMode        ReplyMode             @default(AUTO)
   assignedAgentId  String?
   assignedAgent    Account?              @relation("AssignedAgent", fields: [assignedAgentId], references: [id])
   status           ConversationStatus    @default(OPEN)
