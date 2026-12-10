@@ -251,7 +251,9 @@ describe('dates', () => {
     const fs = build({ destinations: ['ijen'], dates: datesOf('climb Ijen on 20 January 2027'), dateRole: 'ijen_climb' })
     expect(fs.ijenClimbCheck?.fact.ijenClosedIfClimbDay).toBe(false)
     expect(fs.ijenClimbCheck?.alternatives).toEqual([])
-    expect(renderFactSheet(fs)).toMatch(/does not confirm/i)
+    // No internal caveat in the cited line (T2); the "not a confirmation" rule is in the compose instructions.
+    expect(renderFactSheet(fs)).toMatch(/no Ijen closure is recorded\./i)
+    expect(renderFactSheet(fs)).not.toMatch(/does not confirm/i)
   })
 
   it('a date that cannot be read is carried as ambiguous', () => {
@@ -464,5 +466,54 @@ describe('legacyShortlinks', () => {
     expect(links.length).toBeGreaterThan(0)
     expect(links).toContain('https://jvto.me/booking')
     expect(links.every((u) => /^https?:\/\//.test(u))).toBe(true)
+  })
+})
+
+describe('real-question test 2026-12-10 (D2, T2)', () => {
+  const lines = (fs: ReturnType<typeof build>): string[] => renderFactSheet(fs).split('\n')
+  const datesOf = (text: string) => parseDates(text, TODAY)
+
+  it('D2: a message that is not about choosing a tour gets one context package, no price lines and no package amounts', () => {
+    const fs = build({ shopping: false, destinations: ['bromo', 'ijen'] })
+    expect(fs.listMode).toBe(false)
+    expect(fs.recommended).toHaveLength(1)
+    expect(lines(fs).filter((l) => /^\[F:P\d+-(?:price|tiers)\]/.test(l))).toEqual([])
+    expect(renderFactSheet(fs)).not.toMatch(/IDR 4,050,000/)
+    const tierPrices = fs.recommended.flatMap((r) => r.pkg.tiers.map((t) => t.pricePerPerson))
+    expect(fs.allowedAmounts.filter((a) => tierPrices.includes(a))).toEqual([])
+  })
+
+  it('D2: the package the customer named, or the one recommended earlier, stays the context package', () => {
+    expect(slugsOf(build({ shopping: false, packageMentions: [IJEN_2D], origin: 'Surabaya' }))).toEqual([IJEN_2D])
+    expect(slugsOf(build({ shopping: false, followUpSlugs: [SBY_BALI_3D, SBY_BALI_4D] }))).toEqual([SBY_BALI_3D, SBY_BALI_4D])
+  })
+
+  it('D2: a drop-off add-on price stays for a logistics question, the package price does not', () => {
+    const fs = build({ shopping: false, packageMentions: [BALI_3D], addOnMentions: [{ area: 'LOVINA', direction: 'dropoff' }] })
+    expect(lines(fs).some((l) => l.startsWith('[F:A1]'))).toBe(true)
+    expect(fs.allowedAmounts).toContain(fs.addOns[0].unitPrice)
+    expect(lines(fs).some((l) => l.startsWith('[F:P1-price]'))).toBe(false)
+  })
+
+  it('D2: no "not offered" pitch for a request that is not a tour choice; an out-of-scope place still is one', () => {
+    expect(build({ shopping: false, origin: 'Surabaya', finish: 'Surabaya', days: 9 }).notOffered).toEqual([])
+    expect(build({ shopping: false, outOfScope: ['komodo'] }).notOffered.map((n) => n.requested)).toEqual(['Komodo'])
+  })
+
+  it('D2: a tour shopper still gets prices and up to 3 packages', () => {
+    const fs = build({ shopping: true, destinations: ['bromo', 'ijen'] })
+    expect(fs.listMode).toBe(true)
+    expect(fs.recommended).toHaveLength(3)
+    expect(lines(fs).some((l) => l.startsWith('[F:P1-price]'))).toBe(true)
+  })
+
+  it('T2: date lines carry no internal wording the model could copy', () => {
+    const text = renderFactSheet(build({ packageMentions: [BALI_3D], dates: datesOf('starting 20 January 2027'), dateRole: 'tour_start' }))
+    expect(text).not.toMatch(/lead time is met|this does not confirm/i)
+    expect(text).toMatch(/No closure is recorded for this date\./)
+  })
+
+  it('the website is on the sheet for the no-data pointer', () => {
+    expect(build().websiteUrl).toBe('https://javavolcano-touroperator.com')
   })
 })

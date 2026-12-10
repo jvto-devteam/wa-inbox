@@ -305,7 +305,8 @@ function dateChecks(u: TaggedSentence, fs: FactSheet): ClaimFinding[] {
 /** Amounts of the quote that are not tier prices: this tier's price, subtotal, total, deposit, group discount, add-ons. */
 function nonTierAmounts(fs: FactSheet): number[] {
   const out: number[] = []
-  for (const r of fs.recommended) {
+  // Not a tour choice (D2): the package quote is not stated, only the add-ons the customer asked about.
+  for (const r of fs.listMode ? fs.recommended : []) {
     const q = r.quote
     for (const a of [q.pricePerPerson, q.packageSubtotal, q.total, q.deposit.amount, q.groupBenefit?.discount ?? null]) if (a !== null) out.push(a)
     for (const line of q.addOns) out.push(line.unitPrice, line.subtotal)

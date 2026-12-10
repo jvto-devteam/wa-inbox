@@ -73,6 +73,8 @@ const INTENT: TurnIntent = {
 function factSheet(overrides: Partial<FactSheet> = {}): FactSheet {
   return {
     todayIso: '2026-12-10',
+    listMode: true,
+    websiteUrl: 'https://javavolcano-touroperator.com',
     recommended: [],
     ijenClimbCheck: null,
     addOns: [],

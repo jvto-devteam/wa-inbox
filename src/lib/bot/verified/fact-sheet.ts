@@ -47,6 +47,10 @@ export type Candidate = { pkg: EkoPackage; score: number; reasons: string[] }
 
 export type FactSheet = {
   todayIso: string
+  /** The message is about choosing or buying a tour (D2): package prices and the package list only then. */
+  listMode: boolean
+  /** The organization's official website, for the no-data pointer (D1). */
+  websiteUrl: string
   recommended: Array<{
     id: string
     pkg: EkoPackage
@@ -221,6 +225,8 @@ export function recommendationCount(ranked: Candidate[], intent: TurnIntent): 1 
   const leadingFollowUps = ranked.findIndex((c) => !c.reasons.includes('follow_up'))
   const followUps = leadingFollowUps < 0 ? ranked.length : leadingFollowUps
   if (followUps > 0) return clamp(followUps)
+  // Not a tour choice (D2): one context package for inclusion, vehicle and pick-up facts, never a list.
+  if (!intent.shopping) return 1
   const top = ranked[0]
   const specific = intent.origin !== null && intent.finish !== null && (intent.days !== null || intent.destinations.length > 0)
   // The runner-up may tie on score (the destination points are capped) but still miss part of the request.
@@ -250,7 +256,7 @@ function notOfferedFor(intent: TurnIntent, snapshot: EkoSnapshot, ranked: Candid
     nearestSlugs: nearest,
   }))
   const named = ranked.some((c) => c.reasons.includes('named'))
-  if (!named && hasConstraint(intent) && !snapshot.packages.some((p) => unmetConstraints(p, intent).length === 0)) {
+  if (intent.shopping && !named && hasConstraint(intent) && !snapshot.packages.some((p) => unmetConstraints(p, intent).length === 0)) {
     out.push({ requested: describeRequest(intent), unmet: ranked[0] ? unmetConstraints(ranked[0].pkg, intent) : [], nearestSlugs: nearest })
   }
   return out
@@ -382,7 +388,8 @@ export function buildFactSheet(
   const addAmount = (n: number | null) => {
     if (n !== null) allowed.add(n)
   }
-  for (const rec of recommended) {
+  // Not a tour choice (D2): no package price may be stated, so none is allowed.
+  for (const rec of intent.shopping ? recommended : []) {
     for (const tier of rec.pkg.tiers) addAmount(tier.pricePerPerson)
     const q = rec.quote
     addAmount(q.pricePerPerson)
@@ -402,7 +409,7 @@ export function buildFactSheet(
   }
 
   const otherTiers = new Map<string, FactSheet['otherTierPrices'][number]>()
-  for (const rec of recommended) {
+  for (const rec of intent.shopping ? recommended : []) {
     for (const t of rec.pkg.tiers) {
       if (t === rec.quote.tier) continue
       otherTiers.set(`${t.pricePerPerson}:${t.paxMin}:${t.paxMax}`, { amount: t.pricePerPerson, paxMin: t.paxMin, paxMax: t.paxMax })
@@ -414,6 +421,8 @@ export function buildFactSheet(
 
   return {
     todayIso: today,
+    listMode: intent.shopping,
+    websiteUrl: snapshot.websiteUrl,
     recommended,
     ijenClimbCheck,
     addOns: allAddOns,
@@ -480,7 +489,7 @@ function ijenLine(rec: FactSheet['recommended'][number], startIso: string | null
   const fact = rec.ijenDate
   if (!fact || !fact.iso || !startIso) return null
   const head = `With a tour start on ${dateText(startIso)}, ${rec.pkg.name} climbs Ijen on ${dateText(fact.iso)} (day ${rec.pkg.ijenDayNumber ?? '?'}).`
-  if (!fact.ijenClosedIfClimbDay) return `${head} No Ijen closure is recorded for that climb day (this does not confirm the climb is open).`
+  if (!fact.ijenClosedIfClimbDay) return `${head} No Ijen closure is recorded for that climb day.`
   const alternatives = rec.alternativeStartDates.length > 0 ? `Nearest tour start dates whose Ijen climb day is open: ${rec.alternativeStartDates.map(dateText).join(', ')}.` : 'No alternative tour start date within 7 days has an open Ijen climb day.'
   return `${head} That day is CLOSED for Ijen (${closureText(fact)}). ${alternatives}`
 }
@@ -495,8 +504,10 @@ export function renderFactSheet(fs: FactSheet): string {
   for (const rec of fs.recommended) {
     const p = rec.pkg
     add(rec.id, `${p.name}: starts in ${p.originCity}, ends in ${p.endCity}; ${daysText(p.days)} / ${p.nights} night${p.nights === 1 ? '' : 's'}; route ${p.route.join(', ')}; official link ${rec.url ?? 'none'}.`)
-    add(`${rec.id}-price`, priceLine(rec))
-    add(`${rec.id}-tiers`, `All price tiers per person: ${p.tiers.map((t) => `${tierText(t)} ${idr(t.pricePerPerson)}`).join(', ')}. A tier price is only valid with its own group size.`)
+    if (fs.listMode) {
+      add(`${rec.id}-price`, priceLine(rec))
+      add(`${rec.id}-tiers`, `All price tiers per person: ${p.tiers.map((t) => `${tierText(t)} ${idr(t.pricePerPerson)}`).join(', ')}. A tier price is only valid with its own group size.`)
+    }
     add(`${rec.id}-vehicle`, `For ${peopleText(rec.referencePax)}: ${rec.vehicle || 'vehicle not listed'}.${rec.luggage ? ` Luggage capacity: ${rec.luggage}.` : ''}`)
     if (p.hotels.length > 0) add(`${rec.id}-hotels`, `Hotels: ${p.hotels.map((h) => `night ${h.night} ${h.name} (${h.area})`).join('; ')}.`)
     if (p.physicalDifficulty) add(`${rec.id}-difficulty`, `Physical difficulty: ${p.physicalDifficulty}.`)
@@ -519,7 +530,7 @@ export function renderFactSheet(fs: FactSheet): string {
     // With a climb date in the message, another date's role is not known: it gets a neutral label.
     const head = `${isClimb ? 'Ijen climb date' : fs.ijenClimbCheck ? 'Date' : 'Tour start'} ${dateText(d.iso)}.`
     if (isClimb) {
-      const status = d.ijenClosedIfClimbDay ? `CLOSED for Ijen (${closureText(d)})` : 'no Ijen closure is recorded (this does not confirm the climb is open)'
+      const status = d.ijenClosedIfClimbDay ? `CLOSED for Ijen (${closureText(d)})` : 'no Ijen closure is recorded'
       const alternatives = d.ijenClosedIfClimbDay ? ` Nearest open climb dates: ${fs.ijenClimbCheck?.alternatives.map(dateText).join(', ') || 'none within 7 days'}.` : ''
       return add(id, `${head} ${status}.${alternatives}`)
     }
@@ -528,15 +539,11 @@ export function renderFactSheet(fs: FactSheet): string {
       id,
       [
         head,
-        d.isPast
-          ? 'This date has already passed.'
-          : d.leadTimeOk === false
-            ? 'It is less than 24 hours away, which is too late to book.'
-            : 'The 24-hour booking lead time is met.',
+        d.isPast ? 'This date has already passed.' : d.leadTimeOk === false ? 'It is less than 24 hours away, which is too late to book.' : null,
         d.within14Days ? 'It is within 14 days: up to 100% full payment may be required.' : null,
         closures.length > 0
           ? `Closures recorded on this date: ${closures.join('; ')}.`
-          : 'No closure is recorded for this date (this does not confirm availability).',
+          : 'No closure is recorded for this date.',
       ]
         .filter(Boolean)
         .join(' '),

@@ -835,3 +835,13 @@ describe('real-question test 2026-12-10 (T2, T3, T5)', () => {
     expect(kindsOf(det(`${BALI_3D_NAME} starts in Bali {F:P1}.`, fs))).not.toContain('internal')
   })
 })
+
+describe('D2: no unsolicited package price', () => {
+  it('a package price in a reply to a non-shopping message is an amount finding; a drop-off add-on price is not', () => {
+    const fs = factSheet({ shopping: false, packageMentions: [BALI_3D], pax: 4, addOnMentions: [{ area: 'uluwatu', direction: 'dropoff' }] })
+    expect(kindsOf(det(`The ${BALI_3D_NAME} is IDR 3,550,000 per person for 4 people {F:P1}.`, fs))).toContain('amount')
+    const addOn = fs.addOns[0]
+    expect(addOn).toBeTruthy()
+    expect(kindsOf(det(`Transport to Uluwatu is a paid add-on of IDR ${addOn.unitPrice.toLocaleString('en-US')} {F:A1}.`, fs))).not.toContain('amount')
+  })
+})
