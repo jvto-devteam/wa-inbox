@@ -486,7 +486,8 @@ export async function buildTurnIntent(input: {
     dateRole,
     addOnMentions: addOnMentions(low, baliAreas),
     topics,
-    shopping: isTourShopping(inboundText, { tripFacts, destinations: own.destinations.length > 0 }),
+    // An excluded destination ("we don't want to go to Ijen") describes the trip as much as a wanted one.
+    shopping: isTourShopping(inboundText, { tripFacts, destinations: own.destinations.length + own.excludedDestinations.length }),
   }
 }
 
@@ -568,13 +569,16 @@ function historyFacts(history: HistoryTurn[], snapshot: EkoSnapshot, today: stri
 
 // "how much is / for / per ...", never "how much luggage" or "how much walking".
 const PRICE_ASK =
-  /\b(?:prices?|pricing|priced|costs?|quot(?:e|es|ation)|budget|cheap\w*|expensive|per person|tariffs?)\b|\bhow much(?=\s+(?:is|are|for|would|will|per|money|does it)\b|\s*[?.!]|\s*$)/i
-// "does the jeep cost extra?", "is the ferry included in the price?": the cost of one item, not the choice of a tour.
-const ITEM_COST = /\b(?:includ\w*|extra|additional|separately|add-?ons?)\b/i
+  /\b(?:prices?|pricing|priced|costs?|quot(?:e|es|ation)|budget|cheap\w*|expensive|per (?:person|pax)|tariffs?)\b|\bhow much(?=\s+(?:is|are|for|would|will|per|money|does it)\b|\s*[?.!]|\s*$)/i
+// "does the jeep cost extra?", "is the ferry included in the price?": the cost of one item, not the choice of a tour;
+// "what is this partial refund price about?": money of a trip already made, not a purchase.
+const ITEM_COST = /\b(?:includ\w*|extra|additional|separately|add-?ons?|refund\w*|cancel\w*|compensat\w*|reimburs\w*|money back|receipt|invoice)\b/i
 const TOUR_CHOICE =
   /\b(?:which|what|any|other|your|best|recommended)\s+(?:tours?|packages?|trips?)\b|\b(?:tours?|packages?)\s+(?:from|to|for|that|with|starting|available|options?)\b|\brecommend\w*|\bsuggest\w*|\bcompar(?:e|ing|ison)\b|\bdifference between\b|(?<!\b(?:our|my)\s)\bitinerar(?:y|ies)\b/i
 const AVAILABILITY = /\b(?:availab\w*|any (?:spots?|seats?|space|slots?)|fully booked)\b/i
-const TRIP_WORD = /\b(?:tours?|trips?|packages?|travel\w*|visit\w*|holiday|vacation)\b/i
+const TRIP_WORD = /\b(?:tours?|trips?|packages?|programs?|programmes?|travel\w*|visit\w*|holiday|vacation|go(?:ing)? to)\b/i
+// "is it possible to do Ijen, Bromo and Tumpak Sewu?": which trip exists, with two or more destinations or a trip word.
+const POSSIBLE_TRIP = /\b(?:is it possible|possible|can (?:we|i|you)|could (?:we|i|you))\b[^.?!\n]{0,30}\b(?:do|visit|combine|go to|include)\b/i
 const WANT = /\b(?:want|wants|wanna|would like|['’]d like|looking for|interested|plan(?:s|ning)?|thinking (?:of|about)|consider\w*|hoping|keen)\b/i
 
 /**
@@ -583,11 +587,14 @@ const WANT = /\b(?:want|wants|wanna|would like|['’]d like|looking for|interest
  * topic (weather, payment, refund, luggage, clothing, contact, pick-up logistics ...) gets no package list and no price.
  * `tripFacts`: the message itself states an origin, a length, a group size or a date.
  */
-export function isTourShopping(text: string, signals: { tripFacts: boolean; destinations: boolean }): boolean {
+export function isTourShopping(text: string, signals: { tripFacts: boolean; destinations: number }): boolean {
   if (PRICE_ASK.test(text) && !ITEM_COST.test(text)) return true
   if (TOUR_CHOICE.test(text)) return true
   if (AVAILABILITY.test(text) && (signals.tripFacts || TRIP_WORD.test(text))) return true
-  return WANT.test(text) && (signals.tripFacts || TRIP_WORD.test(text)) && (signals.tripFacts || signals.destinations)
+  if (POSSIBLE_TRIP.test(text) && (signals.destinations >= 2 || TRIP_WORD.test(text))) return true
+  // The wish and the trip in one sentence: "we're hoping the sky is clear ... so excited about going to Bromo" is not one.
+  const wish = sentencesOf(text).some((s) => WANT.test(s) && (signals.tripFacts || TRIP_WORD.test(s)))
+  return wish && (signals.tripFacts || signals.destinations > 0)
 }
 
 /** What the customer's message established, for Conversation.tripBrief. Nulls and empty lists never overwrite memory. */

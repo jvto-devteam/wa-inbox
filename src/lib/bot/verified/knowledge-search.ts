@@ -43,7 +43,8 @@ export function buildKnowledgeIndex(docs: KnowledgeDoc[]): KnowledgeIndex {
 // Typical customer words for topics the documents name differently (T4): "where are you located" is the contact page,
 // "hire a coat" is the jacket rental, "by boat" is the ferry crossing. The words are added to the query, never replace it.
 const QUERY_SYNONYMS: ReadonlyArray<[RegExp, string]> = [
-  [/\b(?:address|located|location|office|where are you|phone|telephone|call|e-?mail|whats\s?app|contact|reach you)\b/i, 'contact office'],
+  [/\b(?:address|located|location|office|where are you|find you|phone|telephone|call|e-?mail|whats\s?app|contact|reach you)\b/i, 'contact office'],
+  [/\b(?:open|closed|status|situation|erupt\w*|fires?|haze)\b/i, 'open closed closure status'],
   [/\b(?:rent|rental|hire|borrow)\b/i, 'rental rent'],
   [/\b(?:coats?|jackets?|warm clothes)\b/i, 'jacket'],
   [/\b(?:head\s?lamps?|head\s?lights?|flash\s?lights?|torch(?:es)?)\b/i, 'headlamp'],

@@ -107,7 +107,7 @@ export function minimalReply(fs: FactSheet): string {
 
 const ROUTE_ID = /^eko_(?:page|feed):(\/[^#\s]*)/
 const CONTRACT_FAQ_ID = /^eko_contract_faq:(.+):\d+$/
-const CONTACT_Q = /\b(?:contact|phone|telephone|call you|e-?mail|whats\s?app number|office|address|located|location|where are you)\b/i
+const CONTACT_Q = /\b(?:contact|phone|telephone|call you|e-?mail|whats\s?app number|office|address|located|location|where are you|find you)\b/i
 const CONTACT_DOC = /^eko_(?:page|feed):\/contact\b/
 const PACKAGE_TOPIC = /\b(?:itinerary|schedule|programme?|route|day\s*\d|hotels?|stops?)\b/i
 
@@ -130,12 +130,15 @@ function samePage(question: string, fs: FactSheet, knowledge: KnowledgeRef[], in
     return contact ? pageUrlOf(contact, fs) : fs.websiteUrl
   }
   const mine = contentWords(question, new Set())
-  for (const doc of knowledge) {
+  const asked = new Set([...intent.packageMentions, ...intent.followUpSlugs])
+  // Only the best few search hits, and a package FAQ only for the package the customer asked about.
+  for (const doc of knowledge.slice(0, PAGE_HITS)) {
+    const faqSlug = CONTRACT_FAQ_ID.exec(doc.id)?.[1]
+    if (faqSlug !== undefined && !asked.has(faqSlug)) continue
     const url = pageUrlOf(doc, fs)
-    if (url && [...contentWords(doc.title, new Set())].some((w) => mine.has(w))) return url
+    if (url && [...contentWords(doc.title, new Set())].some((w) => mine.has(w) && !GENERIC.has(w))) return url
   }
   if (PACKAGE_TOPIC.test(question)) {
-    const asked = new Set([...intent.packageMentions, ...intent.followUpSlugs])
     const rec = fs.recommended.find((r) => asked.has(r.pkg.slug) && r.url !== null)
     if (rec?.url) return rec.url
   }
@@ -144,19 +147,30 @@ function samePage(question: string, fs: FactSheet, knowledge: KnowledgeRef[], in
 
 // --- isAnswerable ------------------------------------------------------------------------------------------------
 
-const PRICE_Q = /\b(?:prices?|costs?|how much|fees?|rates?|deposit|total|expensive|cheap\w*|discount\w*|afford\w*|budget|pay|payment|per person)\b/i
-const PACKAGE_Q = /\b(?:packages?|tours?|itinerary|route|recommend\w*|options?|suggest\w*|nights?|days?)\b/i
+const PRICE_Q = /\b(?:prices?|costs?|how much|fees?|rates?|deposit|total|expensive|cheap\w*|discount\w*|afford\w*|budget|pay|payment|per (?:person|pax))\b/i
+const PACKAGE_Q = /\b(?:packages?|tours?|itinerary|route|programs?|programmes?|schedule|recommend\w*|options?|suggest\w*|nights?|days?)\b/i
 const DATE_Q = /\b(?:open|closed|closures?|dates?|available|availability|today|tomorrow|january|february|march|april|may|june|july|august|september|october|november|december|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i
 const INCLUSION_Q =
-  /\b(?:includ\w*|exclud\w*|ferry|jeep|meals?|breakfast|lunch|dinner|entrance|tickets?|insurance|visa|tips?|tipping|mineral water|bottled water|drinking water|t-?shirts?|gas masks?|transport\w*|driver|guides?|hotels?|accommodation|vehicles?|cars?|minibus|hiace|pick-?ups?|drop-?offs?|luggage|bags?)\b/i
+  /\b(?:includ\w*|exclud\w*|ferry|jeep|meals?|breakfast|lunch|dinner|entrance|tickets?|insurance|visa|tips?|tipping|mineral water|bottled water|drinking water|t-?shirts?|gas masks?|transport\w*|driver|guides?|hotels?|accommodation|vehicles?|cars?|minibus|hiace|pick[\s-]?ups?|drop[\s-]?offs?|luggage|bags?)\b/i
 const POLICY_Q = /\b(?:refund\w*|cancel\w*|credit|policy|policies|book\w*|reserv\w*|deposit|balance|payment|pay)\b/i
 const DESTINATION_Q = /\b(?:bromo|ijen|madakaripura|tumpak\s+sewu|papuma|malang)\b/gi
 // "Can we visit Mount Bromo?", "does it include Ijen?": a question about going to a destination, not about a thing there.
-const VISIT_Q = /\b(?:visit\w*|see|go(?:ing)? to|includ\w*|combin\w*|stop\w* at)\b/i
+const VISIT_Q = /\b(?:visit\w*|see|do|possible|go(?:ing)? to|includ\w*|combin\w*|stop\w* at)\b/i
+// "How much time from Bromo to Surabaya?": a travel time between places a knowledge title names.
+const TRAVEL_Q = /\bhow\s+(?:long|much\s+time|many\s+hours|far)\b|\b(?:travel|drive|driving|journey)\s+time\b|\bdistance\b/i
+const PLACE_Q = /\b(?:bromo|ijen|madakaripura|tumpak\s+sewu|papuma|malang|surabaya|bali|banyuwangi|ketapang|gilimanuk|juanda|airport)\b/gi
+// "Is Ijen still closed?", "what if it does not open?": the status of a destination, which the closure and plan-B
+// documents answer (how to check, what happens) without stating today's status.
+const STATUS_Q = /\b(?:open|clos\w*|status|situation|erupt\w*|fires?|haze|alert)\b/i
+const STATUS_DOC = /\b(?:open|clos\w*|status|alerts?|plan[\s-]?b|fires?)\b/i
+// Words that never make a page "on the topic" of a question by themselves.
+const GENERIC = new Set(['time', 'updat', 'new', 'information', 'info', 'question', 'help', 'thing', 'check', 'chance', 'possibl', 'way', 'today', 'tomorrow'].map(stem))
+const PAGE_HITS = 3
 
 // Words that are not content: function words, question words and travel filler. Destination names are separate (below).
 const STOP = new Set(
-  `the and for with that this from into onto over under before after between then than there here they them their does did doing not but just like going come take make one two any some you your our are was were been being have has had can could should would will what which when where how why who whom much many get got also about around near good best want need know tell please thanks hello people person guys tour tours trip trips package packages there`.split(
+  `the and for with that this from into onto over under before after between then than there here they them their does did doing not but just like going come take make one two any some you your our are was were been being have has had can could should would will what which when where how why who whom much many get got also about around near good best want need know tell please thanks hello people person guys tour tours trip trips package packages there
+   since still really very sorry thank great soon sure maybe already other same well back again even only more most`.split(
     /\s+/,
   ),
 )
@@ -185,14 +199,26 @@ export function isAnswerable(question: string, fs: FactSheet, knowledge: Knowled
   if (INCLUSION_Q.test(question) && (fs.inclusionRows.length > 0 || fs.recommended.length > 0)) return true
   if (POLICY_Q.test(question) && fs.policies.length > 0) return true
   if (CONTACT_Q.test(question) && knowledge.some((d) => CONTACT_DOC.test(d.id))) return true
-  const named = VISIT_Q.test(question) ? [...question.matchAll(DESTINATION_Q)].map((m) => m[0].toLowerCase().replace(/\s+/g, ' ')) : []
-  if (named.some((d) => fs.recommended.some((r) => r.pkg.route.some((stop) => stop.toLowerCase().includes(d))))) return true
+  const destinations = [...question.matchAll(DESTINATION_Q)].map((m) => m[0].toLowerCase().replace(/\s+/g, ' '))
+  const visited = VISIT_Q.test(question) ? destinations : []
+  if (visited.some((d) => fs.recommended.some((r) => r.pkg.route.some((stop) => stop.toLowerCase().includes(d))))) return true
+  const places = [...question.matchAll(PLACE_Q)].map((m) => m[0].toLowerCase().replace(/\s+/g, ' '))
+  if (TRAVEL_Q.test(question) && places.length > 0 && knowledge.some((d) => places.some((p) => d.title.toLowerCase().includes(p)))) return true
+  if (STATUS_Q.test(question) && knowledge.some((d) => STATUS_DOC.test(d.title))) return true
+  // One of the best search hits names the topic in its title ("East Java – Bali Ferry Crossing" for "the crossing").
+  const topicWords = contentWords(question, new Set())
+  const titled = (d: KnowledgeRef): boolean => [...contentWords(d.title, new Set())].some((w) => topicWords.has(w) && !GENERIC.has(w))
+  if (knowledge.slice(0, PAGE_HITS).some(titled)) return true
+  // "Is Bromo open?": a knowledge title about that destination that shares a word with the question.
+  const asked = contentWords(question, new Set())
+  const onDestination = (d: KnowledgeRef): boolean => destinations.some((x) => d.title.toLowerCase().includes(x))
+  if (knowledge.some((d) => onDestination(d) && [...contentWords(d.title, new Set())].some((w) => asked.has(w) && !GENERIC.has(w)))) return true
 
-  const places = new Set(fs.recommended.flatMap((r) => [r.pkg.originCity, r.pkg.endCity, ...r.pkg.route]).flatMap((s) => s.toLowerCase().match(/[a-z]+/g) ?? []))
-  const mine = contentWords(question, places)
+  const routeWords = new Set(fs.recommended.flatMap((r) => [r.pkg.originCity, r.pkg.endCity, ...r.pkg.route]).flatMap((s) => s.toLowerCase().match(/[a-z]+/g) ?? []))
+  const mine = contentWords(question, routeWords)
   if (mine.size === 0) return false
   return knowledge.some((doc) => {
-    const theirs = contentWords(`${doc.title} ${doc.text}`, places)
+    const theirs = contentWords(`${doc.title} ${doc.text}`, routeWords)
     return [...mine].filter((w) => theirs.has(w)).length >= 2
   })
 }

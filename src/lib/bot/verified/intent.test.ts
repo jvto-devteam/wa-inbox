@@ -468,6 +468,9 @@ describe('buildTurnIntent: tour shopping (D2)', () => {
     'Is the 3 day tour available on 12 March?',
     'Can you share options and pricing?',
     'What is the difference between the 3 day and the 4 day tour?',
+    'Is it possible to do Ijen, Bromo and Tumpak Sewu waterfall?',
+    "We don't want to go to Ijen. What would the program look like then?",
+    'Is the price per pax around 1 million?',
   ])('"%s" is shopping for a tour', async (text) => {
     expect((await intentOf(text)).shopping).toBe(true)
   })
@@ -483,6 +486,10 @@ describe('buildTurnIntent: tour shopping (D2)', () => {
     'Does the jeep cost extra?',
     'What payment options do you have?',
     'We want to see the blue fire, what time do we start?',
+    'Our guide mentioned a partial refund because both volcanoes were closed; what is this price about?',
+    'Can we see the blue fire at Ijen?',
+    "How's the weather there? We're hoping the sky is clear for the sunrise. We're so excited about going to Bromo!",
+    'We would like to ask for a refund of 50 each. We could not do both the Ijen and Bromo tours.',
   ])('"%s" is not shopping', async (text) => {
     expect((await intentOf(text)).shopping).toBe(false)
   })

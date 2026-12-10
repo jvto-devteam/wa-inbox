@@ -309,6 +309,25 @@ describe('isAnswerable', () => {
   it('T4: visiting a destination a package on the sheet goes to is answerable', () => {
     expect(isAnswerable('Can we visit Mount Bromo?', fsOf({ shopping: false }), noKnowledge)).toBe(true)
   })
+  it('T4: combining destinations, a travel time between named places, and the status of a destination are answerable', () => {
+    const fs = fsOf({ shopping: false })
+    expect(isAnswerable('Is it possible to do Ijen, Bromo and Tumpak Sewu waterfall?', fs, noKnowledge)).toBe(true)
+    const leg = { id: 'catalog_module:leg', source: 'catalog_module', title: 'Bromo Area to Surabaya', text: '±3 hours.', priority: 1, ref: 'K:1' } as KnowledgeDoc & { ref: string }
+    expect(isAnswerable('How much time from Bromo to Surabaya?', fs, [leg])).toBe(true)
+    const status = { id: 'eko_destination:mount-bromo:open', source: 'eko_destination', title: 'Is Mount Bromo open today, and how can I check?', text: 'Status changes daily.', priority: 2, ref: 'K:1' } as KnowledgeDoc & { ref: string }
+    expect(isAnswerable('I saw online that Bromo is open, is it really?', fs, [status])).toBe(true)
+    expect(isAnswerable('Is there an ATM near the Ijen homestay?', fs, [status, leg])).toBe(false)
+    const planB = { id: 'eko_destination:ijen-crater:closure-plan-b', source: 'eko_destination', title: 'What happens if Kawah Ijen is closed on my tour date?', text: 'Alternatives.', priority: 2, ref: 'K:1' } as KnowledgeDoc & { ref: string }
+    expect(isAnswerable('In case it will not open, what do we do?', fs, [planB])).toBe(true)
+    expect(isAnswerable('Is the pick up at 12pm?', fs, noKnowledge)).toBe(true)
+    // A top search hit whose title names the topic: the model gets the question (and leaves out what the doc lacks).
+    const ferry = { id: 'catalog_module:ferry', source: 'catalog_module', title: 'East Java – Bali Ferry Crossing', text: 'About 45 minutes.', priority: 1, ref: 'K:1' } as KnowledgeDoc & { ref: string }
+    expect(isAnswerable('What is the crossing like?', fs, [ferry])).toBe(true)
+    // "since", "still", "really" are not topic words.
+    const history = { id: 'eko_feed:/verify-jvto/history-artifacts', source: 'eko_feed', title: 'History Artifacts: Documented Origins Since 2015', text: 'x', priority: 2, ref: 'K:1' } as KnowledgeDoc & { ref: string }
+    expect(isAnswerable('Since the trail is still really busy, can we wait?', fs, [history])).toBe(false)
+  })
+
   it('T4: "headlamps" / "provide" match "headlamp" / "provided" in a knowledge document', () => {
     const gear = { id: 'eko_contract_faq:x:4', source: 'eko_contract_faq', title: 'What does each stop require?', text: 'Gear: gas mask (provided), headlamp (provided).', priority: 2, ref: 'K:1' } as KnowledgeDoc & { ref: string }
     expect(isAnswerable('Do you provide headlamps?', fsOf({ shopping: false }), [gear])).toBe(true)
@@ -332,6 +351,26 @@ describe('no-data questions (owner decision D1)', () => {
     const out = await run({ questions: [ATM], topics: [], shopping: false }, { knowledge: [page], inboundText: ATM })
     expect(out.reply).toBe('You can read more about this here: https://javavolcano-touroperator.com/travel-guide/packing-and-fitness')
     expect(out.noData).toBe(true)
+  })
+
+  it('a page shares a real word with the question; a generic one ("time", "update") or a page outside the top 3 is not on the topic', async () => {
+    const q = 'Any update on the time?'
+    const generic = { id: 'eko_page:/travel-guide/booking-information#time', source: 'eko_page', title: 'Booking Information - Time zones and updates', text: 'WIB and WITA.', priority: 2, ref: 'K:1' } as KnowledgeDoc & { ref: string }
+    expect((await run({ questions: [q], topics: [], shopping: false }, { knowledge: [generic], inboundText: q })).reply).toBe(WEBSITE)
+    const page = { id: 'eko_page:/travel-guide/packing-and-fitness#money', source: 'eko_page', title: 'Cash and ATM', text: 'x', priority: 2, ref: 'K:4' } as KnowledgeDoc & { ref: string }
+    const filler = [1, 2, 3].map((n) => ({ ...bromoCold, id: `filler-${n}`, ref: `K:${n}` }))
+    expect((await run({ questions: [ATM], topics: [], shopping: false }, { knowledge: [...filler, page], inboundText: ATM })).reply).toBe(WEBSITE)
+  })
+
+  it('a package FAQ page is only on the topic for the package the customer asked about', async () => {
+    const q = 'Can you pick us up from our villa?'
+    const faq = { id: 'eko_contract_faq:tours/from-bali/bromo-ijen-3d2n:0', source: 'eko_contract_faq', title: 'Where does the pick up start?', text: 'x', priority: 2, ref: 'K:1' } as KnowledgeDoc & { ref: string }
+    const fsNo = fsOf({ questions: [q], shopping: false, packageMentions: [] })
+    fsNo.inclusionRows = []
+    fsNo.recommended = []
+    const intent = intentOf({ questions: [q], shopping: false, packageMentions: [] })
+    const out = await composeVerified({ inboundText: q, history, intent, fs: fsNo, knowledge: [faq], isFirstBotReply: false })
+    expect(out.reply).toBe(WEBSITE)
   })
 
   it('a contact question with no contact page in the knowledge points to the website', async () => {
@@ -364,13 +403,21 @@ describe('no-data questions (owner decision D1)', () => {
     expect(out.reply).not.toMatch(/don.t have|ATM|500,000|website/i)
   })
 
-  it('in a mixed message the part without data gets one sentence to its page', async () => {
+  it('in a mixed message the part without data gets one sentence to its page (contact: the website)', async () => {
+    const qs = ['How much is the Bali tour?', 'Where is your office?']
+    reply(CLEAN)
+    const out = await run({ questions: qs }, { inboundText: qs.join(' ') })
+    expect(callOpts(0)?.context).not.toContain('- Where is your office?')
+    expect(out.reply.split('\n').at(-1)).toBe('You can read more about this here: https://javavolcano-touroperator.com')
+    expect((out.reply.match(/read more/g) ?? []).length).toBe(1)
+  })
+
+  it('a page whose title is on the topic sends the question to the model instead of a pointer', async () => {
     const page = { id: 'eko_feed:/travel-guide/faq', source: 'eko_feed', title: 'ATM and money FAQ', text: 'Carry cash.', priority: 2, ref: 'K:1' } as KnowledgeDoc & { ref: string }
     const qs = ['How much is the Bali tour?', ATM]
     reply(CLEAN)
-    const out = await run({ questions: qs }, { inboundText: qs.join(' '), knowledge: [page] })
-    expect(out.reply.split('\n').at(-1)).toBe('You can read more about this here: https://javavolcano-touroperator.com/travel-guide/faq')
-    expect((out.reply.match(/read more/g) ?? []).length).toBe(1)
+    await run({ questions: qs }, { inboundText: qs.join(' '), knowledge: [page] })
+    expect(callOpts(0)?.context).toContain(`- ${ATM}`)
   })
 
   it('a model that writes only "I don\'t have that information." sends the page or website sentence instead', async () => {

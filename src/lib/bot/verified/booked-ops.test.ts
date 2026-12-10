@@ -22,6 +22,8 @@ describe('bookedOpsFamily: operational on its own', () => {
     ['We lost our camera on the tour.', 'lost_item'],
     ['For the T-shirts we need sizes M and XS.', 'tshirt_size'],
     ['Could you share the photos from our trip?', 'trip_media'],
+    ['Hi, any update about the videos?', 'trip_media'],
+    ['Tmrw when we arrive, someone will be waiting for us at the airport, right?', 'pickup_now'],
   ])('"%s" -> %s', (text, family) => {
     expect(bookedOpsFamily(text, [])).toBe(family)
   })
@@ -45,6 +47,12 @@ describe('bookedOpsFamily: operational with a booking in the conversation', () =
 
   it('the booking can be stated in the message itself', () => {
     expect(bookedOpsFamily('We already booked the 3 day tour. Will the driver speak English?', [])).toBe('driver_guide')
+  })
+
+  it('a staff reply that received the payment or confirmed the booking is a booking; then a size request is operational', () => {
+    const history: HistoryTurn[] = [{ role: 'assistant', content: "Hello, we've received your payment." }]
+    expect(bookedOpsFamily('Can I get a M please', history)).toBe('tshirt_size')
+    expect(bookedOpsFamily('Can I get a M please', [])).toBeNull()
   })
 
   it('a JVTO reply that mentions a Booking ID is not a booking of the customer', () => {
@@ -71,6 +79,8 @@ describe('bookedOpsFamily: questions before booking are never handed off', () =>
     'How much is the tour for 2 people?',
     'Is there a student discount?',
     'Since we paid quite a lot for our flights, we want to see as much as possible.',
+    'We arrive tomorrow, can we still book a tour for the day after?',
+    'Can you send me photos of the hotel rooms?',
   ])('"%s" is not operational', (text) => {
     expect(bookedOpsFamily(text, [])).toBeNull()
   })

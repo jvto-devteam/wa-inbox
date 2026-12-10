@@ -185,6 +185,7 @@ describe('T4: typical phrasings find the document that answers them', () => {
     ['Can I fly my drone?', 'catalog_module:service_drone_usage'],
     ['How do we get across to Java by boat?', 'catalog_module:ferry'],
     ['Where is the meeting point in Surabaya?', 'eko_contract_faq:sby:0'],
+    ['Where can I find you?', 'eko_feed:/contact'],
   ])('"%s" finds %s in the top 3', (query, id) => {
     expect(searchKnowledge(index(), query, 3).map((d) => d.id)).toContain(id)
   })
