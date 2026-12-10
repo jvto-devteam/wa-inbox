@@ -56,6 +56,7 @@ const TAG = String.raw`\{[FK]:?[^}\s]+\}`
 const SENTENCE_SPLIT = new RegExp(String.raw`(?<=[.!?](?:\s*${TAG})*)\s+(?!${TAG})`)
 const TAG_G = new RegExp(`\\s*${TAG}`, 'g')
 const HAS_TAG = new RegExp(TAG)
+const TAG_ANY = new RegExp(TAG, 'g')
 const SENTENCE_TAIL = new RegExp(String.raw`^(.*?)([.!?]*(?:\s*${TAG})*)$`, 's')
 const URL_G = /https?:\/\/\S+/gi
 const LIST_LINE = /^\s*(?:•\s*|-\s+|\*\s+|\d+[.)]\s+)/
@@ -83,10 +84,16 @@ function stripBanned(sentence: string, banned: readonly RegExp[]): string | null
   const tail = m[2]
   const all = body.split(/(?<=[,;])\s+/)
   const clauses = all.filter((c) => !banned.some((re) => re.test(c)))
-  if (clauses.length === 0) return null
+  // The phrase spans a clause separator (matches the sentence but no single clause): drop it.
+  if (clauses.length === 0 || clauses.length === all.length) return null
   const joined = clauses.join(' ').replace(/[,;]\s*$/, '')
-  if (clauses.length === all.length) return `${joined}${tail}`
-  return `${joined.charAt(0).toUpperCase()}${joined.slice(1)}${tail.replace(/^!/, '.')}`
+  // A removed clause may have carried the source tag of the fact that is kept: re-attach it.
+  const lost = all
+    .filter((c) => !clauses.includes(c))
+    .flatMap((c) => c.match(TAG_ANY) ?? [])
+    .filter((t) => !joined.includes(t) && !tail.includes(t))
+  const withTags = lost.length > 0 ? `${joined} ${[...new Set(lost)].join(' ')}` : joined
+  return `${withTags.charAt(0).toUpperCase()}${withTags.slice(1)}${tail.replace(/^!/, '.')}`
 }
 
 /**

@@ -64,6 +64,15 @@ describe('cleanStyle regressions (review round 1)', () => {
     expect(cleanStyle('Great question, the tour starts at 01:00 {F:P1}.', later)).toBe('The tour starts at 01:00 {F:P1}.')
   })
 
+  it('keeps the source tag when it sat in the removed filler clause', () => {
+    expect(cleanStyle('The price is Rp1, great question {F:P1}.', later)).toBe('The price is Rp1 {F:P1}.')
+  })
+
+  it('drops a sentence whose prohibited phrase spans a clause separator', () => {
+    const opts = { isFirstBotReply: false, prohibitedWording: ['safe, guaranteed'] }
+    expect(cleanStyle('It is safe, guaranteed {F:P1}. It starts at 01:00 {F:P2}.', opts)).toBe('It starts at 01:00 {F:P2}.')
+  })
+
   it('still drops a filler-only sentence that has a number', () => {
     expect(cleanStyle('Our team will confirm in 2 days. It is open {F:P1}.', later)).toBe('It is open {F:P1}.')
   })
