@@ -501,6 +501,21 @@ describe('promises and marketing claims', () => {
     expect(out.reply).toBe(`The *${NAME}* is *Rp4.050.000* per person for 2 people.`)
   })
 
+  it('a trailing clause without source words is cut and the clean head stays (C1)', async () => {
+    const mixed = `The *${NAME}* is *Rp4.050.000* per person for 2 people, and it is a great choice for families {F:P1-price}.`
+    reply(mixed, mixed)
+    const out = await run()
+    expect(out.findings.some((f) => f.kind === 'ungrounded')).toBe(true)
+    expect(out.reply).toBe(`The *${NAME}* is *Rp4.050.000* per person for 2 people.`)
+  })
+
+  it('an unsourced rule riding on a price never reaches the customer (C1)', async () => {
+    const mixed = `The *${NAME}* is *Rp4.050.000* per person for 2 people, payable later {F:P1-price}.`
+    reply(mixed, mixed)
+    const out = await run()
+    expect(out.reply).not.toMatch(/later/i)
+  })
+
   it('a correct price sentence is never touched', async () => {
     reply(CLEAN)
     const out = await run()

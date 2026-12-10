@@ -196,24 +196,30 @@ type StripOptions = {
   coreTerms?: string[]
 }
 
-const CLAUSE_SEPARATOR = /(\s*[,;—–]\s*|\s+(?:and|but|so|while)\s+)/i
+const CLAUSE_SEPARATOR = /(\s*[,;—–]\s*(?:(?:and|but|so|while)\s+)?|\s+(?:and|but|so|while)\s+)/i
 const CLAUSE_KINDS = new Set<ClaimFinding['kind']>(['promise', 'marketing'])
-const badClause = (clause: string): boolean => PROMISE_TO_CHECK.test(clause) || MARKETING_CLAIM.test(clause)
+const badClause = (clause: string, ungrounded: string[]): boolean => {
+  const c = clause.trim().toLowerCase()
+  return PROMISE_TO_CHECK.test(clause) || MARKETING_CLAIM.test(clause) || (c !== '' && ungrounded.some((u) => c.includes(u) || u.includes(c)))
+}
 
 // A trailing clause that starts a new statement ("and it is ...", ", which is ..."): cutting it leaves a whole head.
 const NEW_STATEMENT = /^(?:it|this|that|these|those|which|who|the|our|we|i|they|there|you|all|a|an|making|being)\b/i
 
 /**
- * The sentence without a TRAILING promise / marketing clause, or null (drop the sentence) in every other case: the bad part
- * is not last, does not start a new statement, nothing is left, or the head no longer starts like the original sentence.
+ * The sentence without a TRAILING promise / marketing / ungrounded clause, or null (drop the sentence) in every other case:
+ * the bad part is not last, does not start a new statement, nothing is left, or the head no longer starts like the original
+ * sentence. `ungroundedClauses` are the clauses the attribution check found without source words.
  */
-function withoutBadClauses(text: string): string | null {
+function withoutBadClauses(text: string, ungroundedClauses: string[]): string | null {
+  const ungrounded = ungroundedClauses.map((u) => u.toLowerCase()).filter((u) => u !== '')
+  const isBad = (clause: string): boolean => badClause(clause, ungrounded)
   const tail = /[.!?]+$/.exec(text)?.[0] ?? ''
   const body = text.slice(0, text.length - tail.length)
   const parts = body.split(CLAUSE_SEPARATOR)
   const clauses = parts.filter((_, i) => i % 2 === 0)
-  const firstBad = clauses.findIndex(badClause)
-  if (firstBad <= 0 || !clauses.slice(firstBad).every(badClause) || !NEW_STATEMENT.test(clauses[firstBad].trim())) return null
+  const firstBad = clauses.findIndex(isBad)
+  if (firstBad <= 0 || !clauses.slice(firstBad).every(isBad) || !NEW_STATEMENT.test(clauses[firstBad].trim())) return null
   const head = parts.slice(0, firstBad * 2 - 1).join('').trim()
   const startsLikeOriginal = head.split(/\s+/).slice(0, 2).join(' ') === body.trim().split(/\s+/).slice(0, 2).join(' ')
   if (!/^[^\p{L}]*\p{Lu}/u.test(head) || !startsLikeOriginal) return null
@@ -251,10 +257,14 @@ export function stripSentences(reply: string, findings: ClaimFinding[], opts: St
         rows.push({ bullet, text: unit.text, tags: unit.tags, core: isCore(unit.text), line })
         continue
       }
-      if (mine.every((f) => CLAUSE_KINDS.has(f.kind))) {
-        const text = withoutBadClauses(unit.text)
-        if (text !== null) rows.push({ bullet, text, tags: unit.tags, core: isCore(text), line })
-        continue
+      const clauseUngrounded = (f: ClaimFinding): boolean => f.kind === 'ungrounded' && f.clause !== undefined
+      if (mine.every((f) => CLAUSE_KINDS.has(f.kind) || clauseUngrounded(f))) {
+        const text = withoutBadClauses(unit.text, mine.flatMap((f) => (f.clause === undefined ? [] : [f.clause])))
+        if (text !== null) {
+          rows.push({ bullet, text, tags: unit.tags, core: isCore(text), line })
+          continue
+        }
+        if (mine.some((f) => CLAUSE_KINDS.has(f.kind))) continue
       }
       if (!mine.every((f) => f.kind === 'ungrounded')) continue
       const ref = unit.tags.find((t) => t.startsWith('K:') && opts.knowledge?.some((d) => d.ref === t))

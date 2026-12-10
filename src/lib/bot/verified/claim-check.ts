@@ -48,6 +48,8 @@ export type ClaimFinding = {
   verdict: 'contradicted' | 'unsupported'
   /** Set for `amount` and `wrong_tier`. */
   amount?: number
+  /** Set for an `ungrounded` finding about one clause: the clause whose content words are not in the source. */
+  clause?: string
 }
 
 export type TaggedSentence = { text: string; tags: string[]; isConnector: boolean }
@@ -197,8 +199,10 @@ const STRONG_OPEN = /\b(?:open|available|definitely|certainly|guaranteed|for sur
 const WEAK_OPEN = /\b(?:fine|ok|okay|possible|works?|no problem|good to go)\b/i
 
 const STATUS_NOW: readonly RegExp[] = [
-  /\b(?:currently|right now|at the moment|for now|as of now|today|this morning|tonight)\b[^.?!]{0,40}\b(?:open|closed|shut|safe|erupting|erupted|active|calm|quiet)\b/i,
-  /\b(?:open|closed|shut|safe|erupting|active|calm)\b[^.?!]{0,25}\b(?:currently|right now|at the moment|as of now|today|now)\b/i,
+  /\b(?:currently|right now|at the moment|for now|as of now|today|this morning|tonight|these days|this week|nowadays|lately)\b[^.?!]{0,40}\b(?:open|closed|shut|safe|erupting|erupted|active|calm|quiet)\b/i,
+  /\b(?:open|closed|shut|safe|erupting|active|calm|quiet)\b[^.?!]{0,25}\b(?:currently|right now|at the moment|as of now|today|now|these days|this week|nowadays|lately)\b/i,
+  // Safety and sightings are never stated as a fact: "safe to visit", "blue fire is visible every night".
+  /\bsafe to (?:visit|climb|hike|trek|go)\b|\b(?:is|are|it['’]s)\s+(?:(?:completely|totally|perfectly|very|quite|generally|usually)\s+)?safe\b|\bvisible every\b/i,
   /\b(?:will|would|is going to)\s+(?:definitely |certainly |surely |always )?be\s+(?:open|closed)\b/i,
   /\b(?:definitely|certainly|surely|for sure|guaranteed)\s+(?:be\s+)?(?:open|closed|safe)\b/i,
   /\b(?:alert\s+level|status|level)\s+(?:is|at|of)?\s*(?:\d|one|two|three|four|normal|waspada|siaga|awas)\b|\bsiaga\b|\bwaspada\b|\bawas\b/i,
@@ -310,7 +314,7 @@ function nonTierAmounts(fs: FactSheet): number[] {
 }
 
 const PER_PERSON = /\bper\s+(?:person|pax|guest|head)\b|\beach\b|\bpp\b|\/\s*pax\b|\bp\.p\./i
-const FOR_TWO = /\bfor\s+(?:2|two)\b|\b(?:2|two)\s+(?:people|persons?|pax|guests?|travell?ers?|adults?)\b/i
+const FOR_TWO = /\bfor\s+(?:2|two)\b(?!\s*(?:nights?|days?)\b)|\b(?:2|two)\s+(?:people|persons?|pax|guests?|travell?ers?|adults?)\b/i
 
 const inTier = (tier: { paxMin: number; paxMax: number | null }, n: number): boolean => n >= tier.paxMin && (tier.paxMax === null || n <= tier.paxMax)
 
@@ -517,7 +521,14 @@ const DISCOUNT_WORD =
   /\b(?:\d+(?:[.,]\d+)?\s*%\s*(?:off|discount)|discounts?|discounted|diskon|potongan|promo|special (?:offer|price|rate)|cheaper|price cut|reduce the price|lower the price|knock off)\b/i
 const GROUP_WORDS = /\b(?:group|free seats?|free places?|foc|free of charge|complimentary seats?|paying guests?)\b/i
 
+// No child price or free traveller is recorded: "children travel free", "kids go for free", "free for infants".
+const FREE_TRAVELLER =
+  /\b(?:child(?:ren)?|kids?|infants?|bab(?:y|ies)|toddlers?)\b[^.?!]{0,40}\b(?:free|at no (?:extra )?(?:cost|charge))\b|\bfree\b[^.?!]{0,20}\b(?:child(?:ren)?|kids?|infants?|bab(?:y|ies)|toddlers?)\b/i
+
 function discountChecks(u: TaggedSentence, fs: FactSheet): ClaimFinding[] {
+  if (hasUnnegatedMatch(u.text, FREE_TRAVELLER)) {
+    return [finding('discount', u.text, 'no free or discounted traveller (children included) is recorded; every traveller pays the tier price', 'contradicted')]
+  }
   if (!hasUnnegatedMatch(u.text, DISCOUNT_WORD)) return []
   const benefits = fs.recommended.flatMap((r) => (r.quote.groupBenefit ? [r.quote.groupBenefit] : []))
   if (benefits.length > 0 && GROUP_WORDS.test(u.text)) {
@@ -537,7 +548,7 @@ function guaranteeChecks(u: TaggedSentence): ClaimFinding[] {
 
 /** "our team will check / confirm / follow up": a promise the bot cannot keep, wrong even when the sentence carries a valid tag. */
 export const PROMISE_TO_CHECK =
-  /\b(?:team|we|i)\b[^.!?]{0,15}(?:\b(?:will|can|shall)\b|['’]ll)[^.!?]{0,15}\b(?:check (?:it|that|(?:the )?availability|for you|with)|confirm (?:it|that|(?:the )?availability|for you|shortly|later|with)|verify (?:it|that|for you)|get back to you|let you know|update you|follow up)\b/i
+  /\b(?:our |the )?(?:team|staff|office|agents?|someone|somebody|we|i)\b[^.!?]{0,15}(?:\b(?:will|can|shall)\b|['’]ll)[^.!?]{0,15}\b(?:check (?:it|that|this|(?:the )?availability|for you|with|on (?:that|it)|if|whether)|confirm (?:it|that|(?:the )?availability|for you|shortly|later|with|(?:your|the) (?:booking|reservation|availability))|verify (?:it|that|for you|(?:the )?availability)|get back to you|let you know|update you|follow up|get in touch|reach out|contact you|revert)\b/i
 /** Marketing superlatives: unsupported unless the cited source line itself uses the word. */
 export const MARKETING_CLAIM = /\b(?:most popular|best[- ]?sell(?:ing|er)|best|top[- ]rated|highly rated|favou?rite|unforgettable|must[- ]see)\b|\bnumber one\b/i
 
@@ -684,6 +695,28 @@ const CHAT_ACTION = /\b(?:you can|you may|can|i can|we can|i['’]ll|we['’]ll|
 const CHAT_SUPPORT_ONLY = /\b(?:support|help|questions?|assist\w*|info(?:rmation)?)\b/i
 const SELF_CONFIRM = /\b(?:i|we)(?:['’]ll| will| can)\s+(?:book|reserve|confirm|secure)\s+(?:it|this|that|you|your|the)\b/i
 
+// Payment timing the policy never allows: the balance is due H-5 (card/QRIS) or H-3 (bank/Wise), never on Day 1, after
+// the tour, "later" or weeks ahead. "later" is fine when the sentence itself states the deadline in days.
+const PAY_SUBJECT = String.raw`\b(?:pay|paid|payable|payment|settle[ds]?|balance|full payment|final payment|pelunasan)\b`
+const PAY_TIMING = new RegExp(
+  String.raw`${PAY_SUBJECT}[^.?!]{0,60}?\b(?:on (?:day 1|the first day)|after the (?:tour|trip)|(?:\d+|one|two|three|four|a) weeks? (?:before|prior|ahead)|(?<!within )one week)\b`,
+  'i',
+)
+const PAY_LATER = new RegExp(String.raw`${PAY_SUBJECT}[^.?!]{0,40}?\blater\b`, 'i')
+const STATED_DEADLINE = /\d+\s*days?\s+(?:before|prior|ahead)|\bH-\d+/i
+const FREE_CANCEL = /\bfree\s+(?:of\s+charge\s+)?cancell?ations?\b|\bcancel\w*\b[^.?!]{0,30}\b(?:for free|free of charge|at no (?:cost|charge))\b/i
+
+function timingChecks(text: string): ClaimFinding[] {
+  const out: ClaimFinding[] = []
+  if (hasUnnegatedMatch(text, PAY_TIMING) || (!STATED_DEADLINE.test(text) && hasUnnegatedMatch(text, PAY_LATER))) {
+    out.push(finding('policy', text, 'the balance is due before Day 1 (card/QRIS 5 days, bank/Wise 3 days); never on Day 1, after the tour or later', 'contradicted'))
+  }
+  if (hasUnnegatedMatch(text, FREE_CANCEL)) {
+    out.push(finding('policy', text, 'cancelling gives a Lifetime Package Credit (48 hours or more before Day 1), not a free cancellation', 'contradicted'))
+  }
+  return out
+}
+
 function remainingTravellers(text: string): number | null {
   if (/at least\s+(?:2|two)\b|\b(?:2|two|three|\d+)\s+(?:paying\s+)?(?:travell?ers|guests|people)\s+(?:remain|stay|are left|are still)/i.test(text)) return 2
   const m = new RegExp(`one of (?:the\\s+)?${COUNT}\\b`, 'i').exec(text)
@@ -758,7 +791,7 @@ export function checkPolicies(reply: string, fs: FactSheet): ClaimFinding[] {
   const out: ClaimFinding[] = []
   for (const u of infoUnits(reply)) {
     const text = u.text
-    out.push(...refundChecks(text, fs), ...depositChecks(text, fs))
+    out.push(...refundChecks(text, fs), ...depositChecks(text, fs), ...timingChecks(text))
     const officeWithApproval = /\boffice\b/i.test(text) && /\b(?:approv\w*|written|in writing)\b/i.test(text)
     if (hasUnnegatedMatch(text, PAY_ARRIVAL) && !officeWithApproval) {
       out.push(finding('policy', text, 'the balance is settled before Day 1 through official checkout or bank accounts; cash on arrival is not possible', 'contradicted'))
@@ -872,36 +905,45 @@ const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'Ju
 const withLongDates = (line: string): string =>
   line.replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (m, y: string, mo: string, d: string) => `${m} ${Number(d)} ${MONTH_NAMES[Number(mo) - 1] ?? ''} ${y}`)
 
-function groundingFailures(text: string, docs: KnowledgeRef[], fs: FactSheet, intent: TurnIntent, facts: string[]): string[] {
-  const failures: string[] = []
+// Clause boundaries for grounding: punctuation (not the thousands comma of "4,050,000") and joining words.
+const GROUNDING_CLAUSE = /,(?!\d)|[;—–]|\b(?:and|but|while|with|which)\b/i
+
+type GroundingFailure = { reason: string; clause?: string }
+
+function groundingFailures(text: string, docs: KnowledgeRef[], fs: FactSheet, intent: TurnIntent, facts: string[]): GroundingFailure[] {
+  const failures: GroundingFailure[] = []
   const sources = docs.map(sourceText)
   const sourceLow = sources.join('\n').toLowerCase()
   const factText = facts.join('\n')
 
-  // 1. Content words: at least 60 % of them are in the sources.
-  const sentenceWords = contentWords(text)
+  // 1. Content words: at least 60 % of them are in the sources, in every clause. A whole-sentence count lets a short
+  //    unsourced clause ("..., and children travel free") ride on a long grounded head. One paraphrased word next to a
+  //    covered one ("the Uluwatu transfer" for "Transport to Uluwatu") is tolerated; a clause of new words never is.
   const sourceWords = new Set(contentWords(`${sources.join('\n')}\n${factText}`))
-  if (sentenceWords.length > 0) {
-    const covered = sentenceWords.filter((w) => sourceWords.has(w)).length
-    if (covered / sentenceWords.length < 0.6) failures.push(`only ${covered} of ${sentenceWords.length} content words are in the source`)
+  for (const clause of text.split(GROUNDING_CLAUSE).map((c) => c.replace(/[.!?:]+\s*$/, '').trim())) {
+    const clauseWords = contentWords(clause)
+    const covered = clauseWords.filter((w) => sourceWords.has(w)).length
+    const uncovered = clauseWords.length - covered
+    if (uncovered === 0 || covered / clauseWords.length >= 0.6 || (covered >= 1 && uncovered === 1)) continue
+    failures.push({ reason: `only ${covered} of ${clauseWords.length} content words of "${clause}" are in the source`, clause })
   }
 
   // 2. Negations the source does not have.
   const sourceNegations = new Set((`${sourceLow}\n${factText.toLowerCase()}`.match(NEGATION_WORD) ?? []).map(normaliseNegation))
   const newNegations = (text.match(NEGATION_WORD) ?? []).map(normaliseNegation).filter((n) => !sourceNegations.has(n))
-  if (newNegations.length > 0) failures.push(`"${newNegations[0]}" is not in the source`)
+  if (newNegations.length > 0) failures.push({ reason: `"${newNegations[0]}" is not in the source` })
 
   // 3. Place names the source does not have.
   const haystack = `${sourceLow}\n${factText.toLowerCase()}`
   const missingPlaces = placeVocabulary(fs, intent).filter((p) => wordRe(p).test(text) && !wordRe(p).test(haystack))
-  if (missingPlaces.length > 0) failures.push(`"${missingPlaces[0]}" is not in the source`)
+  if (missingPlaces.length > 0) failures.push({ reason: `"${missingPlaces[0]}" is not in the source` })
 
   // 4. The source's destination is the destination asked about.
   const asked = intent.destinations.map((d) => d.toLowerCase())
   const destinations = docs.map(sourceDestinations)
   if (asked.length > 0 && destinations.some((d) => d.length > 0)) {
     const compatible = destinations.some((d) => d.length === 0 || d.some((x) => asked.some((a) => a.includes(x) || x.includes(a))))
-    if (!compatible) failures.push(`the source is about ${destinations.flat().join(' / ')}, the question is about ${asked.join(' / ')}`)
+    if (!compatible) failures.push({ reason: `the source is about ${destinations.flat().join(' / ')}, the question is about ${asked.join(' / ')}` })
   }
 
   // 5. Numbers and ranges.
@@ -910,11 +952,11 @@ function groundingFailures(text: string, docs: KnowledgeRef[], fs: FactSheet, in
     const knowledgeSentences = sources.flatMap(splitSource).map(numbersIn)
     if (facts.length === 0) {
       const ok = knowledgeSentences.some((s) => subsetOf(mine.values, s.values) && subsetOf(mine.pairs, s.pairs))
-      if (!ok) failures.push('the numbers are not all in one source sentence, or a range is not an adjacent pair there')
+      if (!ok) failures.push({ reason: 'the numbers are not all in one source sentence, or a range is not an adjacent pair there' })
     } else {
       const all = [...knowledgeSentences, ...facts.map(numbersIn)]
       const ok = [...mine.values].every((v) => all.some((s) => s.values.has(v))) && [...mine.pairs].every((p) => all.some((s) => s.pairs.has(p)))
-      if (!ok) failures.push('a number or range is not in any tagged source')
+      if (!ok) failures.push({ reason: 'a number or range is not in any tagged source' })
     }
   }
   return failures
@@ -957,8 +999,8 @@ export function checkAttribution(sentences: TaggedSentence[], fs: FactSheet, kno
     for (const word of new Set((s.text.match(new RegExp(MARKETING_CLAIM.source, 'gi')) ?? []).map((w) => w.toLowerCase()))) {
       if (!sourceText.includes(word)) out.push(finding('marketing', s.text, `"${word}" is a marketing claim no cited source makes`, 'unsupported'))
     }
-    for (const reason of groundingFailures(text, docs, fs, intent, facts)) {
-      out.push(finding('ungrounded', s.text, reason, 'contradicted'))
+    for (const f of groundingFailures(text, docs, fs, intent, facts)) {
+      out.push(f.clause === undefined ? finding('ungrounded', s.text, f.reason, 'contradicted') : { ...finding('ungrounded', s.text, f.reason, 'contradicted'), clause: f.clause })
     }
   }
   return out

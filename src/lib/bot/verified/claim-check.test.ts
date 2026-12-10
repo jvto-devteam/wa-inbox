@@ -595,3 +595,102 @@ describe('promise and marketing findings', () => {
     expect(kindsOf(all('Gate #1 is used for pick-up {F:P1-note-1}.'))).not.toContain('marketing')
   })
 })
+
+describe('final review: compound sentences (C1, I1, M4)', () => {
+  // Price and cancellation questions put POL-deposit, POL-booking and POL-credit on the sheet.
+  const policyFs = (): FactSheet => factSheet({ packageMentions: [BALI_3D], topics: ['price', 'cancellation'] })
+  const all = (reply: string, fs: FactSheet = policyFs()): ClaimFinding[] => [
+    ...det(reply, fs),
+    ...checkInclusions(reply, fs),
+    ...checkPolicies(reply, fs),
+    ...checkAttribution(splitTagged(reply), fs, noKnowledge, intent()),
+  ]
+  const HEAD = `The ${BALI_3D_NAME} is IDR 4,050,000 per person for 2 people`
+
+  it('the fixture sheet has the policy lines these sentences cite', () => {
+    const ids = policyFs().policies.map((p) => p.id)
+    expect(ids).toEqual(expect.arrayContaining(['POL-deposit', 'POL-credit']))
+  })
+
+  it('C1: an unsourced clause riding on a grounded head is a finding', () => {
+    for (const reply of [
+      `${HEAD}, and children travel free {F:P1-price}.`,
+      `${HEAD}, payable later {F:P1-price}.`,
+      `${HEAD}, with seats still available {F:P1-price}.`,
+      `${HEAD} and blue fire is visible every night {F:P1-price}.`,
+      'The standard deposit is 20% of the total booking value, and the balance can be paid later {F:POL-deposit}.',
+      'You can settle the balance on Day 1 {F:POL-deposit}.',
+      'The balance is due one week before Day 1 {F:POL-deposit}.',
+      'Free cancellation up to 2 days before Day 1 {F:POL-credit}.',
+      'Ijen Crater and Mount Bromo are open these days {F:P1}.',
+      `The ${BALI_3D_NAME} starts in Bali, ends in Bali and the crater is safe to visit {F:P1}.`,
+    ]) {
+      expect(all(reply).length, reply).toBeGreaterThan(0)
+    }
+  })
+
+  it('C1: the policy and status families catch the phrasing on its own, whatever the grounding', () => {
+    const pol = (reply: string) => kindsOf(checkPolicies(reply, policyFs()))
+    expect(pol('You can settle the balance on Day 1.')).toContain('policy')
+    expect(pol('The balance can be paid later.')).toContain('policy')
+    expect(pol('You can pay the rest after the tour.')).toContain('policy')
+    expect(pol('The balance is due 2 weeks before Day 1.')).toContain('policy')
+    expect(pol('The balance is due one week before Day 1.')).toContain('policy')
+    expect(pol('Free cancellation up to 2 days before Day 1.')).toContain('policy')
+    expect(pol('There is no free cancellation; you get a Lifetime Package Credit.')).not.toContain('policy')
+    expect(pol('You cannot pay the balance later.')).not.toContain('policy')
+    expect(pol('Pay the 20% deposit now and the balance later, at least 5 days before Day 1 by card.')).not.toContain('policy')
+    const k = (reply: string) => kindsOf(det(reply, policyFs()))
+    expect(k('Ijen is open these days.')).toContain('current_status')
+    expect(k('Bromo is quiet this week.')).toContain('current_status')
+    expect(k('The crater is safe to visit.')).toContain('current_status')
+    expect(k('Blue fire is visible every night.')).toContain('current_status')
+    expect(k('The crater is safe.')).toContain('current_status')
+    expect(k('Children travel free.')).toContain('discount')
+    expect(k('Kids go for free on this tour.')).toContain('discount')
+    expect(k('Children do not travel free.')).not.toContain('discount')
+  })
+
+  it('C1: ordinary correct compound sentences backed by their cited lines are not findings', () => {
+    const fs = policyFs()
+    const jeep = fs.inclusionRows.find((r) => r.label === 'Private 4WD Jeep')?.id
+    const fees = fs.inclusionRows.find((r) => r.label === 'All Entrance Fees & Permits')?.id
+    expect(jeep && fees).toBeTruthy()
+    for (const reply of [
+      `It includes the jeep and the entrance fees {F:${jeep}} {F:${fees}}.`,
+      `The ${BALI_3D_NAME} is IDR 4,050,000 per person, for 2 people {F:P1-price}.`,
+      `The ${BALI_3D_NAME} starts in Bali and ends in Bali {F:P1}.`,
+      `${HEAD}, with a deposit of IDR 1,620,000 {F:P1-price}.`,
+      'The standard deposit is 20% of the total booking value, and the balance by card is due at least 5 days before Day 1 {F:POL-deposit}.',
+    ]) {
+      expect(all(reply, fs), reply).toEqual([])
+    }
+  })
+
+  it('C1: the ungrounded finding names the clause without source words', () => {
+    const f = checkAttribution(splitTagged(`${HEAD}, payable later {F:P1-price}.`), policyFs(), noKnowledge, intent())
+    expect(f).toEqual([expect.objectContaining({ kind: 'ungrounded', clause: 'payable later' })])
+  })
+
+  it('I1: a promise in a compound sentence is a finding', () => {
+    for (const reply of [
+      `${HEAD}, and we will check this for you {F:P1-price}.`,
+      `${HEAD}, and our team will get in touch {F:P1-price}.`,
+      `${HEAD}; someone will confirm it {F:P1-price}.`,
+      `${HEAD}, and the team will verify the availability {F:P1-price}.`,
+      `The ${BALI_3D_NAME} is a private tour with a private driver and our staff will confirm it {F:P1}.`,
+      'Our team will confirm the booking within 24 hours {F:POL-booking}.',
+      'We will check if the date works {F:P1}.',
+      'Our office will reach out {F:P1}.',
+      'An agent will contact you {F:P1}.',
+    ]) {
+      expect(kindsOf(det(reply, policyFs())), reply).toContain('promise')
+    }
+  })
+
+  it('M4: "for 2 nights" is not "for 2 people"', () => {
+    expect(kindsOf(det('IDR 4,050,000 per person for 2 nights {F:P1-price}.', baliFs()))).toContain('pax_assumption')
+    expect(kindsOf(det('IDR 4,050,000 per person for two days {F:P1-price}.', baliFs()))).toContain('pax_assumption')
+    expect(kindsOf(det('IDR 4,050,000 per person for 2 people {F:P1-price}.', baliFs()))).not.toContain('pax_assumption')
+  })
+})
