@@ -582,11 +582,18 @@ Jalur Mode 1/2 baru yang menggantikan bagian tengah `decideAndRespond` (kode di 
   dicatat sebagai celah `eko_unavailable`.
 - **Aturan owner untuk balasan `verified`** (2026-12-09/10, ditegakkan kode, bukan hanya prompt): hanya **bahasa Inggris**;
   **tanpa funnel** (tidak menanyakan start/finish/jumlah hari/pax; yang diberikan pelanggan tetap disimpan ke
+  `tripBrief`; asal/hari/pax/tanggal/destinasi/paket juga dibaca dari pesan customer di riwayat, pesan ini > riwayat >
   `tripBrief`); rekomendasi **sampai 3 paket**, **1** bila intent menjurus ke paket spesifik (`recommendationCount`,
-  `fact-sheet.ts`), tarif 2 orang bila pax belum diketahui, ditulis "for 2 people"; **setiap kalimat berisi informasi wajib
-  bersumber** (`{F…}`/`{K…}`) dan dicek kode, **tidak ada model pemeriksa**; tidak ada "team will check/confirm" dan tidak
-  handoff karena celah konten; **tanpa data** → akui singkat + fakta terdekat yang bersumber (`noDataReply`, celah
-  `verified_no_data`); konfirmasi booking **Klook** → hanya kutipan `booking-channel-policy` (tanpa menyebut voucher);
+  `fact-sheet.ts`), tarif 2 orang bila pax belum diketahui, ditulis "for 2 people"; **daftar paket dan harga paket hanya
+  untuk pembeli tur** (`TurnIntent.shopping`, keputusan D2), baris paketnya dirender kode (`packageList`, `compose.ts`);
+  **setiap kalimat berisi informasi wajib bersumber** (`{F…}`/`{K…}`) dan dicek kode, **tidak ada model pemeriksa**; tidak
+  ada janji ("team will check/confirm", "passed to our team", "adjusts it from our side") dan tidak handoff karena celah
+  konten; **tanpa data** (keputusan D1) → tidak pernah "I don't have the details", tidak pernah harga paket sebagai fakta
+  terdekat; jawab yang ada datanya, satu kalimat ke halaman resmi setopik untuk yang tidak, website bila tidak ada yang
+  terjawab (celah `verified_no_data`); **pesan operasional tamu yang sudah booking** (driver, jemput hari ini/besok,
+  "we paid", barang tertinggal, ukuran kaus, foto trip, "we are at the airport now") → handoff ke staf tanpa balasan
+  (`bookedOpsFamily`, `booked-ops.ts`, celah `verified_booked_ops`, keputusan D3); konfirmasi booking **Klook** → dijawab
+  dari `booking-channel-policy` (tanpa menyebut voucher);
   add-on transport Bali **hanya untuk drop di Bali**, satu arah, sekali (jemput tidak pernah memakai add-on); ukuran mobil
   dari `vehicle-rooming-pax-rules.json` (1–3 `small`, 4–9 `medium`, 10+ `big`); **deposit dihitung dari total termasuk
   add-on**; salam "Hi!" hanya di balasan bot pertama; pesan yang hanya salam/terima kasih/ok dijawab satu kalimat tetap

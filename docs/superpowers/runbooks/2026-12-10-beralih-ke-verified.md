@@ -17,6 +17,11 @@ jatuh ke legacy saat galat, gerbang eval 3 putaran penuh). Yang tersisa adalah a
   travel free", ", payable later") dibuang atau dipotong. Akibatnya lebih banyak kalimat dibuang dan lebih sering balasan
   minimal. Setelah digabung, jalankan eval (langkah 4) dan lihat celah `verified_claim_removed`/`verified_minimal_reply`
   di Ringkasan sebelum beralih.
+- [ ] **Perbaikan setelah uji 400 pertanyaan asli (keputusan owner D1–D3, spec §10a).** Bot tidak lagi menulis "I don't
+  have the details" dan tidak menempelkan harga paket; daftar paket hanya untuk pembeli tur dan dirender kode; pesan
+  operasional tamu yang sudah booking diserahkan ke staf. Di `shadow` dan di Ringkasan, celah baru
+  `verified_booked_ops` ("Operasional booking") muncul: itu percakapan yang **harus dijawab staf**, bukan kekurangan
+  data. Sebelum beralih, uji ulang pertanyaan asli (pengendali) harus tidak lagi menunjukkan pola di laporan uji.
 - [ ] **Batasi lama `shadow`.** Mode bayangan kira-kira menggandakan panggilan model pada setiap giliran Mode 1/2 (dua
   panggilan intent dan satu sampai dua panggilan rangkai tambahan), dan teks pelanggan terkirim **dua kali** ke penyedia
   model (DeepSeek atau tag `-cloud`). Jalankan `shadow` hanya beberapa hari yang memang dipakai untuk membandingkan, lalu

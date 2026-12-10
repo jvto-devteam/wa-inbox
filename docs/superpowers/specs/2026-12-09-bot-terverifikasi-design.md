@@ -122,7 +122,8 @@ decideAndRespond (tetap)
  │                                                         `verified` tidak memakainya (§10 butir 1)
  ├─ 3 J5 handoff ......................................... TETAP
  └─ TENGAH BARU (menggantikan orchestrator.ts ±1851–2872 dan runNoDestinationBranch)
-     a. Pahami pesan  → TurnIntent (§5.3)
+     0. Pesan operasional tamu yang sudah booking → handoff ke staf (§5.10, keputusan D3)
+     a. Pahami pesan  → TurnIntent (§5.3), juga dari riwayat percakapan
      b. Hitung fakta  → FactSheet  (§5.4)   ← kode, tanpa model
      c. Ambil pengetahuan umum → KnowledgeHits (§5.5)
      d. Rangkai jawaban → 1× callLLM (§5.6)
@@ -239,8 +240,17 @@ type TurnIntent = {
   dateRole: 'tour_start' | 'ijen_climb' | 'unknown'
   addOnMentions: { area: string; direction: 'dropoff' | 'pickup' | 'both' | 'unknown' }[]
   topics: string[]                 // dari classifyAllTopics yang sudah ada
+  shopping: boolean                // pesan soal memilih/membeli tur (keputusan D2, §10a)
 }
 ```
+
+**Riwayat percakapan (perbaikan 2026-12-10, T1).** Asal, tujuan akhir, jumlah hari, jumlah orang,
+tanggal, destinasi, dan paket yang disebut juga diambil dari riwayat yang sama dengan yang diterima
+langkah rangkai (±10 pesan terakhir). Urutan: pesan ini > riwayat > `tripBrief`; di riwayat, pesan
+terbaru yang menyebutnya menang. Hanya pesan **customer** yang dibaca: balasan JVTO (bot atau staf)
+menyebut paket "from Bali" apa pun yang diminta, jadi membacanya akan mengubah tebakan bot menjadi
+fakta. Contoh: percakapan yang mulai di Surabaya tidak lagi diberi paket Bali dan jemput "Bali hotel
+08:00".
 
 Diisi oleh parser dan pengklasifikasi yang **sudah ada** (`parseTripPreferences`,
 `extractTripPreferences`, `matchDestination`, `resolveRegionDestination`, `classifyAllTopics`,
@@ -306,6 +316,12 @@ Semua angka dan status yang mungkin disebut di balasan dihitung di sini, diberi 
    paket pun yang memenuhi **semua** batasan yang disebut (kota awal, kota akhir, durasi,
    destinasi wajib, "only"/"tanpa X") — dicatat batasan mana yang tidak terpenuhi.
 
+7. **Bukan belanja tur (D2).** Bila `shopping` salah, FactSheet hanya membawa satu **paket konteks**
+   (paket yang disebut customer, yang direkomendasikan sebelumnya, atau peringkat teratas) untuk
+   fakta inklusi, kendaraan, jemput dan hotel; baris harga/tier tidak dirender, angka harga paket
+   tidak diizinkan pemeriksa, dan `notOffered` dari batasan trip tidak dibuat (tempat di luar cakupan
+   tetap). Harga add-on antar yang ditanya tetap boleh.
+
 Lima kasus yang gagal di uji wajib tertutup di sini: tanggal → (4), Uluwatu → (3), formulir
 bertanya ulang → (1)+(2) karena kandidat & harga tetap dihitung walau `finish`/`days` kosong.
 
@@ -339,6 +355,12 @@ Metode pencarian: **panggilan pembangun** — titik awal yang disarankan adalah 
 - `context` (pesan system kedua, opsi yang sudah ada di `callLLM`): FactSheet dalam bentuk ringkas
   berlabel ID + KnowledgeHits.
 - `history`: `fetchRecentHistory` yang ada (8 pesan).
+- **Daftar paket dirender kode (D2, perbaikan 2026-12-10).** Model tidak menulis baris paket. Untuk
+  pembeli tur, kode menambahkan satu baris per paket di bawah jawaban: nama resmi · tarif untuk
+  jumlah orang yang dipakai · link resmi. Harga atau link yang sudah disebut di jawaban tidak
+  diulang. Baris paket yang tetap ditulis model dibuang sebelum diperiksa, dan nama paket yang
+  sedikit disingkat diganti nama resmi bila tepat satu paket cocok (T3). Untuk pesan yang bukan
+  belanja tur tidak ada daftar paket dan tidak ada harga paket.
 
 ### 5.7 Pemeriksa klaim (perluasan `reply-verifier.ts`)
 
@@ -406,12 +428,21 @@ juga ada di ekosistem, jadi diperlakukan sama ketatnya dengan fakta terstruktur:
 - Dengan aturan ini, setiap kalimat berisi informasi bisa ditelusuri ke data oleh kode; tidak ada
   bagian yang bergantung pada penilaian model pemeriksa.
 
-**Pertanyaan tanpa data (keputusan owner 2026-12-10, pilihan a):** bila tidak ada baris FactSheet
-maupun potongan pengetahuan yang menjawab, bot mengakui singkat dan wajar bahwa detail itu tidak
-tersedia, lalu memberi fakta terdekat yang **ada** di data (bersumber, dicek seperti di atas).
-Tidak ada "our team will check", tidak handoff. Pertanyaan itu tercatat (`verified_no_data`) agar
-datanya ditambahkan di ekosistem. Contoh: "Is there an ATM near the Ijen homestay?" → tidak punya
-detail ATM; kutip eksklusi "carry at least IDR 500,000 per person for personal expenses".
+**Pertanyaan tanpa data (keputusan owner D1, 2026-12-10, menggantikan pilihan a):**
+- Bot **tidak pernah** menulis "I don't have the details/information" atau variannya, dan **tidak
+  pernah** menempelkan harga paket atau daftar paket sebagai "fakta terdekat". `cleanStyle`
+  membuang kalimat itu bila model tetap menulisnya.
+- Bagian yang **ada** datanya dijawab. Bagian yang tidak ada datanya: bila ada halaman resmi
+  setopik (halaman kontak untuk pertanyaan kontak/kantor/lokasi; halaman paket untuk itinerary/hotel
+  paket yang ditanyakan; halaman knowledge yang judulnya menyebut topiknya), satu kalimat pendek ke
+  halaman itu. Tanpa halaman setopik: bagian itu tidak disebut.
+- Bila **tidak ada** yang terjawab, balasannya satu kalimat halaman setopik itu, atau website
+  organisasi dari ekosistem.
+- Tidak ada janji ("our team will …", "we will check", "I've passed this to our team", "our team
+  adjusts it from our side"); pemeriksa tetap menandainya.
+- Celah tetap dicatat (`verified_no_data`), tidak ditampilkan ke customer.
+- Contoh: "Is there an ATM near the Ijen homestay?" → tanpa data ATM dan tanpa halaman setopik →
+  "You can find more on our website: <website>".
 
 **Tindakan:**
 1. Ada `contradicted`/angka asing → tulis ulang 1× dengan daftar koreksi eksplisit
@@ -437,8 +468,9 @@ confirm/follow up on that specific detail shortly"*. Persona jalur `verified`:
 
 - **tetap:** anggota tim JVTO, tidak pernah mengaku AI, **selalu bahasa Inggris**, format WhatsApp
   (`*bold*`, tanpa `**`), **2–3 kalimat**; untuk pesan berisi beberapa pertanyaan boleh daftar
-  pendek, satu baris per pertanyaan; untuk rekomendasi beberapa paket: satu kalimat pembuka +
-  daftar **satu baris per paket** (nama singkat · harga · link), tanpa paragraf penjelasan per paket;
+  pendek, satu baris per pertanyaan; untuk rekomendasi beberapa paket: daftar **satu baris per
+  paket** (nama resmi · harga · link) yang dirender **kode** di bawah jawaban (§5.6), tanpa paragraf
+  penjelasan per paket; model diminta 1–2 kalimat per pertanyaan;
 - **dihapus:** salam di setiap balasan (salam hanya di balasan pertama percakapan), instruksi
   "our team will confirm", "Be warm and genuinely helpful" yang mendorong basa-basi;
 - **baru:** tanpa pembuka/penutup basa-basi ("Great question!", "Thanks for reaching out 😊",
@@ -459,6 +491,8 @@ yang masih memuat jawaban inti. Frasa basa-basi dari daftar hitam dihapus oleh k
 - `KnowledgeGapLog` (sudah ada) diisi otomatis untuk: `notOffered` yang sering ditanya, klaim
   `unsupported` yang dihapus, ekosistem tidak terbaca, dan kalimat yang dibuang di §5.7 langkah 2.
 - Setiap giliran dengan temuan verifier → kandidat soal uji (§8.3).
+- `verified_booked_ops` (keputusan D3): pesan operasional tamu yang sudah booking, diserahkan ke
+  staf tanpa balasan bot (§5.10).
 - Ringkasan untuk owner: hanya **pengecualian** ("minggu ini 3 pertanyaan tidak punya data:
   …"), lewat ringkasan harian yang sudah ada (`src/lib/daily-summary`). *(Panggilan pembangun:
   format dan frekuensi.)*
@@ -472,6 +506,22 @@ yang masih memuat jawaban inti. Frasa basa-basi dari daftar hitam dihapus oleh k
 FactSheet, persona baru, dan verifier tanpa-handoff ke Mode 3 adalah tahap lanjutan setelah
 `verified` stabil.
 
+**Tamu yang sudah booking tetapi sampai ke jalur verified (keputusan owner D3, 2026-12-10).**
+Sebagian tamu yang sudah booking tidak dikenali Mode 3 (nomor lain, atau booking Klook). Bila pesan
+jelas **operasional untuk booking yang sudah ada**, giliran verified mengembalikan **handoff**
+(tanpa balasan bot) dengan celah `verified_booked_ops`, sebelum panggilan model intent. Dideteksi
+kode (`booked-ops.ts`), konservatif:
+- operasional dengan sendirinya: posisi driver/guide ("on the way", "not here"), jemput hari ini/
+  besok, "we paid / payment sent / receipt", barang tertinggal, ukuran kaus, foto/video dari trip
+  kami, "we are at the airport/hotel/on the ferry now";
+- operasional bila ada konteks booking dari customer ("our booking", booking id, "we booked",
+  "booked via Klook", e-voucher) atau dari staf ("we've received your payment", "your booking is
+  confirmed"): pertanyaan driver/guide, ganti hotel, jemput.
+Balasan bot sendiri, tag iklan "[Ref: …]", dan hotel/penerbangan yang dipesan sendiri bukan konteks
+booking. Pertanyaan sebelum booking ("Can the driver pick us up from the airport?") tidak pernah
+diserahkan. Permintaan konfirmasi booking Klook tetap mengikuti §10 butir 5 (dijawab dari kebijakan
+kanal booking).
+
 ## 6. Perilaku yang diharapkan (contoh dari uji)
 
 | Pesan | Balasan yang diharapkan (inti) |
@@ -482,7 +532,9 @@ FactSheet, persona baru, dan verifier tanpa-handoff ke Mode 3 adalah tahap lanju
 | "How much is the 2 day Kawah Ijen tour from Surabaya for just me?" | Tidak ada tarif 1 orang untuk paket itu; tarif 2 orang Rp 2.300.000/pax + link. Tidak bertanya Start/Finish/pax. |
 | "Kak, Bromo saja 2D1N dari Surabaya, ber-6, berapa?" | Rp 2.150.000/pax, Rp 12.900.000 total (Inggris). |
 | "Late November, is the weather too bad?" | Musim hujan, tur tetap jalan, sunrise/blue fire tak dijamin, ada Plan-B. Tidak ada menu destinasi. |
-| "Is there an ATM near the Ijen homestay?" | Tidak punya detail ATM (diakui singkat) + eksklusi "carry at least IDR 500,000 per person" (bersumber). Tidak handoff, tidak "team will check". |
+| "Is there an ATM near the Ijen homestay?" | (D1) Tanpa "I don't have", tanpa harga paket: satu kalimat ke halaman setopik, atau ke website. Tidak handoff, tidak "team will check". |
+| "Is breakfast included?" (percakapan sebelumnya: mulai Surabaya, 3 orang) | (D2, T1) Jawab inklusi saja untuk paket Surabaya; tanpa daftar paket, tanpa harga. |
+| "Is the driver on the way?" | (D3) Handoff ke staf tanpa balasan bot; celah `verified_booked_ops`. |
 | "Bisakah saya confirm booking Klook kami dengan nomor …?" | (Inggris) Booking tidak bisa dikonfirmasi lewat chat ini; WhatsApp hanya kanal bantuan (kutipan kebijakan). Tidak menyebut voucher Klook, tidak handoff. |
 | "Ijen-only from Bali, price?" | Bukan rute standar; alternatif terdekat + harganya + link. Tidak mengarang harga Ijen-only. |
 | "Hi, I'm interested in a private tour to Bromo & Ijen. Options and pricing?" | Satu kalimat pembuka + sampai 3 paket teratas Bromo & Ijen (satu baris per paket: nama · tarif 2 orang/pax · link). Tidak ada formulir. |
@@ -582,9 +634,28 @@ beralih ke `verified` selama kriteria §8.2 terpenuhi):
    transfer a booking"). Ekosistem **tidak** punya data tentang konfirmasi booking Klook (Klook hanya
    muncul di ulasan), jadi bot tidak boleh mengatakan apa pun tentang voucher/aplikasi Klook; kasus
    ini tercatat `verified_no_data`.
-6. *Pertanyaan tanpa data* → **pilihan (a)**: akui singkat + fakta terdekat yang bersumber (§5.7).
+6. *Pertanyaan tanpa data* → ~~pilihan (a)~~ **diganti keputusan D1 (2026-12-10, §10a)**: tanpa
+   pengakuan "I don't have", tanpa fakta terdekat berupa harga; jawab yang ada datanya, satu kalimat
+   ke halaman resmi setopik untuk yang tidak (§5.7).
 7. *Jaminan "tidak mengarang"*: setiap kalimat berisi informasi wajib bersumber dan dicek kode
    (§5.7); model pemeriksa semantik dihapus dari desain.
+
+### 10a. Keputusan owner setelah uji 400 pertanyaan asli (2026-12-10)
+
+Uji: `docs/laporan/2026-12-10-uji-pertanyaan-asli/`. Keputusan ini mengikat dan menggantikan bagian
+spec yang berbeda.
+- **D1. Tanpa data** → §5.7 "Pertanyaan tanpa data". Menggantikan butir 6.
+- **D2. Daftar paket hanya untuk pembeli tur.** Rekomendasi, daftar paket dan harga hanya muncul bila
+  pesan soal memilih/membeli tur: menanyakan harga, paket, opsi, perbandingan itinerary, ketersediaan
+  untuk trip, atau rekomendasi; atau menggambarkan trip yang diinginkan (asal, hari, destinasi,
+  tanggal, jumlah orang). Topik lain (cuaca, cara bayar, refund, bagasi, pakaian, kesehatan, kontak,
+  logistik jemput, detail hotel, keselamatan, makanan, …) hanya dijawab topiknya. Fakta setopik
+  tentang paket yang disebut customer atau yang direkomendasikan sebelumnya boleh. → §5.3, §5.4
+  butir 7, §5.6.
+- **D3. Pesan operasional tamu yang sudah booking → staf.** → §5.1, §5.10.
+- **D4. Koreksi data** (dikerjakan di jvto-ekosistem, bukan di repo ini): headlamp/senter **tidak**
+  disediakan; pembayaran lewat website; tamu boleh memesan hotel sendiri dan biaya hotel termasuk
+  dipotong; ISIC ada. Kode hanya membaca data.
 
 **Panggilan saya (pembangun boleh menantang):** link dari `package-catalog-index.json` +
 `websiteUrl` (§5.2), pengetahuan `catalog/` sebagai prioritas terendah sementara (§5.2), tidak menyatakan status gunung hari ini (§5.2), Mode 3 tidak diubah
