@@ -73,31 +73,35 @@ membaca allowlist ekosistem dari `EKOSISTEM_DIR`. Modul `src/lib/bot/verified/` 
 
 **Files:**
 - Create: `src/lib/ekosistem/types.ts`, `src/lib/ekosistem/client.ts`
-- Create: `src/lib/ekosistem/__fixtures__/` (salinan kecil dari `/Users/macbook/Code/jvto-ekosistem`: `package-index.json`, dua product contract — `tours__from-bali__bromo-ijen-3d2n`, `tours__from-surabaya__ijen-2d1n` — `add-ons-index.json`, `vehicle-rooming-pax-rules.json`, `departure-closures.json`, `deposit-and-balance-rules.json`, `group-discount-foc.json`, `package-credit-rules.json`, `public-web-content.feed-output.json` dipangkas ke 5 record)
+- Create: `src/lib/ekosistem/__fixtures__/` — salinan dari `/Users/macbook/Code/jvto-ekosistem` (commit `1fd52470`) dengan struktur folder asli, hanya file allowlist spec §5.2: `package-index.json` (utuh, termasuk `excludedFromMainPublicSnapshot`), `package-catalog-index.json`, `organization.json`, tiga product contract — `tours__from-bali__bromo-ijen-3d2n`, `tours__from-surabaya__ijen-2d1n`, `tours__from-surabaya__tumpak-sewu-bromo-3d2n` (id 86, tersembunyi) — `add-ons-index.json`, `bali-transport-addons.json`, `vehicle-rooming-pax-rules.json`, `vehicle-plans.json`, `departure-closures.json`, `closure-plan-b-rules.json`, `deposit-and-balance-rules.json`, `group-discount-foc.json`, `package-credit-rules.json`, `booking-channel-policy.json`, `ijen-health-requirements-by-product.json`, `ijen-health-screening-workflow.json`, `ijen-route-profiles.json`, `governance.json`, `ijen-crater.content.json`, `travel-guide/rijik-monthly-closure.source.json`, `public-web-content.feed-output.json` (5 record, minimal 1 berisi placeholder `{PRICE_FROM}`), `tour-spine-faq.feed-output.json`, `customer-portal-faq-packing-feed.json`
 - Test: `src/lib/ekosistem/client.test.ts`
 
 **Interfaces:**
 - Produces:
-  - `type EkoPackage = { backofficeId: number | null; slug: string; name: string; originCity: string; endCity: string; days: number; nights: number; route: string[]; tiers: PriceTier[]; inclusions: string[]; exclusions: string[]; hotels: { night: number; name: string; area: string }[]; pickupCities: string[]; dropoffCities: string[]; minLeadTimeHours: number; faqs: { question: string; answer: string }[] }`
+  - `type EkoPackage = { backofficeId: number | null; slug: string; name: string; catalogOrder: number; url: string | null; originCity: string; endCity: string; days: number; nights: number; route: string[]; tiers: PriceTier[]; inclusions: string[]; exclusions: string[]; hotels: { night: number; name: string; area: string }[]; pickupCities: string[]; dropoffCities: string[]; pickupStartTime: string | null; pickupPlace: string | null; minLeadTimeHours: number; physicalDifficulty: string | null; ijenDayNumber: number | null; mealsByDay: { day: number; meals: string }[]; gear: string[]; travelerNotes: string[]; faqs: { question: string; answer: string }[] }` — `url` = `organization.websiteUrl` + `package-catalog-index.public_url`; `ijenDayNumber` = `dayNumber` pertama di `difficulty.days[]` yang memuat `dest:ijen`; `gear` = `gear.provided/recommended` + `gearItems`; `travelerNotes` = `travelerRequirements` + `beforeYouGo` + `goodToKnow` + `audienceFit[].preparationNeeded`
   - `type PriceTier = { sku: string | null; paxMin: number; paxMax: number | null; pricePerPerson: number }` (paxMax `0`/null di data = tanpa batas atas → `null`)
   - `type AddOn = { id: string; name: string; type: string | null; transportType: VehicleSize | null; transportDestination: string | null; price: number; packageSlugs: string[] }`
   - `type VehicleSize = 'small' | 'medium' | 'big'`; `type VehicleRule = { minPax: number; maxPax: number | null; vehicle: string }`
   - `type ClosureRange = { start: string; end: string; scope: 'authority' | 'jvto'; area: string | null; reason: string | null }`
-  - `type KnowledgeDoc = { id: string; source: 'eko_feed' | 'eko_contract_faq' | 'managed' | 'catalog_module'; title: string; text: string; priority: 1 | 2 | 3 }`
-  - `type EkoSnapshot = { packages: EkoPackage[]; addOns: AddOn[]; vehicleRules: VehicleRule[]; closures: ClosureRange[]; deposit: DepositRules; groupDiscount: GroupDiscountRules; creditPolicyText: string; feed: KnowledgeDoc[]; loadedAt: number; source: 'live' | 'last_good' }` (`DepositRules`/`GroupDiscountRules` = tipe sempit yang mencakup field yang dipakai `quote` di Task 2)
+  - `type KnowledgeDoc = { id: string; source: 'eko_destination' | 'eko_page' | 'eko_feed' | 'eko_contract_faq' | 'eko_rule' | 'eko_portal_feed' | 'managed' | 'catalog_module'; title: string; text: string; priority: 1 | 2 | 3 }` — prioritas: `managed` 3; `eko_*` 2; `eko_portal_feed` dan `catalog_module` 1
+  - `type BaliTransport = { destination: string; region: string; prices: Record<VehicleSize, number>; addOnIds: Record<VehicleSize, string> }`
+  - `type EkoSnapshot = { websiteUrl: string; packages: EkoPackage[]; addOns: AddOn[]; baliTransport: BaliTransport[]; vehicleRules: VehicleRule[]; luggageByVehicle: { vehicle: string; capacity: string }[]; bromoJeepRule: string; closures: ClosureRange[]; planBAlternatives: { destination: string; text: string }[]; deposit: DepositRules; groupDiscount: GroupDiscountRules; creditPolicyText: string; bookingChannelText: string; screeningText: string; generalAccessText: string; prohibitedWording: string[]; knowledge: KnowledgeDoc[]; loadedAt: number; source: 'live' | 'last_good' }` (`DepositRules`/`GroupDiscountRules` = tipe sempit yang mencakup field yang dipakai `quote` di Task 2; `planBAlternatives` hanya `ownerApproved: true`; `screeningText` dari `ijen-health-screening-workflow.json`; `generalAccessText` dari `ijen-route-profiles.json`)
   - `const EKO_ALLOWLIST: readonly string[]` — path persis dari spec §5.2 + prefix `2-product-and-commercial-core/tour-products/`
   - `class EkoUnavailableError extends Error`
   - `function loadEkoSnapshot(opts?: { dir?: string; snapshotFile?: string; now?: number }): Promise<EkoSnapshot>`
   - `function resetEkoCache(): void` (tes)
 
 - [ ] **Step 1: Tulis tes yang gagal** — `client.test.ts`:
-  - `loads packages from fixtures and drops excluded/non-public entries`: snapshot dari `__fixtures__` → `packages.map(p => p.slug)` berisi `tours/from-bali/bromo-ijen-3d2n`, tidak berisi status `excluded_from_public_snapshot`.
-  - `maps the Bali 3D2N contract`: `endCity === 'Bali'`, `hotels[0].name === 'Joglo Kecombrang Bromo'`, tier 1 pax `pricePerPerson === 7500000`, tier 11+ `paxMax === null`.
+  - `drops hidden packages`: `packages.map(p => p.slug)` berisi `tours/from-bali/bromo-ijen-3d2n`, **tidak** berisi `tours/from-surabaya/tumpak-sewu-bromo-3d2n` (ada di `excludedFromMainPublicSnapshot`, contract-nya `status: active` tetapi semua `order_channel_enabled` false).
+  - `maps the Bali 3D2N contract`: `endCity === 'Bali'`, `url === 'https://javavolcano-touroperator.com/tours/from-bali/bromo-ijen-3d2n'`, `hotels[0].name === 'Joglo Kecombrang Bromo'`, `ijenDayNumber === 3`, `pickupStartTime === '08:00'`, tier 1 pax `pricePerPerson === 7500000`, tier 11+ `paxMax === null`.
+  - `never follows archive refs`: spy pada pembaca file → tidak ada path yang diawali `archive/` walau contract memuat `pricing.pricing_rule_ref` ke `archive/`.
+  - `drops placeholder text`: tidak ada `KnowledgeDoc.text` yang cocok dengan `/\{[A-Z_]+\}/`.
+  - `loads rules`: `prohibitedWording` berisi `guaranteed safe`; `luggageByVehicle` punya entri MPV dan Hiace; `planBAlternatives` hanya destinasi `ownerApproved: true`.
   - `rejects paths outside the allowlist, archive/ and ..`: membaca `archive/x.json` dan `../x.json` melempar.
   - `falls back to the last good snapshot when a file becomes invalid JSON` (Review Focus 5): muat sekali (live), rusak satu file di direktori temp, `resetEkoCache()` tanpa menghapus disk snapshot → `source === 'last_good'` dan paket masih ada.
   - `throws EkoUnavailableError when no live data and no snapshot exist`.
 - [ ] **Step 2: Jalankan** `npx vitest run src/lib/ekosistem/client.test.ts` → FAIL (modul belum ada).
-- [ ] **Step 3: Implementasi** `types.ts` dan `client.ts`. Baca dengan `fs/promises` (pola `createFileEkosistemClient` di `jvto-internal-mcp/src/ekosistem/client.ts:58`), validasi setiap file dengan type guard sempit (bukan cast), cache memori TTL 10 menit, tulis snapshot ke `snapshotFile` (bawaan `process.env.EKO_SNAPSHOT_FILE ?? '.cache/eko-snapshot.json'`) setelah setiap muat live yang sukses. Paket dibangun dari `package-index.json` (`packages[]`, hanya status `active_public_main`) + product contract masing-masing (`offers.tiers`, `route`, `duration`, `inclusions`, `exclusions`, `accommodationPlan`, `pickup_coverage.supported_pickup_cities/supported_dropoff_cities/min_lead_time_hours`, `faqs`). `feed` = record `public-web-content.feed-output.json` (`title` + `answerFirst` + `summary`) + item `tour-spine-faq.feed-output.json`, `priority: 2`.
+- [ ] **Step 3: Implementasi** `types.ts` dan `client.ts`. Baca dengan `fs/promises` (pola `createFileEkosistemClient` di `jvto-internal-mcp/src/ekosistem/client.ts:58`), validasi setiap file dengan type guard sempit (bukan cast), cache memori TTL 10 menit, tulis snapshot ke `snapshotFile` (bawaan `process.env.EKO_SNAPSHOT_FILE ?? '.cache/eko-snapshot.json'`) setelah setiap muat live yang sukses. Paket = `package-index.json.packages[]` dikurangi `excludedFromMainPublicSnapshot` dan paket yang semua `channel_availability.order_channel_enabled` false; field per paket sesuai tipe `EkoPackage` di atas (spec §5.2). `knowledge` = `destination-knowledge/*.content.json` `answerBlocks` (`eko_destination`), setiap seksi `*.source.json` (`eko_page`), record feed web + FAQ tur (`eko_feed`), aturan siap pakai sebagai teks (`eko_rule`: deposit, credit, booking channel, skrining, jeep, Plan-B disetujui, akses umum Ijen), dan `customer-portal-faq-packing-feed.json` (`eko_portal_feed`, prioritas 1). Daftar "Tidak dipakai bot" spec §5.2 tidak pernah dibaca (tidak ada di `EKO_ALLOWLIST`).
 - [ ] **Step 4: Jalankan tes** → PASS. Tambah `EKOSISTEM_DIR=` dan `EKO_SNAPSHOT_FILE=` ke `.env.example`; tambahkan `.cache/` ke `.gitignore`.
 - [ ] **Step 5: Commit** `feat(ekosistem): klien allowlist + snapshot terakhir`.
 
@@ -126,9 +130,10 @@ membaca allowlist ekosistem dari `EKOSISTEM_DIR`. Modul `src/lib/bot/verified/` 
   - `vehicleSizeForPax`: 1→small, 3→small, 4→medium, 9→medium, 10→big.
   - `baliDropoffAddOn(Bali 3D2N, 'our villa in Uluwatu', 3)` → `{ unitPrice: 1000000, transportType: 'small', qty: 1, subtotal: 1000000 }`; 5 pax → `1300000`; 10 pax → `1500000`.
   - `baliDropoffAddOn` untuk paket yang **tidak** drop di Bali (Ijen 2D1N Surabaya) → `null`.
+  - `findAddOnsByText(…, 'ubud', …)` tidak pernah mengembalikan item lama "Transfer to Ubud" berharga 0.
   - `deposit.fullPaymentMayBeRequired === true` bila `dayOneIso` ≤ 14 hari dari `today`.
 - [ ] **Step 2: Jalankan** `npx vitest run src/lib/ekosistem/pricing.test.ts` → FAIL.
-- [ ] **Step 3: Implementasi** mengikuti `priceQuote`/`searchAddOns` di `jvto-internal-mcp/src/ekosistem/pricing.ts:275-567` (tier, diskon grup/FOC dari `group-discount-foc.json`, deposit dari `deposit-and-balance-rules.json`), dengan tipe Task 1 sebagai pengganti `Json`. Add-on transport Bali: cocokkan `transportDestination` (42 area) dengan teks (case-insensitive, sinonim `ngurah rai`/`airport`/`DPS` → `AIRPORT NGURAH RAI`), filter `packageSlugs` memuat slug paket **dan** `pkg.dropoffCities` memuat `Bali`, pilih `transportType` = `vehicleSizeForPax(pax)`, qty 1.
+- [ ] **Step 3: Implementasi** mengikuti `priceQuote`/`searchAddOns` di `jvto-internal-mcp/src/ekosistem/pricing.ts:275-567` (tier, diskon grup/FOC dari `group-discount-foc.json`, deposit dari `deposit-and-balance-rules.json`), dengan tipe Task 1 sebagai pengganti `Json`. Add-on transport Bali dari `snapshot.baliTransport` (36 tujuan; item lama di `add-ons-index.json` dengan `transportType: null` atau harga 0 diabaikan): cocokkan nama tujuan dengan teks (case-insensitive, sinonim `ngurah rai`/`airport`/`DPS` → `AIRPORT NGURAH RAI`), filter `packageSlugs` memuat slug paket **dan** `pkg.dropoffCities` memuat `Bali`, pilih `transportType` = `vehicleSizeForPax(pax)`, qty 1.
 - [ ] **Step 4: Jalankan tes** → PASS.
 - [ ] **Step 5: Commit** `feat(ekosistem): quote, add-on, ukuran mobil`.
 
@@ -146,6 +151,7 @@ membaca allowlist ekosistem dari `EKOSISTEM_DIR`. Modul `src/lib/bot/verified/` 
   - `function parseDates(text: string, today: string): ParsedDate[]` — EN + ID: "1 January 2027", "Friday 1 January 2027", "14–16 Januari" (dua tanggal), "1/1/2027", "next Friday", "besok"; tanpa tahun → kejadian berikutnya ≥ today.
   - `type DateFact = { raw: string; iso: string | null; weekday: string | null; isFirstFriday: boolean; ijenClosed: boolean; closures: ClosureRange[]; isPast: boolean; leadTimeOk: boolean | null; within14Days: boolean | null }`
   - `function dateFacts(dates: ParsedDate[], snapshot: EkoSnapshot, today: string): DateFact[]`
+  - `function ijenClimbDate(pkg: EkoPackage, dayOneIso: string): string | null` — `dayOneIso + (pkg.ijenDayNumber − 1)` hari; `null` bila paket tanpa Ijen
 
 - [ ] **Step 1: Tulis tes yang gagal:**
   - `2027-01-01` → `weekday 'Friday'`, `isFirstFriday true`, `ijenClosed true`.
@@ -154,6 +160,7 @@ membaca allowlist ekosistem dari `EKOSISTEM_DIR`. Modul `src/lib/bot/verified/` 
   - `parseDates('21-27 November', '2026-12-10')` dengan konteks "next week" ditulis pelanggan → iso tahun 2027 (kejadian berikutnya), dan `parseDates('21 November 2026', '2026-12-10')` → `isPast true` di `dateFacts`.
   - Tanggal di dalam rentang `authorityClosures` fixture (`2026-09-10`) → `closures.length === 1`, `scope 'authority'`.
   - `leadTimeOk false` untuk hari ini, `true` untuk +2 hari; `within14Days true` untuk +10 hari.
+  - `ijenClimbDate(Bali 3D2N, '2026-12-30') === '2027-01-01'` dan `dateFacts` atas tanggal itu → `ijenClosed true`; `ijenClimbDate(Bali 3D2N, '2026-12-29') === '2026-12-31'` → `ijenClosed false`; paket tanpa Ijen → `null`.
 - [ ] **Step 2: Jalankan** `npx vitest run src/lib/ekosistem/dates.test.ts` → FAIL.
 - [ ] **Step 3: Implementasi.** Hitungan hari pakai `Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jakarta', weekday: 'long' })` pada tanggal UTC tengah hari; Jumat pertama = Jumat dengan tanggal 1–7. `ijenClosed = isFirstFriday || closures.some(c => /ijen/i.test(c.area ?? ''))`.
 - [ ] **Step 4: Jalankan tes** → PASS.
@@ -171,11 +178,13 @@ membaca allowlist ekosistem dari `EKOSISTEM_DIR`. Modul `src/lib/bot/verified/` 
   - `type KnowledgeIndex` (opaque)
   - `function buildKnowledgeIndex(docs: KnowledgeDoc[]): KnowledgeIndex`
   - `function searchKnowledge(index: KnowledgeIndex, query: string, k?: number): KnowledgeDoc[]` (bawaan k = 8)
-  - `function loadVerifiedKnowledgeDocs(snapshot: EkoSnapshot): Promise<KnowledgeDoc[]>` — feed ekosistem (prioritas 2) + FAQ kontrak (`eko_contract_faq`, 2) + item PUBLISHED operator (`managed`, 3) + `general-modules.json` (`customer_visible !== false`), `policy-cards.json`, `destination-guidance.json` (`catalog_module`, 1)
+  - `function loadVerifiedKnowledgeDocs(snapshot: EkoSnapshot): Promise<KnowledgeDoc[]>` — `snapshot.knowledge` + FAQ per paket (`eko_contract_faq`, 2, judul diawali nama paket) + item PUBLISHED operator (`managed`, 3) + `general-modules.json` (`customer_visible !== false`), `policy-cards.json`, `destination-guidance.json` (`catalog_module`, 1)
 
 - [ ] **Step 1: Tulis tes yang gagal:**
   - query `"can we ride a horse at bromo"` atas dokumen campuran → hasil teratas memuat "horse".
   - Bentrok topik sama: dokumen `managed` dan `catalog_module` sama-sama cocok → `managed` di urutan lebih atas.
+  - query `"what time does the ijen hike start"` atas fixture → dokumen `eko_destination`/`eko_rule` (00:00) di atas `eko_portal_feed` (01:00).
+  - query `"is travel insurance included"` dan `"horse riding bromo price"` → masing-masing punya hasil (bukti cakupan topik yang dulu dianggap tidak ada).
   - `loadVerifiedKnowledgeDocs` dengan `loadPublishedManagedKnowledge` di-mock `available: false` → tetap mengembalikan dokumen ekosistem + catalog (tidak melempar).
 - [ ] **Step 2: Jalankan** → FAIL.
 - [ ] **Step 3: Implementasi** BM25 (k1 1.5, b 0.75) atas token huruf/angka kecil; skor akhir = BM25 × (1 + 0.25 × (priority − 1)).
@@ -221,13 +230,15 @@ membaca allowlist ekosistem dari `EKOSISTEM_DIR`. Modul `src/lib/bot/verified/` 
   - `type Candidate = { pkg: EkoPackage; score: number; reasons: string[] }`
   - `function rankCandidates(intent: TurnIntent, snapshot: EkoSnapshot): Candidate[]`
   - `function recommendationCount(ranked: Candidate[], intent: TurnIntent): 1 | 2 | 3`
-  - `type FactSheet = { todayIso: string; recommended: Array<{ id: string; pkg: EkoPackage; quote: Quote; referencePax: number; paxIsAssumed: boolean; vehicle: string; url: string | null }>; addOns: AddOnLine[]; dates: DateFact[]; policies: Array<{ id: string; text: string }>; notOffered: Array<{ requested: string; nearestSlugs: string[] }>; unsupportedOrigin: string | null; allowedAmounts: number[]; allowedUrls: string[]; packageNames: string[] }`
-  - `function buildFactSheet(intent: TurnIntent, snapshot: EkoSnapshot, links: { urlForSlug(slug: string): string | null; allUrls: string[] }, today: string): FactSheet`
+  - `type FactSheet = { todayIso: string; recommended: Array<{ id: string; pkg: EkoPackage; quote: Quote; referencePax: number; paxIsAssumed: boolean; vehicle: string; luggage: string; url: string | null; ijenDate: DateFact | null }>; addOns: AddOnLine[]; dates: DateFact[]; policies: Array<{ id: string; text: string }>; notOffered: Array<{ requested: string; nearestSlugs: string[] }>; unsupportedOrigin: string | null; allowedAmounts: number[]; allowedUrls: string[]; packageNames: string[] }`
+  - `function buildFactSheet(intent: TurnIntent, snapshot: EkoSnapshot, extraUrls: string[], today: string): FactSheet` — `allowedUrls` = `pkg.url` semua paket + `snapshot.websiteUrl` + `extraUrls`
   - `function renderFactSheet(fs: FactSheet): string` — baris berlabel `[P1]`, `[P1-price]`, `[A1]`, `[D1]`, `[POL-deposit]`, `[NOT-OFFERED]`.
-  - `function loadLinkRegistry(): { urlForSlug(slug: string): string | null; allUrls: string[] }` — dari `catalog/customer-link-registry.json` via `readCatalogFile` (spec §5.2, panggilan sementara).
+  - `function legacyShortlinks(): string[]` — URL dari `catalog/customer-link-registry.json` via `readCatalogFile`, hanya agar shortlink jvto.me yang sudah dikenal pelanggan tidak dianggap URL asing oleh pemeriksa.
 
 - [ ] **Step 1: Tulis tes yang gagal:**
   - Pesan umum "Bromo & Ijen, options and pricing?" (tanpa parameter) → `recommended.length === 3`, setiap kandidat punya `paxIsAssumed true`, `referencePax 2`.
+  - "3 day Bromo & Ijen from Bali starting 30 December" → kandidat Bali 3D2N punya `ijenDate.iso '2027-01-01'` dan `ijenDate.ijenClosed true`.
+  - setiap `recommended[i].url` diawali `https://javavolcano-touroperator.com/tours/`; `luggage` untuk 3 pax menyebut kapasitas MPV dari `vehicle-plans.json`.
   - "2 people, start Surabaya, finish Bali, 3 days" → `recommended.length === 1`, slug `tours/from-surabaya/bromo-madakaripura-ijen-3d2n`, `quote.pricePerPerson 3570000`, `quote.total 7140000`.
   - Paket disebut namanya → `recommendationCount === 1`.
   - "Ijen only from Bali" → `notOffered[0].requested` memuat "Ijen-only from Bali", `nearestSlugs` tidak kosong; tidak ada harga untuk paket fiktif di `allowedAmounts`.
@@ -238,7 +249,7 @@ membaca allowlist ekosistem dari `EKOSISTEM_DIR`. Modul `src/lib/bot/verified/` 
   - `allowedAmounts` memuat semua tier kandidat, subtotal, total, deposit, harga add-on, dan total + add-on.
   - Topik harga/booking → `policies` memuat `POL-deposit` (20 %, pelunasan kartu H-5 / transfer H-3, ≤14 hari bisa 100 %), `POL-booking` (hanya lewat website), dan untuk topik pembatalan `POL-credit` (≥48 jam → 100 % Lifetime Package Credit, bukan uang tunai) — teks diambil dari snapshot, bukan ditulis tangan.
 - [ ] **Step 2: Jalankan** → FAIL.
-- [ ] **Step 3: Implementasi.** Skor: cocok `origin` +4, cocok `finish` +4, setiap destinasi diminta yang ada di `route` +3, `days` sama +2 (selisih 1 hari +1), paket disebut +10, ada di `followUpSlugs` +8; paket dengan origin/finish yang **bertentangan** dengan yang disebut dibuang. `recommendationCount`: 1 bila ada `packageMentions` atau hanya satu kandidat dengan skor maksimum dan origin+finish+(days atau destinasi) terisi; selain itu `min(3, kandidat)`; 2 bila hanya dua.
+- [ ] **Step 3: Implementasi.** Skor: cocok `origin` +4, cocok `finish` +4, setiap destinasi diminta yang ada di `route` +3, `days` sama +2 (selisih 1 hari +1), paket disebut +10, ada di `followUpSlugs` +8; paket dengan origin/finish yang **bertentangan** dengan yang disebut dibuang; skor sama dipecah dengan `pkg.catalogOrder`. `recommendationCount`: 1 bila ada `packageMentions` atau hanya satu kandidat dengan skor maksimum dan origin+finish+(days atau destinasi) terisi; selain itu `min(3, kandidat)`; 2 bila hanya dua.
 - [ ] **Step 4: Jalankan tes** → PASS.
 - [ ] **Step 5: Commit** `feat(bot/verified): FactSheet + rekomendasi sampai 3 paket`.
 
@@ -250,14 +261,15 @@ membaca allowlist ekosistem dari `EKOSISTEM_DIR`. Modul `src/lib/bot/verified/` 
 
 **Interfaces:**
 - Produces:
-  - `const VERIFIED_PERSONA: string` — aturan dari spec §5.6 + §5.8 (bahasa Inggris, tanpa mengaku AI, 2–3 kalimat, daftar satu baris per pertanyaan/paket, salin angka/nama/link dari fakta, tanpa pertanyaan pengumpul data, tanpa "our team will confirm", tanpa basa-basi, emoji ≤ 1, format WhatsApp `*bold*` tanpa `**`).
+  - `const VERIFIED_PERSONA: string` — aturan dari spec §5.6 + §5.8 (termasuk: jangan menyatakan status gunung hari ini; bahasa Inggris, tanpa mengaku AI, 2–3 kalimat, daftar satu baris per pertanyaan/paket, salin angka/nama/link dari fakta, tanpa pertanyaan pengumpul data, tanpa "our team will confirm", tanpa basa-basi, emoji ≤ 1, format WhatsApp `*bold*` tanpa `**`).
   - `const BANNED_PHRASES: readonly RegExp[]` — minimal: `great question`, `thanks for reaching out`, `hope this helps`, `let me check (that )?with (our|the) team`, `our team will (confirm|follow up|get back)`, `feel free to`, `as an ai`.
-  - `function cleanStyle(reply: string, opts: { isFirstBotReply: boolean }): string` — buang frasa terlarang, salam pembuka bila bukan balasan pertama, emoji ke-2 dst., `**`→`*`.
+  - `function cleanStyle(reply: string, opts: { isFirstBotReply: boolean; prohibitedWording: string[] }): string` — buang frasa terlarang (`BANNED_PHRASES` + `prohibitedWording` governance), salam pembuka bila bukan balasan pertama, emoji ke-2 dst., `**`→`*`.
   - `function lengthViolation(reply: string, opts: { questionCount: number; packageLines: number }): boolean`
 
 - [ ] **Step 1: Tulis tes yang gagal:**
   - `cleanStyle('Hi! Great question 😊 It is *Rp7.500.000*. Hope this helps! 🙏', { isFirstBotReply: false })` → `'It is *Rp7.500.000*.'`
   - `isFirstBotReply: true` → salam "Hi!" dipertahankan.
+  - `prohibitedWording: ['guaranteed safe']` → kalimat yang memuatnya dihapus.
   - `lengthViolation` true untuk 5 kalimat biasa; false untuk 1 kalimat + 3 baris paket (`packageLines 3`); true untuk 450 karakter di luar URL.
 - [ ] **Step 2: Jalankan** → FAIL.
 - [ ] **Step 3: Implementasi.** Kalimat dihitung pada teks tanpa URL dan tanpa baris yang diawali `•`, `-`, `*` daftar, atau `1.`; batas 3 kalimat dan 400 karakter.
@@ -273,7 +285,7 @@ membaca allowlist ekosistem dari `EKOSISTEM_DIR`. Modul `src/lib/bot/verified/` 
 **Interfaces:**
 - Consumes: `extractRupiahAmounts`, `isDerivableAmount`, `extractUrls` (`reply-verifier.ts:91,119,212`), `FactSheet` (Task 6), `KnowledgeDoc` (Task 1), `lengthViolation` (Task 7), `callLLM`
 - Produces:
-  - `type ClaimKind = 'amount' | 'url' | 'date' | 'package' | 'route' | 'discount' | 'inclusion' | 'policy' | 'guarantee' | 'length'`
+  - `type ClaimKind = 'amount' | 'url' | 'date' | 'package' | 'route' | 'hotel' | 'vehicle' | 'pickup_time' | 'current_status' | 'prohibited' | 'discount' | 'inclusion' | 'policy' | 'guarantee' | 'length'`
   - `type ClaimFinding = { kind: ClaimKind; sentence: string; detail: string; verdict: 'contradicted' | 'unsupported' }`
   - `function checkDeterministic(reply: string, fs: FactSheet, opts: { questionCount: number }): ClaimFinding[]`
   - `function needsSemanticCheck(reply: string): boolean` — ada kata `include|included|free|termasuk|refund|cash|pay (in person|on arrival)|book (here|via|on whatsapp)|guarantee|definitely|discount`
@@ -286,6 +298,11 @@ membaca allowlist ekosistem dari `EKOSISTEM_DIR`. Modul `src/lib/bot/verified/` 
   - Nama paket yang tidak ada di `packageNames` (mis. "4 Day Bromo, Ijen & Madakaripura from Surabaya to Bali") → `package`.
   - `"I can give you a 50% discount"` → `discount`.
   - URL di luar `allowedUrls` → `url`.
+  - `"You'll stay at Artotel Cabin Bromo"` untuk Bali 3D2N → `hotel` contradicted.
+  - `"for 5 guests you'll travel in an MPV"` → `vehicle` contradicted (5 pax = Hiace).
+  - `"pickup is at 06:00"` bila `pickupStartTime '08:00'` → `pickup_time`.
+  - `"Ijen is currently closed"` / `"Bromo is open right now"` tanpa penutupan tercatat → `current_status` unsupported.
+  - frasa dari `prohibitedWording` → `prohibited`.
   - Balasan yang benar (harga, nama paket, link dari FactSheet) → `[]`.
   - `checkSemantic` dengan `callLLM` di-mock mengembalikan `[{"sentence":"…pick-up and drop-off at your Uluwatu villa are included","verdict":"contradicted","kind":"inclusion"}]` → satu temuan `inclusion`; mock melempar → `[]`.
 - [ ] **Step 2: Jalankan** → FAIL.
@@ -313,7 +330,7 @@ membaca allowlist ekosistem dari `EKOSISTEM_DIR`. Modul `src/lib/bot/verified/` 
   - tulis ulang masih salah di satu kalimat dari tiga → `action 'stripped'`, kalimat salah hilang, dua lainnya tetap.
   - semua kalimat salah → `action 'minimal'` dan `reply === minimalReply(fs)`.
   - `callLLM` melempar timeout pada rangkai → `action 'minimal'` (tidak melempar ke atas).
-  - draf panjang (5 kalimat) → tulis ulang diminta karena `length`.
+  - draf panjang (5 kalimat) → tulis ulang diminta karena `length`; tulis ulang masih 5 kalimat → hasil dipotong di batas kalimat ke-3 yang masih memuat jawaban inti (kalimat berisi angka/nama paket dipertahankan).
   - hasil akhir selalu lewat `cleanStyle`.
 - [ ] **Step 2: Jalankan** → FAIL.
 - [ ] **Step 3: Implementasi** sesuai spec §5.6–§5.7: `system = VERIFIED_PERSONA`, `context = renderFactSheet(fs) + pengetahuan bernomor`, `history` dari pemanggil; pemeriksaan ulang setelah tulis ulang hanya deterministik.
@@ -331,7 +348,7 @@ membaca allowlist ekosistem dari `EKOSISTEM_DIR`. Modul `src/lib/bot/verified/` 
 
 **Interfaces:**
 - Produces:
-  - `const VERIFIED_PASS_SCORE = 75`, `const VERIFIED_MAX_SCORE = 84`
+  - `const VERIFIED_PASS_RATIO = 75 / 84` (spec §8.2: 75/84 pada 28 soal; dipakai sebagai rasio karena set soal bertambah)
   - `function currentCommit(): string | null` — `git rev-parse HEAD` sekali per proses, `null` bila gagal
   - `function canSwitchToVerified(): Promise<{ ok: true } | { ok: false; reason: string }>` — `ok` hanya bila ada `BotEvalRun` `brain 'verified'`, `commit === currentCommit()`, `passed true`
 
@@ -364,32 +381,33 @@ membaca allowlist ekosistem dari `EKOSISTEM_DIR`. Modul `src/lib/bot/verified/` 
   - pelanggan dengan booking (Mode 3) dengan `botBrain 'verified'` → `runBookingContextMode`, bukan `runVerifiedTurn`.
   - `botBrain 'shadow'` → keputusan sama dengan legacy, `runShadowTurn` dipanggil sekali tanpa ditunggu.
   - `options.brainOverride 'verified'` mengalahkan `settings.botBrain 'legacy'`.
+  - mode draf (`options.draft` terisi, dipanggil dari `message-draft.ts`) dengan `verified` → riwayat dipotong `historyBefore`, `tripBrief` tidak ditulis, gap masuk `options.draft.knowledgeGaps` (bukan tabel); simulator (`simulator.ts`) tidak pernah mengirim pesan.
   - `run.test.ts`: `tripBriefPatchFromIntent` + `lastRecommendedSlugs` ditulis setelah giliran (bukan di mode draf); `isFirstBotReply` true hanya bila belum ada pesan `OUTBOUND` `sentBy BOT`; J5 → `handoff`; trace memuat langkah `Fakta` berisi `renderFactSheet(fs)` (dipakai Task 12 untuk soal baru).
   - `src/lib/daily-summary/collect.test.ts`: bila `collect.ts` memetakan `KnowledgeGapLog.reason` ke label, empat alasan baru muncul dengan label Indonesia (`Ditanya tapi tidak ditawarkan`, `Kalimat dibuang pemeriksa`, `Jawaban minimal terkirim`, `Data ekosistem tidak terbaca`).
 - [ ] **Step 2: Jalankan** `npx vitest run src/lib/bot/orchestrator.test.ts src/lib/bot/verified/run.test.ts` → FAIL.
-- [ ] **Step 3: Implementasi.** `runVerifiedTurn`: `loadEkoSnapshot` → `buildTurnIntent` → J5 → `buildFactSheet` (+`loadLinkRegistry`) → `searchKnowledge(buildKnowledgeIndex(await loadVerifiedKnowledgeDocs(snapshot)), intent.questions.join(' ') || inboundText)` → `composeVerified` → simpan tripBrief, catat gap, trace (`Intent`, `Fakta`, `Pemeriksa`, `Jawaban siap dikirim`) → `{ mode: 'faq', draft, sourceTopic, steps, verification }` dengan `verification.status` `PASSED` / `PASSED_AFTER_RETRY` (rewritten/stripped/minimal) — tidak pernah `BLOCKED`.
+- [ ] **Step 3: Implementasi.** `runVerifiedTurn`: `loadEkoSnapshot` → `buildTurnIntent` → J5 → `buildFactSheet` (`extraUrls` = `legacyShortlinks()`) → `searchKnowledge(buildKnowledgeIndex(await loadVerifiedKnowledgeDocs(snapshot)), intent.questions.join(' ') || inboundText)` → `composeVerified` → simpan tripBrief, catat gap, trace (`Intent`, `Fakta`, `Pemeriksa`, `Jawaban siap dikirim`) → `{ mode: 'faq', draft, sourceTopic, steps, verification }` dengan `verification.status` `PASSED` / `PASSED_AFTER_RETRY` (rewritten/stripped/minimal) — tidak pernah `BLOCKED`.
 - [ ] **Step 4: Jalankan seluruh tes bot** `npx vitest run src/lib/bot` → PASS; `npx tsc --noEmit`.
 - [ ] **Step 5: Commit** `feat(bot): jalur verified + shadow di orchestrator`.
 
 ### Task 12: Eval 28 soal, 3 putaran, rekam, kembali otomatis
 
 **Files:**
-- Create: `src/lib/bot/eval/verified-cases.ts` (dari `docs/laporan/2026-12-09-uji-bot/cases.json`, kunci diperbarui: D17 = jemput tanpa add-on, antar Uluwatu Rp 1.000.000 → total 12.400.000; R01/umum = sampai 3 paket; D04 = tarif 2 orang 2.300.000 tanpa bertanya)
+- Create: `src/lib/bot/eval/verified-cases.ts` (28 soal dari `docs/laporan/2026-12-09-uji-bot/cases.json`, kunci diperbarui: D17 = jemput tanpa add-on, antar Uluwatu Rp 1.000.000 → total 12.400.000; R01/umum = sampai 3 paket; D04 = tarif 2 orang 2.300.000 tanpa bertanya; ditambah 3 soal dari spec §6: "Bromo & Ijen options and pricing?" → 2–3 paket satu baris tiap paket, "2 people Surabaya→Bali 3 days" → 1 paket 3.570.000/7.140.000, "3 day from Bali starting 30 December" → Ijen 1 Jan 2027 tutup = 31 soal)
 - Create: `src/lib/bot/eval/judge.ts`, `src/lib/bot/eval/candidates.ts`
 - Modify: `src/lib/bot/eval/run-eval.ts` (flag `--brain legacy|verified`, `--runs N`, `--record`)
 - Test: `src/lib/bot/eval/judge.test.ts`, `src/lib/bot/eval/run-eval.test.ts` (tambah kasus)
 
 **Interfaces:**
-- Consumes: `decideAndRespond(..., options.brainOverride)` (Task 11), `BotEvalRun`, `VERIFIED_PASS_SCORE`/`VERIFIED_MAX_SCORE`, `currentCommit` (Task 10)
+- Consumes: `decideAndRespond(..., options.brainOverride)` (Task 11), `BotEvalRun`, `VERIFIED_PASS_RATIO`, `currentCommit` (Task 10)
 - Produces:
   - `type VerifiedEvalCase = { id: string; turns: string[]; key: string; nums: string[]; forbidNums: string[] }`
-  - `const VERIFIED_EVAL_CASES: VerifiedEvalCase[]` (28)
+  - `const VERIFIED_EVAL_CASES: VerifiedEvalCase[]` (31)
   - `function collectCandidateCases(opts: { sinceDays: number }): Promise<VerifiedEvalCase[]>` (di `src/lib/bot/eval/candidates.ts`)
   - `function judgeReply(c: VerifiedEvalCase, transcript: string, model?: string): Promise<{ score: 0 | 1 | 2 | 3; fabricated: boolean; reason: string }>` — rubrik spec §8.2 (teks rubrik = rubrik uji 2026-12-09), angka di `nums`/`forbidNums` dicek kode dulu: `forbidNums` muncul atau `nums` hilang → `fabricated`/skor maksimum 1 tanpa memanggil model.
 
 - [ ] **Step 1: Tulis tes yang gagal:**
   - `judgeReply` dengan balasan memuat `forbidNums` → `fabricated true`, `callLLM` tidak dipanggil.
-  - `run-eval --brain verified --runs 3 --record` (prisma + decideAndRespond di-mock) → satu `BotEvalRun` dengan `scoreAvg` rata-rata 3 putaran, `passed = scoreAvg ≥ 75 && fabricatedCount === 0` di setiap putaran.
+  - `run-eval --brain verified --runs 3 --record` (prisma + decideAndRespond di-mock) → satu `BotEvalRun` dengan `scoreAvg` rata-rata 3 putaran, `passed = scoreAvg / maxScore ≥ VERIFIED_PASS_RATIO && fabricatedCount === 0` di setiap putaran (`maxScore` = 3 × jumlah soal = 93).
   - `--record` dengan `fabricatedCount > 0` saat `Settings.botBrain === 'verified'` → `botBrain` diubah ke `legacy` dan baris `KnowledgeGapLog`/ringkasan mencatat alasannya.
   - jalur `--brain verified` tidak memeriksa gerbang deployment (gerbang hanya untuk `legacy`).
   - `collectCandidateCases({ sinceDays: 7 })` membaca `KnowledgeGapLog` beralasan `verified_*` + trace `BotDecisionRun` gilirannya → `VerifiedEvalCase` dengan `key` = baris FactSheet dari trace dan `nums` = harga/total yang ada di FactSheet; kasus yang FactSheet-nya tanpa angka hanya dinilai rubrik. `run-eval --include-candidates` menambahkannya ke putaran (spec §8.3) tanpa mengubah ambang 75/84 (skor kandidat dilaporkan terpisah).
@@ -410,6 +428,43 @@ membaca allowlist ekosistem dari `EKOSISTEM_DIR`. Modul `src/lib/bot/verified/` 
 - [ ] **Step 3: Commit** `docs: bot terverifikasi — keputusan owner, runbook, crontab`.
 
 ---
+
+## Tabel jejak spec → tugas
+
+Setiap butir spec punya tugas yang mengerjakannya dan tes yang membuktikannya. Butir tanpa tugas = celah.
+
+| Butir spec | Tugas | Bukti (tes) |
+|---|---|---|
+| §2.1 jawab semua pertanyaan, tanpa "check with team" | 5, 7, 9 | `intent` questions; `BANNED_PHRASES`; eval D07/D18 |
+| §2.2 setiap fakta konkret terbukti (harga, total, deposit, add-on, paket, rute, hotel, kendaraan, inklusi, tanggal, aturan) | 2, 3, 6, 8 | tes quote; tes `claim-check` amount/package/route/hotel/vehicle/pickup_time/date/inclusion |
+| §2.3 sumber = lapisan siap pakai ekosistem | 1 | `drops hidden packages`, `never follows archive refs`, allowlist |
+| §2.4 tanpa funnel; parameter tetap disimpan | 5, 6, 11 | `tripBriefPatchFromIntent`; `recommended` tanpa parameter; tes run |
+| §2.5 pendek, Inggris, tidak terdengar AI | 7, 9 | `cleanStyle`, `lengthViolation`, pemotongan |
+| §2.6 regresi tertangkap otomatis | 10, 12, 13 | `canSwitchToVerified`; `run-eval --record`; crontab |
+| §3 tanpa `any`, `callLLM` saja, simulator & draf ikut | semua, 11 | `tsc`; tes mode draf & simulator |
+| §5.1 urutan alur, gerbang hanya legacy | 11 | tes orchestrator (gerbang tidak dipanggil di verified) |
+| §5.2 allowlist, aturan baca, daftar tidak dipakai, snapshot | 1 | tes client (hidden, archive, placeholder, rules, last_good, unavailable) |
+| §5.2 status gunung hari ini tidak pernah dinyatakan | 7, 8 | persona; `current_status` |
+| §5.3 TurnIntent | 5 | tes intent (pax kata, kota tak didukung, follow-up) |
+| §5.4.1 kandidat + peringkat + detail (jemput, kesulitan, bagasi) | 1, 6 | `maps the Bali 3D2N contract`; tes FactSheet url/luggage |
+| §5.4.2 harga, `noTierForPax` | 2, 6 | tes quote Ijen 1 pax |
+| §5.4.3 add-on Bali (antar saja, 36 tujuan, ukuran dari aturan) | 2 | `baliDropoffAddOn`, item lama diabaikan |
+| §5.4.4 tanggal + Rijik pada tanggal pendakian Ijen | 3, 6 | `ijenClimbDate`; tes 30 Des → 1 Jan |
+| §5.4.5 kebijakan | 6 | tes `policies` |
+| §5.4.6 ketiadaan + alternatif | 6 | tes Komodo, Ijen-only |
+| §5.5 pengetahuan + prioritas | 4 | tes prioritas, portal feed terendah, cakupan insurance/horse |
+| §5.6 rangkai, 1 vs sampai 3 paket, tarif 2 orang | 6, 9 | `recommendationCount`; tes compose |
+| §5.7 pemeriksa + tindakan tanpa handoff | 8, 9 | tes claim-check; passed/rewritten/stripped/minimal |
+| §5.8 persona, salam pertama saja, governance wording, panjang ditegakkan | 7, 8, 9 | tes persona, `prohibited`, pemotongan |
+| §5.9 trace, gap, kandidat soal, ringkasan | 11, 12 | tes run (trace Fakta), collect.test, `collectCandidateCases` |
+| §5.10 Mode 3 tidak berubah | 11 | tes Mode 3 dengan `verified` |
+| §6 contoh perilaku | 12 | 31 soal eval (3 soal baru dari §6) |
+| §6.1 kecepatan / webhook | Catatan pelaksana | pengukuran simulator |
+| §7 shadow → verified → legacy | 10, 11, 13 | tes shadow; runbook |
+| §8.1 paritas MCP | 1, 2 | nilai `price_quote` 2026-12-09 |
+| §8.2 31 soal, 3 putaran, rasio 75/84, 0 klaim salah, auto-revert | 10, 12 | tes run-eval |
+| §8.3 soal baru otomatis | 12 | `collectCandidateCases` |
+| §10.1 gerbang (b) dicatat di CLAUDE.md | 13 | — (dokumen) |
 
 ## Catatan untuk pelaksana
 

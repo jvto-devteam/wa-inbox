@@ -147,41 +147,69 @@ baca dari `jvto-internal-mcp/src/ekosistem/` :
   diberi tipe (aturan tanpa `any`), dan `loadCatalog` MCP ikut memuat paket berstatus
   `excluded_from_public_snapshot` (id 86, pricing.ts:84–99) — port wajib menyaringnya.
 
-**Allowlist sumber** (hanya ini yang dibaca bot):
+**Allowlist sumber** (hanya ini yang dibaca bot). Disusun dari **inventaris lengkap** seluruh file
+non-`archive/` di folder 1, 2, 4, dan 5 serta semua field 17 product contract (2026-12-10; ringkasan
+di `docs/laporan/2026-12-10-inventaris-ekosistem.md`):
 
-| Kebutuhan | Path ekosistem |
+| Kebutuhan | Path ekosistem (status data) |
 |---|---|
-| Daftar paket, tier harga, rute, durasi, kota awal/akhir | `2-product-and-commercial-core/tour-products/package-index.json` + `*.product-contract.json` |
-| Inklusi/eksklusi, hotel per malam, itinerary, kendaraan | product contract (`inclusions`, `exclusions`, `accommodationPlan`, `itineraryDays`) |
-| Add-on (transport Bali, Madakaripura, dll.) | `2-product-and-commercial-core/add-ons/add-ons-index.json`, `bali-transport-addons.json` |
-| Deposit & pelunasan | `2-product-and-commercial-core/deposit-rules/deposit-and-balance-rules.json` |
-| Pembatalan & credit | `2-product-and-commercial-core/cancellation-and-credit-rules/package-credit-rules.json` |
-| Diskon grup/FOC | `2-product-and-commercial-core/pricing-rules/group-discount-foc.json` |
-| Kendaraan, rooming, bagasi | `2-product-and-commercial-core/luggage-and-pax-rules/vehicle-rooming-pax-rules.json` |
-| Syarat kesehatan Ijen | `2-product-and-commercial-core/health-requirements/` |
-| Penutupan tanggal (otoritas & JVTO) | `4-operations-core/closure-and-plan-b/departure-closures.json`, `closure-plan-b-rules.json` |
+| Daftar paket publik, link resmi | `2-product-and-commercial-core/tour-products/package-index.json` (`packages[]`, dikurangi `excludedFromMainPublicSnapshot`), `package-catalog-index.json` (`public_url`), `1-knowledge-and-evidence-core/organization-identity/organization.json` (`websiteUrl`) |
+| Per paket: tier harga, rute, durasi, kota awal/akhir | `*.product-contract.json` → `offers.tiers`, `route`, `duration`, `originCity`, `endCity` |
+| Per paket: inklusi/eksklusi, hotel per malam, itinerary, makan | contract → `inclusions`, `exclusions`, `accommodationPlan`, `itineraryDays[]` (`activities`, `mealsPlan`, `mealsNotes`) |
+| Per paket: jemput (tempat & jam), lead time, kota jemput/antar | contract → `pickup` (`startTime`, `origin`), `pickup_coverage`, `itineraryDays[0].activities[0]` |
+| Per paket: tingkat kesulitan & hari Ijen | contract → `physicalDifficulty`, `difficulty.days[]` (`dayNumber`, `effort`, `destinations`) |
+| Per paket: barang bawaan, persiapan, cocok untuk siapa | contract → `gear`, `gearItems`, `travelerRequirements`, `beforeYouGo`, `goodToKnow`, `audienceFit[]` |
+| Per paket: FAQ siap pakai, tanggung jawab perjalanan, Plan-B | contract → `faqs[]`, `journeyResponsibility`, `closure_plan_b`, `health_requirements.requirement_summary` |
+| Add-on (transport Bali, Madakaripura, dll.) | `2-product-and-commercial-core/add-ons/add-ons-index.json`, `bali-transport-addons.json` (36 tujuan), `police-escort-large-groups.json` (ready) |
+| Deposit & pelunasan | `deposit-rules/deposit-and-balance-rules.json` (ready) |
+| Pembatalan & credit | `cancellation-and-credit-rules/package-credit-rules.json` (ready) |
+| Diskon grup/FOC | `pricing-rules/group-discount-foc.json` (owner_confirmed) |
+| Booking hanya lewat website | `channel-availability/booking-channel-policy.json` (ready) |
+| Kendaraan per pax, jeep Bromo, rooming | `luggage-and-pax-rules/vehicle-rooming-pax-rules.json` (owner_confirmed: `vehicleRules`, `bromoJeepRule`, `roomingRules`) |
+| Kapasitas bagasi per mobil | `4-operations-core/vehicle-assignment/vehicle-plans.json` (MPV 3 tas sedang, Hiace 11 tas) |
+| Syarat & proses kesehatan Ijen | `health-requirements/ijen-health-requirements-by-product.json`, `4-operations-core/health-certificate-status/ijen-health-screening-workflow.json` (ready) |
+| Penutupan tanggal (otoritas & JVTO), Plan-B | `4-operations-core/closure-and-plan-b/departure-closures.json` (**needs_owner_review**, lihat di bawah), `closure-plan-b-rules.json` (hanya `alternatives` dengan `ownerApproved: true`) |
 | Kalimat per level status gunung | `4-operations-core/volcanic-status/advisory-notes.json` (hanya teks per level — **bukan** status hari ini) |
-| Pengetahuan umum terbit (kebijakan, travel guide, FAQ) | `5-experience-engine/knowledge-feed/public-web-content.feed-output.json`, `tour-spine-faq.feed-output.json` |
+| Pengetahuan destinasi (dingin, pakaian, anak, usia minimum, jeep, blue fire, akses) | `1-knowledge-and-evidence-core/destination-knowledge/*.content.json` (`answerBlocks`, 5 destinasi), `safety-permit-matrix.json`, `ijen-route-profiles.json`, `credentials-and-public-evidence/ijen-crater-tour-requirements.json` |
+| Halaman travel guide & kebijakan (teks penuh) | `1-knowledge-and-evidence-core/**/*.source.json` (50 halaman: travel-guide, policies) |
+| Ringkasan halaman web & FAQ tur | `5-experience-engine/knowledge-feed/public-web-content.feed-output.json`, `tour-spine-faq.feed-output.json` |
+| FAQ & daftar packing portal pelanggan | `5-experience-engine/knowledge-feed/customer-portal-faq-packing-feed.json` (tanpa status, **bertentangan** dengan sumber lain di beberapa angka — prioritas terendah, hanya untuk topik yang tidak dicakup sumber lain, mis. harga kuda Bromo) |
+| Frasa yang tidak boleh dipakai | `1-knowledge-and-evidence-core/evidence-amplification/governance.json` → `prohibitedWording` |
 
-Field berstatus belum final (mis. `excluded_from_public_snapshot`, paket channel-only KLOOK)
-tidak pernah ditawarkan ke pelanggan. Data yang tidak ada di tabel ini **tidak dipakai** bot;
-kekurangan diisi di ekosistem (§9), bukan ditambal di wa-inbox — dengan dua pengecualian sementara:
+**Aturan baca:**
+- Paket yang ditawarkan = `package-index.json.packages[]` **dikurangi** `excludedFromMainPublicSnapshot`
+  dan paket yang semua `channel_availability.order_channel_enabled` bernilai false. `status` di
+  contract tidak cukup (id 86 berstatus `active` di contract-nya).
+- Referensi di contract yang menunjuk ke `archive/` (`pricing.pricing_rule_ref`,
+  `contract_refs.itinerary_ref`) **tidak pernah diikuti**; harga hanya dari `offers.tiers`.
+- Teks yang masih berisi placeholder (`{GOOGLE_RATING}`, `{PRICE_FROM}`, `{TRUSTPILOT_*}`, dst.)
+  dibuang dari pengetahuan.
+- `ijen-screening-sop.json`: hanya `public_points` yang boleh dipakai.
+- `departure-closures.json` (needs_owner_review, rentang JVTO tanpa alasan, terakhir 2026-09-21):
+  dipakai untuk menolak tanggal yang tercatat tutup, tetapi bot **tidak pernah** menyatakan sebuah
+  tanggal "pasti buka" hanya karena tidak ada di file ini.
 
-- **Link paket.** Ekosistem belum punya sumber URL (package-index dan product contract hanya
-  `imageUrl`/`mapsUrl`). *Panggilan saya:* `customer-link-registry.json` (shortlink jvto.me yang
-  sudah dipakai verifier, reply-verifier.ts:12) **dipindah keluar dari `catalog/`** ke
-  `src/lib/bot/links/` dan tetap jadi sumber link + sumber cek URL, sampai ekosistem punya file
-  link sendiri. Pensiun `catalog/` (§7.3) tidak bergantung padanya.
-- **Pengetahuan umum yang belum ada di ekosistem.** Knowledge feed baru 50 halaman web + 10 FAQ
-  (0 hasil untuk "horse", "insurance", "Klook"). *Panggilan saya:* selama transisi, modul
-  pengetahuan `catalog/` yang sekarang dipakai bot (`general-modules.json`, `policy-cards.json`,
-  `destination-guidance.json`) tetap menjadi sumber KnowledgeHits dengan prioritas di bawah
-  ekosistem dan knowledge operator. Memindahkan isinya ke ekosistem adalah pekerjaan lanjutan
-  (§9); pensiun `catalog/` menunggu itu selesai.
-- **Status gunung hari ini** tidak ada di allowlist (level terkini diambil jvto-web dari PVMBG).
-  *Panggilan saya:* bot **tidak pernah menyatakan status hari ini** (buka/tutup/level) kecuali
-  dari penutupan tercatat di `departure-closures.json`; untuk "apakah sekarang buka", jawab dengan
-  penutupan tercatat + aturan Rijik + Plan-B. Sumber level terkini = pekerjaan lanjutan.
+**Tidak dipakai bot** (belum final atau internal — dari inventaris): `inclusions-exclusions-baseline.json`
+(needs_canonical_review), `channel-product-map.json` (partially_confirmed), `package-pricing-matrix.json`
+(inferred), `cost-components.json`, `standard-package-route-map.json` dan `route-leg-index.json`
+(inferred, ada paket fiktif), `meal-logic`/`operational-events`/`recommendation-rules`/
+`accommodation-logic`/`destination-activity-profiles`/`road-situation-profiles` (inferred/manual_seed),
+`alternatives` Plan-B dengan `ownerApproved: false`, `guest-meeting-protocol.json` (manual_seed), semua
+file per-booking/keuangan/crew/hotel internal, dan materi bukti/kepercayaan (`reviews`, `credentials`,
+`trust-claims`, dll.).
+
+Data di luar daftar ini **tidak dipakai** bot; kekurangan diisi di ekosistem (§9), bukan ditambal di
+wa-inbox — dengan satu pengecualian sementara:
+
+- **Pengetahuan `catalog/` lama** (`general-modules.json`, `policy-cards.json`,
+  `destination-guidance.json`) tetap menjadi sumber pengetahuan **prioritas terendah** selama
+  transisi, hanya untuk topik yang tidak dicakup sumber ekosistem di atas. Pensiun `catalog/`
+  menunggu pengecekan bahwa semua topiknya tercakup.
+- **Status gunung hari ini** tidak ada di ekosistem (`ijen-route-profiles.json` menyatakan level
+  siaga tidak pernah disimpan; level terkini diambil jvto-web dari PVMBG). *Panggilan saya:* bot
+  **tidak pernah menyatakan status hari ini** (buka/tutup/level) kecuali dari penutupan tercatat;
+  untuk "apakah sekarang buka", jawab dengan status akses umum (`ijen-route-profiles.json`:
+  bibir kawah buka, dasar kawah tutup, blue fire tidak dijamin) + aturan Rijik + Plan-B.
 
 **Kalau ekosistem tidak terbaca** (file hilang/JSON rusak): pakai snapshot terakhir yang berhasil
 dibaca (disimpan di memori + satu file di disk); kalau belum pernah ada snapshot, jalur lama
@@ -222,9 +250,10 @@ Semua angka dan status yang mungkin disebut di balasan dihitung di sini, diberi 
 1. **Paket kandidat** — semua paket aktif yang cocok dengan `origin`/`finish`/`days`/
    `destinations`/`packageMentions` (longgar: yang tidak diketahui tidak menyaring). Untuk tiap
    kandidat: nama resmi, rute, durasi, kota awal & akhir, link resmi, hotel per malam, kendaraan
-   untuk pax, inklusi/eksklusi ringkas, **seluruh tabel tier**.
+   untuk pax (+ kapasitas bagasinya), inklusi/eksklusi ringkas, **seluruh tabel tier**, jam &
+   tempat jemput, tingkat kesulitan, dan tanggal Ijen bila tanggal mulai diketahui.
    Kandidat **diperingkat oleh kode** (cocok kota awal/akhir > destinasi yang disebut > durasi >
-   paket yang disebut namanya > popularitas di ekosistem bila ada) supaya model selalu punya satu
+   paket yang disebut namanya; seri dipecah dengan urutan `package-catalog-index.json`) supaya model selalu punya satu
    rekomendasi teratas walau pelanggan tidak memberi parameter apa pun.
 2. **Harga** — bila `pax` diketahui: `priceQuote` per kandidat (harga/pax, subtotal, add-on,
    benefit grup, total, deposit 20 %, tenggat pelunasan, aturan ≤14 hari). Bila tier untuk pax itu
@@ -234,8 +263,10 @@ Semua angka dan status yang mungkin disebut di balasan dihitung di sini, diberi 
    **Aturan transport Bali** (dari `bali-transport-addons.json`, dicek owner 2026-12-09): add-on
    transport Bali adalah biaya **antar** dari area Gilimanuk (setelah ferry dari Ketapang) ke
    hotel/area Bali tujuan, **per trip, satu arah, dikenakan sekali**, harga per tujuan dan ukuran
-   mobil (42 tujuan: Uluwatu, Ubud, Canggu, Seminyak, Kuta, Sanur, Nusa Dua, Bandara Ngurah Rai,
-   Lovina, Pemuteran, …), sudah termasuk driver; belum termasuk tiket ferry, tol, parkir. Berlaku
+   mobil (36 tujuan di `bali-transport-addons.json`: Uluwatu, Ubud, Canggu, Seminyak, Kuta, Sanur,
+   Nusa Dua, Bandara Ngurah Rai, Lovina, Pemuteran, …), sudah termasuk driver; belum termasuk tiket
+   ferry, tol, parkir. Enam item lama di `add-ons-index.json` (id 4, 17, 170, 173, 174, 188;
+   `transportType: null`, salah satunya berharga 0) **tidak dipakai**. Berlaku
    untuk paket yang **berakhir di Bali** dan mencantumkan add-on itu di `packageSlugs`. Contoh:
    antar ke Uluwatu = Rp 1.000.000 (mobil kecil), Rp 1.300.000 (sedang), Rp 1.500.000 (besar).
    **Jemput tidak pernah memakai add-on transport Bali** (koreksi owner 2026-12-10): add-on itu
@@ -245,10 +276,15 @@ Semua angka dan status yang mungkin disebut di balasan dihitung di sini, diberi 
    1–3 tamu = MPV → add-on `small`; 4–9 tamu = Toyota Hiace → `medium`; 10 tamu ke atas → `big`
    (10–11 = Hiace + MPV, 12–18 = 2 Hiace, 19+ = 1 Hiace per 9 tamu). Keterangan ukuran di
    `bali-transport-addons.json` (kecil 1–4, sedang 5–9) **tidak dipakai**; selisihnya dicatat di §9.
-4. **Tanggal** — untuk setiap tanggal: hari (dihitung kode), apakah **Jumat pertama** (Rijik, Ijen
-   tutup), apakah masuk `departure-closures` (otoritas atau JVTO), lead time ≥ 24 jam dari
-   sekarang (Asia/Jakarta), apakah ≤ 14 hari (deposit bisa 100 %), dan apakah tanggal sudah lewat.
-   Tanggal hari ini (Asia/Jakarta) selalu dicantumkan.
+4. **Tanggal** — untuk setiap tanggal: hari (dihitung kode), apakah masuk `departure-closures`
+   (otoritas atau JVTO), lead time ≥ 24 jam dari sekarang (Asia/Jakarta), apakah ≤ 14 hari (deposit
+   bisa 100 %), dan apakah tanggal sudah lewat. Tanggal hari ini (Asia/Jakarta) selalu dicantumkan.
+   **Cek Rijik (Jumat pertama) memakai tanggal pendakian Ijen, bukan tanggal mulai tur:** bila
+   pelanggan memberi tanggal mulai tur, untuk setiap kandidat yang memuat Ijen dihitung
+   `tanggal Ijen = Day 1 + (dayNumber hari yang memuat dest:ijen di difficulty.days[] − 1)`
+   (mis. Bali 3D2N: hari ke-3; pendakian mulai ±00:00 di tanggal itu), lalu dicek Jumat pertama.
+   Bila pelanggan langsung menyebut tanggal mendaki Ijen ("climb Ijen on Friday 1 Jan"), tanggal
+   itu yang dicek.
 5. **Kebijakan relevan** — potongan aturan deposit, pembatalan/credit, booking hanya lewat website,
    sesuai topik.
 6. **Ketiadaan** — bila pelanggan meminta paket/rute/destinasi yang tidak ada (Komodo, Ijen-only
@@ -294,11 +330,17 @@ Metode pencarian: **panggilan pembangun** — titik awal yang disarankan adalah 
 **Deterministik (kode):**
 - Setiap nominal Rupiah/IDR harus ada di FactSheet atau turunan sederhananya (jumlah, kali pax) —
   aturan `isDerivableAmount` yang ada, tetapi dengan FactSheet sebagai sumber.
-- Setiap URL harus ada di registri link (aturan yang ada) atau FactSheet.
+- Setiap URL harus ada di `allowedUrls` FactSheet (link resmi paket dari ekosistem + halaman yang
+  dikutip pengetahuan) atau registri shortlink yang sudah ada.
 - Setiap **nama hari/tanggal** + klaim buka/tutup dicocokkan dengan bagian Tanggal FactSheet.
 - Setiap **nama paket** harus nama resmi kandidat; klaim kota akhir/rute dicocokkan dengan
   kandidat yang disebut.
 - Klaim **diskon/potongan** di luar `group-discount-foc` selalu salah.
+- Setiap **nama hotel** harus ada di `accommodationPlan` paket yang disebut; klaim **kendaraan**
+  harus cocok dengan aturan mobil untuk pax; klaim jam jemput harus cocok dengan `pickup.startTime`.
+- Klaim **status hari ini** ("is open now", "currently closed", level siaga) selalu salah kecuali
+  bersandar pada penutupan tercatat (§5.2).
+- Frasa `prohibitedWording` (governance) selalu salah.
 
 **Semantik (model, 1× `callLLM`, hanya bila draf memuat klaim non-angka yang belum tercakup):**
 - Klaim inklusi ("included/free/termasuk"), klaim kebijakan (refund, bayar di tempat, booking via
@@ -334,7 +376,8 @@ confirm/follow up on that specific detail shortly"*. Persona jalur `verified`:
 - **dihapus:** salam di setiap balasan (salam hanya di balasan pertama percakapan), instruksi
   "our team will confirm", "Be warm and genuinely helpful" yang mendorong basa-basi;
 - **baru:** tanpa pembuka/penutup basa-basi ("Great question!", "Thanks for reaching out 😊",
-  "Hope this helps"), emoji paling banyak satu dan tidak di setiap pesan, langsung ke jawaban, nada
+  "Hope this helps"), tidak pernah memakai frasa `prohibitedWording` dari `governance.json`
+  (mis. "guaranteed safe", "zero risk", "medical clearance guaranteed"), emoji paling banyak satu dan tidak di setiap pesan, langsung ke jawaban, nada
   staf sales yang yakin, tanpa pertanyaan pengumpul data (§5.6).
 
 **Ditegakkan kode** (bagian dari pemeriksa §5.7): balasan > 3 kalimat (atau > N baris untuk pesan
@@ -368,6 +411,7 @@ FactSheet, persona baru, dan verifier tanpa-handoff ke Mode 3 adalah tahap lanju
 | Pesan | Balasan yang diharapkan (inti) |
 |---|---|
 | "Can we climb Ijen on Friday 1 January 2027?" | 1 Jan 2027 = Jumat pertama → Ijen tutup (Rijik); tawarkan geser hari Ijen. |
+| "3 day Bromo & Ijen from Bali, starting 30 December" | Ijen jatuh di hari ke-3 = 1 Jan 2027 = Jumat pertama → Ijen tutup; sarankan mulai 29 Des atau 31 Des (cek ulang). Tanggal mulai tur sendiri (Rabu) bukan yang dicek. |
 | "Kami bertiga, 14–16 Jan… total? termasuk jemput-antar vila Uluwatu?" | Rp 3.800.000/pax, Rp 11.400.000 untuk paket; **antar** ke vila Uluwatu = add-on Rp 1.000.000 (3 tamu = MPV = `small`, sekali) → total Rp 12.400.000. Jemput: tanpa add-on, sesuai product contract. Bahasa Inggris. |
 | "How much is the 2 day Kawah Ijen tour from Surabaya for just me?" | Tidak ada tarif 1 orang untuk paket itu; tarif 2 orang Rp 2.300.000/pax + link. Tidak bertanya Start/Finish/pax. |
 | "Kak, Bromo saja 2D1N dari Surabaya, ber-6, berapa?" | Rp 2.150.000/pax, Rp 12.900.000 total (Inggris). |
@@ -407,7 +451,8 @@ membuat Meta mengirim ulang; bila perlu, akui webhook dulu lalu proses — lihat
 - Penilaian: angka/tanggal/nama paket **dicek kode** terhadap kunci; sisanya dinilai model
   dengan rubrik 0–3 yang sama dengan uji (penilai tidak tahu jawaban mana dari jalur mana).
 - **Kriteria lulus untuk beralih ke `verified`:** skor ≥ 75/84 (uji: 59) dan **0** klaim salah
-  angka/tanggal/inklusi.
+  angka/tanggal/inklusi. Bila soal bertambah (mis. 3 soal dari §6 → 31 soal), ambang dipakai sebagai
+  **rasio** yang sama (≥ 75/84 ≈ 89 % dari skor maksimum).
 - Skor dihitung sebagai **rata-rata 3 putaran** (penilaian model bervariasi antar putaran);
   syarat "0 klaim salah angka/tanggal/inklusi" berlaku di **setiap** putaran.
 - *Panggilan saya — tempat dan cara menahan:* repo tidak punya CI dan deploy adalah
@@ -427,15 +472,20 @@ membuat Meta mengirim ulang; bila perlu, akui webhook dulu lalu proses — lihat
 
 ## 9. Kekurangan data yang sudah terlihat
 
-Diisi di ekosistem, bukan di wa-inbox (pekerjaan lanjutan, bukan syarat beralih ke `verified`
-selama kriteria §8.2 terpenuhi):
-- Area jemput awal paket dari Bali belum eksplisit di product contract (jemput tidak memakai
-  add-on; owner 2026-12-10).
+Dari inventaris 2026-12-10. Diisi di ekosistem, bukan di wa-inbox (pekerjaan lanjutan, bukan syarat
+beralih ke `verified` selama kriteria §8.2 terpenuhi):
+- Jemput paket dari Bali: contract menyebut "pick up at your hotel in Bali", jam mulai, dan
+  `supported_pickup_cities: ["Bali"]`, tetapi **area Bali mana yang tercakup** dan **ada tidaknya
+  biaya tambahan** belum tertulis (jemput tidak memakai add-on; owner 2026-12-10).
 - Keterangan ukuran mobil di `bali-transport-addons.json` (kecil 1–4, sedang 5–9) berbeda dengan
-  aturan resmi `vehicle-rooming-pax-rules.json` (MPV 1–3, Hiace 4–9); perlu diselaraskan.
-- Sumber link paket (sekarang shortlink di `customer-link-registry.json`).
-- Pengetahuan umum yang kini hanya ada di `catalog/` atau FAQ Meta: kuda Bromo, bagasi,
-  asuransi, Klook, kustomisasi itinerary.
+  `vehicle-rooming-pax-rules.json` dan `add-ons-index.json` (1–3, 4–9, 10+).
+- Kapasitas jeep Bromo bertentangan: `vehicle-plans.json` `capacity` "4-6 pax" vs `maxPax` 4 vs
+  aturan rooming "±4".
+- `customer-portal-faq-packing-feed.json` bertentangan dengan sumber lain (jemput Bromo 02:30 vs
+  03:00–03:30; mulai Ijen 01:00 vs 00:00; kesulitan Ijen; suhu) dan tanpa status.
+- `public-web-content.feed-output.json` masih berisi placeholder yang belum diisi.
+- `departure-closures.json` perlu review owner (rentang tanpa alasan, data terakhir 2026-09-21).
+- `alternatives` Plan-B untuk Papuma dan Bromo belum disetujui owner.
 - Level status gunung terkini (PVMBG), bila owner ingin bot menyatakannya.
 
 ## 10. Keputusan owner dan panggilan yang tersisa
@@ -452,8 +502,8 @@ selama kriteria §8.2 terpenuhi):
    diskon) tidak pernah dikarang; kalimat lain boleh dirangkai bebas.
 4. *Tanpa funnel tanya-jawab* (§2 butir 4, §5.6) dan *balasan pendek, tidak terdengar AI* (§5.8).
 
-**Panggilan saya (pembangun boleh menantang):** sumber link (§5.2), sumber pengetahuan sementara
-dari `catalog/` (§5.2), tidak menyatakan status gunung hari ini (§5.2), Mode 3 tidak diubah
+**Panggilan saya (pembangun boleh menantang):** link dari `package-catalog-index.json` +
+`websiteUrl` (§5.2), pengetahuan `catalog/` sebagai prioritas terendah sementara (§5.2), tidak menyatakan status gunung hari ini (§5.2), Mode 3 tidak diubah
 (§5.10), tempat dan cara eval menahan perubahan (§8.2).
 
 **Panggilan pembangun:** metode pencarian knowledge (§5.5), perilaku saat ekosistem tidak terbaca
