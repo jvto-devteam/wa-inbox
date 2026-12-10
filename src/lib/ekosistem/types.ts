@@ -17,7 +17,7 @@ export type EkoPackage = {
   backofficeId: number | null
   slug: string
   name: string
-  /** Position in package-index.json packages[]; the tie-breaker when recommending. */
+  /** Position in package-catalog-index.json (joined on public_url === '/' + slug); the tie-breaker when recommending. */
   catalogOrder: number
   url: string | null
   originCity: string

@@ -14,7 +14,6 @@ export type KnowledgeInput = {
   portalFeed: unknown
   safetyMatrix: unknown
   ijenRequirements: unknown
-  screeningSop: unknown
   policeEscort: unknown
   deposit: { statements: string[]; balanceText: string }
   vehicles: { rules: VehicleRule[]; rooming: string[]; luggage: { vehicle: string; capacity: string }[]; bromoJeepRule: string }
@@ -156,8 +155,6 @@ function addRuleDocs(docs: DocList, input: KnowledgeInput): void {
   docs.add('eko_rule', 'credit', 'Cancellation and Package Credit', texts.credit)
   docs.add('eko_rule', 'booking-channel', 'How to book', texts.bookingChannel)
   docs.add('eko_rule', 'screening', 'Ijen health screening: how it works', texts.screening)
-  // The screening SOP contributes its public_points and nothing else from that file.
-  docs.add('eko_rule', 'screening-sop', 'Ijen health screening: points JVTO publishes', strings(obj(input.screeningSop).public_points).join('\n'))
   docs.add('eko_rule', 'bromo-jeep', 'Bromo jeep', vehicles.bromoJeepRule)
   const luggage = vehicles.luggage.map((l) => `${l.vehicle}: ${l.capacity}`)
   docs.add('eko_rule', 'vehicles-rooming', 'Vehicles, luggage and rooming', [vehicleLadder(vehicles.rules), ...luggage, ...vehicles.rooming].join('\n'))

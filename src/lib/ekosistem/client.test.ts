@@ -2,7 +2,7 @@ import path from 'node:path'
 import os from 'node:os'
 import { promises as fsp } from 'node:fs'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { EKO_ALLOWLIST, EkoUnavailableError, loadEkoSnapshot, readEkoJson, resetEkoCache } from './client'
+import { EKO_ALLOWLIST, EkoUnavailableError, isEkoPathAllowed, loadEkoSnapshot, readEkoJson, resetEkoCache } from './client'
 
 const { cp, mkdtemp, rm, writeFile } = fsp
 // The spy wraps the real readFile, so the loader still reads the fixtures; tests inspect which paths it asked for.
@@ -94,6 +94,13 @@ describe('loadEkoSnapshot', () => {
     expect(pkg.tiers.find((t) => t.paxMin === 1)?.paxMax).toBe(1)
   })
 
+  it('orders packages by package-catalog-index.json, not package-index.json', async () => {
+    const { packages } = await load()
+    // package-index.json lists ijen-2d1n (position 6) before Bali 3D2N (position 14); the catalog index has them the other way round.
+    expect(packages.find((p) => p.slug === BALI)?.catalogOrder).toBe(0)
+    expect(packages.find((p) => p.slug === 'tours/from-surabaya/ijen-2d1n')?.catalogOrder).toBe(7)
+  })
+
   it('maps package extras', async () => {
     const pkg = (await load()).packages.find((p) => p.slug === BALI)
     if (!pkg) throw new Error('Bali 3D2N package missing')
@@ -135,6 +142,18 @@ describe('loadEkoSnapshot', () => {
     vi.setSystemTime(new Date('2026-12-10T08:11:00Z'))
     await loadEkoSnapshot({ dir: FIXTURES, snapshotFile })
     expect(readFileSpy.mock.calls.length).toBeGreaterThan(afterFirst)
+  })
+
+  it('reads source pages only from public-page folders, never trust material', async () => {
+    const snap = await load()
+    // The fixtures hold a why-jvto page with a markdown section; it would become an eko_page doc if it were read.
+    const asked = readFileSpy.mock.calls.map((call) => String(call[0]))
+    expect(asked.some((p) => p.includes('rijik-monthly-closure.source.json'))).toBe(true)
+    expect(asked.some((p) => /why-jvto|verify-jvto/.test(p))).toBe(false)
+    expect(snap.knowledge.some((d) => /why-jvto|verify-jvto/.test(d.id))).toBe(false)
+    expect(snap.knowledge.some((d) => /Our Story/.test(d.title))).toBe(false)
+    expect(isEkoPathAllowed('1-knowledge-and-evidence-core/why-jvto/our-story.source.json')).toBe(false)
+    expect(isEkoPathAllowed('1-knowledge-and-evidence-core/travel-guide/rijik-monthly-closure.source.json')).toBe(true)
   })
 
   it('drops placeholder text', async () => {
@@ -214,12 +233,14 @@ describe('loadEkoSnapshot', () => {
     expect(rules.some((d) => /minimum 10 years/i.test(d.text))).toBe(true)
     expect(rules.some((d) => /police escort/i.test(d.text))).toBe(true)
 
-    // The screening SOP contributes its public_points only: no physician name, no route-profile or zoning text.
-    const sop = rules.filter((d) => d.id.startsWith('eko_rule:screening-sop'))
-    expect(sop).toHaveLength(1)
+    // The screening SOP is allowlisted but yields no document: its public_points are pointer strings, not customer text.
     const sopFile = await readJson(path.join(FIXTURES, '1-knowledge-and-evidence-core/health-and-safety-rules/ijen-screening-sop.json'))
-    for (const point of sopFile.public_points as string[]) expect(sop[0]?.text).toContain(point)
-    expect(sop[0]?.text).not.toMatch(/Irwandanu|AllTrails|Start km|GPX|SpO₂ dataran rendah/)
+    const pointers = sopFile.public_points as string[]
+    expect(pointers.length).toBeGreaterThan(0)
+    for (const pointer of pointers) expect(snap.knowledge.some((d) => d.text.includes(pointer))).toBe(false)
+    expect(snap.knowledge.some((d) => /procedures\.lowland_baseline/.test(d.text))).toBe(false)
+    expect(rules.some((d) => d.id.startsWith('eko_rule:screening-sop'))).toBe(false)
+    expect(rules.some((d) => d.id === 'eko_rule:screening')).toBe(true)
 
     expect(snap.knowledge.some((d) => d.source === 'eko_destination' && d.priority === 2)).toBe(true)
     expect(snap.knowledge.some((d) => d.source === 'eko_page' && /Rijik/.test(d.text))).toBe(true)

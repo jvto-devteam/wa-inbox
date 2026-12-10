@@ -63,6 +63,8 @@ const FILES = {
   portalFeed: `${FEED}/customer-portal-faq-packing-feed.json`,
 }
 
+// Public-page sources only; trust/evidence material (why-jvto, verify-jvto, blog, markets, isic, home) is not read.
+const SOURCE_PAGE_DIRS = ['travel-guide', 'policies', 'tours', 'destinations', 'contact']
 const CONTRACT_DIR = `${CORE}/tour-products`
 const DESTINATION_DIR = `${K1}/destination-knowledge`
 
@@ -74,7 +76,7 @@ export const EKO_ALLOWLIST: readonly string[] = [
   ...Object.values(FILES),
   `${CONTRACT_DIR}/`,
   `${DESTINATION_DIR}/*.content.json`,
-  `${K1}/**/*.source.json`,
+  ...SOURCE_PAGE_DIRS.map((d) => `${K1}/${d}/**/*.source.json`),
 ]
 
 function entryMatcher(entry: string): (p: string) => boolean {
@@ -134,12 +136,13 @@ async function listFiles(dir: string, rel: string): Promise<string[]> {
   }
 }
 
-/** Every *.source.json under 1-knowledge-and-evidence-core/ (archive/ folders are skipped, never walked). */
+/** Every *.source.json under a source-page folder (archive/ folders are skipped; a folder that does not exist yields none). */
 async function listSourceFiles(dir: string, rel: string): Promise<string[]> {
   let entries
   try {
     entries = await fsp.readdir(path.join(dir, rel), { withFileTypes: true })
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return []
     throw new EkoUnavailableError(`cannot list ekosistem folder ${rel}`)
   }
   const nested = await Promise.all(
@@ -160,13 +163,13 @@ async function loadLive(dir: string | undefined, now: number): Promise<EkoSnapsh
   const [
     packageIndexRaw, catalogRaw, organizationRaw, ijenHealthRaw, addOnsRaw, baliRaw, policeRaw, vehicleRaw, plansRaw,
     closuresRaw, planBRaw, depositRaw, groupRaw, creditRaw, bookingRaw, workflowRaw, routeRaw, governanceRaw,
-    safetyRaw, requirementsRaw, sopRaw, webFeed, tourFaq, portalFeed,
+    safetyRaw, requirementsRaw, webFeed, tourFaq, portalFeed,
   ] = await Promise.all([
     read(FILES.packageIndex), read(FILES.catalogIndex), read(FILES.organization), read(FILES.ijenHealthByProduct),
     read(FILES.addOnsIndex), read(FILES.baliTransport), read(FILES.policeEscort), read(FILES.vehicleRules),
     read(FILES.vehiclePlans), read(FILES.closures), read(FILES.planB), read(FILES.deposit), read(FILES.groupDiscount),
     read(FILES.credit), read(FILES.bookingChannel), read(FILES.screeningWorkflow), read(FILES.routeProfiles),
-    read(FILES.governance), read(FILES.safetyMatrix), read(FILES.ijenRequirements), read(FILES.screeningSop),
+    read(FILES.governance), read(FILES.safetyMatrix), read(FILES.ijenRequirements),
     read(FILES.webFeed), read(FILES.tourFaq), read(FILES.portalFeed),
   ])
 
@@ -195,7 +198,8 @@ async function loadLive(dir: string | undefined, now: number): Promise<EkoSnapsh
   const destinationContents = await Promise.all(
     destinationFiles.map(async (f) => ({ slug: f.replace(/\.content\.json$/, ''), raw: await read(`${DESTINATION_DIR}/${f}`) })),
   )
-  const pages = await Promise.all((await listSourceFiles(dir, K1)).map(read))
+  const pageFiles = (await Promise.all(SOURCE_PAGE_DIRS.map((d) => listSourceFiles(dir, `${K1}/${d}`)))).flat()
+  const pages = await Promise.all(pageFiles.map(read))
 
   const addOns = parseAddOns(addOnsRaw, FILES.addOnsIndex)
   const vehicles = parseVehicleRules(vehicleRaw, FILES.vehicleRules)
@@ -239,7 +243,6 @@ async function loadLive(dir: string | undefined, now: number): Promise<EkoSnapsh
       portalFeed,
       safetyMatrix: safetyRaw,
       ijenRequirements: requirementsRaw,
-      screeningSop: sopRaw,
       policeEscort: policeRaw,
       deposit: { statements: deposit.statements, balanceText },
       vehicles: { rules: vehicles.vehicleRules, rooming: vehicles.roomingRules, luggage, bromoJeepRule: vehicles.bromoJeepRule },

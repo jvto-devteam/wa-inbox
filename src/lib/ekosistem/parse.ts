@@ -72,7 +72,7 @@ function vehicleSizeOrNull(v: unknown): VehicleSize | null {
 // ---------------------------------------------------------------------------
 // Catalog
 
-export type IndexEntry = { id: number | null; slug: string; catalogOrder: number }
+export type IndexEntry = { id: number | null; slug: string; indexPosition: number }
 
 export function parsePackageIndex(
   raw: unknown,
@@ -82,7 +82,7 @@ export function parsePackageIndex(
   const entries = recList(file.packages, `${where}.packages`).map((p, i) => ({
     id: numOrNull(p.id),
     slug: str(p.slug, `${where}.packages[${i}].slug`),
-    catalogOrder: i,
+    indexPosition: i,
   }))
   const excluded = optRecList(file.excludedFromMainPublicSnapshot, `${where}.excludedFromMainPublicSnapshot`).map((x) => ({
     id: numOrNull(x.id),
@@ -95,11 +95,12 @@ export function parseWebsiteUrl(raw: unknown, where: string): string {
   return str(rec(raw, where).websiteUrl, `${where}.websiteUrl`).replace(/\/+$/, '')
 }
 
-export function parsePublicUrls(raw: unknown, where: string): Set<string> {
-  const urls = new Set<string>()
-  for (const entry of recList(raw, where)) {
+/** public_url -> position in package-catalog-index.json (the catalog order the recommender breaks ties with). */
+export function parsePublicUrls(raw: unknown, where: string): Map<string, number> {
+  const urls = new Map<string, number>()
+  for (const [i, entry] of recList(raw, where).entries()) {
     const url = strOrNull(entry.public_url)
-    if (url) urls.add(url)
+    if (url && !urls.has(url)) urls.set(url, i)
   }
   return urls
 }
@@ -114,7 +115,7 @@ export function parseIjenProductSlugs(raw: unknown, where: string): Set<string> 
 export type ContractContext = {
   entry: IndexEntry
   websiteUrl: string
-  publicUrls: Set<string>
+  publicUrls: Map<string, number>
   ijenSlugs: Set<string>
 }
 
@@ -221,7 +222,8 @@ export function parseContract(raw: unknown, where: string, ctx: ContractContext)
     backofficeId: ctx.entry.id,
     slug,
     name: str(c.name, `${where}.name`),
-    catalogOrder: ctx.entry.catalogOrder,
+    // Joined on public_url === '/' + slug; a package missing from the catalog index sorts after all listed ones.
+    catalogOrder: ctx.publicUrls.get(`/${slug}`) ?? ctx.publicUrls.size + ctx.entry.indexPosition,
     url: ctx.publicUrls.has(`/${slug}`) ? `${ctx.websiteUrl}/${slug}` : null,
     originCity: str(c.originCity, `${where}.originCity`),
     endCity: str(c.endCity, `${where}.endCity`),
