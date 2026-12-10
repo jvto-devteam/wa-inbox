@@ -11,6 +11,7 @@ const DAY_MS = 24 * 60 * 60 * 1000
 const DEFAULT_LEAD_TIME_HOURS = 24
 const MAX_ALTERNATIVE_DISTANCE_DAYS = 7
 const MAX_ALTERNATIVES = 2
+const MAX_YEARS_AHEAD = 5
 
 const WEEKDAY = new Intl.DateTimeFormat('en-US', { timeZone: TIME_ZONE, weekday: 'long' })
 const YMD = new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' })
@@ -84,7 +85,7 @@ const DATE_PATTERN = new RegExp(
     `(${MONTH})\\s+(\\d{1,2})${ORD}(?!\\d)${YEAR}`, // 15-17 January 1[, 2027]
     `next\\s+(${EN_WEEKDAYS.join('|')})\\b`, // 18
     `(${Object.keys(ID_WEEKDAYS).join('|')})\\s+depan\\b`, // 19
-    '(tomorrow|besok|today|hari\\s+ini)\\b', // 20
+    '(tomorrow|besok)\\b', // 20
   ]
     .map((p) => `\\b(?:${p})`)
     .join('|'),
@@ -115,13 +116,14 @@ function resolveNumeric(a: number, b: number, year: string | undefined, today: s
   return null
 }
 
-function nextWeekday(name: string, today: string): string {
+/**
+ * "next Friday" / "Jumat depan": only unambiguous when the weekday is a full week away (today's own weekday).
+ * Sooner than that it could mean this week's or next week's, so no date is guessed.
+ */
+function nextWeekday(name: string, today: string): string | null {
   const target = EN_WEEKDAYS.indexOf(name.toLowerCase())
-  for (let ahead = 1; ahead <= 7; ahead++) {
-    const iso = addDays(today, ahead)
-    if (EN_WEEKDAYS.indexOf(weekdayOf(iso).toLowerCase()) === target) return iso
-  }
-  return addDays(today, 7)
+  const todayIndex = EN_WEEKDAYS.indexOf(weekdayOf(today).toLowerCase())
+  return target === todayIndex ? addDays(today, 7) : null
 }
 
 /**
@@ -130,38 +132,43 @@ function nextWeekday(name: string, today: string): string {
  */
 export function parseDates(text: string, today: string): ParsedDate[] {
   const out: ParsedDate[] = []
+  const thisYear = Number(today.slice(0, 4))
   for (const m of text.matchAll(DATE_PATTERN)) {
     const raw = m[0].trim()
     const month = (name: string) => MONTHS[name.toLowerCase()]
     // a lowercase "may" is the verb unless a year follows ("10 may 2027")
     const notMay = (word: string, year: string | undefined) => word !== 'may' || year !== undefined
+    const yearOk = (year: string | undefined) => year === undefined || (Number(year) >= thisYear && Number(year) <= thisYear + MAX_YEARS_AHEAD)
     if (m[1]) {
+      if (!yearOk(m[1])) continue
       out.push({ raw, iso: makeIso(Number(m[1]), Number(m[2]), Number(m[3])) })
     } else if (m[4]) {
       if (m[5] === '.' && m[7] === undefined) continue // "3.5" is a number, not a date
+      if (m[4] === '24' && m[6] === '7' && m[7] === undefined) continue // "24/7" means always open
       const year = m[7] && (m[7].length === 2 ? String(2000 + Number(m[7])) : m[7])
+      if (!yearOk(year || undefined)) continue
       out.push({ raw, iso: resolveNumeric(Number(m[4]), Number(m[6]), year || undefined, today) })
     } else if (m[8]) {
-      if (!notMay(m[10], m[11])) continue
+      if (!notMay(m[10], m[11]) || !yearOk(m[11])) continue
       const mo = month(m[10])
       const first = resolveDayMonth(Number(m[8]), mo, m[11], today)
-      // the end of a range shares the month and, when none was typed, the year the start resolved to
+      // the end of a range shares the month and, when none was typed, the year the start resolved to;
+      // an end before the start ("28-2 Januari") would cross a month, so it is not guessed
       const year = m[11] ?? first?.slice(0, 4)
-      const second = year ? makeIso(Number(year), mo, Number(m[9])) : null
+      const second = year && Number(m[9]) >= Number(m[8]) ? makeIso(Number(year), mo, Number(m[9])) : null
       out.push({ raw, iso: first }, { raw, iso: second })
     } else if (m[12]) {
-      if (!notMay(m[13], m[14])) continue
+      if (!notMay(m[13], m[14]) || !yearOk(m[14])) continue
       out.push({ raw, iso: resolveDayMonth(Number(m[12]), month(m[13]), m[14], today) })
     } else if (m[15]) {
-      if (!notMay(m[15], m[17])) continue
+      if (!notMay(m[15], m[17]) || !yearOk(m[17])) continue
       out.push({ raw, iso: resolveDayMonth(Number(m[16]), month(m[15]), m[17], today) })
     } else if (m[18]) {
       out.push({ raw, iso: nextWeekday(m[18], today) })
     } else if (m[19]) {
       out.push({ raw, iso: nextWeekday(ID_WEEKDAYS[m[19].toLowerCase()], today) })
     } else if (m[20]) {
-      const tomorrow = /^(tomorrow|besok)$/i.test(m[20])
-      out.push({ raw, iso: tomorrow ? addDays(today, 1) : today })
+      out.push({ raw, iso: addDays(today, 1) })
     }
   }
   return out

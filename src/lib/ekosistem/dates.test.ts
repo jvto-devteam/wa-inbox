@@ -94,10 +94,42 @@ describe('parseDates', () => {
   it('parses relative dates', () => {
     expect(isos('besok')).toEqual(['2026-12-11'])
     expect(isos('tomorrow')).toEqual(['2026-12-11'])
-    expect(isos('hari ini')).toEqual(['2026-12-10'])
-    expect(isos('next Friday')).toEqual(['2026-12-11'])
+  })
+
+  it('does not treat "today" / "hari ini" as a date', () => {
+    expect(isos('promo hari ini?')).toEqual([])
+    expect(isos('can I go today')).toEqual([])
+  })
+
+  it('"next <weekday>" is ambiguous unless a full week away', () => {
+    // today is Thursday 2026-12-10
+    expect(parseDates('next Friday', TODAY)).toEqual([{ raw: 'next Friday', iso: null }])
+    expect(parseDates('Jumat depan', TODAY)).toEqual([{ raw: 'Jumat depan', iso: null }])
     expect(isos('next Thursday')).toEqual(['2026-12-17'])
-    expect(isos('Jumat depan')).toEqual(['2026-12-11'])
+    expect(isos('next Friday', '2026-12-11')).toEqual(['2026-12-18'])
+  })
+
+  it('never parses "24/7" as a date', () => {
+    expect(parseDates('are you open 24/7?', TODAY)).toEqual([])
+    expect(parseDates('support 24/7 please', TODAY)).toEqual([])
+    expect(isos('24/7/2027')).toEqual(['2027-07-24']) // an explicit year is a real date
+  })
+
+  it('rejects years outside this year .. this year + 5', () => {
+    expect(parseDates('10 Januari 2500 meter', TODAY)).toEqual([])
+    expect(parseDates('10 Januari 2025', TODAY)).toEqual([])
+    expect(parseDates('2999-01-01', TODAY)).toEqual([])
+    expect(parseDates('1/1/1999', TODAY)).toEqual([])
+    expect(isos('10 Januari 2026')).toEqual(['2026-01-10'])
+    expect(isos('10 Januari 2031')).toEqual(['2031-01-10'])
+    expect(parseDates('10 Januari 2032', TODAY)).toEqual([])
+  })
+
+  it('a reversed range keeps the start and nulls the end', () => {
+    expect(parseDates('28-2 Januari', TODAY)).toEqual([
+      { raw: '28-2 Januari', iso: '2027-01-28' },
+      { raw: '28-2 Januari', iso: null },
+    ])
   })
 
   it('keeps an impossible date as raw text with a null iso', () => {
