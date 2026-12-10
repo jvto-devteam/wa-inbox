@@ -40,6 +40,7 @@ export type ClaimKind =
   | 'length'
   | 'promise'
   | 'marketing'
+  | 'internal'
 
 export type ClaimFinding = {
   kind: ClaimKind
@@ -546,15 +547,33 @@ function guaranteeChecks(u: TaggedSentence): ClaimFinding[] {
   return [finding('guarantee', u.text, 'blue fire, weather, sunrise, crater access and safety can never be promised', 'contradicted')]
 }
 
+// The promise family (owner: never, from the start). Each part is a way of saying that someone will act on this request.
+const PROMISE_PARTS: readonly RegExp[] = [
+  // "our team will check / confirm / follow up", "we'll confirm it shortly", "we will check."
+  /\b(?:our |the )?(?:team|staff|office|agents?|someone|somebody|we|i)\b[^.!?]{0,15}(?:\b(?:will|can|shall)\b|['’]ll)[^.!?]{0,15}\b(?:check (?:it|that|this|(?:the )?availability|for you|with|on (?:that|it)|if|whether)|check(?=\s*(?:[.!?{]|$))|look into (?:it|this|that|your)|confirm (?:it|that|(?:the )?availability|for you|shortly|later|with|(?:your|the) (?:booking|reservation|availability))|verify (?:it|that|for you|(?:the )?availability)|get back to you|let you know|update you|follow up|get in touch|reach out|contact you|revert)\b/,
+  // "our team adjusts it from our side", "the office arranges a different hotel for you": the team acting, with no "will".
+  /\b(?:our|the)\s+(?:team|staff|office|agents?)\s+(?:(?:will|can|shall|would)\s+|['’]ll\s+)?(?:adjust|arrange|handle|sort|look into|take care|process|chang)\w*/,
+  /\bfrom our side\b/,
+  // "I've passed this to our team", "I have forwarded your question to the team".
+  /\b(?:i|we)(?:['’]ve|\s+have)?\s+(?:just\s+)?(?:passed|forwarded|shared|sent|escalated)\s+(?:this|it|that|your\s+(?:question|request|message))\s+(?:on\s+)?(?:to|with)\s+(?:our|the)\s+(?:team|staff|office|colleagues?)\b/,
+]
 /** "our team will check / confirm / follow up": a promise the bot cannot keep, wrong even when the sentence carries a valid tag. */
-export const PROMISE_TO_CHECK =
-  /\b(?:our |the )?(?:team|staff|office|agents?|someone|somebody|we|i)\b[^.!?]{0,15}(?:\b(?:will|can|shall)\b|['’]ll)[^.!?]{0,15}\b(?:check (?:it|that|this|(?:the )?availability|for you|with|on (?:that|it)|if|whether)|confirm (?:it|that|(?:the )?availability|for you|shortly|later|with|(?:your|the) (?:booking|reservation|availability))|verify (?:it|that|for you|(?:the )?availability)|get back to you|let you know|update you|follow up|get in touch|reach out|contact you|revert)\b/i
+export const PROMISE_TO_CHECK = new RegExp(PROMISE_PARTS.map((re) => `(?:${re.source})`).join('|'), 'i')
 /** Marketing superlatives: unsupported unless the cited source line itself uses the word. */
 export const MARKETING_CLAIM = /\b(?:most popular|best[- ]?sell(?:ing|er)|best|top[- ]rated|highly rated|favou?rite|unforgettable|must[- ]see)\b|\bnumber one\b/i
 
 function promiseChecks(u: TaggedSentence): ClaimFinding[] {
   if (!PROMISE_TO_CHECK.test(u.text)) return []
   return [finding('promise', u.text, 'the bot cannot promise that anyone will check, confirm or follow up', 'contradicted')]
+}
+
+// FactSheet wording that is for the model only, and meta talk about the data (T2): never shown to a customer.
+const INTERNAL_WORDING =
+  /\bthis does not confirm\b|\blead time is met\b|\bnearest (?:sourced |real )?(?:facts?|packages?)\b|\bfact ?sheet\b|\bdated facts\b|\bI can only quote\b|\bthe (?:facts|data) (?:I have|given|provided)\b/i
+
+function internalChecks(u: TaggedSentence): ClaimFinding[] {
+  if (!INTERNAL_WORDING.test(u.text)) return []
+  return [finding('internal', u.text, 'internal fact-sheet wording or talk about the data is never shown to a customer', 'contradicted')]
 }
 
 function prohibitedChecks(u: TaggedSentence, fs: FactSheet): ClaimFinding[] {
@@ -583,6 +602,7 @@ export function checkDeterministic(reply: string, fs: FactSheet, opts: { questio
       ...discountChecks(u, fs),
       ...guaranteeChecks(u),
       ...promiseChecks(u),
+      ...internalChecks(u),
       ...prohibitedChecks(u, fs),
     )
   }
@@ -609,6 +629,10 @@ const PICKUP = /\bpick[\s-]?ups?\b|\bpick(?:s|ed)?\s+(?:you|us|them)\s+up\b|\bje
 const DROPOFF = /\bdrop[\s-]?offs?\b|\bdropped\s+off\b|\bdrop\s+(?:you|us|them)\s+off\b|\bantar\b/i
 const CLAUSE_SPLIT = /\s*(?:;|—|–|\bbut\b|\bwhile\b|\bwhereas\b|\bhowever\b)\s*/i
 const BROAD_LABELS = new Set(['Hotel Accommodation', 'Full Assistance'])
+// "Transport to Uluwatu is a paid add-on, one way, one vehicle": a transfer, not the package's own private transport.
+const TRANSFER = /\btransfers?\b|\btransport(?:ation)?\s+(?:to|from)\b/i
+// The crew a tip or an expense is for ("tips for drivers and guides"): not a claim about the transport or the guides.
+const CREW_LABELS = new Set(['Private Transport', 'Tour Guides'])
 
 function claimPolarity(clause: string): 'positive' | 'negative' | null {
   if (NO_EXTRA_COST.test(clause)) return 'positive'
@@ -634,8 +658,10 @@ export function checkInclusions(reply: string, fs: FactSheet): ClaimFinding[] {
       if (polarity === null) continue
       const movement = PICKUP.test(clause) || DROPOFF.test(clause)
       let labels = INCLUSION_VOCAB.filter((v) => v.pattern.test(clause)).map((v) => v.label)
-      // "drop-off to your hotel in Ubud" is a transfer, not Hotel Accommodation; "assistance" there is not Full Assistance.
-      if (movement) labels = labels.filter((l) => !BROAD_LABELS.has(l))
+      // "drop-off to your hotel in Ubud" is a transfer, not Hotel Accommodation; "assistance" there is not Full Assistance;
+      // "priced per area and vehicle size" there is not a claim about the private transport.
+      if (movement || TRANSFER.test(clause)) labels = labels.filter((l) => !BROAD_LABELS.has(l) && l !== 'Private Transport')
+      if (labels.some((l) => INCLUSION_VOCAB.find((v) => v.label === l)?.kind === 'exclusion')) labels = labels.filter((l) => !CREW_LABELS.has(l))
       if (labels.includes('Meals Not Stated in Itinerary')) labels = labels.filter((l) => l !== 'Meals')
 
       if (recs.length === 0 && labels.length > 0) {
@@ -813,8 +839,13 @@ const STOPWORDS = new Set([
   'only', 'each', 'both', 'per', 'via', 'yes', 'here', 'she', 'him', 'her', 'his', 'hers', 'ours', 'yours', 'these', 'those', 'some', 'more',
   'most', 'other', 'while', 'because', 'so', 'if', 'jvto', 'tour', 'tours', 'trip', 'package', 'packages', 'price', 'priced', 'prices', 'cost',
   'costs', 'total', 'link', 'links', 'book', 'booking', 'option', 'options',
+  // Generic price and group words, and the inclusion polarity words (checkInclusions judges polarity against the rows).
+  'rate', 'rates', 'tariff', 'person', 'persons', 'people', 'pax', 'guest', 'guests', 'idr', 'rupiah', 'include', 'includes',
+  'included', 'including', 'exclude', 'excludes', 'excluded',
 ])
 const NEGATION_WORD = /\b(?:not|no|never|none|nothing|nobody|cannot|without|neither|nor|tidak)\b|n['’]t\b/gi
+// A cited line that states the item negatively ("excluded: Tips", "bars visitors") licenses "not" / "isn't" in the reply.
+const NEGATIVE_POLARITY = /\bexclu\w*|\bbar(?:s|red)?\b|\bprohibit\w*|\bforbid\w*|\bbann(?:ed)?\b|\bunavailable\b/i
 
 function stem(w: string): string {
   let s = w
@@ -865,7 +896,9 @@ function sourceDestinations(doc: KnowledgeDoc): string[] {
 const sourceText = (doc: KnowledgeDoc): string => (doc.text.startsWith(doc.title) ? doc.text : `${doc.title}\n${doc.text}`)
 
 function splitSource(text: string): string[] {
+  // A sentence hard-wrapped in the source ("treated as a full\ncancellation.") stays one sentence.
   return text
+    .replace(/([^\n.!?:;])\n(?=[a-z])/g, '$1 ')
     .split(/\n+/)
     .flatMap((line) => protectAbbreviations(line).split(/(?<=[.!?])\s+(?=[A-Z0-9“"'(])/).map(restoreAbbreviations))
     .map((s) => s.trim())
@@ -929,6 +962,7 @@ const PREDICATES: ReadonlyArray<{ said: RegExp; sourced: RegExp }> = [
   { said: /\bmandatory\b/i, sourced: /\bmandatory\b/i },
   { said: /\brequired\b/i, sourced: /\brequir\w*/i },
   { said: /\bflexib\w*/i, sourced: /\bflexib\w*/i },
+  { said: /\bfixed\b/i, sourced: /\bfixed\b/i },
 ]
 
 type GroundingFailure = { reason: string; clause?: string }
@@ -958,7 +992,7 @@ function groundingFailures(text: string, docs: KnowledgeRef[], fs: FactSheet, in
   // 2. Negations the source does not have.
   const sourceNegations = new Set((`${sourceLow}\n${factText.toLowerCase()}`.match(NEGATION_WORD) ?? []).map(normaliseNegation))
   const newNegations = (text.match(NEGATION_WORD) ?? []).map(normaliseNegation).filter((n) => !sourceNegations.has(n))
-  if (newNegations.length > 0) failures.push({ reason: `"${newNegations[0]}" is not in the source` })
+  if (newNegations.length > 0 && !NEGATIVE_POLARITY.test(`${sourceLow}\n${factText}`)) failures.push({ reason: `"${newNegations[0]}" is not in the source` })
 
   // 3. Place names the source does not have.
   const haystack = `${sourceLow}\n${factText.toLowerCase()}`

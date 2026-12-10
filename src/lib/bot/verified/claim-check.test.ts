@@ -735,3 +735,102 @@ describe('final review: compound sentences (C1, I1, M4)', () => {
     expect(kindsOf(det('IDR 4,050,000 per person for 2 people {F:P1-price}.', baliFs()))).not.toContain('pax_assumption')
   })
 })
+
+describe('real-question test 2026-12-10 (T2, T3, T5)', () => {
+  const pax4 = (): FactSheet => baliUluwatu()
+  const rowId = (fs: FactSheet, label: string): string => fs.inclusionRows.find((r) => r.label === label)?.id ?? 'missing'
+  const attribution = (reply: string, fs: FactSheet, knowledge = noKnowledge): ClaimFinding[] =>
+    checkAttribution(splitTagged(reply), fs, knowledge, intent())
+
+  it('T5 R261: "pick-up times are fixed" is a rule the pick-up line does not state', () => {
+    const findings = attribution('Pick-up times are fixed at 08:00 at your Bali hotel {F:P1-note-1}.', baliFs())
+    expect(kindsOf(findings)).toContain('ungrounded')
+    expect(attribution('The standard pick-up is at your Bali hotel at 08:00 {F:P1-note-1}.', baliFs())).toEqual([])
+  })
+
+  it('T5 R308: the team acting on the request is a promise, with or without "will"', () => {
+    const fs = baliFs()
+    const hotel = rowId(fs, 'Hotel Accommodation')
+    for (const reply of [
+      `Hotel accommodation is part of the package, and after a confirmed booking our team adjusts it from our side at your request {F:${hotel}}.`,
+      `Our team arranges a different hotel for you {F:${hotel}}.`,
+      "I've passed this to our team {F:P1}.",
+      'I have forwarded your question to the team {F:P1}.',
+      'We will check {F:P1}.',
+      'Our team will look into it {F:P1}.',
+      'Someone will get back to you soon {F:P1}.',
+    ]) {
+      expect(kindsOf(det(reply, fs)), reply).toContain('promise')
+    }
+    for (const reply of [
+      `Hotel accommodation including daily breakfast is included {F:${hotel}}.`,
+      'Our guide meets you at the trailhead {F:P1}.',
+      `${BALI_3D_NAME} starts in Bali and ends in Bali {F:P1}.`,
+    ]) {
+      expect(kindsOf(det(reply, fs)), reply).not.toContain('promise')
+    }
+  })
+
+  it('T5 R327: a travel time is fine only when the cited knowledge states it', () => {
+    const leg = { id: 'catalog_module:leg', source: 'catalog_module', title: 'Surabaya Airport to Bromo Area', text: 'Surabaya Airport to Bromo Area: ±3.5–4.5 hours (operational).', priority: 1, ref: 'K:1' } as KnowledgeDoc & { ref: string }
+    const other = { ...bromoCold, ref: 'K:2' }
+    const fs = baliFs()
+    expect(attribution('From Surabaya Airport to the Bromo area takes about 3.5–4.5 hours {K:1}.', fs, [leg, other])).toEqual([])
+    expect(kindsOf(attribution('From Surabaya Airport to the Bromo area takes about 3.5–4.5 hours {K:2}.', fs, [leg, other]))).toContain('ungrounded')
+    expect(kindsOf(attribution('From Surabaya Airport to the Bromo area takes about 3.5–4.5 hours.', fs, [leg, other]))).toContain('unsourced')
+  })
+
+  it('T3 inclusion: a paid drop-off or a tip that mentions the vehicle or driver does not deny transport', () => {
+    const fs = pax4()
+    const tips = rowId(fs, 'Tips')
+    for (const reply of [
+      'Drop-off to a specific hotel or area in Bali is a paid add-on, priced per area and vehicle size {F:P1-note-2}.',
+      `Tips for drivers and guides are not included {F:${tips}}.`,
+      'Transport to Uluwatu is a paid add-on, one way, one vehicle {F:A1}.',
+    ]) {
+      const wrong = checkInclusions(reply, fs).filter((f) => /Private Transport|Tour Guides/.test(f.detail))
+      expect(wrong, reply).toEqual([])
+    }
+    expect(kindsOf(checkInclusions('The private vehicle and driver are not included {F:P1}.', fs))).toContain('inclusion')
+    expect(kindsOf(checkInclusions('Tips for drivers are included {F:P1}.', fs))).toContain('inclusion')
+  })
+
+  it('T3 ungrounded: "not included" is grounded by an "excluded" line, never by an "included" one', () => {
+    const fs = baliFs()
+    expect(attribution(`Tips are not included {F:${rowId(fs, 'Tips')}}.`, fs)).toEqual([])
+    expect(attribution(`Travel insurance isn't included {F:${rowId(fs, 'Travel Insurance')}}.`, fs)).toEqual([])
+    expect(kindsOf(attribution(`Hotel accommodation is not included {F:${rowId(fs, 'Hotel Accommodation')}}.`, fs))).toContain('ungrounded')
+  })
+
+  it('T3 ungrounded: rate / person / IDR are not content words', () => {
+    const fs = baliPax4()
+    expect(attribution('At the 4-person rate you travel in 1 x Toyota Hiace {F:P1-vehicle}.', fs)).toEqual([])
+  })
+
+  it('T2: a source sentence wrapped over two lines is one sentence, never cut at the line break', () => {
+    const policy = {
+      id: 'eko_page:/policy/x#c',
+      source: 'eko_page',
+      title: 'Cancellation',
+      text: 'Partial cancellation: 100% cash refund 48 hours or more before Day 1.\nAt least two paying travelers must remain, otherwise it is treated as a full\ncancellation.',
+      priority: 2,
+      ref: 'K:1',
+    } as KnowledgeDoc & { ref: string }
+    expect(sourceSentenceFor('At least two paying travellers must remain.', policy)).toBe(
+      'At least two paying travelers must remain, otherwise it is treated as a full cancellation.',
+    )
+  })
+
+  it('T2: internal fact-sheet wording and meta phrases are findings', () => {
+    const fs = baliFs()
+    for (const reply of [
+      'The 24-hour booking lead time is met {F:P1}.',
+      'No closure is recorded for this date (this does not confirm availability) {F:P1}.',
+      'The nearest fact is the price of the 3 Day tour {F:P1-price}.',
+      'According to the fact sheet, it starts in Bali {F:P1}.',
+    ]) {
+      expect(kindsOf(det(reply, fs)), reply).toContain('internal')
+    }
+    expect(kindsOf(det(`${BALI_3D_NAME} starts in Bali {F:P1}.`, fs))).not.toContain('internal')
+  })
+})
