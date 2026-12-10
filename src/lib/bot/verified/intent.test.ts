@@ -61,6 +61,12 @@ describe('parsePaxVerified', () => {
     ['party of four', 4],
     ['solo traveller', 1],
     ['a group of 12', 12],
+    ['Bromo tour for 2.', 2],
+    ['We are 4.', 4],
+    ['We are 2 adults and 2 kids', 4],
+    ['3 adults, 1 child', 4],
+    ["I'm travelling alone with my wife", 2],
+    ["I'm travelling alone", 1],
   ])('%s -> %s', (text, expected) => {
     expect(parsePaxVerified(text)).toBe(expected)
   })
@@ -71,6 +77,8 @@ describe('parsePaxVerified', () => {
     ['arriving for 5 January'],
     ['What time do you pick us up?'],
     ['pick up from Solo'],
+    ['the budget is for 2.5 million'],
+    ['Pick up at 10.30'],
     ['I want to go to Bromo'],
   ])('does not invent pax from %s', (text) => {
     expect(parsePaxVerified(text)).toBeNull()
@@ -361,6 +369,17 @@ describe('buildTurnIntent: add-on mentions', () => {
   it('the same area in two clauses with different directions merges to both', async () => {
     const intent = await intentOf('Pick us up from Ubud. Then drop us back in Ubud.')
     expect(intent.addOnMentions).toEqual([{ area: 'UBUD', direction: 'both' }])
+  })
+
+  it.each([
+    ['Pick up from Surabaya airport and drop us at our villa in Ubud', [['UBUD', 'dropoff']]],
+    ['Pick up in Surabaya, drop off at Canggu and Ubud', [['CANGGU', 'dropoff'], ['UBUD', 'dropoff']]],
+    ['Please pick us up from Malang and drop us at Ubud villa', [['UBUD', 'dropoff']]],
+    ['drop us at Ubud and pick us up at Uluwatu', [['UBUD', 'dropoff'], ['ULUWATU', 'pickup']]],
+    ['pick us up and drop us at Ubud', [['UBUD', 'both']]],
+    ['Uluwatu please, drop off after the tour', [['ULUWATU', 'dropoff']]],
+  ] as Array<[string, Array<[string, string]>]>)('direction is per area: %s', async (text, expected) => {
+    expect((await intentOf(text)).addOnMentions).toEqual(expected.map(([area, direction]) => ({ area, direction })))
   })
 
   it('no Bali area, no add-on mention', async () => {

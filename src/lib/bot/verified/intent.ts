@@ -153,13 +153,20 @@ const MONTH_WORDS =
   'jan(?:uary|uari)?|feb(?:ruary|ruari)?|mar(?:ch|et)?|apr(?:il)?|mei|may|june?|juni|july|juli|aug(?:ust)?|agu(?:stus)?|sep(?:t|tember)?|' +
   'oct(?:ober)?|okt(?:ober)?|nov(?:ember)?|dec(?:ember)?|des(?:ember)?'
 // A number followed by a unit, a date or a time is not a head count ("for 2 days", "for 5 January", "for 3 nights").
-const NOT_A_COUNT = `(?!\\s*(?:days?\\b|nights?\\b|hours?\\b|hrs?\\b|jam\\b|hari\\b|malam\\b|minutes?\\b|mins?\\b|years?\\b|yrs?\\b|yo\\b|km\\b|kg\\b|(?:st|nd|rd|th)\\b|am\\b|pm\\b|(?:${MONTH_WORDS})\\b|d\\d|[\\d:.\\/-]))`
+const NOT_A_COUNT = `(?!\\s*(?:days?\\b|nights?\\b|hours?\\b|hrs?\\b|jam\\b|hari\\b|malam\\b|minutes?\\b|mins?\\b|years?\\b|yrs?\\b|yo\\b|km\\b|kg\\b|(?:st|nd|rd|th)\\b|am\\b|pm\\b|(?:${MONTH_WORDS})\\b|d\\d|[\\d\\/-]|[.:]\\d))`
 const KIN =
   'wife|husband|partner|girlfriend|boyfriend|fianc[eé]e?|spouse|friend|brother|sister|mother|father|mom|dad|son|daughter|colleague|boss'
 const MINORS = 'kids?|children|child|toddlers?|babies|baby|infants?'
 
 function countOf(token: string): number {
   return /^\d/.test(token) ? Number(token) : NUMBER_WORDS[token] ?? 0
+}
+/** Kids named right after a head count ("2 adults and 2 kids"), 0 when the text does not add any. */
+function minorsAfter(low: string, from: number): number {
+  const m = low
+    .slice(from)
+    .match(new RegExp(`^(?:\\s*(?:adults?|people|persons?|pax|guests?|travell?ers?))?\\s*(?:and|&|\\+|,)\\s*(?:my\\s+)?${NUM}\\s+(?:${MINORS})\\b`))
+  return m ? countOf(m[1]) : 0
 }
 const sane = (n: number): number | null => (n >= 1 && n <= 200 ? n : null)
 
@@ -180,8 +187,18 @@ export function parsePaxVerified(text: string): number | null {
   const meAndMany = low.match(new RegExp(`\\b(?:me|i)\\s*(?:and|&|\\+)\\s*(?:my\\s+)?${NUM}\\s+(?:${MINORS}|friends?|colleagues?)\\b`))
   if (meAndMany) return sane(1 + countOf(meAndMany[1]))
 
-  if (/\b(?:just|only)\s+(?:me|myself)\b(?!\s*(?:and|&|\+|,))|\bby\s+myself\b|\bon\s+my\s+own\b|\balone\b/.test(low)) return 1
-  if (/\b(?:solo|myself)\b/.test(low) && !/\b(?:from|to|in|at|via|near)\s+solo\b/.test(low)) return 1
+  const soloLike =
+    /\b(?:just|only)\s+(?:me|myself)\b(?!\s*(?:and|&|\+|,))|\bby\s+myself\b|\bon\s+my\s+own\b|\balone\b/.test(low) ||
+    (/\b(?:solo|myself)\b/.test(low) && !/\b(?:from|to|in|at|via|near)\s+solo\b/.test(low))
+  if (soloLike) {
+    // "alone" / "just me" is 1 only when nobody travels with them ("travelling alone with my wife" is 2).
+    const withKinNow = low.match(new RegExp(`\\bwith\\s+(?:my|our)\\s+(?:${KIN})\\b`))
+    if (withKinNow) return sane(2 + minorsAfter(low, (withKinNow.index ?? 0) + withKinNow[0].length))
+    const withMinors = low.match(new RegExp(`\\bwith\\s+(?:my\\s+)?${NUM}\\s+(?:${MINORS})\\b`))
+    if (withMinors) return sane(1 + countOf(withMinors[1]))
+    if (/\bwith\s+(?:my|our)\s+(?:family|kids?|children|group|friends)\b/.test(low)) return null
+    return 1
+  }
   if (/\b(?:a\s+)?couple\b(?!\s+of\b)/.test(low)) return 2
 
   const ber = low.match(/\bber[\s-]?(\d{1,3})\b/)
@@ -190,21 +207,17 @@ export function parsePaxVerified(text: string): number | null {
   if (berWord) return BER_WORDS[berWord[1]]
 
   const group = low.match(new RegExp(`\\b(?:family|party|group|team|crew)\\s+of\\s+${NUM}\\b${NOT_A_COUNT}`))
-  if (group) return sane(countOf(group[1]))
+  if (group) return sane(countOf(group[1]) + minorsAfter(low, (group.index ?? 0) + group[0].length))
   const ofUs = low.match(new RegExp(`\\b${NUM}\\s+of\\s+us\\b`))
   if (ofUs) return sane(countOf(ofUs[1]))
   const weAre = low.match(new RegExp(`\\b(?:we\\s+are|we're|we\\s+will\\s+be|there\\s+(?:are|will\\s+be)|kami(?:\\s+ada)?)\\s+${NUM}\\b${NOT_A_COUNT}`))
-  if (weAre) return sane(countOf(weAre[1]))
+  if (weAre) return sane(countOf(weAre[1]) + minorsAfter(low, (weAre.index ?? 0) + weAre[0].length))
 
   const people = low.match(new RegExp(`\\b${NUM}\\s*(?:people|persons?|pax|ppl|orang|travell?ers?|guests?|adults?|tourists?|participants?)\\b`))
-  if (people) {
-    const after = low.slice((people.index ?? 0) + people[0].length)
-    const minors = after.match(new RegExp(`^\\s*(?:and|&|\\+|,)\\s*${NUM}\\s+(?:${MINORS})\\b`))
-    return sane(countOf(people[1]) + (minors ? countOf(minors[1]) : 0))
-  }
+  if (people) return sane(countOf(people[1]) + minorsAfter(low, (people.index ?? 0) + people[0].length))
 
   const forN = low.match(new RegExp(`\\bfor\\s+${NUM}\\b${NOT_A_COUNT}`))
-  if (forN) return sane(countOf(forN[1]))
+  if (forN) return sane(countOf(forN[1]) + minorsAfter(low, (forN.index ?? 0) + forN[0].length))
   return null
 }
 
@@ -337,14 +350,33 @@ function dateRoleOf(text: string, today: string): TurnIntent['dateRole'] {
 }
 
 const DROPOFF_CUE =
-  /\bdrop(?:ped)?[\s-]?(?:off|us|me|them)?\b|\bantar\w*|\bback\s+(?:to|in|at)\b|\bafter\s+(?:the\s+)?(?:tour|trip)\b|\bfinish(?:ing|ed)?\b|\bend(?:ing)?\s+(?:in|at)\b|\btake\s+(?:us|me)\s+(?:to|back)\b|\btransfer\s+to\b/
-const PICKUP_CUE = /\bpick(?:ed)?[\s-]?(?:(?:us|me|them)\s+)?up\b|\bpickup\b|\bjemput\w*|\bstart(?:ing)?\s+(?:from|in|at)\b/
+  /\bdrop(?:ped)?[\s-]?(?:off|us|me|them)?\b|\bantar\w*|\bback\s+(?:to|in|at)\b|\bafter\s+(?:the\s+)?(?:tour|trip)\b|\bfinish(?:ing|ed)?\b|\bend(?:ing)?\s+(?:in|at)\b|\btake\s+(?:us|me)\s+(?:to|back)\b|\btransfer\s+to\b/g
+const PICKUP_CUE = /\bpick(?:ed)?[\s-]?(?:(?:us|me|them)\s+)?up\b|\bpickup\b|\bjemput\w*|\bstart(?:ing)?\s+(?:from|in|at)\b/g
+// Between two cues, only these words keep them one instruction ("jemput dan antar", "pick us up and drop us").
+const CUE_JOINER = /^\s*(?:(?:and|dan|&|\+|,|then|lalu|terus|us|me|them|kami|saya)\s*)*$/
 
-function directionOf(sentence: string): AddOnDirection {
-  const drop = DROPOFF_CUE.test(sentence)
-  const pick = PICKUP_CUE.test(sentence)
-  if (drop && pick) return 'both'
-  return drop ? 'dropoff' : pick ? 'pickup' : 'unknown'
+type Cue = { direction: 'dropoff' | 'pickup'; start: number; end: number }
+
+function cuesIn(sentence: string): Cue[] {
+  const cues: Cue[] = []
+  for (const m of sentence.matchAll(DROPOFF_CUE)) cues.push({ direction: 'dropoff', start: m.index ?? 0, end: (m.index ?? 0) + m[0].length })
+  for (const m of sentence.matchAll(PICKUP_CUE)) cues.push({ direction: 'pickup', start: m.index ?? 0, end: (m.index ?? 0) + m[0].length })
+  return cues.sort((x, y) => x.start - y.start)
+}
+
+/**
+ * Direction of one area mention: the nearest cue before it (the cue and its place belong together), plus the cue just
+ * before that one when only a joiner sits between them ("jemput dan antar ke Uluwatu" is both). A cue that has its own
+ * place in between ("pick up from Surabaya airport and drop us at Ubud") does not carry over. No cue before the mention
+ * (a word order like "Uluwatu, drop off please"): the first cue after it.
+ */
+function directionAt(sentence: string, cues: Cue[], index: number): AddOnDirection {
+  const before = cues.filter((c) => c.end <= index)
+  const nearest = before[before.length - 1]
+  if (!nearest) return cues[0]?.direction ?? 'unknown'
+  const previous = before[before.length - 2]
+  if (previous && previous.direction !== nearest.direction && CUE_JOINER.test(sentence.slice(previous.end, nearest.start))) return 'both'
+  return nearest.direction
 }
 
 function mergeDirections(a: AddOnDirection, b: AddOnDirection): AddOnDirection {
@@ -356,9 +388,9 @@ function mergeDirections(a: AddOnDirection, b: AddOnDirection): AddOnDirection {
 function addOnMentions(low: string, areas: Map<string, string>): TurnIntent['addOnMentions'] {
   const byArea = new Map<string, AddOnDirection>()
   for (const sentence of sentencesOf(low)) {
+    const cues = cuesIn(sentence)
     for (const m of findMentions(sentence, areas)) {
-      const direction = directionOf(sentence)
-      byArea.set(m.canonical, mergeDirections(byArea.get(m.canonical) ?? 'unknown', direction))
+      byArea.set(m.canonical, mergeDirections(byArea.get(m.canonical) ?? 'unknown', directionAt(sentence, cues, m.index)))
     }
   }
   return [...byArea].map(([area, direction]) => ({ area, direction }))
