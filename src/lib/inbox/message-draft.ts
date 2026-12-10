@@ -12,6 +12,7 @@
 import { Prisma } from '@prisma/client'
 import type { Message, MessageDraft } from '@prisma/client'
 import { prisma } from '@/lib/db'
+import { suggestionVariants } from '@/lib/inbox/suggestion-variants'
 import { decideAndRespond, type PendingKnowledgeGap } from '@/lib/bot/orchestrator'
 import { callLLM } from '@/lib/bot/llm'
 import { replyFromDecision } from '@/lib/bot-control/simulator'
@@ -127,6 +128,7 @@ function toView(draft: MessageDraft, sourceContent: string, names: Map<string, s
     sourceMessageId: draft.sourceMessageId,
     text: draft.text,
     generatedText: draft.generatedText,
+    suggestions: draft.suggestions,
     mode,
     handoffReason,
     decision: draft.decision,
@@ -205,7 +207,8 @@ async function loadRevisionContext(conversationId: string, source: Message): Pro
 export async function generateDraft(input: {
   conversationId: string
   messageId: string
-  accountId: string
+  /** null = dibuat otomatis oleh mode Suggest. */
+  accountId: string | null
   ifAbsent?: boolean
 }): Promise<MessageDraftView> {
   const source = await loadSourceMessage(input.conversationId, input.messageId)
@@ -241,6 +244,7 @@ export async function generateDraft(input: {
   const data = {
     generatedText,
     text: generatedText,
+    suggestions: decision.mode === 'handoff' || !generatedText ? [] : await suggestionVariants(generatedText, sourceContent),
     decision: sanitizeTrace(decision) as Prisma.InputJsonValue,
     pendingKnowledgeGaps: pendingKnowledgeGaps as unknown as Prisma.InputJsonValue,
     decisionRunId,

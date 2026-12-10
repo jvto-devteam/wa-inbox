@@ -5,6 +5,8 @@ type RealtimeEvent =
   // Distinct from message.created so subscribers replace a bubble instead of appending one.
   | { type: 'message.updated'; conversationId: string; message: unknown }
   | { type: 'handoff.alert'; conversationId: string; contactName: string | null }
+  // Mode Suggest selesai menyiapkan usulan untuk satu pesan.
+  | { type: 'draft.ready'; conversationId: string; messageId: string }
   // Satu balasan bot yang tidak bersandar pada fakta mana pun baru saja tercatat
   // (src/lib/inbox/gap-log.ts). Sengaja tidak membawa isi apa pun selain percakapannya:
   // lencana lonceng hanya perlu tahu ada yang baru, dan daftarnya diambil ulang dari

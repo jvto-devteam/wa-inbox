@@ -385,6 +385,8 @@ model MessageDraft {
   sourceMessage        Message      @relation("MessageDraftSource", fields: [sourceMessageId], references: [id], onDelete: Cascade)
   generatedText        String?
   text                 String?
+  // Tiga pilihan balasan; elemen pertama = generatedText.
+  suggestions          String[]     @default([])
   decision             Json
   pendingKnowledgeGaps Json?
   decisionRunId        String?

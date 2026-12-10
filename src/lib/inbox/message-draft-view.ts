@@ -9,6 +9,7 @@ export type MessageDraftView = {
   sourceMessageId: string
   text: string | null
   generatedText: string | null
+  suggestions: string[]
   mode: 'faq' | 'booking_context' | 'clarify' | 'handoff'
   handoffReason: string | null
   /** BotDecision yang sudah disanitasi, untuk BotTracePopover. */

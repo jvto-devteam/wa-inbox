@@ -49,6 +49,7 @@ function draftRow(overrides: Record<string, unknown> = {}) {
     id: 'draft_1',
     conversationId: CONVERSATION_ID,
     sourceMessageId: MESSAGE_ID,
+    suggestions: [] as string[],
     generatedText: 'Paket Ijen 2D1N mulai dari Rp1.200.000 per orang.',
     text: 'Paket Ijen 2D1N mulai dari Rp1.200.000 per orang.',
     decision: faqDecision,
@@ -197,6 +198,34 @@ describe('generateDraft', () => {
 
 // Pemicu otomatis Inbox (`&draft=1`) memakai `ifAbsent`: draft yang belum terkirim -- termasuk
 // yang sudah diedit operator -- tidak boleh tertimpa.
+describe('generateDraft — usulan', () => {
+  it('menyimpan 3 usulan, dan generatedById null untuk pembuatan otomatis', async () => {
+    mockPrisma.messageDraft.findUnique.mockResolvedValue(null)
+    mockPrisma.messageDraft.updateMany.mockResolvedValue({ count: 0 } as never)
+    mockPrisma.messageDraft.create.mockResolvedValue(draftRow({ suggestions: ['A', 'B', 'C'] }) as never)
+    vi.mocked(callLLM).mockResolvedValue('["B","C"]')
+
+    const view = await generateDraft({ conversationId: CONVERSATION_ID, messageId: MESSAGE_ID, accountId: null })
+
+    const data = mockPrisma.messageDraft.create.mock.calls[0][0].data
+    expect(data.suggestions).toEqual([data.generatedText, 'B', 'C'])
+    expect(data.generatedById).toBeNull()
+    expect(view.suggestions).toEqual(['A', 'B', 'C'])
+  })
+
+  it('handoff: tanpa usulan', async () => {
+    mockPrisma.messageDraft.findUnique.mockResolvedValue(null)
+    mockPrisma.messageDraft.updateMany.mockResolvedValue({ count: 0 } as never)
+    mockPrisma.messageDraft.create.mockResolvedValue(draftRow() as never)
+    vi.mocked(decideAndRespond).mockResolvedValue({ mode: 'handoff', reason: 'minta orang' })
+
+    await generateDraft({ conversationId: CONVERSATION_ID, messageId: MESSAGE_ID, accountId: ACCOUNT_ID })
+
+    expect(mockPrisma.messageDraft.create.mock.calls[0][0].data.suggestions).toEqual([])
+    expect(callLLM).not.toHaveBeenCalled()
+  })
+})
+
 describe('generateDraft — ifAbsent', () => {
   const input = { conversationId: CONVERSATION_ID, messageId: MESSAGE_ID, accountId: ACCOUNT_ID, ifAbsent: true }
 

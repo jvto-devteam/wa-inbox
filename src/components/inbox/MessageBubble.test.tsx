@@ -814,6 +814,7 @@ describe('MessageBubble — draft jawaban bot', () => {
     sourceMessageId: 'm_in',
     text: 'Harga paket Ijen 3D2N mulai Rp1.500.000 per orang.',
     generatedText: 'Harga paket Ijen 3D2N mulai Rp1.500.000 per orang.',
+    suggestions: [],
     mode: 'faq' as const,
     handoffReason: null,
     decision: { mode: 'faq', draft: 'Harga paket Ijen 3D2N mulai Rp1.500.000 per orang.', sourceTopic: 'price' },

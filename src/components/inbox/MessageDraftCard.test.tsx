@@ -20,6 +20,7 @@ function baseDraft(overrides: Partial<MessageDraftView> = {}): MessageDraftView 
     sourceMessageId: 'm_in',
     text: 'Harga paket Ijen 3D2N mulai Rp1.500.000 per orang.',
     generatedText: 'Harga paket Ijen 3D2N mulai Rp1.500.000 per orang.',
+    suggestions: [],
     mode: 'faq',
     handoffReason: null,
     decision: { mode: 'faq', draft: 'Harga paket Ijen 3D2N mulai Rp1.500.000 per orang.', sourceTopic: 'price' },
