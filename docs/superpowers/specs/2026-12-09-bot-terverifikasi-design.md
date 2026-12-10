@@ -347,7 +347,8 @@ Metode pencarian: **panggilan pembangun** — titik awal yang disarankan adalah 
   aturan `isDerivableAmount` yang ada, tetapi dengan FactSheet sebagai sumber.
 - Setiap URL harus ada di `allowedUrls` FactSheet (link resmi paket dari ekosistem + URL yang ada di
   teks pengetahuan yang dikutip giliran ini) atau registri shortlink yang sudah ada. Nominal yang
-  muncul di teks pengetahuan yang dikutip (mis. harga kuda Bromo) juga termasuk `allowedAmounts`.
+  muncul di teks pengetahuan yang dikutip (mis. harga kuda Bromo) sah bila disebut **persis**
+  (`exactOnlyAmounts`), tidak masuk `allowedAmounts`.
 - Harga tier **lain** (bukan tier untuk pax yang dipakai) yang disebut tanpa jumlah orang yang
   sesuai tier itu salah (mis. tier 11+ disebut sebagai harga "from" untuk 2 orang). Deposit, add-on,
   total, dan nominal dari pengetahuan **bukan** harga tier dan tidak ikut aturan ini. Nominal dari
