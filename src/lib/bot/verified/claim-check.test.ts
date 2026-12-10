@@ -454,6 +454,85 @@ describe('sourceSentenceFor', () => {
   })
 })
 
+describe('review round 1', () => {
+  const kinds = (reply: string, fs: FactSheet) => kindsOf(det(reply, fs))
+  const attr = (reply: string, over: Partial<TurnIntent> = { destinations: ['bromo'] }) =>
+    checkAttribution(splitTagged(reply), baliFs(), [bromoCold], intent(over))
+
+  it('I1: sums derive only from the quote, other tiers only exactly and with their own group size', () => {
+    const fs = baliPax4()
+    expect(kinds('For 4 people the total is Rp16.200.000.', fs)).toContain('amount')
+    expect(kinds('The total is Rp8.100.000.', fs)).toContain('amount')
+    expect(kinds('For 2 people it is Rp3.550.000 per person.', fs)).toContain('wrong_tier')
+    expect(kinds('For 6 people it is Rp3.550.000 per person.', fs)).toContain('wrong_tier')
+    expect(det('For 4 people it is Rp3.550.000 per person, Rp14.200.000 in total, with a Rp2.840.000 deposit.', fs)).toEqual([])
+    expect(det('For 4 to 5 people it is Rp3.550.000 per person.', fs)).toEqual([])
+  })
+
+  it('I2: a negation governs only its own clause', () => {
+    expect(kinds('No problem, I can give you a 10% discount.', baliFs())).toContain('discount')
+    expect(kinds("Don't worry, you will definitely see the blue fire.", baliFs())).toContain('guarantee')
+    expect(kinds('There is no discount.', baliFs())).not.toContain('discount')
+    expect(kinds("We can't guarantee the blue fire.", baliFs())).not.toContain('guarantee')
+    const pol = (reply: string) => checkPolicies(reply, baliFs()).map((f) => f.kind)
+    expect(pol("Don't worry, you can pay the balance in cash when you arrive.")).toContain('policy')
+    expect(pol('No need for the website, you can book and pay here on WhatsApp.')).toContain('policy')
+    expect(pol("Don't worry, you'll get a full cash refund if you cancel.")).toContain('policy')
+    expect(pol("You can't pay the balance in cash when you arrive.")).toEqual([])
+  })
+
+  it('I3: a fact-tagged sentence must stay inside the fact lines it cites', () => {
+    expect(attr('Ijen is 0°C at night and you must bring crampons. {F:P1}')).toContainEqual(expect.objectContaining({ kind: 'ungrounded' }))
+    expect(attr('Bring a warm jacket and a hat. {F:P1-price}')).toContainEqual(expect.objectContaining({ kind: 'ungrounded' }))
+    expect(attr('The tour is Rp4.050.000 per person for 2 people. {F:P1-price}')).toEqual([])
+    expect(attr(`• *3 Day Bromo & Ijen from Bali* · Rp4.050.000 per person for 2 people {F:P1-price} · ${BALI_URL} {F:P1}`)).toEqual([])
+    expect(attr('Friday 1 January 2027 is the first Friday of the month. {F:TODAY}')).toContainEqual(expect.objectContaining({ kind: 'ungrounded' }))
+  })
+
+  it('I4: a range with units or "between X and Y" must be an adjacent pair of the source', () => {
+    expect(attr('Bromo is 5°C to 25°C before sunrise. {K:1}')).toContainEqual(expect.objectContaining({ kind: 'ungrounded' }))
+    expect(attr('Bromo is between 3 and 35°C before sunrise. {K:1}')).toContainEqual(expect.objectContaining({ kind: 'ungrounded' }))
+    expect(attr('Before sunrise the Bromo viewpoints are usually 5°C to 10°C {K:1}.')).toEqual([])
+  })
+
+  it('I5: asking for dates, group size, cities or days is a data question in any phrasing', () => {
+    for (const q of [
+      'When would you like to travel?',
+      'Could you share your travel dates?',
+      'Are you starting from Bali or Surabaya?',
+      'Let me know your dates and group size.',
+      'Please tell me how many days you have.',
+    ]) {
+      expect(kinds(q, baliFs()), q).toContain('data_question')
+    }
+    expect(kinds('Would you like the Ijen option?', baliFs())).not.toContain('data_question')
+    expect(kinds('Let me know if the Ijen option suits you.', baliFs())).not.toContain('data_question')
+  })
+
+  it('I6: "Mt." and "a.m." do not end a sentence', () => {
+    expect(splitTagged('Before sunrise the viewpoints at Mt. Bromo are usually 5 to 10°C {K:1}.')).toHaveLength(1)
+    expect(splitTagged('Pick-up is at 8 a.m. from your hotel {F:P1}.')).toHaveLength(1)
+    expect(attr('Before sunrise the viewpoints at Mt. Bromo are usually 5 to 10°C {K:1}.')).toEqual([])
+    expect(splitTagged('It is cold. Wear layers.')).toHaveLength(2)
+  })
+
+  it('I7: other spellings of rupiah and other currencies are amounts', () => {
+    expect(kinds('5,123,000 IDR per person for 2 people', baliFs())).toContain('amount')
+    expect(kinds('About 5.1 million rupiah per person for 2 people.', baliFs())).toContain('amount')
+    expect(kinds('USD 300 per person for 2 people.', baliFs())).toContain('amount')
+    expect(kinds('It is $300 per person for 2 people.', baliFs())).toContain('amount')
+    expect(det('Rp4.050.000 per person for 2 people', baliFs())).toEqual([])
+    expect(det('4,050,000 IDR per person for 2 people', baliFs())).toEqual([])
+  })
+
+  it('a date said to be an Ijen climb day is judged as one, and Ijen is only closed on the FIRST Friday', () => {
+    const fs = factSheet({ packageMentions: [BALI_3D], dates: parseDates('1 January 2027', TODAY), dateRole: 'tour_start' })
+    expect(kinds('You can climb Ijen on 1 January 2027, that is fine.', fs)).toContain('date')
+    expect(kinds('Ijen is closed every Friday.', baliFs())).toContain('date')
+    expect(kinds('Ijen is closed on the first Friday of the month.', baliFs())).not.toContain('date')
+  })
+})
+
 describe('no model', () => {
   it('callLLM is never called by this module', () => {
     const fs = baliFs()

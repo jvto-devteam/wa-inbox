@@ -66,9 +66,10 @@ const finding = (
 const TAG_SRC = String.raw`\{[FK]:?[^}\s]+\}`
 const TAG_RE = /\{([FK]):?([^}\s]+)\}/g
 const TAG_STRIP = new RegExp(String.raw`\s*${TAG_SRC}`, 'g')
-const SENTENCE_SPLIT = new RegExp(String.raw`(?<=[.!?](?:\s*${TAG_SRC})*)\s+(?!${TAG_SRC})`)
+// A sentence ends at . ! ? (then optional tags) and the next one starts with a capital, digit, quote, bracket, bullet or emoji.
+const SENTENCE_SPLIT = new RegExp(String.raw`(?<=[.!?](?:\s*${TAG_SRC})*)\s+(?!${TAG_SRC})(?=[\p{Lu}\d"“'(*•]|\p{Extended_Pictographic})`, 'u')
 const LIST_LINE = /^\s*(?:•\s*|-\s+|\*\s+|\d+[.)]\s+)/
-const ABBREVIATION = /\b(?:e\.g|i\.e|vs|approx|incl)\./gi
+const ABBREVIATION = /\b(?:e\.g|i\.e|vs|approx|incl|mt|mr|mrs|dr|st|no|jl|a\.m|p\.m)\./gi
 const DOT_MARK = '\u0001'
 
 const protectAbbreviations = (s: string): string => s.replace(ABBREVIATION, (m) => m.replace(/\./g, DOT_MARK))
@@ -110,6 +111,23 @@ const norm = (s: string): string => s.toLowerCase().replace(/[*_]/g, '').replace
 const sameAmount = (a: number, b: number): boolean => Math.abs(a - b) < 0.5
 const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
+const NEGATION = /\b(?:cannot|can['’]?t|can not|not|never|no|won['’]?t|isn['’]?t|aren['’]?t|don['’]?t|doesn['’]?t|do not|unable|without)\b/i
+
+/** The clause (between commas, semicolons and dashes) that contains position `at`. */
+function clauseAround(text: string, at: number): string {
+  const before = text.slice(0, at)
+  const start = Math.max(before.lastIndexOf(','), before.lastIndexOf(';'), before.lastIndexOf('—'), before.lastIndexOf('–')) + 1
+  const next = /[,;—–]/.exec(text.slice(at))
+  return text.slice(start, next ? at + next.index : text.length)
+}
+
+/** True when `re` matches somewhere and that match is not negated inside its own clause ("No problem, I can ..." is not). */
+function hasUnnegatedMatch(text: string, re: RegExp): boolean {
+  const global = new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`)
+  for (const m of text.matchAll(global)) if (!NEGATION.test(clauseAround(text, m.index ?? 0))) return true
+  return false
+}
+
 /** The recommended packages a sentence is about: by its fact tags (P1, P2-price ...), else by the package name in it. */
 function recsFor(u: TaggedSentence, fs: FactSheet): Rec[] {
   const byTag = fs.recommended.filter((r) => u.tags.some((t) => t === `F:${r.id}` || t.startsWith(`F:${r.id}-`)))
@@ -145,8 +163,20 @@ const RANGE_UPPER =
   /(?:rp|idr)\s*\.?\s*[\d.,]*\d\s*(?:rb|ribu|jt|juta|k)?\s*(?:[-–—]|to)\s*(\d[\d.,]*\d|\d)\s*(rb|ribu|jt|juta|k)?\b/gi
 
 /** Rupiah amounts of a sentence, including the upper end of a range ("Rp250.000–350.000"). */
+const TRAILING_RUPIAH = /(\d[\d.,]*\d|\d)\s*(?:idr|rupiah)\b/gi
+const MILLION_RUPIAH = /(\d+(?:[.,]\d+)?)\s*million\s*(?:rupiah|idr)\b/gi
+const FOREIGN_CURRENCY =
+  /\b(?:usd|aud|sgd|eur|gbp|us\$|a\$|s\$)\s*(\d[\d.,]*)|[$€£]\s*(\d[\d.,]*)|(\d[\d.,]*)\s*(?:usd|aud|sgd|eur|gbp|dollars?|euros?)\b/gi
+
+/** Amounts written in a currency other than rupiah ("USD 300", "$300", "300 euros"). */
+function foreignAmounts(text: string): number[] {
+  return [...text.matchAll(FOREIGN_CURRENCY)].map((m) => Number.parseFloat((m[1] ?? m[2] ?? m[3]).replace(/,/g, '')) || 0)
+}
+
 function amountsIn(text: string): number[] {
   const out = extractRupiahAmounts(text)
+  for (const m of text.matchAll(TRAILING_RUPIAH)) out.push(...extractRupiahAmounts(`Rp${m[1]}`))
+  for (const m of text.matchAll(MILLION_RUPIAH)) out.push(Number(m[1].replace(',', '.')) * 1_000_000)
   for (const m of text.matchAll(RANGE_UPPER)) {
     for (const a of extractRupiahAmounts(`Rp${m[1]}${m[2] ?? ''}`)) if (a >= 1000) out.push(a)
   }
@@ -174,10 +204,18 @@ const STATUS_NOW: readonly RegExp[] = [
 
 type DateKnowledge = { closed: boolean; confirmedOpen: boolean }
 
-function dateKnowledge(iso: string, fs: FactSheet, named: Rec[]): DateKnowledge | null {
+const isFirstFriday = (iso: string): boolean => weekdayName(iso) === 'friday' && Number(iso.slice(8, 10)) <= 7
+const CLIMB_CONTEXT = /\bijen\b[^.]*\b(?:climb|hike|trek)\w*|\b(?:climb|hike|trek)\w*\b[^.]*\bijen\b/i
+
+function dateKnowledge(iso: string, fs: FactSheet, named: Rec[], climbContext: boolean): DateKnowledge | null {
   const climb = fs.ijenClimbCheck
   if (climb && climb.fact.iso === iso) return { closed: climb.fact.ijenClosedIfClimbDay || climb.fact.closures.length > 0, confirmedOpen: false }
   if (climb?.alternatives.includes(iso) || fs.recommended.some((r) => r.alternativeStartDates.includes(iso))) return { closed: false, confirmedOpen: true }
+  if (climbContext) {
+    // The sentence itself calls this date the Ijen climb day: judge it as one, whatever role the customer's date had.
+    const fact = fs.dates.find((d) => d.iso === iso)
+    return { closed: fact ? fact.ijenClosedIfClimbDay || fact.closures.length > 0 : isFirstFriday(iso), confirmedOpen: false }
+  }
   const start = fs.dates.find((d) => d.iso === iso)
   if (start) {
     const recs = named.length > 0 ? named : fs.recommended
@@ -201,8 +239,13 @@ function statusChecks(u: TaggedSentence, fs: FactSheet): ClaimFinding[] {
   return [finding('current_status', u.text, 'a statement about whether a volcano is open, closed or safe today has no recorded closure behind it', 'unsupported')]
 }
 
+const EVERY_FRIDAY = /\b(?:every|each|all)\s+fridays?\b|\bfridays\b/i
+
 function dateChecks(u: TaggedSentence, fs: FactSheet): ClaimFinding[] {
   const text = u.text
+  if (/\bijen\b/i.test(text) && CLOSED_CLAIM.test(text) && EVERY_FRIDAY.test(text) && !NOT_CLOSED.test(text)) {
+    return [finding('date', text, 'Ijen is closed on the first Friday of the month only (Rijik), not every Friday', 'contradicted')]
+  }
   const parsed = parseDates(text, fs.todayIso)
   const isos = [...new Set(parsed.flatMap((d) => (d.iso ? [d.iso] : [])))]
   if (isos.length === 0) return []
@@ -233,7 +276,7 @@ function dateChecks(u: TaggedSentence, fs: FactSheet): ClaimFinding[] {
 
   const named = recsFor(u, fs)
   for (const iso of isos) {
-    const known = dateKnowledge(iso, fs, named)
+    const known = dateKnowledge(iso, fs, named, CLIMB_CONTEXT.test(text))
     if (closedClaim) {
       if (known?.closed) continue
       out.push(
@@ -267,21 +310,35 @@ function nonTierAmounts(fs: FactSheet): number[] {
 const PER_PERSON = /\bper\s+(?:person|pax|guest|head)\b|\beach\b|\bpp\b|\/\s*pax\b|\bp\.p\./i
 const FOR_TWO = /\bfor\s+(?:2|two)\b|\b(?:2|two)\s+(?:people|persons?|pax|guests?|travell?ers?|adults?)\b/i
 
+const inTier = (tier: { paxMin: number; paxMax: number | null }, n: number): boolean => n >= tier.paxMin && (tier.paxMax === null || n <= tier.paxMax)
+
 function amountChecks(u: TaggedSentence, fs: FactSheet): ClaimFinding[] {
   const amounts = amountsIn(u.text)
-  if (amounts.length === 0) return []
-  const out: ClaimFinding[] = []
+  const foreign = foreignAmounts(u.text)
+  if (amounts.length === 0 && foreign.length === 0) return []
+  const out: ClaimFinding[] = foreign.map((x) => finding('amount', u.text, 'prices are only ever stated in rupiah, as in the fact sheet', 'contradicted', x))
   const legit = nonTierAmounts(fs)
+  // Sums are derived from the quote's own amounts only. A tier price of another group size is allowed exactly (and then
+  // only with its own group size, below), never as a base for multiplying.
+  const tierPrices = fs.recommended.flatMap((r) => r.pkg.tiers.map((t) => t.pricePerPerson))
+  const derivationBase = [...fs.allowedAmounts.filter((a) => !tierPrices.some((t) => sameAmount(t, a))), ...legit]
   const pax = paxCounts(u.text)
   for (const x of amounts) {
-    const allowed = isDerivableAmount(x, fs.allowedAmounts) || fs.exactOnlyAmounts.some((a) => sameAmount(a, x))
+    const allowed = isDerivableAmount(x, derivationBase) || fs.allowedAmounts.some((a) => sameAmount(a, x)) || fs.exactOnlyAmounts.some((a) => sameAmount(a, x))
     if (!allowed) {
-      out.push(finding('amount', u.text, `Rp${x.toLocaleString('id-ID')} is neither in the fact sheet nor a simple sum or multiple of it`, 'contradicted', x))
+      out.push(finding('amount', u.text, `Rp${x.toLocaleString('id-ID')} is neither in the fact sheet nor a simple sum or multiple of the quote`, 'contradicted', x))
+      continue
+    }
+    const own = fs.recommended.flatMap((r) => (r.quote.tier && r.quote.pricePerPerson !== null && sameAmount(r.quote.pricePerPerson, x) ? [r.quote.tier] : []))
+    if (own.length > 0) {
+      if (pax.length > 0 && !own.some((t) => pax.some((n) => inTier(t, n)))) {
+        out.push(finding('wrong_tier', u.text, `Rp${x.toLocaleString('id-ID')} is the price for the quoted group size, but the sentence states another one`, 'contradicted', x))
+      }
       continue
     }
     if (legit.some((a) => sameAmount(a, x))) continue
     const tiers = fs.otherTierPrices.filter((t) => sameAmount(t.amount, x))
-    if (tiers.length > 0 && !tiers.some((t) => pax.some((n) => n >= t.paxMin && (t.paxMax === null || n <= t.paxMax)))) {
+    if (tiers.length > 0 && !tiers.some((t) => pax.some((n) => inTier(t, n)))) {
       const range = tiers.map((t) => `${t.paxMin}${t.paxMax === null ? '+' : t.paxMax === t.paxMin ? '' : `-${t.paxMax}`}`).join(' / ')
       out.push(finding('wrong_tier', u.text, `Rp${x.toLocaleString('id-ID')} is the price for ${range} people, but the sentence does not say that group size`, 'contradicted', x))
     }
@@ -304,13 +361,16 @@ function amountChecks(u: TaggedSentence, fs: FactSheet): ClaimFinding[] {
 const INDONESIAN_MARKERS = /\b(?:yang|dan|untuk|kami|harga|orang|bisa|tidak)\b/gi
 const ENGLISH_FUNCTION_WORDS = /\b(?:the|is|are|you|your|we|with|to|of|in|it|this|that|will|and|a)\b/i
 const DATA_QUESTION =
-  /\b(?:how many|what dates?|which dates?|when are you|where (?:will|are) you start|how long|berapa orang|tanggal berapa)\b/i
+  /\b(?:how many|what dates?|which dates?|when (?:are|would|will) you|where (?:will|are|do) you (?:start|finish|end)|how long|berapa orang|tanggal berapa|your (?:travel |trip )?dates?|group size|(?:are|will) you (?:start(?:ing)?|travell?ing|leaving|departing|finish(?:ing)?|end(?:ing)?)|(?:start(?:ing)?|finish(?:ing)?|end(?:ing)?) (?:from|in) (?:bali|surabaya))\b/i
+// "Let me know your dates", "Could you share the group size": a request for the same data, even with a full stop.
+const DATA_REQUEST =
+  /\b(?:let me know|could you (?:please )?(?:share|tell|send|give|confirm)|can you (?:please )?(?:share|tell|send|give|confirm)|please (?:share|tell|send|let me know|confirm)|tell me|kindly (?:share|send|tell))\b[^.?!]*\b(?:dates?|group size|how many|pax|people|guests|travell?ers|starting|start|finish|end|cities|city|days|nights)\b/i
 
 function languageChecks(u: TaggedSentence): ClaimFinding[] {
   const out: ClaimFinding[] = []
   const markers = new Set((u.text.match(INDONESIAN_MARKERS) ?? []).map((m) => m.toLowerCase()))
   if (markers.size >= 2 && !ENGLISH_FUNCTION_WORDS.test(u.text)) out.push(finding('language', u.text, 'the reply must be in English', 'contradicted'))
-  if (u.text.trim().endsWith('?') && DATA_QUESTION.test(u.text)) out.push(finding('data_question', u.text, 'never ask the customer for dates, group size, cities or length', 'contradicted'))
+  if ((u.text.trim().endsWith('?') && DATA_QUESTION.test(u.text)) || DATA_REQUEST.test(u.text)) out.push(finding('data_question', u.text, 'never ask the customer for dates, group size, cities or length', 'contradicted'))
   return out
 }
 
@@ -450,11 +510,10 @@ function pickupChecks(u: TaggedSentence, fs: FactSheet): ClaimFinding[] {
 
 const DISCOUNT_WORD =
   /\b(?:\d+(?:[.,]\d+)?\s*%\s*(?:off|discount)|discounts?|discounted|diskon|potongan|promo|special (?:offer|price|rate)|cheaper|price cut|reduce the price|lower the price|knock off)\b/i
-const DISCOUNT_NEGATED = /\b(?:no|not|never|without|cannot|can['’]?t|don['’]?t|do not|unable)\b[^.]{0,40}\b(?:discounts?|promos?|diskon|cheaper)\b/i
 const GROUP_WORDS = /\b(?:group|free seats?|free places?|foc|free of charge|complimentary seats?|paying guests?)\b/i
 
 function discountChecks(u: TaggedSentence, fs: FactSheet): ClaimFinding[] {
-  if (!DISCOUNT_WORD.test(u.text) || DISCOUNT_NEGATED.test(u.text)) return []
+  if (!hasUnnegatedMatch(u.text, DISCOUNT_WORD)) return []
   const benefits = fs.recommended.flatMap((r) => (r.quote.groupBenefit ? [r.quote.groupBenefit] : []))
   if (benefits.length > 0 && GROUP_WORDS.test(u.text)) {
     const percents = [...u.text.matchAll(/(\d+(?:[.,]\d+)?)\s*%/g)].map((m) => Number(m[1].replace(',', '.')))
@@ -465,10 +524,9 @@ function discountChecks(u: TaggedSentence, fs: FactSheet): ClaimFinding[] {
 
 const PROMISE_WORD = /\b(?:guarantee[ds]?|definitely|certainly|for sure|absolutely|promise[ds]?|pasti|dijamin|100\s*%\s*(?:sure|certain|safe))\b/i
 const PROMISE_TOPIC = /\b(?:blue\s*fire|weather|sunrise|sunset|crater|summit|safe|safety|eruption|rain|fog|cloud|clear sky|views?|visibility|open)\b/i
-const PROMISE_NEGATED = /\b(?:cannot|can['’]?t|can not|not|never|no one|nobody|unable|don['’]?t|do not|won['’]?t)\b[^.]{0,30}\b(?:guarantee|promise|definitely|certainly)/i
 
 function guaranteeChecks(u: TaggedSentence): ClaimFinding[] {
-  if (!PROMISE_WORD.test(u.text) || !PROMISE_TOPIC.test(u.text) || PROMISE_NEGATED.test(u.text)) return []
+  if (!PROMISE_TOPIC.test(u.text) || !hasUnnegatedMatch(u.text, PROMISE_WORD)) return []
   return [finding('guarantee', u.text, 'blue fire, weather, sunrise, crater access and safety can never be promised', 'contradicted')]
 }
 
@@ -600,8 +658,6 @@ export function checkInclusions(reply: string, fs: FactSheet): ClaimFinding[] {
 // --- Policies ----------------------------------------------------------------------------------------------------
 
 const REFUND = /\b(?:refund(?:s|ed)?|money back|cash back|reimburs\w*|uang kembali)\b/i
-const REFUND_NEGATED = /\b(?:no|not|never|without|non[- ]?refundable|cannot|can['’]?t|won['’]?t|isn['’]?t|aren['’]?t|doesn['’]?t|don['’]?t)\b[^.]{0,30}\brefund/i
-const GENERAL_NEGATION = /\b(?:cannot|can['’]?t|can not|not|never|no|won['’]?t|isn['’]?t|aren['’]?t|don['’]?t|do not|unable)\b/i
 const PARTIAL_CANCEL =
   /\b(?:one of (?:you|us|them|the)|some of you|a traveller|a traveler|one traveller|one traveler|one person|someone|a guest|one guest|part of the group|partial|remaining|at least (?:2|two)|the others?|rest of the group)\b/i
 const PAY_ARRIVAL =
@@ -629,7 +685,7 @@ function hoursBefore(text: string): number | null {
 }
 
 function refundChecks(text: string, fs: FactSheet): ClaimFinding[] {
-  if (!REFUND.test(text) || REFUND_NEGATED.test(text)) return []
+  if (!hasUnnegatedMatch(text, REFUND)) return []
   if (/\bcredit\b/i.test(text) && !/\bcash\b/i.test(text)) return []
   const partial = fs.policyRules.credit.rules.find((r) => r.type === 'partial_cancellation')
   if (!PARTIAL_CANCEL.test(text)) {
@@ -687,10 +743,10 @@ export function checkPolicies(reply: string, fs: FactSheet): ClaimFinding[] {
     const text = u.text
     out.push(...refundChecks(text, fs), ...depositChecks(text, fs))
     const officeWithApproval = /\boffice\b/i.test(text) && /\b(?:approv\w*|written|in writing)\b/i.test(text)
-    if (PAY_ARRIVAL.test(text) && !GENERAL_NEGATION.test(text) && !officeWithApproval) {
+    if (hasUnnegatedMatch(text, PAY_ARRIVAL) && !officeWithApproval) {
       out.push(finding('policy', text, 'the balance is settled before Day 1 through official checkout or bank accounts; cash on arrival is not possible', 'contradicted'))
     }
-    const viaChat = CHAT_WORD.test(text) && CHAT_ACTION.test(text) && !GENERAL_NEGATION.test(text) && !CHAT_SUPPORT_ONLY.test(text)
+    const viaChat = CHAT_WORD.test(text) && hasUnnegatedMatch(text, CHAT_ACTION) && !CHAT_SUPPORT_ONLY.test(text)
     if (viaChat || SELF_CONFIRM.test(text)) {
       out.push(finding('policy', text, 'bookings and payments only happen through the official website checkout; WhatsApp and email are support channels', 'contradicted'))
     }
@@ -705,14 +761,20 @@ const STOPWORDS = new Set([
   'but', 'not', 'all', 'any', 'one', 'out', 'who', 'what', 'when', 'where', 'how', 'which', 'there', 'their', 'they', 'them', 'then', 'than',
   'also', 'into', 'over', 'about', 'just', 'too', 'very', 'may', 'might', 'would', 'could', 'should', 'does', 'did', 'been', 'being', 'such',
   'only', 'each', 'both', 'per', 'via', 'yes', 'here', 'she', 'him', 'her', 'his', 'hers', 'ours', 'yours', 'these', 'those', 'some', 'more',
-  'most', 'other', 'while', 'because', 'so', 'if', 'jvto',
+  'most', 'other', 'while', 'because', 'so', 'if', 'jvto', 'tour', 'tours', 'trip', 'package', 'packages', 'price', 'priced', 'prices', 'cost',
+  'costs', 'total', 'link', 'links', 'book', 'booking', 'option', 'options',
 ])
 const NEGATION_WORD = /\b(?:not|no|never|none|nothing|nobody|cannot|without|neither|nor|tidak)\b|n['’]t\b/gi
 
-const stem = (w: string): string => w.replace(/(?:ing|ed|es|s)$/, '').replace(/e$/, '')
+function stem(w: string): string {
+  let s = w
+  if (s.length > 4) s = s.replace(/(?:ing|ed|es|s)$/, '')
+  else if (s.length === 4 && s.endsWith('s') && !s.endsWith('ss')) s = s.slice(0, -1)
+  return s.replace(/e$/, '')
+}
 /** Content words: letters only, 3+ characters, not a function word, lightly stemmed. */
 function contentWords(text: string): string[] {
-  return (text.toLowerCase().match(/[a-z]{3,}/g) ?? []).filter((w) => !STOPWORDS.has(w)).map((w) => (w.length > 4 ? stem(w) : w))
+  return (text.toLowerCase().match(/[a-z]{3,}/g) ?? []).filter((w) => !STOPWORDS.has(w)).map(stem)
 }
 
 const normaliseNegation = (m: string): string => (/n['’]t$/i.test(m) ? 'not' : m.toLowerCase())
@@ -762,6 +824,12 @@ function splitSource(text: string): string[] {
 
 type Numbers = { values: Set<string>; pairs: Set<string> }
 
+// "5 to 10", "5-10", "5°C to 25°C", "from 3 (°C) up to 8", "between 3 and 35°C": the pair is what the text states.
+const NUM = String.raw`(\d+(?:\.\d+)?)`
+const UNIT = String.raw`(?:\s*°\s*[CF]?|\s*km\/h|\s*km\b|\s*m\b|\s*%|\s*hours?\b|\s*hrs?\b)?`
+const RANGE_WITH_UNITS = new RegExp(String.raw`${NUM}${UNIT}\s*(?:–|—|-|\bup to\b|\bto\b|\buntil\b)\s*${NUM}`, 'gi')
+const BETWEEN_RANGE = new RegExp(String.raw`\bbetween\s+${NUM}${UNIT}\s+and\s+${NUM}`, 'gi')
+
 /** The numbers of a text: rupiah amounts ("amt:1500000"), plain numbers, and "a-b" / "a to b" pairs. */
 function numbersIn(text: string): Numbers {
   const values = new Set<string>()
@@ -770,8 +838,9 @@ function numbersIn(text: string): Numbers {
   const plain = text
     .replace(/(?:rp|idr)\s*\.?\s*[\d.,]*\d(?:\s*(?:rb|ribu|jt|juta|k)\b)?/gi, ' ')
     .replace(/(?<=\d),(?=\d{3}(?!\d))/g, '')
-  for (const m of plain.matchAll(/\d+(?:\.\d+)?/g)) values.add(m[0])
-  for (const m of plain.matchAll(/(\d+(?:\.\d+)?)\s*(?:–|—|-|to)\s*(\d+(?:\.\d+)?)/gi)) pairs.add(`${m[1]}|${m[2]}`)
+  const n = (token: string): string => (token.includes('.') ? token : String(Number(token)))
+  for (const m of plain.matchAll(/\d+(?:\.\d+)?/g)) values.add(n(m[0]))
+  for (const re of [RANGE_WITH_UNITS, BETWEEN_RANGE]) for (const m of plain.matchAll(re)) pairs.add(`${n(m[1])}|${n(m[2])}`)
   return { values, pairs }
 }
 
@@ -780,6 +849,11 @@ const subsetOf = <T>(a: Set<T>, b: Set<T>): boolean => [...a].every((x) => b.has
 function normaliseFTag(tag: string): string {
   return tag.slice(2)
 }
+
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+/** A fact line says "2027-01-01"; a reply says "1 January 2027". Both spellings are in the source text. */
+const withLongDates = (line: string): string =>
+  line.replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (m, y: string, mo: string, d: string) => `${m} ${Number(d)} ${MONTH_NAMES[Number(mo) - 1] ?? ''} ${y}`)
 
 function groundingFailures(text: string, docs: KnowledgeRef[], fs: FactSheet, intent: TurnIntent, facts: string[]): string[] {
   const failures: string[] = []
@@ -858,9 +932,11 @@ export function checkAttribution(sentences: TaggedSentence[], fs: FactSheet, kno
       continue
     }
     const docs = s.tags.flatMap((t) => (t.startsWith('K:') ? (refs.get(t) ?? []) : []))
-    if (docs.length === 0) continue
-    const facts = s.tags.filter((t) => t.startsWith('F:')).map((t) => factLine(normaliseFTag(t)))
-    for (const reason of groundingFailures(s.text, docs, fs, intent, facts)) {
+    // A fact-tagged sentence is held to the lines it cites, plus the package line (name, route) of a P<n>-... tag.
+    const lineIds = [...new Set(s.tags.filter((t) => t.startsWith('F:')).flatMap((t) => [normaliseFTag(t), /^(P\d+)-/.exec(normaliseFTag(t))?.[1] ?? '']))].filter((id) => id !== '')
+    const facts = lineIds.map((id) => withLongDates(factLine(id)))
+    const text = s.text.replace(/https?:\/\/\S+/gi, ' ')
+    for (const reason of groundingFailures(text, docs, fs, intent, facts)) {
       out.push(finding('ungrounded', s.text, reason, 'contradicted'))
     }
   }
