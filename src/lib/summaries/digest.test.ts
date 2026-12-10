@@ -131,8 +131,23 @@ describe('buildSummaryDigest', () => {
     expect(digest!.unreplied).toEqual([{ conversationId: 'c1', pipelineStage: 'nego', waitingMinutes: 90 }])
     expect(digest!.dormant).toEqual([{ conversationId: 'c2', pipelineStage: 'new', silentHours: 2 }])
     expect(digest!.handoffs).toEqual({ count: 1, stillWaiting: 1 })
-    expect(digest!.gaps).toEqual({ newCount: 1, openTotal: 3, byReason: [{ key: 'no_fact', count: 1 }], byTopic: [{ key: 'ijen', count: 1 }] })
+    expect(digest!.gaps).toEqual({
+      newCount: 1,
+      openTotal: 3,
+      byReason: [{ key: 'no_fact', count: 1, label: 'Ada gap knowledge pada jawaban ini' }],
+      byTopic: [{ key: 'ijen', count: 1 }],
+    })
     expect(digest!.filteredOut).toEqual({ unreplied: 1, dormant: 0 })
+  })
+
+  it('I3/I4: gap reasons carry their owner label, and the bot eval section is passed through', () => {
+    const p = payload()
+    p.gaps.byReason = [{ key: 'verified_no_data', count: 2 }]
+    p.botEval = { brain: 'verified', at: '2026-11-04T16:00:00.000Z', scoreAvg: 80, maxScore: 96, previousScoreAvg: 90, passed: false, fabricatedCount: 0, revertedToLegacy: false, reasons: ['Evaluasi tidak lulus.'] }
+    const d = buildSummaryDigest({ date: '2026-11-04', status: 'DONE', payload: p }, new Map())
+    expect(d!.gaps.byReason).toEqual([{ key: 'verified_no_data', count: 2, label: 'Belum ada datanya' }])
+    expect(d!.botEval).toEqual(p.botEval)
+    expect(digest!.botEval).toBeNull()
   })
 
   it('returns null for a payload that does not match the schema', () => {

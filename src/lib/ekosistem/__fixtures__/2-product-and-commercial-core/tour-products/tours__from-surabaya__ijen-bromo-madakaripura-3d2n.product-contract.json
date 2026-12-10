@@ -1,0 +1,2989 @@
+{
+  "id": "29",
+  "packageId": "package-SUB-3D2N-002",
+  "slug": "tours/from-surabaya/ijen-bromo-madakaripura-3d2n",
+  "name": "3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya",
+  "shortLabel": "3D2N Ijen-Bromo-Madakaripura (SUB)",
+  "seoDescription": "Private 3D2N Ijen blue fire, Bromo sunrise and Madakaripura Waterfall, round trip from Surabaya. Tourist Police-led. From IDR 3.57M/pax (2 travelers).",
+  "status": "active",
+  "version": "1.0.0",
+  "category": {
+    "id": "reluger",
+    "name": "Reguler Package"
+  },
+  "originCity": "Surabaya",
+  "endCity": "Surabaya",
+  "duration": {
+    "days": 3,
+    "nights": 2,
+    "label": "3D2N",
+    "durationId": "2"
+  },
+  "route": [
+    "Ijen Crater",
+    "Mount Bromo",
+    "Madakaripura Waterfall"
+  ],
+  "keyExperiences": [
+    {
+      "name": "Ijen Crater",
+      "highlight": "Acidic crater lake"
+    },
+    {
+      "name": "Mount Bromo",
+      "highlight": "Sunrise over Tengger Caldera and sacred Hindu ceremonies"
+    },
+    {
+      "name": "Madakaripura Waterfall",
+      "highlight": "Sacred 200-meter canyon waterfall and Gajah Mada's meditation site"
+    }
+  ],
+  "physicalDifficulty": "moderate_to_strenuous",
+  "description": "Private 3-day tour from Surabaya: Kawah Ijen, Mount Bromo sunrise, Madakaripura Waterfall. Includes transport, permits, guide and hotel.",
+  "answerFirst": "Round-trip private tour of 3 days and 2 nights from Surabaya, covering Kawah Ijen (2,386 m), Mount Bromo (2,329 m) and Madakaripura Waterfall (200 m high), and ending in Surabaya. Included are a private vehicle with a dedicated driver, a private 4WD jeep for the Bromo sunrise, gas masks for Ijen, entrance fees, permits and hotel accommodation with breakfast. Ijen requires a doctor's health certificate under BBKSDA SE.35/K2/BIDTEK.1/KSA/1/2024, and JVTO includes the screening for every guest, done the evening before the climb.",
+  "inclusions": [
+    "Private Transport: Air-conditioned private vehicles (MPV for 1-3 guests, Toyota Hiace for 4-9 guests, Toyota Hiace plus MPV for 10-11 guests, and one Toyota Hiace for every 9 guests above that) with a dedicated driver. This includes fuel, tolls, and parking fees.",
+    "Tour Guides: English-speaking guides. For 1-3 guests, a driver-guide. For 4+ guests, a separate local guide will be provided at each main destination (Ijen, Bromo, Madakaripura).",
+    "Mineral Water: Daily supply.",
+    "Health Screening: Ijen authorities require a doctor's health certificate. Included in your JVTO package, done at your hotel the evening before the climb. You only need your passport.",
+    "Full Assistance: From your arrival to your final drop-off.",
+    "Hotel Accommodation: including daily breakfast.",
+    "All Entrance Fees & Permits: to attractions",
+    "Meals: As mentioned in the itinerary",
+    "Private 4WD Jeep: For the Mount Bromo sunrise tour.",
+    "JVTO Travel T-Shirt: One complimentary JVTO branded T-shirt per person on every confirmed booking. Available in sizes XXS–XXL. Groups of 10+ pax receive a custom-designed group T-shirt.",
+    "Gas Mask: Volcanic-grade gas mask, owned and provided by JVTO for each guest on Ijen Crater routes at no extra charge. Worn at the crater rim, where H₂S/SO₂ gas drifts up from the crater floor."
+  ],
+  "exclusions": [
+    "Personal Expenses: Such as snacks, souvenirs, beverages, laundry, etc. It is recommended to carry at least IDR 500,000 per person for these.",
+    "Tips: For drivers and guides (at your discretion).",
+    "International/Domestic Air Tickets: To and from your tour's starting and ending points.",
+    "Indonesian VISA: (If applicable).",
+    "Travel Insurance: JVTO recommends a policy covering trip interruptions, medical emergencies, and lost luggage.",
+    "Meals Not Stated in Itinerary: Specific lunches and additional dinners are at your own expense."
+  ],
+  "travelerRequirements": [],
+  "accommodationPlan": [
+    {
+      "night": 1,
+      "name": "Riverside Homestay",
+      "area": "Ijen Crater",
+      "status": "confirmed",
+      "image": "https://legacy.jvto.me/assets/img/hotels/riverside.png"
+    },
+    {
+      "night": 2,
+      "name": "Joglo Kecombrang Bromo",
+      "area": "Mount Bromo",
+      "status": "confirmed",
+      "image": "https://legacy.jvto.me/assets/img/hotels/kecombrang.jpg"
+    }
+  ],
+  "gear": {
+    "provided": [
+      "Gas masks (Ijen)",
+      "Headlamps",
+      "Trekking poles",
+      "Helmet"
+    ],
+    "recommended": [
+      "Warm layers (5–15°C)",
+      "Sturdy hiking shoes & water shoes",
+      "Waterproof bag",
+      "Rain jacket",
+      "Sunscreen",
+      "Personal medications"
+    ]
+  },
+  "marketing": {
+    "perfectFor": [
+      "Travelers starting in Surabaya",
+      "Travelers who want one operator across a multi-stop route",
+      "Travelers combining waterfall terrain and volcano landscapes",
+      "Travelers ready for Ijen's entry preparation",
+      "Private groups wanting one accountable operator from pickup to handover"
+    ],
+    "highlightsBullets": [
+      "Ijen crater lake before sunrise",
+      "4WD to Bromo viewpoint then crater walk",
+      "Hidden Madakaripura waterfall",
+      "Private transport with a dedicated driver; a local guide at each main destination for groups of 4+"
+    ],
+    "uniqueSellingPoints": [
+      "Ijen crater lake before sunrise",
+      "4WD to Bromo viewpoint then crater walk",
+      "Hidden Madakaripura waterfall"
+    ],
+    "safetyPositioning": "JVTO provides the route equipment listed in this contract and follows official access or closure instructions."
+  },
+  "provider": {
+    "brand": "Java Volcano Tour Operator (JVTO)",
+    "legalEntity": "PT Java Volcano Rendezvous",
+    "nib": "1102230032918",
+    "tdup": "1102230032918",
+    "official": {
+      "website": "https://javavolcano-touroperator.com",
+      "whatsapp": "+62 822-4478-8833",
+      "email": "hello@javavolcano-touroperator.com",
+      "googleBusinessProfileId": "2182713168697300120"
+    },
+    "policyRef": {
+      "booking": "/policy/booking.json",
+      "inclusions": "/policy/inclusions_exclusions.json"
+    },
+    "policyVersion": "2025-11-09"
+  },
+  "compliance": {
+    "destinationsWhitelist": true,
+    "itineraryTablesGenerated": true,
+    "healthScreeningIncluded": true,
+    "touristPoliceSupport": true
+  },
+  "operationalComplexityNote": "Ijen screening, early mountain timing, and the Bromo-to-Madakaripura final-day stack make this a compact but high-coordination flagship route.",
+  "canonical_id": "package-SUB-3D2N-002",
+  "effectiveFrom": "2026-08-07",
+  "effective_date": "2026-08-07",
+  "effective_date_basis": "data_extraction_date; replace when JVTO defines formal commercial effective dates",
+  "lastReviewed": "2026-12-07",
+  "pickup_coverage": {
+    "origin_city": "Surabaya",
+    "end_city": "Surabaya",
+    "supported_pickup_cities": [
+      "Surabaya"
+    ],
+    "supported_dropoff_cities": [
+      "Surabaya"
+    ],
+    "min_lead_time_hours": 24,
+    "requires_availability_check": false,
+    "source_ref": "2-product-and-commercial-core/channel-availability/tours__from-surabaya__ijen-bromo-madakaripura-3d2n.channel-availability.json"
+  },
+  "pricing": {
+    "pricing_rule_ref": "archive/orphan-copies-2026-11-22/pricing-rules/tours__from-surabaya__ijen-bromo-madakaripura-3d2n.pricing.json",
+    "currency": "IDR",
+    "low_price": 2450000,
+    "high_price": 6300000,
+    "tiers_count": 7
+  },
+  "deposit": {
+    "deposit_rule_ref": "2-product-and-commercial-core/deposit-rules/deposit-and-balance-rules.json",
+    "standard_deposit_rule_id": "standard-deposit",
+    "standard_deposit_value": 20,
+    "standard_deposit_unit": "percent_of_total_booking_value"
+  },
+  "add_ons": {
+    "add_on_index_ref": "2-product-and-commercial-core/add-ons/add-ons-index.json",
+    "product_add_ons_count": 0
+  },
+  "luggage_constraints": {
+    "rule_ref": "2-product-and-commercial-core/luggage-and-pax-rules/vehicle-rooming-pax-rules.json",
+    "max_pax_recommended": 100,
+    "min_pax_operational": 1
+  },
+  "health_requirements": {
+    "requirement_ref": "2-product-and-commercial-core/health-requirements/ijen-health-requirements-by-product.json",
+    "includes_ijen": true,
+    "health_screening_included": true,
+    "requirement_summary": "Ijen health screening required before crater-zone access"
+  },
+  "closure_plan_b": {
+    "rule_ref": "4-operations-core/closure-and-plan-b/closure-plan-b-rules.json",
+    "road_situation_ref": "4-operations-core/closure-and-plan-b/road-situation-profiles.json",
+    "affected_destination_names": [
+      "Ijen Crater",
+      "Mount Bromo",
+      "Madakaripura Waterfall"
+    ]
+  },
+  "cancellation_policy": {
+    "commercial_rule_ref": "2-product-and-commercial-core/cancellation-and-credit-rules/package-credit-rules.json",
+    "public_policy_ref": "1-knowledge-and-evidence-core/policies/booking-payment-cancellation.source.json"
+  },
+  "channel_availability": {
+    "channel_availability_ref": "2-product-and-commercial-core/channel-availability/tours__from-surabaya__ijen-bromo-madakaripura-3d2n.channel-availability.json",
+    "order_channel_enabled": {
+      "JVTO": true,
+      "KLOOK": false,
+      "TRAVELOKA": false,
+      "TIKETCOM": false,
+      "OTHERS": false
+    },
+    "is_freesale": true,
+    "status": "active"
+  },
+  "contract_refs": {
+    "itinerary_ref": "archive/orphan-copies-2026-11-22/routes-and-itineraries/tours__from-surabaya__ijen-bromo-madakaripura-3d2n.itinerary.json",
+    "website_output_ref": "5-experience-engine/public-website/tours__from-surabaya__ijen-bromo-madakaripura-3d2n.website-output.json",
+    "json_ld_ref": "5-experience-engine/json-ld/schema-types-index.json"
+  },
+  "tags": [
+    "Surabaya",
+    "Surabaya"
+  ],
+  "gallery": [
+    "/uploads/3-day-ijen-bromo-madakaripura-waterfall-discovery-from-surabaya_0.jpg",
+    "/uploads/3-day-ijen-bromo-madakaripura-waterfall-discovery-from-surabaya_1.webp",
+    "/uploads/3-day-ijen-bromo-madakaripura-waterfall-discovery-from-surabaya_2.webp",
+    "/uploads/3-day-ijen-bromo-madakaripura-waterfall-discovery-from-surabaya_3.webp",
+    "/uploads/3-day-ijen-bromo-madakaripura-waterfall-discovery-from-surabaya_4.webp",
+    "/uploads/3-day-ijen-bromo-madakaripura-waterfall-discovery-from-surabaya_5.webp",
+    "/uploads/3-day-ijen-bromo-madakaripura-waterfall-discovery-from-surabaya_6.jpg"
+  ],
+  "imageUrl": "/uploads/3-day-ijen-bromo-madakaripura-waterfall-discovery-from-surabaya_0.jpg",
+  "heroImageRights": {
+    "holder": "jvto",
+    "decision": "pdp-hero-image-rights"
+  },
+  "itineraryDays": [
+    {
+      "day": 1,
+      "title": "Surabaya to Bondowoso for Ijen Staging",
+      "summary": "The route begins with a transfer from Surabaya to the Bondowoso side so the Ijen segment can be handled properly. After hotel check-in, the required screening is completed before the climb window begins.",
+      "activities": [
+        {
+          "type": "TravelAction",
+          "name": "Surabaya to Bondowoso Transfer",
+          "description": "Pickup by our team at your location in Surabaya. After meeting at the confirmed pick-up point, begin the overland transfer toward Bondowoso (Ijen area) as scheduled in the route plan.",
+          "fromLocation": "Surabaya City",
+          "toLocation": "RM Handayani - Wisata Paiton",
+          "timeWindow": "11:00",
+          "durationMinutes": 150,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_rm_handayani.webp",
+          "locationGeo": {
+            "lat": -7.718039,
+            "lng": 113.537009
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Lunch at Local Restaurant",
+          "description": "Stop at a local restaurant for lunch (cost not included). This is the planned meal break during the transfer, allowing time to order food and rest briefly before continuing to Bondowoso.",
+          "location": "RM Handayani - Wisata Paiton",
+          "timeWindow": "13:30",
+          "durationMinutes": 60,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_rm_handayani.webp",
+          "locationGeo": {
+            "lat": -7.718039,
+            "lng": 113.537009
+          }
+        },
+        {
+          "type": "TravelAction",
+          "name": "Local Restaurant to Bondowoso Transfer",
+          "description": "Continue the overland journey from the restaurant toward Bondowoso, arriving in time for hotel check-in.",
+          "fromLocation": "RM Handayani - Wisata Paiton",
+          "toLocation": "Bondowoso Hotel",
+          "timeWindow": "14:30",
+          "durationMinutes": 90,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_riverside_homestay.webp",
+          "locationGeo": {
+            "lat": -7.911725,
+            "lng": 113.82174
+          }
+        },
+        {
+          "type": "CheckInAction",
+          "name": "Check-in Bondowoso Hotel",
+          "description": "Arrive in Bondowoso and complete the hotel check-in process. This step covers arrival at the accommodation and the basic check-in procedure so you can settle in after the transfer.",
+          "location": "Bondowoso Hotel",
+          "timeWindow": "16:00",
+          "durationMinutes": 10,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_riverside_homestay.webp",
+          "locationGeo": {
+            "lat": -7.911725,
+            "lng": 113.82174
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Ijen health screening",
+          "description": "A health screening will be conducted by medical personnel directly at your hotel. This is a scheduled screening session as listed in the itinerary to complete the required check before the Ijen-area program.",
+          "location": "Bondowoso Hotel",
+          "timeWindow": "17:00",
+          "durationMinutes": 90,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_riverside_homestay.webp",
+          "locationGeo": {
+            "lat": -7.911725,
+            "lng": 113.82174
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Dinner at Accommodation",
+          "description": "Dinner is served at the accommodation or a nearby restaurant (included). This is the planned dinner time after the transfer and screening, scheduled as an included meal for the day.",
+          "location": "Bondowoso Hotel",
+          "timeWindow": "18:30",
+          "durationMinutes": 60,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_riverside_homestay.webp",
+          "locationGeo": {
+            "lat": -7.911725,
+            "lng": 113.82174
+          }
+        }
+      ],
+      "mealsPlan": {
+        "breakfast": "own expense",
+        "lunch": "own expense",
+        "dinner": "included"
+      },
+      "mealsNotes": "",
+      "overnight": "Bondowoso Hotel"
+    },
+    {
+      "day": 2,
+      "title": "Ijen Climb and Transfer Toward the Bromo Side",
+      "summary": "After the Ijen sequence, the route moves west toward the Bromo side. This day is the operational bridge of the package and works when guests understand it as a serious transfer day, not a light scenic drive.",
+      "activities": [
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Ijen Tour Experience",
+          "description": "Follow the entire Ijen tour series. This block represents the full scheduled Ijen program as arranged for the day, completed in sequence before the onward transfer to the Bromo area later.",
+          "location": "Ijen Area",
+          "timeWindow": "00:00",
+          "durationMinutes": 540,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/1764649921055-338810628-1687447803_whatsapp_image_2019-05-12_at_4.46.53_pm.jpeg",
+          "locationGeo": {
+            "lat": -8.058,
+            "lng": 114.242
+          }
+        },
+        {
+          "type": "TravelAction",
+          "name": "Return to Bondowoso Hotel",
+          "description": "Depart from the Ijen area after completing the hike and transfer back to the hotel in Bondowoso.",
+          "fromLocation": "Ijen Area",
+          "toLocation": "Bondowoso Hotel",
+          "timeWindow": "09:00",
+          "durationMinutes": 120,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_riverside_homestay.webp",
+          "locationGeo": {
+            "lat": -7.911725,
+            "lng": 113.82174
+          }
+        },
+        {
+          "type": "CheckOutAction",
+          "name": "Ijen Hotel Check-out",
+          "description": "Check-out from the Ijen area hotel. This is the formal check-out step after finishing the Ijen tour series, preparing for lunch and the transfer toward the Bromo area.",
+          "location": "Bondowoso Hotel",
+          "timeWindow": "11:00",
+          "durationMinutes": 10,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_riverside_homestay.webp",
+          "locationGeo": {
+            "lat": -7.911725,
+            "lng": 113.82174
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Lunch at Restaurant",
+          "description": "Enjoy lunch at a local restaurant (included). This is the planned meal break after hotel check-out, allowing time to sit down, eat, and reset before the overland drive to Bromo.",
+          "location": "Local Restaurant",
+          "timeWindow": "11:30",
+          "durationMinutes": 60
+        },
+        {
+          "type": "TravelAction",
+          "name": "Journey to Bromo",
+          "description": "Start the journey to the Bromo area (about 3-4 hours). This is the main overland transfer segment from the Ijen-area base (Bondowoso City) to the Bromo area accommodation zone.",
+          "fromLocation": "Bondowoso City",
+          "toLocation": "Bromo Area",
+          "timeWindow": "12:30",
+          "durationMinutes": 210,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_bromo_area.webp",
+          "locationGeo": {
+            "lat": -7.918183,
+            "lng": 113.02834
+          }
+        },
+        {
+          "type": "CheckInAction",
+          "name": "Bromo Hotel Check-in",
+          "description": "Arrive in Bromo area, check-in hotel. This step covers arrival at the accommodation and completing check-in so you can rest and prepare for the next day’s Bromo program.",
+          "location": "Bromo Hotel",
+          "timeWindow": "16:00",
+          "durationMinutes": 10,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_joglo_kecombrang.webp",
+          "locationGeo": {
+            "lat": -7.918183,
+            "lng": 113.02834
+          }
+        }
+      ],
+      "mealsPlan": {
+        "breakfast": "included",
+        "lunch": "included",
+        "dinner": "own expense"
+      },
+      "mealsNotes": "",
+      "overnight": "Bromo Area"
+    },
+    {
+      "day": 3,
+      "title": "Bromo Sunrise, Madakaripura, and Return to Surabaya",
+      "summary": "The final day combines the Bromo sunrise sequence with the Madakaripura stop before the route returns to Surabaya. It is productive and high-contrast, but still depends on disciplined timing across the full day.",
+      "activities": [
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Bromo Jeep Tour Experience",
+          "description": "Starting the Bromo Jeep tour. Begin the scheduled Mount Bromo sunrise tour sequence by Jeep, completing the morning program within the allocated time block.",
+          "location": "Sea of Sand & Bromo Crater",
+          "timeWindow": "02:30",
+          "durationMinutes": 390,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/1764649856442-820608003-bromo-new.jpg",
+          "locationGeo": {
+            "lat": -7.942,
+            "lng": 112.953
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Hotel Breakfast",
+          "description": "Back to the hotel for breakfast. Return to the Bromo hotel after the morning Jeep tour and take a short breakfast break before the mid-day transition.",
+          "location": "Bromo Hotel",
+          "timeWindow": "09:00",
+          "durationMinutes": 30,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_joglo_kecombrang.webp",
+          "locationGeo": {
+            "lat": -7.918183,
+            "lng": 113.02834
+          }
+        },
+        {
+          "type": "CheckOutAction",
+          "name": "Bromo Hotel Check-out",
+          "description": "Check-out, travel to Madakaripura. Complete hotel check-out and begin the transfer toward Madakaripura Waterfall to continue the day’s itinerary sequence.",
+          "location": "Bromo Hotel",
+          "timeWindow": "11:00",
+          "durationMinutes": 10,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_joglo_kecombrang.webp",
+          "locationGeo": {
+            "lat": -7.918183,
+            "lng": 113.02834
+          }
+        },
+        {
+          "type": "TravelAction",
+          "name": "Check-out and Transfer to Madakaripura",
+          "description": "Depart from the Bromo hotel after check-out and continue the overland transfer to Madakaripura Waterfall.",
+          "fromLocation": "Bromo Hotel",
+          "toLocation": "Madakaripura Waterfall",
+          "timeWindow": "11:10",
+          "durationMinutes": 20,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/1764650020192-295296217-madakaripura1.jpg",
+          "locationGeo": {
+            "lat": -7.933,
+            "lng": 113.008
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Madakaripura Trekking",
+          "description": "Arrive at Madakaripura and start trekking. This is the main on-site activity window at Madakaripura Waterfall, dedicated to the trek segment as listed in the schedule.",
+          "location": "Madakaripura Waterfall",
+          "timeWindow": "11:30",
+          "durationMinutes": 180,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/1764650020192-295296217-madakaripura1.jpg",
+          "locationGeo": {
+            "lat": -7.933,
+            "lng": 113.008
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Lunch After Trek (Own Expense)",
+          "description": "After trekking, have lunch (fees not included). This is the planned meal break after the Madakaripura trekking segment, with dining costs handled personally.",
+          "location": "Madakaripura Waterfall",
+          "timeWindow": "13:30",
+          "durationMinutes": 60,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/1764650020192-295296217-madakaripura1.jpg",
+          "locationGeo": {
+            "lat": -7.933,
+            "lng": 113.008
+          }
+        },
+        {
+          "type": "TravelAction",
+          "name": "Transfer to Surabaya",
+          "description": "Journey to Surabaya. Begin the return transfer from the Madakaripura area to Surabaya, closing the day tour route.",
+          "fromLocation": "Madakaripura Waterfall",
+          "toLocation": "Surabaya City",
+          "timeWindow": "14:30",
+          "durationMinutes": 120,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_surabaya_city.webp",
+          "locationGeo": {
+            "lat": -7.262669,
+            "lng": 112.740746
+          }
+        },
+        {
+          "type": "TravelAction",
+          "name": "Arrival in Surabaya",
+          "description": "Arrived in Surabaya. Complete arrival procedures and proceed to the final drop-off point as applicable.",
+          "fromLocation": "Surabaya City",
+          "toLocation": "Surabaya City",
+          "timeWindow": "16:30",
+          "durationMinutes": 0,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_surabaya_city.webp",
+          "locationGeo": {
+            "lat": -7.262669,
+            "lng": 112.740746
+          }
+        }
+      ],
+      "mealsPlan": {
+        "breakfast": "included",
+        "lunch": "own expense",
+        "dinner": "own expense"
+      },
+      "mealsNotes": "",
+      "overnight": null
+    }
+  ],
+  "source_trace": {
+    "migration_note": "Editorial fields (name, description, marketing, keyExperiences, physicalDifficulty, inclusions/exclusions, travelerRequirements, accommodationPlan, gear, itineraryDays, provider, compliance, tags, gallery, imageUrl, category, duration, route) synced 1:1 from the live Prisma `packages` row as part of the single-content-source (ekosistem-only) consolidation, 2026-08-18. itineraryDays added — previously absent from this file. Operational/transactional fields (pricing, deposit, add_ons pricing, channel_availability, aggregateRating) intentionally left untouched — they remain Prisma-sourced at read time per the standing editorial-vs-operational split. Phase 2 (2026-08-18): pricing (offers), add-on prices, compliance, and channelMetadata also snapshotted from Prisma into ekosistem per owner decision to use ekosistem as the sole source for pricing/availability too, not just editorial content. No live sync exists going forward -- price changes must be edited directly in this file and deployed. Phase 3 (2026-08-18): faqs[] added (published package_faqs snapshot from Prisma, 37 items) -- replaces the live Prisma FAQ join that previously backed the tour-page FAQPage schema.",
+    "generated_at": "2026-08-18T00:00:00.000Z"
+  },
+  "offers": {
+    "currency": "IDR",
+    "aggregateOffer": {
+      "lowPrice": 2450000,
+      "highPrice": 6300000
+    },
+    "tiers": [
+      {
+        "sku": "package-SUB-3D2N-002-1",
+        "paxMin": 11,
+        "paxMax": 0,
+        "pricePerPerson": 2450000
+      },
+      {
+        "sku": "package-SUB-3D2N-002-2",
+        "paxMin": 8,
+        "paxMax": 10,
+        "pricePerPerson": 2550000
+      },
+      {
+        "sku": "package-SUB-3D2N-002-3",
+        "paxMin": 6,
+        "paxMax": 7,
+        "pricePerPerson": 2850000
+      },
+      {
+        "sku": "package-SUB-3D2N-002-4",
+        "paxMin": 4,
+        "paxMax": 5,
+        "pricePerPerson": 3050000
+      },
+      {
+        "sku": "package-SUB-3D2N-002-5",
+        "paxMin": 3,
+        "paxMax": 3,
+        "pricePerPerson": 3275000
+      },
+      {
+        "sku": "package-SUB-3D2N-002-6",
+        "paxMin": 2,
+        "paxMax": 2,
+        "pricePerPerson": 3570000
+      },
+      {
+        "sku": "package-SUB-3D2N-002-7",
+        "paxMin": 1,
+        "paxMax": 1,
+        "pricePerPerson": 6300000
+      }
+    ]
+  },
+  "addOns": [],
+  "channelMetadata": {
+    "internalPackageId": "package-SUB-3D2N-002",
+    "orderChannelEnabled": {
+      "JVTO": true,
+      "KLOOK": false,
+      "TRAVELOKA": false,
+      "TIKETCOM": false,
+      "OTHERS": false
+    },
+    "externalPackageIds": {
+      "klook": "",
+      "traveloka": "",
+      "tiketcom": "",
+      "googleThingsToDo": "package-SUB-3D2N-002"
+    },
+    "isFreesale": true,
+    "requiresAvailabilityCheck": false,
+    "supportedPickupCities": [
+      "Surabaya"
+    ],
+    "supportedDropoffCities": [
+      "Surabaya"
+    ],
+    "languageOffered": [
+      "en"
+    ],
+    "status": "active",
+    "minLeadTimeHours": 24,
+    "maxPaxRecommended": 100,
+    "minPaxOperational": 1
+  },
+  "faqs": [
+    {
+      "id": "derived-pickup",
+      "derived": true,
+      "question": "Where does the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya pick me up?",
+      "answer": "Pickup is in Surabaya. Day 1 begins at 11:00 with \"Surabaya to Bondowoso Transfer\" from Surabaya City. Book at least 24 hours before Day 1."
+    },
+    {
+      "id": "derived-route",
+      "derived": true,
+      "question": "In what order does the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya run, and where does it end?",
+      "answer": "Day 1: transfer to Bondowoso Hotel. Day 2: Kawah Ijen. Day 3: Mount Bromo and Madakaripura Waterfall. The tour starts in Surabaya and ends in Surabaya. The last step, on Day 3 at 16:30, is \"Arrival in Surabaya\"."
+    },
+    {
+      "id": "derived-group-size",
+      "derived": true,
+      "question": "Can I book the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya as a solo traveller?",
+      "answer": "Yes. This tour has a 1-guest price tier: its tiers are 1, 2, 3, 4-5, 6-7, 8-10 and 11 or more guests. The per-person price falls as the group grows."
+    },
+    {
+      "id": "derived-vehicle-luggage",
+      "derived": true,
+      "question": "Which vehicle carries my group and luggage on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya?",
+      "answer": "MPV (Toyota Avanza/Innova): up to 3 guests, with space for 3 medium bags; Toyota Hiace: up to 9 guests, with space for 11 medium bags. Larger groups add vehicles by group size. On Day 3 at Mount Bromo: Private jeep(s) for sunrise and crater viewpoints; max about 4 guests per jeep for comfort and safety."
+    },
+    {
+      "id": "derived-stop-requirements",
+      "derived": true,
+      "question": "What does each stop on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya require?",
+      "answer": "Kawah Ijen (Day 2): effort moderate to strenuous, minimum age 10; gear: gas mask (provided), headlamp (provided), warm layers and trekking shoes. Every guest must pass the Ijen health screening before crater-zone access. Mount Bromo (Day 3): effort moderate; gear: warm layers and closed shoes. Madakaripura Waterfall (Day 3): effort moderate; gear: waterproof layer and wet-grip footwear."
+    },
+    {
+      "id": "derived-closure-plan-b",
+      "derived": true,
+      "question": "What happens if a stop on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya is closed or restricted?",
+      "answer": "If a stop is closed or restricted, JVTO contacts you in advance where possible, explains what changed and why, and proposes alternatives such as different viewpoints, adjusted timing, replacement destinations, or route reorder. On this route JVTO watches Bromo volcanic alert levels and national park restrictions; the Yadnya Kasada ceremony window at Bromo, with its access restrictions and crowds; Ijen first-Friday Rijik monthly closure; Ijen gas and BBKSDA safety closures; Madakaripura rainfall and stream levels. JVTO does not bypass official restrictions from BBKSDA, BBTNBTS, BNPB, park management, or safety authorities."
+    },
+    {
+      "id": "derived-deposit",
+      "derived": true,
+      "question": "How much is the deposit on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya, and when is the balance due?",
+      "answer": "For 2 guests at IDR 3,570,000 per person (IDR 7,140,000 in all), the deposit is IDR 1,428,000 when you book well ahead; a booking close to Day 1 can require a larger payment, as the deposit answer above explains. The balance is due no later than 5 days before Day 1 by card or QRIS, and 3 days before Day 1 by bank wire or Wise."
+    },
+    {
+      "id": "derived-hotel",
+      "derived": true,
+      "question": "Which hotels are booked on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya, and how are rooms shared?",
+      "answer": "Night 1: Riverside Homestay (Ijen Crater); Night 2: Joglo Kecombrang Bromo (Mount Bromo). Each hotel named here is confirmed when you book. Rooms: Even-numbered groups: 1 room per 2 guests, king or twin. Odd-numbered groups: 1 room per 2 guests plus 1 extra bed in one room. A standard room holds 2 guests, plus the designated extra bed where one is added. Separate rooms or extra rooms can be requested subject to confirmation and supplement."
+    }
+  ],
+  "destinationModules": [
+    "dest:ijen",
+    "dest:bromo",
+    "dest:madakaripura"
+  ],
+  "gearItems": [
+    {
+      "item": "gas mask",
+      "kind": "provided",
+      "dayNumbers": [
+        2
+      ],
+      "destination": "dest:ijen"
+    },
+    {
+      "item": "headlamp",
+      "kind": "provided",
+      "dayNumbers": [
+        2
+      ],
+      "destination": "dest:ijen"
+    },
+    {
+      "item": "warm layers",
+      "kind": "required",
+      "dayNumbers": [
+        2
+      ],
+      "destination": "dest:ijen"
+    },
+    {
+      "item": "trekking shoes",
+      "kind": "required",
+      "dayNumbers": [
+        2
+      ],
+      "destination": "dest:ijen"
+    },
+    {
+      "item": "warm layers",
+      "kind": "required",
+      "dayNumbers": [
+        3
+      ],
+      "destination": "dest:bromo"
+    },
+    {
+      "item": "closed shoes",
+      "kind": "required",
+      "dayNumbers": [
+        3
+      ],
+      "destination": "dest:bromo"
+    },
+    {
+      "item": "waterproof layer",
+      "kind": "required",
+      "dayNumbers": [
+        3
+      ],
+      "destination": "dest:madakaripura"
+    },
+    {
+      "item": "wet-grip footwear",
+      "kind": "required",
+      "dayNumbers": [
+        3
+      ],
+      "destination": "dest:madakaripura"
+    },
+    {
+      "item": "Trekking poles",
+      "kind": "provided",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Helmet",
+      "kind": "provided",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Warm layers (5–15°C)",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Sturdy hiking shoes & water shoes",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Waterproof bag",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Rain jacket",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Sunscreen",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Personal medications",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    }
+  ],
+  "difficulty": {
+    "overall": "moderate_to_strenuous",
+    "scale": [
+      "easy",
+      "moderate",
+      "moderate_to_strenuous",
+      "strenuous"
+    ],
+    "source": "destination pdpModule.fitness",
+    "days": [
+      {
+        "dayNumber": 1,
+        "effort": null,
+        "destinations": []
+      },
+      {
+        "dayNumber": 2,
+        "effort": "moderate_to_strenuous",
+        "destinations": [
+          "dest:ijen"
+        ]
+      },
+      {
+        "dayNumber": 3,
+        "effort": "moderate",
+        "destinations": [
+          "dest:bromo",
+          "dest:madakaripura"
+        ]
+      }
+    ]
+  },
+  "ratings": {
+    "route": {
+      "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/reviews.json",
+      "select": "reviews where packageSlug == contract.slug (hub-eligible)",
+      "checkedAt": "lastSynced"
+    },
+    "operator": {
+      "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/review-platforms.json",
+      "platform": "Google Maps",
+      "checkedAt": "verifiedAt"
+    },
+    "channel": [
+      {
+        "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/review-platforms.json",
+        "platform": "Trustpilot",
+        "checkedAt": "verifiedAt"
+      },
+      {
+        "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/review-platforms.json",
+        "platform": "TripAdvisor",
+        "checkedAt": "verifiedAt"
+      }
+    ]
+  },
+  "availability": {
+    "source": "ops_closure_calendar",
+    "status": "calendar",
+    "leadTimeHours": 24,
+    "instantConfirmationEligible": true,
+    "availabilityResponseSla": "instant",
+    "closuresRef": "4-operations-core/closure-and-plan-b/departure-closures.json"
+  },
+  "publicationBlockers": [],
+  "beforeYouGo": null,
+  "pdpLayout": "v2",
+  "pdpLayoutEnabled": true,
+  "dayImages": [
+    {
+      "dayNumber": 1,
+      "image": "https://javavolcano-touroperator.com/uploads/location_rm_handayani.webp",
+      "source": "itineraryDays[0].activities[1].locationImage"
+    },
+    {
+      "dayNumber": 2,
+      "image": "https://javavolcano-touroperator.com/uploads/1764649921055-338810628-1687447803_whatsapp_image_2019-05-12_at_4.46.53_pm.jpeg",
+      "source": "itineraryDays[1].activities[0].locationImage"
+    },
+    {
+      "dayNumber": 3,
+      "image": "https://javavolcano-touroperator.com/uploads/1764649856442-820608003-bromo-new.jpg",
+      "source": "itineraryDays[2].activities[0].locationImage"
+    }
+  ],
+  "pickup": {
+    "startTime": "11:00",
+    "startTimeRef": "itineraryDays[0].activities[0].timeWindow",
+    "origin": {
+      "ref": "itineraryDays[0].activities[0].fromLocation",
+      "node": "surabaya",
+      "name": "Surabaya",
+      "lat": -7.2575,
+      "lng": 112.7521
+    },
+    "waypoints": [
+      {
+        "ref": "destinationModules[0]",
+        "node": "ijen",
+        "name": "Ijen",
+        "lat": -8.059,
+        "lng": 114.22
+      },
+      {
+        "ref": "destinationModules[1]",
+        "node": "bromo",
+        "name": "Bromo",
+        "lat": -7.9046,
+        "lng": 112.9525
+      },
+      {
+        "ref": "destinationModules[2]",
+        "node": "madakaripura",
+        "name": "Madakaripura Waterfall",
+        "lat": -7.9003,
+        "lng": 113.143
+      }
+    ],
+    "destination": {
+      "ref": "itineraryDays[2].activities[7].toLocation",
+      "node": "surabaya",
+      "name": "Surabaya",
+      "lat": -7.2575,
+      "lng": 112.7521
+    },
+    "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=-7.2575,112.7521&destination=-7.2575,112.7521&waypoints=-8.059,114.22%7C-7.9046,112.9525%7C-7.9003,113.143&travelmode=driving"
+  },
+  "vehicleImages": {
+    "plansSource": "4-operations-core/vehicle-assignment/vehicle-plans.json",
+    "rulesSource": "2-product-and-commercial-core/luggage-and-pax-rules/vehicle-rooming-pax-rules.json",
+    "rows": [
+      {
+        "ruleIndex": 0,
+        "groupSize": "1-3 guests",
+        "images": [
+          {
+            "type": "MPV",
+            "src": "https://legacy.jvto.me/assets/img/cars/avanza.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[0].banner"
+          }
+        ]
+      },
+      {
+        "ruleIndex": 1,
+        "groupSize": "4-9 guests",
+        "images": [
+          {
+            "type": "Hiace",
+            "src": "https://legacy.jvto.me/assets/img/cars/hiace.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[1].banner"
+          }
+        ]
+      },
+      {
+        "ruleIndex": 2,
+        "groupSize": "10-11 guests",
+        "images": [
+          {
+            "type": "Hiace",
+            "src": "https://legacy.jvto.me/assets/img/cars/hiace.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[1].banner"
+          },
+          {
+            "type": "MPV",
+            "src": "https://legacy.jvto.me/assets/img/cars/avanza.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[0].banner"
+          }
+        ]
+      },
+      {
+        "ruleIndex": 3,
+        "groupSize": "12-18 guests",
+        "images": [
+          {
+            "type": "Hiace",
+            "src": "https://legacy.jvto.me/assets/img/cars/hiace.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[1].banner"
+          }
+        ]
+      },
+      {
+        "ruleIndex": 4,
+        "groupSize": "19 guests and above",
+        "images": [
+          {
+            "type": "Hiace",
+            "src": "https://legacy.jvto.me/assets/img/cars/hiace.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[1].banner"
+          }
+        ]
+      }
+    ],
+    "jeep": {
+      "src": "/assets/img/cars/jeep.webp",
+      "source": "jvto-web public/assets/img/cars/jeep.webp (v1 TourDetail.tsx jeep slide)",
+      "specsRef": "vehiclePlans[0].vehiclePlan.jeepSpecs"
+    }
+  },
+  "goodToKnow": [
+    {
+      "id": "ijen-health-screening",
+      "kind": "health",
+      "ref": "health_requirements.requirement_summary"
+    },
+    {
+      "id": "effort",
+      "kind": "effort",
+      "ref": "difficulty.overall",
+      "value": "moderate_to_strenuous"
+    }
+  ],
+  "reviewDistribution": {
+    "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/reviews.json",
+    "select": "hub-eligible reviews where packageSlug == contract.slug",
+    "minReviews": 5,
+    "scale": [
+      5,
+      4,
+      3,
+      2,
+      1
+    ]
+  },
+  "packageCode": "SUB-3D2N-002",
+  "featuredReviews": {
+    "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/reviews.json",
+    "rule": "hub-eligible reviews of this tour; star desc, crewCodes first, text >= 200 chars first, date desc, length desc",
+    "ids": [
+      135,
+      81,
+      64
+    ]
+  },
+  "audienceFit": [
+    {
+      "audienceId": "origin-surabaya",
+      "label": "Travelers starting in Surabaya",
+      "dimension": "origin",
+      "fitReason": "The private itinerary begins in Surabaya and manages the route through to Surabaya.",
+      "tripEvidence": [
+        "Start: Surabaya",
+        "Final handover: Surabaya"
+      ],
+      "preparationNeeded": [
+        "Confirm the exact pickup and final drop-off details before travel."
+      ],
+      "evidenceRefs": [
+        "2-product-and-commercial-core/tour-products/tours__from-surabaya__ijen-bromo-madakaripura-3d2n.product-contract.json"
+      ]
+    },
+    {
+      "audienceId": "multi-stop-overland",
+      "label": "Travelers who want one operator across a multi-stop route",
+      "dimension": "pace",
+      "fitReason": "JVTO coordinates 3 days across 3 principal stops instead of selling each transfer separately.",
+      "tripEvidence": [
+        "Route: Ijen Crater · Mount Bromo · Madakaripura Waterfall",
+        "Ijen screening, early mountain timing, and the Bromo-to-Madakaripura final-day stack make this a compact but high-coordination flagship route."
+      ],
+      "preparationNeeded": [
+        "Effort level: moderate to strenuous.",
+        "Pre-dawn starts: Day 2 at 00:00, Day 3 at 02:30.",
+        "Plan for repeated hotel departures, road transfers and destination-specific start times."
+      ],
+      "evidenceRefs": [
+        "2-product-and-commercial-core/tour-products/tours__from-surabaya__ijen-bromo-madakaripura-3d2n.product-contract.json",
+        "4-operations-core/closure-and-plan-b/closure-plan-b-rules.json"
+      ]
+    },
+    {
+      "audienceId": "waterfall-volcano-route",
+      "label": "Travelers combining waterfall terrain and volcano landscapes",
+      "dimension": "interest",
+      "fitReason": "The itinerary includes both mountain and wet-terrain stages, each with different timing and footwear needs.",
+      "tripEvidence": [
+        "Route: Ijen Crater · Mount Bromo · Madakaripura Waterfall"
+      ],
+      "preparationNeeded": [
+        "Bring footwear and clothing suitable for both mountain temperatures and wet waterfall access."
+      ],
+      "evidenceRefs": [
+        "2-product-and-commercial-core/tour-products/tours__from-surabaya__ijen-bromo-madakaripura-3d2n.product-contract.json"
+      ]
+    },
+    {
+      "audienceId": "ijen-screening-prepared",
+      "label": "Travelers ready for Ijen's entry preparation",
+      "dimension": "accessibility",
+      "fitReason": "The Ijen permit is included in the package; guests prepare the two items listed here.",
+      "tripEvidence": [
+        "Ijen health screening required before crater-zone access"
+      ],
+      "preparationNeeded": [
+        "Share relevant health information with the medical professional and follow the resulting guidance.",
+        "Bring a printed passport copy for the Ijen permit."
+      ],
+      "evidenceRefs": [
+        "2-product-and-commercial-core/tour-products/tours__from-surabaya__ijen-bromo-madakaripura-3d2n.product-contract.json",
+        "1-knowledge-and-evidence-core/health-and-safety-rules/ijen-screening-sop.json"
+      ]
+    },
+    {
+      "audienceId": "private-accountable-operator",
+      "label": "Private groups wanting one accountable operator from pickup to handover",
+      "dimension": "group",
+      "fitReason": "A dedicated private vehicle and operating team coordinate the booked journey rather than combining unrelated guests.",
+      "tripEvidence": [
+        "Private Transport: Air-conditioned private vehicles (MPV for 1-3 guests, Toyota Hiace for 4-9 guests, Toyota Hiace plus MPV for 10-11 guests, and one Toyota Hiace for every 9 guests above that) with a dedicated driver. This includes fuel, tolls, and parking fees.",
+        "Final handover: Surabaya"
+      ],
+      "preparationNeeded": [
+        "Provide complete pickup, luggage and onward-connection details before the tour."
+      ],
+      "evidenceRefs": [
+        "2-product-and-commercial-core/tour-products/tours__from-surabaya__ijen-bromo-madakaripura-3d2n.product-contract.json",
+        "1-knowledge-and-evidence-core/policies/inclusions-exclusions.source.json",
+        "1-knowledge-and-evidence-core/people-and-crew/people.json"
+      ]
+    }
+  ],
+  "journeyResponsibility": {
+    "summary": "JVTO manages the booked journey as one operating sequence—people, timing, transport, destination coordination, required preparation, changed conditions and final handover.",
+    "responsibleTeam": "JVTO operations team, assigned drivers and guides, with the responsible physician for clinical assessment before the Ijen climb.",
+    "stages": [
+      {
+        "stage": "Pickup and trip start",
+        "commitment": "JVTO confirms the pickup details in Surabaya and assigns the private transport stated in this product contract.",
+        "sourceRefs": [
+          "2-product-and-commercial-core/tour-products/tours__from-surabaya__ijen-bromo-madakaripura-3d2n.product-contract.json"
+        ]
+      },
+      {
+        "stage": "Daily execution",
+        "commitment": "The JVTO operations team coordinates the booked vehicle, destination sequence, accommodation handovers and the inclusions stated for each day.",
+        "sourceRefs": [
+          "2-product-and-commercial-core/tour-products/tours__from-surabaya__ijen-bromo-madakaripura-3d2n.product-contract.json",
+          "1-knowledge-and-evidence-core/people-and-crew/people.json"
+        ]
+      },
+      {
+        "stage": "Ijen health preparation",
+        "commitment": "JVTO coordinates the required pre-climb screening. Clinical interpretation and the final medical assessment remain with the responsible physician.",
+        "sourceRefs": [
+          "2-product-and-commercial-core/tour-products/tours__from-surabaya__ijen-bromo-madakaripura-3d2n.product-contract.json",
+          "1-knowledge-and-evidence-core/health-and-safety-rules/ijen-screening-sop.json"
+        ]
+      },
+      {
+        "stage": "Changed conditions and Plan B",
+        "commitment": "When official access or operating conditions change, JVTO applies the documented closure and Plan B process and explains the available route or commercial options.",
+        "sourceRefs": [
+          "2-product-and-commercial-core/tour-products/tours__from-surabaya__ijen-bromo-madakaripura-3d2n.product-contract.json",
+          "4-operations-core/closure-and-plan-b/closure-plan-b-rules.json"
+        ]
+      },
+      {
+        "stage": "Final handover",
+        "commitment": "The operating responsibility continues through the confirmed final handover in Surabaya.",
+        "sourceRefs": [
+          "2-product-and-commercial-core/tour-products/tours__from-surabaya__ijen-bromo-madakaripura-3d2n.product-contract.json"
+        ]
+      }
+    ],
+    "proofLinks": [
+      {
+        "label": "Verify JVTO",
+        "href": "/verify-jvto"
+      },
+      {
+        "label": "Meet the operating team",
+        "href": "/why-jvto/our-team"
+      },
+      {
+        "label": "Booking, payment and cancellation policy",
+        "href": "/policy/booking-payment-cancellation"
+      }
+    ]
+  },
+  "fieldGallery": [
+    {
+      "src": "/images/trips/tp-1347dd7e1bba.webp",
+      "thumbnail": "/images/trips/tp-1347dd7e1bba-480.webp",
+      "caption": "Pickup at the start of the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip 61a437).",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "16b317542a58b90952d4954d77310af8224a4cdab551e01be5345c605a73021f",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-1aa5c68bb55b.webp",
+      "thumbnail": "/images/trips/tp-1aa5c68bb55b-480.webp",
+      "caption": "A group of guests waves and gives a thumbs-up from their seats inside the lit minibus.",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "e8e9109b7a351b65c9e0f93235fc10a7833d70e8b0173b64f2a1edec5961e9f8",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-2c141098a774.webp",
+      "thumbnail": "/images/trips/tp-2c141098a774-480.webp",
+      "caption": "Three guests pose in the back of the tour car as a crew member takes a selfie.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "dcedd5955c7e7cec05368a9e397cc28fb8f66b89291805512996d7ba6161fb83",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-554d0c3eae76.webp",
+      "thumbnail": "/images/trips/tp-554d0c3eae76-480.webp",
+      "caption": "Pickup at the start of the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip 1efa0d).",
+      "creator": "anjas",
+      "credit": "Photo: Anjas, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "65c0268071b09eafc88a28009dfd54d20acf91e2426cb49299a7bbcd057e59c2",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-63e36ff7c938.webp",
+      "thumbnail": "/images/trips/tp-63e36ff7c938-480.webp",
+      "caption": "Pickup at the start of the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip 0680bb).",
+      "credit": "Photo: JVTO crew",
+      "width": 1080,
+      "height": 810,
+      "sha256": "9551d306890f55d41d79be53d22ea432bc366794e80d4e8521fc97c65819aa07",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-80c86ec1be2b.webp",
+      "thumbnail": "/images/trips/tp-80c86ec1be2b-480.webp",
+      "caption": "Guests at Mount Bromo on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip ebd96b).",
+      "creator": "gufron",
+      "credit": "Photo: Gufron, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "54f42c2a13a4315ba089f6cc77b70fd867508604081f7a344bfdda00d2a5144a",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-9980488e1691.webp",
+      "thumbnail": "/images/trips/tp-9980488e1691-480.webp",
+      "caption": "Pickup at the start of the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip 7b999a).",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "f046a52194ab4dc69f9b5077c29b608265eff88c865e8e051df0f63fd7418b8a",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-cb3ea4ccb15d.webp",
+      "thumbnail": "/images/trips/tp-cb3ea4ccb15d-480.webp",
+      "caption": "The driver and guests pose for a wide selfie inside the tour vehicle after pickup.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "width": 1080,
+      "height": 811,
+      "sha256": "5997bf4e0b44acfa459ae5aedcb42b3bf49e2175e7619e53b95863ca54d80d60",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-e7c2b34309a7.webp",
+      "thumbnail": "/images/trips/tp-e7c2b34309a7-480.webp",
+      "caption": "Pickup at the start of the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip 6cfbcc).",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "98af5b08d98bbe0250e8e5dff28ac78c7b148ced362e4744a3be1b5f5aa12139",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-1604cfa70412.webp",
+      "thumbnail": "/images/trips/tp-1604cfa70412-480.webp",
+      "caption": "Guests at Ijen Crater on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip b57fc3, photo 1 of 2).",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "width": 812,
+      "height": 609,
+      "sha256": "20b750f63e5e11d5529484f8f4efdd2997f2e10e5126973a41ef1b50eeef0277",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-2121b5abad95.webp",
+      "thumbnail": "/images/trips/tp-2121b5abad95-480.webp",
+      "caption": "Drop-off at the end of the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip 1efa0d).",
+      "creator": "anjas",
+      "credit": "Photo: Anjas, JVTO guide",
+      "width": 1080,
+      "height": 811,
+      "sha256": "3c352b8d8576ebfc4c05c777369a537089b95067019ca9f7abfe477e4053eac3",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-2b0a3c8f495e.webp",
+      "thumbnail": "/images/trips/tp-2b0a3c8f495e-480.webp",
+      "caption": "Three people smile and make hand signs inside the tour car.",
+      "creator": "anjas",
+      "credit": "Photo: Anjas, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "2a10ffaeba898513480fcbdfc2b338054f1bc2eb4df1acddacb4886b6a314af0",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-3b666624826e.webp",
+      "thumbnail": "/images/trips/tp-3b666624826e-480.webp",
+      "caption": "Guests on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip 7b999a, photo 1 of 3).",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "b05407a2e88fa9dbf6911e35cfa7d5968558028125adccc9db0b2aa0657eaebd"
+    },
+    {
+      "src": "/images/trips/tp-564cb2338241.webp",
+      "thumbnail": "/images/trips/tp-564cb2338241-480.webp",
+      "caption": "Guests at Ijen Crater on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip 6cfbcc).",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "1ae6fddd0a97ea4cd81f56d6e3d5406cfef9e8e37c23a88354ef9b1e2d36ae6e",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-5f83f0c53104.webp",
+      "thumbnail": "/images/trips/tp-5f83f0c53104-480.webp",
+      "caption": "Pickup at the start of the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip ebd96b, photo 1 of 2).",
+      "creator": "gufron",
+      "credit": "Photo: Gufron, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "5048b85fa15229e050cfd9fbd98e6767262fcb004656de361a1ab378133ff1ca",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-7b0dfd5994af.webp",
+      "thumbnail": "/images/trips/tp-7b0dfd5994af-480.webp",
+      "caption": "Drop-off at the end of the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip 0680bb).",
+      "credit": "Photo: JVTO crew",
+      "width": 1080,
+      "height": 811,
+      "sha256": "6604e6dd7878839aee71c8324c92d38eccceb3014b419545041a137287854e00",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-807dd937073f.webp",
+      "thumbnail": "/images/trips/tp-807dd937073f-480.webp",
+      "caption": "Guests at Ijen Crater on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip 61a437).",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "8d9b25a30223f5676ea44dd397aebe1546be8ce5ec06bda6b77cf6e04b9c6273",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-905d0863ebba.webp",
+      "thumbnail": "/images/trips/tp-905d0863ebba-480.webp",
+      "caption": "A group of five guests poses on the Ijen crater rim above the turquoise lake in soft dawn light.",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "c9a30e58691fdab74428688b367728f217c2c26ddda3b62667efe2363f591538",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-cb424cb0af6a.webp",
+      "thumbnail": "/images/trips/tp-cb424cb0af6a-480.webp",
+      "caption": "A group of guests strike playful poses among bare trees along the Ijen hiking trail.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "width": 812,
+      "height": 609,
+      "sha256": "78777eacf35214be964b0dd625dabbb3dda96e88bc4aa9212ced45013df64cbd",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-1b57cc5a4c3c.webp",
+      "thumbnail": "/images/trips/tp-1b57cc5a4c3c-480.webp",
+      "caption": "A guest in a blue jacket stands among burnt trees along the Ijen trail below grey crater walls.",
+      "creator": "anjas",
+      "credit": "Photo: Anjas, JVTO guide",
+      "width": 720,
+      "height": 540,
+      "sha256": "afb3b24b31a346608459802d330867f1dd97e054f251f0fafa30c35951ebe357",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-455b97b5a458.webp",
+      "thumbnail": "/images/trips/tp-455b97b5a458-480.webp",
+      "caption": "Guests at Mount Bromo on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip 6cfbcc, photo 1 of 2).",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "e844e18924683b1cdef43dda88b63ab7baee1a873980fde362830fbaa7ec219f",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-78d2f45408a0.webp",
+      "thumbnail": "/images/trips/tp-78d2f45408a0-480.webp",
+      "caption": "Guests on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip 7b999a, photo 2 of 3).",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "ad9cdaafd4944182dbfab442d9b2ce591689c499ab2eff3d756dfc10fdf29ac6"
+    },
+    {
+      "src": "/images/trips/tp-7d5e44664505.webp",
+      "thumbnail": "/images/trips/tp-7d5e44664505-480.webp",
+      "caption": "Guests at Mount Bromo on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip 61a437).",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "c5883b2c0887f0c9b885600193a57c70eed4bcba6f1ab4c59e748ae2f88c8820",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-7fb98e186c3d.webp",
+      "thumbnail": "/images/trips/tp-7fb98e186c3d-480.webp",
+      "caption": "Pickup at the start of the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip ebd96b, photo 2 of 2).",
+      "creator": "gufron",
+      "credit": "Photo: Gufron, JVTO guide",
+      "width": 1080,
+      "height": 811,
+      "sha256": "ef548fed60a7d002608022244ce0e56f9168c8123ef892b487e6cb3a661da4e3",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-930673f8b90a.webp",
+      "thumbnail": "/images/trips/tp-930673f8b90a-480.webp",
+      "caption": "Five guests pose on the Ijen trail with a sunlit volcanic peak rising behind them.",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "16128d91d972d81579c849bf019dbdf8cafd8b1a815d0c8125b931896b4b9e05",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-e687e0e901fb.webp",
+      "thumbnail": "/images/trips/tp-e687e0e901fb-480.webp",
+      "caption": "A guest sits among shrubs on the Ijen crater rim overlooking the turquoise lake and rising sulphur smoke.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "width": 812,
+      "height": 609,
+      "sha256": "c0af9755605d74129c3df82ca18914e723b4cae975b10a2ef66ca773d897bfac",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-f180efbd908a.webp",
+      "thumbnail": "/images/trips/tp-f180efbd908a-480.webp",
+      "caption": "A guest stands on a fallen dead tree near Ijen with sun rays breaking over the mountain ridge.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "018eabdfa8acc68368eca2445cb7a52f6fcd71c82e998645af02e9538089077f",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-106b0cfae5a3.webp",
+      "thumbnail": "/images/trips/tp-106b0cfae5a3-480.webp",
+      "caption": "Guests at Madakaripura Waterfall on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip 61a437).",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "width": 800,
+      "height": 600,
+      "sha256": "d7d930bc14462340264200f063acf2d2c813a11f1f1f96ed2ee257b2f22b1d76",
+      "location": {
+        "ref": "/destinations/madakaripura-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-19c5767aaf35.webp",
+      "thumbnail": "/images/trips/tp-19c5767aaf35-480.webp",
+      "caption": "A group of five guests poses at the Mount Bromo viewpoint in the sunrise glow, with Batok behind.",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "c3421bb88dd79cb4a4fcfa5557969bf47e996a981bf430720ea0801c82781f4b",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-44eff95172ae.webp",
+      "thumbnail": "/images/trips/tp-44eff95172ae-480.webp",
+      "caption": "Four guests pose on a blue 4x4 jeep parked on the Bromo sand sea below the caldera walls.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "1510caa5192f991926931fe09813eaef17519a1c87a5d7bfc6894e7ce93a98a5",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-762f7595b01a.webp",
+      "thumbnail": "/images/trips/tp-762f7595b01a-480.webp",
+      "caption": "Guests on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip 7b999a, photo 3 of 3).",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "width": 960,
+      "height": 720,
+      "sha256": "6b695d41518d942ee68bd8a92920c365c8b839b5a7dd912375719c07e0bd46aa"
+    },
+    {
+      "src": "/images/trips/tp-b11b212e7c0e.webp",
+      "thumbnail": "/images/trips/tp-b11b212e7c0e-480.webp",
+      "caption": "Guests at Mount Bromo on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip 6cfbcc, photo 2 of 2).",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "2fc3f41558b9512b42e3e83f48f771ea1fc85c58309472668107131768e7a858",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-bb0d1ca85ba6.webp",
+      "thumbnail": "/images/trips/tp-bb0d1ca85ba6-480.webp",
+      "caption": "Guests at Ijen Crater on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip ebd96b).",
+      "creator": "gufron",
+      "credit": "Photo: Gufron, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "61a7282d1d448aea60814585a05e7f5ce1a4f7efd2bb591497ec81982818a279",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-c9c9fa6da2bb.webp",
+      "thumbnail": "/images/trips/tp-c9c9fa6da2bb-480.webp",
+      "caption": "A guest looks out from the Ijen crater rim over the steaming lake under a sunrise sky.",
+      "creator": "anjas",
+      "credit": "Photo: Anjas, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "8abb87c019240a24c2522cca2cfa4b6ff8342696e34202cef075e3e175f751fb",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-e022d2311c7c.webp",
+      "thumbnail": "/images/trips/tp-e022d2311c7c-480.webp",
+      "caption": "Pre-Ijen health screening for guests on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip b57fc3).",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "a3b09ae7553e3c197b5f6942717fa42b8156b9119fb8ab7d246b427cf90ffaa9",
+      "location": {
+        "id": "bondowoso",
+        "name": "Bondowoso",
+        "lat": -7.9111849,
+        "lng": 113.82271
+      }
+    },
+    {
+      "src": "/images/trips/tp-056e82ea84a7.webp",
+      "thumbnail": "/images/trips/tp-056e82ea84a7-480.webp",
+      "caption": "A guest has his blood pressure taken at a wooden dining table while another guest watches.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "37f67d9740c3c8ceab9e73aa8e1fad447414c979abc24daef64a51a348c06de0",
+      "location": {
+        "id": "bondowoso",
+        "name": "Bondowoso",
+        "lat": -7.9111849,
+        "lng": 113.82271
+      }
+    },
+    {
+      "src": "/images/trips/tp-5bd4b1e5b8c1.webp",
+      "thumbnail": "/images/trips/tp-5bd4b1e5b8c1-480.webp",
+      "caption": "Guests at Madakaripura Waterfall on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip 6cfbcc).",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "width": 800,
+      "height": 600,
+      "sha256": "3baec3830978b8214e6001b91e35040a3cf6a32072420f954bfd82998d488ef3",
+      "location": {
+        "ref": "/destinations/madakaripura-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-81f8e21dc518.webp",
+      "thumbnail": "/images/trips/tp-81f8e21dc518-480.webp",
+      "caption": "Guests sit and stand on the roofs of two jeeps on the Bromo sand sea beneath the caldera wall.",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "283a1a441e69683ae57545f699baca302f15928738950efa85efd9853fbbc5e1",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-846cc011c64f.webp",
+      "thumbnail": "/images/trips/tp-846cc011c64f-480.webp",
+      "caption": "Three guests and two crew members smile together in a leafy courtyard at drop-off.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "dc78fe2f3c3e42f98611499710fbd5a0452f4ebcf12cbdc8133db1ec43e8489b",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-c0e0afa05cc4.webp",
+      "thumbnail": "/images/trips/tp-c0e0afa05cc4-480.webp",
+      "caption": "A guest stands on the pale Ijen trail under pink sunrise clouds as other hikers walk behind.",
+      "creator": "anjas",
+      "credit": "Photo: Anjas, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "141fe2dc0c987d6cb3d0935fe8a8e33686ba6c2c71a70c3a779650918a3a5d61",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-e6bed139ad8a.webp",
+      "thumbnail": "/images/trips/tp-e6bed139ad8a-480.webp",
+      "caption": "Guests at Madakaripura Waterfall on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip ebd96b).",
+      "creator": "gufron",
+      "credit": "Photo: Gufron, JVTO guide",
+      "width": 960,
+      "height": 720,
+      "sha256": "e3aa0dc73028ef5cd49ba724f10e5f0c75202dde295221e14eaa59f0a11c1abc",
+      "location": {
+        "ref": "/destinations/madakaripura-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-fad058d3b486.webp",
+      "thumbnail": "/images/trips/tp-fad058d3b486-480.webp",
+      "caption": "Pre-Ijen health screening for guests on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip 61a437).",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "2237cac1bca97225430ebddf876dc0a042c2c1801d1188d1a22d839cf1fa1150",
+      "location": {
+        "id": "bondowoso",
+        "name": "Bondowoso",
+        "lat": -7.9111849,
+        "lng": 113.82271
+      }
+    },
+    {
+      "src": "/images/trips/tp-530f097904db.webp",
+      "thumbnail": "/images/trips/tp-530f097904db-480.webp",
+      "caption": "Drop-off at the end of the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip 61a437).",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "d63e83477643ab1663ddfcee6ec83bb578be6c9e6b41a7aa2851758629c600c9",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-62c17df57561.webp",
+      "thumbnail": "/images/trips/tp-62c17df57561-480.webp",
+      "caption": "Pre-Ijen health screening for guests on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip b3cfe0).",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "6a62ba8434527715b453e8580e76dd230d030fe3bffcc9644662bd8aa93f6e77",
+      "location": {
+        "id": "bondowoso",
+        "name": "Bondowoso",
+        "lat": -7.9111849,
+        "lng": 113.82271
+      }
+    },
+    {
+      "src": "/images/trips/tp-952dabbb9049.webp",
+      "thumbnail": "/images/trips/tp-952dabbb9049-480.webp",
+      "caption": "A group of guests poses in front of the Movenpick Hotel Surabaya City entrance beside a luggage trolley.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "409053d4a3c62c8f447aa3cad68171d97876d04ba523e6a3f631519bb31483c1",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-97b92f12adce.webp",
+      "thumbnail": "/images/trips/tp-97b92f12adce-480.webp",
+      "caption": "Pre-Ijen health screening for guests on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip 6cfbcc).",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "bb2475385e678d999628d33751777f8eced9e7553df8b91ba6eaa79a1ba704ec",
+      "location": {
+        "id": "bondowoso",
+        "name": "Bondowoso",
+        "lat": -7.9111849,
+        "lng": 113.82271
+      }
+    },
+    {
+      "src": "/images/trips/tp-bdb2e1bea79c.webp",
+      "thumbnail": "/images/trips/tp-bdb2e1bea79c-480.webp",
+      "caption": "Drop-off at the end of the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip ebd96b).",
+      "creator": "gufron",
+      "credit": "Photo: Gufron, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "5b52ee25130039ccc6627fef5dcd9ce307583cf658c122a174892f14e21978a4",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-de670688663e.webp",
+      "thumbnail": "/images/trips/tp-de670688663e-480.webp",
+      "caption": "Visitors gather at a Mount Bromo viewpoint to watch the sun rise over the mountains and mist.",
+      "creator": "anjas",
+      "credit": "Photo: Anjas, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "001e5f2b16d5141ac5acef72367fe40327ad006d45b14b74fffa47f4ab594b5a",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-0bdd322c7c32.webp",
+      "thumbnail": "/images/trips/tp-0bdd322c7c32-480.webp",
+      "caption": "A group gathers for a selfie beside a white van at drop-off.",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "acd5c699aae082664bab027ec45c47a3f637cd2f014f6906314cc6aab9569c3b",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-a933df862fc7.webp",
+      "thumbnail": "/images/trips/tp-a933df862fc7-480.webp",
+      "caption": "Drop-off at the end of the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip 6cfbcc).",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "c4b56f99b41b14470137f402dcb17aa2454d4f46310fdf1af3a5a2d4eccffb6a",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-e690427c0070.webp",
+      "thumbnail": "/images/trips/tp-e690427c0070-480.webp",
+      "caption": "A guest stands at a viewpoint above the clouds with Mount Bromo steaming beside Batok and Semeru behind.",
+      "creator": "anjas",
+      "credit": "Photo: Anjas, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "baedb31dbc166dda60f4b2654f71c327d07991f2a54a4913019ae0cd67958c9d",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-d1ed658f651a.webp",
+      "thumbnail": "/images/trips/tp-d1ed658f651a-480.webp",
+      "caption": "A guest sits on a rock gazing up at the misty curtain of water at Madakaripura Waterfall.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "width": 800,
+      "height": 600,
+      "sha256": "7a0fcd9b06d57c6a59984f40a6547995f81c40095eeaaebd63b7fc2e0f1163c4",
+      "location": {
+        "ref": "/destinations/madakaripura-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-fba0de5e49db.webp",
+      "thumbnail": "/images/trips/tp-fba0de5e49db-480.webp",
+      "caption": "A guest sits on the Mount Bromo crater rim as steam rises from the crater below.",
+      "creator": "anjas",
+      "credit": "Photo: Anjas, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "d0a3e979488a1f02d14308fccbb6c07cc62f8b290eaa5b8794aeb43016a6ffdb",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-3524e8c1efee.webp",
+      "thumbnail": "/images/trips/tp-3524e8c1efee-480.webp",
+      "caption": "Pre-Ijen health screening for guests on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (trip 7b999a).",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "892a2cf8d9d3ecffc18eefbe7a593f235fe836bfc685dc37c69f4df0015d0838",
+      "location": {
+        "id": "bondowoso",
+        "name": "Bondowoso",
+        "lat": -7.9111849,
+        "lng": 113.82271
+      }
+    },
+    {
+      "src": "/images/trips/tp-385232b11176.webp",
+      "thumbnail": "/images/trips/tp-385232b11176-480.webp",
+      "caption": "A guest wearing a respirator mask sits on a horse led by a handler below a grassy hillside near Mount Bromo.",
+      "creator": "anjas",
+      "credit": "Photo: Anjas, JVTO guide",
+      "width": 800,
+      "height": 600,
+      "sha256": "67f44aec8dd99f7931f2feb3eb881484f4feae2d3facd38b29ea1752f85eaa20",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-650ad8dec38a.webp",
+      "thumbnail": "/images/trips/tp-650ad8dec38a-480.webp",
+      "caption": "Three people take a selfie on a city street outside a hotel.",
+      "creator": "anjas",
+      "credit": "Photo: Anjas, JVTO guide",
+      "width": 1080,
+      "height": 812,
+      "sha256": "fdce6af70f264bfa84be5d87b4aadc0a7ed0b5742cc3ebe3e5cae00f990e6643",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-fead3a7e88af.webp",
+      "thumbnail": "/images/trips/tp-fead3a7e88af-480.webp",
+      "caption": "Two guests and a crew member smile for a selfie beside the open car boot at a hotel entrance.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "eba94c0bcf070ac9b8c0c4662fc88fef3b3fe2a8feb4c34006243931a0c87dff",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-63f3a8cdc35d.webp",
+      "thumbnail": "/images/trips/tp-63f3a8cdc35d-480.webp",
+      "caption": "Guests at Mount Bromo on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 20 November 2026, photo 1 of 2).",
+      "credit": "Photo: JVTO crew",
+      "uploadDate": "2026-11-20",
+      "width": 960,
+      "height": 720,
+      "sha256": "2796fc6b7cedb5546661219d0c9e77924e55f9e68fbf38f2033bbcf704509c96",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-8b784c8d9b29.webp",
+      "thumbnail": "/images/trips/tp-8b784c8d9b29-480.webp",
+      "caption": "Pickup at the start of the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 20 November 2026).",
+      "credit": "Photo: JVTO crew",
+      "uploadDate": "2026-11-20",
+      "width": 1080,
+      "height": 810,
+      "sha256": "3d4e70ba20390f893b6e0604f9c02cf571e7fb3b72aae1d4d644ff09a9f4e64e",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-04fbe56d072d.webp",
+      "thumbnail": "/images/trips/tp-04fbe56d072d-480.webp",
+      "caption": "Guests at Ijen Crater on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 20 November 2026, photo 1 of 2).",
+      "credit": "Photo: JVTO crew",
+      "uploadDate": "2026-11-20",
+      "width": 1080,
+      "height": 810,
+      "sha256": "e4b863050ab526f699cbcfab88bcc7f5e6bc666def65d7f692384a7bfc03d304",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-62d169b4a2fd.webp",
+      "thumbnail": "/images/trips/tp-62d169b4a2fd-480.webp",
+      "caption": "Guests at Ijen Crater on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 20 November 2026, photo 2 of 2).",
+      "credit": "Photo: JVTO crew",
+      "uploadDate": "2026-11-20",
+      "width": 960,
+      "height": 720,
+      "sha256": "de33c35a16344a1fd5e91815443533960a67ca409425a3a455b0c931a6e9a02d",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-c9e8ef93b523.webp",
+      "thumbnail": "/images/trips/tp-c9e8ef93b523-480.webp",
+      "caption": "Guests at Mount Bromo on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 20 November 2026, photo 2 of 2).",
+      "credit": "Photo: JVTO crew",
+      "uploadDate": "2026-11-20",
+      "width": 1080,
+      "height": 810,
+      "sha256": "1440b096b4ce17541973811442c866791193ef7b879f732b64920f3a7c046f67",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-e588a0887534.webp",
+      "thumbnail": "/images/trips/tp-e588a0887534-480.webp",
+      "caption": "Pre-Ijen health screening for guests on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 20 November 2026).",
+      "credit": "Photo: JVTO crew",
+      "uploadDate": "2026-11-20",
+      "width": 1080,
+      "height": 810,
+      "sha256": "9dc059225a81783430e7289b58d49a478c178c311ff5133fe8a0239dd4ff1803",
+      "location": {
+        "id": "bondowoso",
+        "name": "Bondowoso",
+        "lat": -7.9111849,
+        "lng": 113.82271
+      }
+    },
+    {
+      "src": "/images/trips/tp-3a8e656d6031.webp",
+      "thumbnail": "/images/trips/tp-3a8e656d6031-480.webp",
+      "caption": "Drop-off at the end of the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 20 November 2026).",
+      "credit": "Photo: JVTO crew",
+      "uploadDate": "2026-11-20",
+      "width": 1080,
+      "height": 810,
+      "sha256": "7305d5b74eb47ec96d91f952df17d3ad04115378d6b4721b9f96314090f664d1",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-cce00d39b8a7.webp",
+      "thumbnail": "/images/trips/tp-cce00d39b8a7-480.webp",
+      "caption": "A couple embraces on the roof of a teal jeep in the Bromo savanna below the ridged caldera wall.",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "uploadDate": "2026-11-13",
+      "width": 1080,
+      "height": 810,
+      "sha256": "30caebfedaa30a6b7610e465a74043ac880cccebc17e366e19e84b47d48c1c99",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-20f65482e6cb.webp",
+      "thumbnail": "/images/trips/tp-20f65482e6cb-480.webp",
+      "caption": "Two guests smile from the back seat, one giving a thumbs up, while the crew pose in front after pickup.",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "uploadDate": "2026-11-13",
+      "width": 1080,
+      "height": 810,
+      "sha256": "0c03d4786cfaa3a8b30d6024a4ab5b33365f8e1ad7d341445d7a8b33c00020cd",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-482ba07b0634.webp",
+      "thumbnail": "/images/trips/tp-482ba07b0634-480.webp",
+      "caption": "Two guests stand on the Ijen crater rim above the turquoise acid lake and rising sulphur steam.",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "uploadDate": "2026-11-13",
+      "width": 1080,
+      "height": 810,
+      "sha256": "8eb17d19d83c0b8f919e69508f3369ac727d4e5b2c2330d92bf0e07054e04d87",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-94069280954c.webp",
+      "thumbnail": "/images/trips/tp-94069280954c-480.webp",
+      "caption": "Two guests pose on the Ijen trail with a distant volcano peak on the hazy horizon.",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "uploadDate": "2026-11-13",
+      "width": 1080,
+      "height": 810,
+      "sha256": "1d1e7a0c1cc3b31a5bd1047ff4ada30831c28d7ac1a707b7ff4637d99e9822e6",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-ccc984d8cfb4.webp",
+      "thumbnail": "/images/trips/tp-ccc984d8cfb4-480.webp",
+      "caption": "A couple stands beneath tree branches at a viewpoint as pink pre-dawn light fills the Bromo caldera.",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "uploadDate": "2026-11-13",
+      "width": 1080,
+      "height": 810,
+      "sha256": "751e568a8c6631fcb8599bd4f99de142cbacbbbc667499cc292e82aa3cc65929",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-59c1a64ffdc3.webp",
+      "thumbnail": "/images/trips/tp-59c1a64ffdc3-480.webp",
+      "caption": "Guests at Mount Bromo on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 13 November 2026, photo 3 of 3).",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "uploadDate": "2026-11-13",
+      "width": 1080,
+      "height": 811,
+      "sha256": "a5ef9f10e7f4102af87e5a515f66af3be37d1bfd6a0fb886ed4f775540071855",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-dc4eb4fa1b65.webp",
+      "thumbnail": "/images/trips/tp-dc4eb4fa1b65-480.webp",
+      "caption": "A health worker in a Red Cross vest checks a guest's blood pressure on a lobby sofa.",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "uploadDate": "2026-11-13",
+      "width": 1080,
+      "height": 810,
+      "sha256": "6ffa5305041ecc5e650bd37b135e8d226d01193e52b53b6d7cd072b7146c1403",
+      "location": {
+        "id": "bondowoso",
+        "name": "Bondowoso",
+        "lat": -7.9111849,
+        "lng": 113.82271
+      }
+    },
+    {
+      "src": "/images/trips/tp-dd426e5c8b5b.webp",
+      "thumbnail": "/images/trips/tp-dd426e5c8b5b-480.webp",
+      "caption": "Two guests and crew pose on a city sidewalk lined with trees and office towers.",
+      "creator": "taufik",
+      "credit": "Photo: Taufik, JVTO guide",
+      "uploadDate": "2026-11-13",
+      "width": 1080,
+      "height": 810,
+      "sha256": "f7c3cc800751474c59eb0ceec165130a764878229d88a4b0326c527d540dccb8",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-90993aa6d5cf.webp",
+      "thumbnail": "/images/trips/tp-90993aa6d5cf-480.webp",
+      "caption": "Two guests stand together at a Mount Bromo viewpoint at sunrise above the misty caldera and Batok cone.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "uploadDate": "2026-10-15",
+      "width": 1080,
+      "height": 810,
+      "sha256": "37f4e8e2512e63afa6b4cb900d8f9a3b800c039724c17b1980ca70ad29eda63a",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-130131db2f15.webp",
+      "thumbnail": "/images/trips/tp-130131db2f15-480.webp",
+      "caption": "Two guests ride in the back seat as the crew smile from the front after pickup.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "uploadDate": "2026-10-15",
+      "width": 1080,
+      "height": 811,
+      "sha256": "83da7c107e0176a1080360a378859f9eed8bba440f1fa5ab3520d476325a69e6",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-d04a00f39ec2.webp",
+      "thumbnail": "/images/trips/tp-d04a00f39ec2-480.webp",
+      "caption": "Two guests carry their bags toward a carved wooden lodge set among pine trees and hills.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "uploadDate": "2026-10-15",
+      "width": 960,
+      "height": 720,
+      "sha256": "194f3fbbd071ea2654380e5aff0152615d6061c6cf16e8fd63c4e0fab7762401",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-7f9108799f05.webp",
+      "thumbnail": "/images/trips/tp-7f9108799f05-480.webp",
+      "caption": "Two guests smile at a viewpoint in the Mount Bromo area as the sunrise glow fills the sky.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "uploadDate": "2026-10-15",
+      "width": 1080,
+      "height": 810,
+      "sha256": "8ba309859186c9f65e27f22a6addd76314893c85735f90f0957c40363771827e",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-602a6204ea36.webp",
+      "thumbnail": "/images/trips/tp-602a6204ea36-480.webp",
+      "caption": "Guests on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 15 October 2026).",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "uploadDate": "2026-10-15",
+      "width": 720,
+      "height": 540,
+      "sha256": "d7974dc4e65c659f91f541ee22e8dbf98cc29588fd96d38828022650abbf3eed"
+    },
+    {
+      "src": "/images/trips/tp-64595f6b5707.webp",
+      "thumbnail": "/images/trips/tp-64595f6b5707-480.webp",
+      "caption": "Guests at Tumpak Sewu Waterfall on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 15 October 2026, photo 1 of 2).",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "uploadDate": "2026-10-15",
+      "width": 1080,
+      "height": 810,
+      "sha256": "985311c28bebd416cfde109e6e1ca6ce3d722de9664b615fbe833206014744db",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-28ea1da47d9b.webp",
+      "thumbnail": "/images/trips/tp-28ea1da47d9b-480.webp",
+      "caption": "Two guests sit together on a rock at the base of Tumpak Sewu waterfall, with streams of water behind them.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "uploadDate": "2026-10-15",
+      "width": 960,
+      "height": 720,
+      "sha256": "663f767d9722056e6d76700436c6df8579baa714f88888499de9ed2380a1f88c",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-282470371863.webp",
+      "thumbnail": "/images/trips/tp-282470371863-480.webp",
+      "caption": "Two guests with large backpacks pose with crew on a city pavement at the end of the trip.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "uploadDate": "2026-10-15",
+      "width": 1080,
+      "height": 810,
+      "sha256": "94a9b883a4dbb1a2abf117157676fe83a856a729eece365a95cda95d0d3bed05",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-1f17db4971f8.webp",
+      "thumbnail": "/images/trips/tp-1f17db4971f8-480.webp",
+      "caption": "A guest poses at a railed viewpoint above the Bromo caldera, with Mount Batok and Semeru in the sunrise glow.",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "uploadDate": "2026-09-21",
+      "width": 1080,
+      "height": 810,
+      "sha256": "9167dc74aa7cce1dd51288c4db81a2b8937888e9337bdc55a43371ac32640dad",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-e49146256b1f.webp",
+      "thumbnail": "/images/trips/tp-e49146256b1f-480.webp",
+      "caption": "A guide in a JVTO shirt takes a selfie as guests give a thumbs up from the seats of a tour van.",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "uploadDate": "2026-09-21",
+      "width": 1080,
+      "height": 810,
+      "sha256": "4b8664c0217c8e081d81f93b8af407394590b5b0dff7af91ab5564d91af36176",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-540ae5e50760.webp",
+      "thumbnail": "/images/trips/tp-540ae5e50760-480.webp",
+      "caption": "A group of guests with gas masks poses playfully under the Kawah Ijen hiking trail gate.",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "uploadDate": "2026-09-21",
+      "width": 800,
+      "height": 600,
+      "sha256": "183b1a10ade0016781bd4c3d3c1bd4e23363fdc11d6b8ea44da27bc76844dc5e",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-da9258629f53.webp",
+      "thumbnail": "/images/trips/tp-da9258629f53-480.webp",
+      "caption": "Guests at Mount Bromo on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 21 September 2026, photo 2 of 7).",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "uploadDate": "2026-09-21",
+      "width": 960,
+      "height": 720,
+      "sha256": "653031f3e93f7e35f330c1ed6dfa1d6503c432eb4bd419b5d8370cea899c1530",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-1d7fc6e72b15.webp",
+      "thumbnail": "/images/trips/tp-1d7fc6e72b15-480.webp",
+      "caption": "Six guests pose playfully in front of two 4x4 jeeps on the Bromo sand sea beneath a ridged caldera wall.",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "uploadDate": "2026-09-21",
+      "width": 960,
+      "height": 720,
+      "sha256": "814f21d20f4b63611330d49e5bfcf39fefd977f3b34c18453c9a605cb8196707",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-410bfbae6271.webp",
+      "thumbnail": "/images/trips/tp-410bfbae6271-480.webp",
+      "caption": "A guest jumps from the bumper of a red 4x4 jeep on the Bromo sand sea below the ridged caldera wall.",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "uploadDate": "2026-09-21",
+      "width": 1080,
+      "height": 810,
+      "sha256": "397031aa4955729c53696268aad6ceccf14d793f8e3035a3e99ae71d45a8a51a",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-5277b79405a8.webp",
+      "thumbnail": "/images/trips/tp-5277b79405a8-480.webp",
+      "caption": "A smiling guest leaps off a red 4x4 jeep parked on the Bromo sand sea, with the ridged caldera wall behind.",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "uploadDate": "2026-09-21",
+      "width": 1080,
+      "height": 810,
+      "sha256": "eba7f63b2d8b0cafc85e483c80c2c3b7490b7653441f9f1fad32b1d35d1db198",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-0d6b51a3efb6.webp",
+      "thumbnail": "/images/trips/tp-0d6b51a3efb6-480.webp",
+      "caption": "A guest in white leaps from the front of a red 4x4 jeep on the Bromo sand sea below the ridged caldera wall.",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "uploadDate": "2026-09-21",
+      "width": 1080,
+      "height": 810,
+      "sha256": "0c4765689dad5d5a9371b72b9a27ed25cded5cb7449df9fb14e7c51e842b7d8f",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-35457877078f.webp",
+      "thumbnail": "/images/trips/tp-35457877078f-480.webp",
+      "caption": "A group of guests stands at a viewpoint overlooking Mount Bromo, Batok and a smoking Semeru in the sunrise glow.",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "uploadDate": "2026-09-21",
+      "width": 1080,
+      "height": 810,
+      "sha256": "00be50450b724d5b083d4f3d2cac823dafaf237432fb16d13d4c87ac1de25dca",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-56374ea4ec94.webp",
+      "thumbnail": "/images/trips/tp-56374ea4ec94-480.webp",
+      "caption": "Drop-off at the end of the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 21 September 2026).",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "uploadDate": "2026-09-21",
+      "width": 1080,
+      "height": 810,
+      "sha256": "5bca8e22d8983e8c52734a12a357cf3121ae9aea13c65f30250efa4dd7ab79aa",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-e574d75562d3.webp",
+      "thumbnail": "/images/trips/tp-e574d75562d3-480.webp",
+      "caption": "Guests at Ijen Crater on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 19 September 2026, photo 1 of 2).",
+      "credit": "Photo: JVTO crew",
+      "uploadDate": "2026-09-19",
+      "width": 1080,
+      "height": 810,
+      "sha256": "305eb13d7a1266fe4b2fc98ad14cf2aefc7838f67511f82042d0900874d57a8c",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-3be7e119d260.webp",
+      "thumbnail": "/images/trips/tp-3be7e119d260-480.webp",
+      "caption": "Pickup at the start of the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 19 September 2026, photo 1 of 2).",
+      "credit": "Photo: JVTO crew",
+      "uploadDate": "2026-09-19",
+      "width": 1080,
+      "height": 810,
+      "sha256": "8cf943736552ccbf7c93f552fbf54a786461c93580903ed5ad3cdb128d86a032",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-bc5bc8f1a93d.webp",
+      "thumbnail": "/images/trips/tp-bc5bc8f1a93d-480.webp",
+      "caption": "Pickup at the start of the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 19 September 2026, photo 2 of 2).",
+      "credit": "Photo: JVTO crew",
+      "uploadDate": "2026-09-19",
+      "width": 1080,
+      "height": 811,
+      "sha256": "2ca83b132446922e3c637f9f3d8fb4ad013e8c766343a8f313dbd6e359f52146",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-f5ffa6a54f86.webp",
+      "thumbnail": "/images/trips/tp-f5ffa6a54f86-480.webp",
+      "caption": "Guests at Ijen Crater on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 19 September 2026, photo 2 of 2).",
+      "credit": "Photo: JVTO crew",
+      "uploadDate": "2026-09-19",
+      "width": 1080,
+      "height": 810,
+      "sha256": "ad2a4bebd9c05d6eec846ebc05f1cdb859ce3f1d35fd18aadfb169bfe73356a6",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-5603c2794b94.webp",
+      "thumbnail": "/images/trips/tp-5603c2794b94-480.webp",
+      "caption": "Guests at Mount Bromo on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 19 September 2026, photo 1 of 2).",
+      "credit": "Photo: JVTO crew",
+      "uploadDate": "2026-09-19",
+      "width": 1080,
+      "height": 810,
+      "sha256": "565baa614f35dd3009d9842aacfa32bede994b0c648e0259bb57d251a76478cc",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-9eec3b87f65f.webp",
+      "thumbnail": "/images/trips/tp-9eec3b87f65f-480.webp",
+      "caption": "Guests at Mount Bromo on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 19 September 2026, photo 2 of 2).",
+      "credit": "Photo: JVTO crew",
+      "uploadDate": "2026-09-19",
+      "width": 1080,
+      "height": 810,
+      "sha256": "3056f2928326ae88c10162defa6e8c4411ccd79cc5416f433344ca6e648dcab9",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-c19ca3808ba7.webp",
+      "thumbnail": "/images/trips/tp-c19ca3808ba7-480.webp",
+      "caption": "Guests at Madakaripura Waterfall on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 19 September 2026).",
+      "credit": "Photo: JVTO crew",
+      "uploadDate": "2026-09-19",
+      "width": 1080,
+      "height": 810,
+      "sha256": "69446d1ed8d77d1e87f980123f08763bfbc8763c61f4a0f6004e3fdfcf59a83f",
+      "location": {
+        "ref": "/destinations/madakaripura-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-db05c8cce3e1.webp",
+      "thumbnail": "/images/trips/tp-db05c8cce3e1-480.webp",
+      "caption": "Pre-Ijen health screening for guests on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 19 September 2026).",
+      "credit": "Photo: JVTO crew",
+      "uploadDate": "2026-09-19",
+      "width": 1080,
+      "height": 810,
+      "sha256": "66bcf51e4919c1b600bd0bc4bfddb74d0292ac80252cbeabaa68e0cbec3451f4",
+      "location": {
+        "id": "bondowoso",
+        "name": "Bondowoso",
+        "lat": -7.9111849,
+        "lng": 113.82271
+      }
+    },
+    {
+      "src": "/images/trips/tp-222860b758a6.webp",
+      "thumbnail": "/images/trips/tp-222860b758a6-480.webp",
+      "caption": "Drop-off at the end of the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 19 September 2026).",
+      "credit": "Photo: JVTO crew",
+      "uploadDate": "2026-09-19",
+      "width": 1080,
+      "height": 810,
+      "sha256": "a4f5063732b32160447b972586f1d7a71422a2d3b3e52982d72926f0cb5dc840",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-237489450ddc.webp",
+      "thumbnail": "/images/trips/tp-237489450ddc-480.webp",
+      "caption": "A guest on the Ijen crater rim at dawn, pink sky above the steaming acid lake and distant volcanoes.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-09-13",
+      "width": 1080,
+      "height": 810,
+      "sha256": "eadd5cee35ccde0e362be2587ff696510972e2e04875774f7d5c670471e96817",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-8b51a3c2884f.webp",
+      "thumbnail": "/images/trips/tp-8b51a3c2884f-480.webp",
+      "caption": "Pickup at the start of the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 13 September 2026).",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-09-13",
+      "width": 1080,
+      "height": 810,
+      "sha256": "979b50a132d789adf2c765a8eb6f4b72b3d4b7f0a691177fbd1fceff989c7945",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-6c97060648d1.webp",
+      "thumbnail": "/images/trips/tp-6c97060648d1-480.webp",
+      "caption": "Guests on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 13 September 2026).",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-09-13",
+      "width": 1080,
+      "height": 810,
+      "sha256": "e64b1765956f18a88d7983a3b7c650ddfe8402883574b7f056643f087484680e"
+    },
+    {
+      "src": "/images/trips/tp-bf020c58f928.webp",
+      "thumbnail": "/images/trips/tp-bf020c58f928-480.webp",
+      "caption": "Two guests sit on the roof of a green jeep on the Bromo sand sea beside Batok cone.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-09-13",
+      "width": 1080,
+      "height": 810,
+      "sha256": "c7d069da29f397f7f6989539a433145dfa86def5533457b02d98d978b16b2c5d",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-f3f7a0049916.webp",
+      "thumbnail": "/images/trips/tp-f3f7a0049916-480.webp",
+      "caption": "Early light falls on the Mount Bromo caldera, Batok cone and Semeru seen from the viewpoint above the sand sea.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-09-13",
+      "width": 1080,
+      "height": 810,
+      "sha256": "34ab20251b4744213fb59e1747d68a7044d82affe892d8487daabbd42cb65446",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-20959ccea6e5.webp",
+      "thumbnail": "/images/trips/tp-20959ccea6e5-480.webp",
+      "caption": "Two guests take a selfie with a phone on a stick at a Bromo-area viewpoint as the sun rises over the valley.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-09-13",
+      "width": 1080,
+      "height": 810,
+      "sha256": "3e69013c2d3c4f077766fe9daa7159dd1e373edb5da7e8f289700e95994ae70f",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-3586a0ce3776.webp",
+      "thumbnail": "/images/trips/tp-3586a0ce3776-480.webp",
+      "caption": "Two guests with backpacks smile beside an open car boot at a night-time drop-off.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-09-13",
+      "width": 1080,
+      "height": 810,
+      "sha256": "369c621835da6905e75bbde98c19cbbdd84cf435487dfa7501b293530c927a38",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-4e94df7186c2.webp",
+      "thumbnail": "/images/trips/tp-4e94df7186c2-480.webp",
+      "caption": "Guests at Mount Bromo on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 4 September 2026).",
+      "credit": "Photo: JVTO crew",
+      "uploadDate": "2026-09-04",
+      "width": 1200,
+      "height": 900,
+      "sha256": "079fecc1cb1e53987fcd9ce439b6b8efc65d3853e8ab3b9a1a3f5d88e74cc8bb",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-f179c693eb64.webp",
+      "thumbnail": "/images/trips/tp-f179c693eb64-480.webp",
+      "caption": "Guests at Ijen Crater on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 4 September 2026).",
+      "credit": "Photo: JVTO crew",
+      "uploadDate": "2026-09-04",
+      "width": 960,
+      "height": 720,
+      "sha256": "6f685a41d2b17846887d09ee087bc1945973f8fea3d51eedc1dfe9338e4cb504",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-ca8a43bb1681.webp",
+      "thumbnail": "/images/trips/tp-ca8a43bb1681-480.webp",
+      "caption": "Pickup at the start of the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 4 September 2026).",
+      "credit": "Photo: JVTO crew",
+      "uploadDate": "2026-09-04",
+      "width": 1200,
+      "height": 900,
+      "sha256": "dd826be782958a6cf33aecf3fa3f9577547cfec250f74b8bf091e292b967ad36",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-b336bdd82650.webp",
+      "thumbnail": "/images/trips/tp-b336bdd82650-480.webp",
+      "caption": "Guests at Madakaripura Waterfall on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 4 September 2026).",
+      "credit": "Photo: JVTO crew",
+      "uploadDate": "2026-09-04",
+      "width": 1200,
+      "height": 900,
+      "sha256": "35bfed988518484dd17252ee0d3ef3dcea650358307f962705e9cb4b4f120757",
+      "location": {
+        "ref": "/destinations/madakaripura-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-444259aa4783.webp",
+      "thumbnail": "/images/trips/tp-444259aa4783-480.webp",
+      "caption": "Pre-Ijen health screening for guests on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 4 September 2026).",
+      "credit": "Photo: JVTO crew",
+      "uploadDate": "2026-09-04",
+      "width": 1200,
+      "height": 900,
+      "sha256": "3a35ddd39079a42f54b10c273c04326ed5f552fe8bb10c5a0fddd4620ea2ec69",
+      "location": {
+        "id": "bondowoso",
+        "name": "Bondowoso",
+        "lat": -7.9111849,
+        "lng": 113.82271
+      }
+    },
+    {
+      "src": "/images/trips/tp-0c333dcf6a43.webp",
+      "thumbnail": "/images/trips/tp-0c333dcf6a43-480.webp",
+      "caption": "Drop-off at the end of the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 4 September 2026).",
+      "credit": "Photo: JVTO crew",
+      "uploadDate": "2026-09-04",
+      "width": 1200,
+      "height": 900,
+      "sha256": "083ea50b30f913beec5d38875fac9bc1c98811147057f3aee114b538d7b88a19",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-654b879a547b.webp",
+      "thumbnail": "/images/trips/tp-654b879a547b-480.webp",
+      "caption": "Four guests pose at a viewpoint railing above the Mount Bromo caldera, with Semeru and a sea of clouds behind.",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "uploadDate": "2026-09-01",
+      "width": 1080,
+      "height": 810,
+      "sha256": "0a684e74fe8b86b2f266b67d74287f2f49a719330f74c04579c20d83e3cefdf3",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-afdfb6a01f07.webp",
+      "thumbnail": "/images/trips/tp-afdfb6a01f07-480.webp",
+      "caption": "Two guests point up at a star-filled night sky between dark trees near Mount Ijen.",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "uploadDate": "2026-09-01",
+      "width": 1080,
+      "height": 810,
+      "sha256": "3c02c8aa330b0a834b11ad078dcd6bb2416e77771cdc53c4dda2b6d79350ee24",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-507fbebf6eca.webp",
+      "thumbnail": "/images/trips/tp-507fbebf6eca-480.webp",
+      "caption": "Guests take a selfie on a dirt path at Mount Ijen, one seated in a trail cart another guest pushes.",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "uploadDate": "2026-09-01",
+      "width": 800,
+      "height": 600,
+      "sha256": "66caae4e2eefe7aff20dd9cae9f5b1ef775054acb35d898910f3b984398da8b0",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-bfd0df12c751.webp",
+      "thumbnail": "/images/trips/tp-bfd0df12c751-480.webp",
+      "caption": "A guide takes a selfie with guests flashing peace signs from the seats of a tour van.",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "uploadDate": "2026-09-01",
+      "width": 1080,
+      "height": 811,
+      "sha256": "d4a28ca268471cff428821c9828ffd13f7612d9162bb330f7c83b0339a13ea88",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-0d0cc8d87074.webp",
+      "thumbnail": "/images/trips/tp-0d0cc8d87074-480.webp",
+      "caption": "A guest sits on a wet boulder looking up at the curtain of water falling down Madakaripura Waterfall's green canyon walls.",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "uploadDate": "2026-09-01",
+      "width": 720,
+      "height": 540,
+      "sha256": "3f9c35a03dd4b4f39761c01a905a5dadbe48dfda7e6155e87b4a1f8768058c78",
+      "location": {
+        "ref": "/destinations/madakaripura-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-43bf814ae0fa.webp",
+      "thumbnail": "/images/trips/tp-43bf814ae0fa-480.webp",
+      "caption": "Four guests pose together around a boulder beneath the falling water and vine-covered walls of Madakaripura Waterfall.",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "uploadDate": "2026-09-01",
+      "width": 720,
+      "height": 540,
+      "sha256": "ffc063263371f1b45ee94d9b3c0a47f9e9c2683c1e661217452cc6daa1086cea",
+      "location": {
+        "ref": "/destinations/madakaripura-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-6b4c643be6ff.webp",
+      "thumbnail": "/images/trips/tp-6b4c643be6ff-480.webp",
+      "caption": "Guests pose with peace signs in a hotel lobby at the end of their trip.",
+      "creator": "fauzi",
+      "credit": "Photo: Fauzi, JVTO guide",
+      "uploadDate": "2026-09-01",
+      "width": 1080,
+      "height": 810,
+      "sha256": "3994fb704958c455a87378d22d6db02cb61ed741d451deccff06329806b8ea96",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-eb108a73512f.webp",
+      "thumbnail": "/images/trips/tp-eb108a73512f-480.webp",
+      "caption": "Pickup at the start of the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 31 August 2026).",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-08-31",
+      "width": 720,
+      "height": 540,
+      "sha256": "8339d397e89bdff2fee8c9054fa293c46d26e0f329c548322d29694df3a085d7",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-39fadc6e35fa.webp",
+      "thumbnail": "/images/trips/tp-39fadc6e35fa-480.webp",
+      "caption": "Guests at Ijen Crater on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 31 August 2026).",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-08-31",
+      "width": 960,
+      "height": 720,
+      "sha256": "dc680722ae8f2a1a8cf1ef058df8b7a1b7c728acec5576dd102a01e127fdecad",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-c1c42a980dde.webp",
+      "thumbnail": "/images/trips/tp-c1c42a980dde-480.webp",
+      "caption": "Guests at Mount Bromo on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 31 August 2026).",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-08-31",
+      "width": 960,
+      "height": 720,
+      "sha256": "e2ee6f462cb48bd0b952db0eb6a122507c980734edf38bbeeeb6cd6a5b34dc00",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-d84daa456677.webp",
+      "thumbnail": "/images/trips/tp-d84daa456677-480.webp",
+      "caption": "Guests at Madakaripura Waterfall on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 31 August 2026).",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-08-31",
+      "width": 720,
+      "height": 540,
+      "sha256": "97a71a451685ab6e72e098459afd4052fbc4de4bbee38433f0b8b1b04bc20fd4",
+      "location": {
+        "ref": "/destinations/madakaripura-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-886fd64abe76.webp",
+      "thumbnail": "/images/trips/tp-886fd64abe76-480.webp",
+      "caption": "Pre-Ijen health screening for guests on the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 31 August 2026).",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-08-31",
+      "width": 960,
+      "height": 720,
+      "sha256": "cb0fcde0d9b79c6a52516c1c056d771684298bc737d7628383eb04fdf4a4a7d3",
+      "location": {
+        "id": "bondowoso",
+        "name": "Bondowoso",
+        "lat": -7.9111849,
+        "lng": 113.82271
+      }
+    },
+    {
+      "src": "/images/trips/tp-db5e2eb47fbe.webp",
+      "thumbnail": "/images/trips/tp-db5e2eb47fbe-480.webp",
+      "caption": "Drop-off at the end of the 3 Day Ijen, Bromo & Madakaripura Waterfall Discovery from Surabaya (posted 31 August 2026).",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-08-31",
+      "width": 960,
+      "height": 720,
+      "sha256": "447a9067860291904a44e33c7eb2193b82428cb3a02866309cc07c1c6813eab3",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    }
+  ]
+}

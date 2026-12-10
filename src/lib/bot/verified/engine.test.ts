@@ -1,0 +1,73 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { callLLM } from '@/lib/bot/llm'
+import type { EkoSnapshot } from '@/lib/ekosistem/types'
+import { computeFacts } from './computed-facts'
+import { runEngine } from './engine'
+
+vi.mock('@/lib/bot/llm', () => ({ callLLM: vi.fn() }))
+
+const SNAPSHOT = {
+  packages: [
+    {
+      slug: 'tours/a', name: 'Bromo 2D1N', url: 'https://javavolcano-touroperator.com/tours/a', originCity: 'Surabaya', endCity: 'Surabaya', days: 2, nights: 1,
+      route: ['bromo'], physicalDifficulty: null, ijenDayNumber: null, tiers: [{ sku: null, paxMin: 2, paxMax: 3, pricePerPerson: 2_000_000 }],
+      pickupStartTime: '09:00', pickupPlace: 'Surabaya airport', pickupCities: ['Surabaya'], dropoffCities: ['Surabaya'], minLeadTimeHours: 24,
+      hotels: [], mealsByDay: [], inclusions: ['Jeep at Bromo'], exclusions: [], gear: [], travelerNotes: [], itinerary: ['Day 1 Drive: 09:00 pickup'],
+    },
+  ],
+  addOns: [], baliTransport: [], vehicleRules: [], luggageByVehicle: [], bromoJeepRule: '', closures: [], planBAlternatives: [], deposit: {},
+  groupDiscount: {}, creditRules: {}, bookingRules: {}, creditPolicyText: '', bookingChannelText: '', screeningText: '', generalAccessText: '',
+} as unknown as EkoSnapshot
+
+const run = () => runEngine({ inboundText: 'Is a jeep included?', history: [], snapshot: SNAPSHOT, docs: [], today: '2026-12-10' })
+const verdict = (sentence: string, evidence: string) => JSON.stringify({ claims: [{ sentence, evidence }], problems: [] })
+
+beforeEach(() => vi.mocked(callLLM).mockReset())
+
+describe('runEngine', () => {
+  it('sends a proven draft as it is', async () => {
+    vi.mocked(callLLM).mockResolvedValueOnce('Yes, a jeep at Bromo is included.').mockResolvedValueOnce(verdict('Yes, a jeep at Bromo is included.', 'Jeep at Bromo'))
+    expect(await run()).toMatchObject({ kind: 'reply', reply: 'Yes, a jeep at Bromo is included.', attempts: 1 })
+  })
+
+  it('drops a sentence that is still unproven after the rewrite', async () => {
+    const bad = 'Free drone video is included.'
+    const draft = `Yes, a jeep at Bromo is included. ${bad}`
+    vi.mocked(callLLM)
+      .mockResolvedValueOnce(draft)
+      .mockResolvedValueOnce(verdict(bad, ''))
+      .mockResolvedValueOnce(draft)
+      .mockResolvedValueOnce(verdict(bad, ''))
+    expect(await run()).toMatchObject({ kind: 'reply', reply: 'Yes, a jeep at Bromo is included.', attempts: 2 })
+  })
+
+  it('hands off a made-up price that nothing else can replace', async () => {
+    const bad = 'It costs IDR 999,000 per person.'
+    vi.mocked(callLLM).mockResolvedValueOnce(bad).mockResolvedValueOnce(verdict(bad, '')).mockResolvedValueOnce(bad).mockResolvedValueOnce(verdict(bad, ''))
+    expect(await run()).toMatchObject({ kind: 'handoff', why: 'no_proof' })
+  })
+
+  it('passes the writer HANDOFF through without a check call', async () => {
+    vi.mocked(callLLM).mockResolvedValueOnce('HANDOFF')
+    expect(await run()).toMatchObject({ kind: 'handoff', why: 'writer' })
+    expect(callLLM).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('computeFacts', () => {
+  it('computes the group total and the first-Friday closure from the customer words', () => {
+    const snapshot = {
+      ...SNAPSHOT,
+      closures: [],
+      deposit: { depositPercent: 20 },
+      packages: [{ ...SNAPSHOT.packages[0], ijenDayNumber: 3, minLeadTimeHours: 24 }],
+    } as unknown as EkoSnapshot
+    const facts = computeFacts({ inboundText: 'We are 3, can we start 30 December 2026? And climb on 1 January 2027?', history: [], snapshot, today: '2026-12-11' })
+    expect(facts.pax).toBe(3)
+    expect(facts.totals[0]).toMatchObject({ total: 6_000_000 })
+    expect(facts.text).toContain('total IDR 6,000,000.')
+    expect(facts.text).not.toContain('deposit')
+    expect(facts.text).toContain('1 January 2027 is a Friday; Ijen is CLOSED')
+    expect(facts.text).toMatch(/STARTS on 30 December 2026 .* CLOSED/)
+  })
+})

@@ -1,6 +1,12 @@
-import { describe, expect, it } from 'vitest'
-import { buildNumberedTranscript, buildTranscript, classifyConversation, messageSnippet, summarizeTripBrief, type ConversationFacts, type TranscriptMessage } from './collect'
+import { describe, expect, it, vi } from 'vitest'
+import { mockDeep, type DeepMockProxy } from 'vitest-mock-extended'
+import type { PrismaClient } from '@prisma/client'
+import { prisma } from '@/lib/db'
+import { buildNumberedTranscript, buildTranscript, classifyConversation, collectDay, messageSnippet, summarizeBotEval, summarizeTripBrief, type BotEvalRunRow, type ConversationFacts, type TranscriptMessage } from './collect'
 import { jakartaDayRange } from './time'
+
+vi.mock('@/lib/db', () => ({ prisma: mockDeep<PrismaClient>() }))
+const mockPrisma = prisma as unknown as DeepMockProxy<PrismaClient>
 
 const { start, end } = jakartaDayRange('2026-09-21')
 const HOUR = 60 * 60 * 1000
@@ -141,5 +147,131 @@ describe('summarizeTripBrief', () => {
     expect(summarizeTripBrief({ lastTopic: 'price' })).toBeNull()
     expect(summarizeTripBrief(null)).toBeNull()
     expect(summarizeTripBrief(['ijen'])).toBeNull()
+  })
+})
+
+describe('collectDay — label gap', () => {
+  it('Task 11: setiap gap membawa label Indonesia dari peta gap-labels, termasuk lima alasan jalur verified', async () => {
+    const reasons = ['verified_not_offered', 'verified_claim_removed', 'verified_minimal_reply', 'verified_no_data', 'eko_unavailable', 'no_facts_resolved']
+    mockPrisma.conversation.findMany.mockResolvedValue([])
+    mockPrisma.botDecisionRun.findMany.mockResolvedValue([])
+    mockPrisma.knowledgeGapLog.findMany.mockResolvedValueOnce(
+      reasons.map((reason, i) => ({
+        id: `g${i}`,
+        conversationId: 'c1',
+        messageId: null,
+        topic: 'general',
+        reason,
+        messageText: 'q',
+        conversation: { contact: { name: 'Anna', phone: '447700900000' } },
+      })) as never
+    )
+    mockPrisma.knowledgeGapLog.findMany.mockResolvedValueOnce([])
+    mockPrisma.botEvalRun.findMany.mockResolvedValue([])
+
+    const day = await collectDay(start, end, { excludeIndonesian: false })
+
+    expect(day.gaps.map((g) => g.label)).toEqual([
+      'Ditanya tapi tidak ditawarkan',
+      'Kalimat dibuang pemeriksa',
+      'Jawaban minimal terkirim',
+      'Belum ada datanya',
+      'Data ekosistem tidak terbaca',
+      'Tidak ada fakta knowledge untuk pertanyaan ini',
+    ])
+  })
+})
+
+describe('summarizeBotEval — bagian "Uji bot" di ringkasan harian', () => {
+  const at = new Date(end.getTime() - 3 * HOUR) // jalan malam, di dalam hari ini
+  const run = (over: Partial<BotEvalRunRow> = {}): BotEvalRunRow => ({
+    brain: 'verified',
+    createdAt: at,
+    scoreAvg: 92,
+    maxScore: 96,
+    passed: true,
+    fabricatedCount: 0,
+    detail: {},
+    ...over,
+  })
+
+  it('run lulus tanpa penurunan -> tidak ada bagian', () => {
+    expect(summarizeBotEval([run(), run({ createdAt: new Date(at.getTime() - 24 * HOUR), scoreAvg: 91 })], start, end)).toBeNull()
+    expect(summarizeBotEval([run()], start, end)).toBeNull()
+    expect(summarizeBotEval([], start, end)).toBeNull()
+  })
+
+  it('run terakhir gagal -> skor, ambang, dan alasannya', () => {
+    const section = summarizeBotEval([run({ passed: false, scoreAvg: 80 })], start, end)
+    expect(section).toMatchObject({ brain: 'verified', scoreAvg: 80, maxScore: 96, passed: false, revertedToLegacy: false })
+    expect(section?.reasons.join(' ')).toMatch(/tidak lulus/)
+    expect(section?.reasons.join(' ')).toContain('80')
+  })
+
+  it('klaim salah angka/tanggal/inklusi disebut dengan jumlahnya', () => {
+    const section = summarizeBotEval([run({ passed: false, fabricatedCount: 2 })], start, end)
+    expect(section?.reasons.join(' ')).toMatch(/2 klaim salah/)
+  })
+
+  it('soal yang tidak bisa dinilai (penilai atau jalur bot gagal) disebut, karena itu satu-satunya alasan run gagal', () => {
+    const detail = { rounds: [{ unjudged: 0 }, { unjudged: 2 }, { unjudged: 0 }] }
+    const section = summarizeBotEval([run({ passed: false, scoreAvg: 95, detail })], start, end)
+    expect(section?.reasons.join(' ')).toMatch(/2 soal tidak bisa dinilai/)
+  })
+
+  it('skor turun dari run sebelumnya (otak yang sama) -> dilaporkan walau masih lulus', () => {
+    const previous = run({ createdAt: new Date(at.getTime() - 24 * HOUR), scoreAvg: 94 })
+    const section = summarizeBotEval([run({ scoreAvg: 90 }), previous], start, end)
+    expect(section).toMatchObject({ passed: true, scoreAvg: 90, previousScoreAvg: 94 })
+    expect(section?.reasons.join(' ')).toMatch(/turun dari 94(\.0)? ke 90/)
+  })
+
+  it('I4: penurunan di bawah 3 poin (derau penilai) tidak dilaporkan; 3 poin atau lebih dilaporkan', () => {
+    const previous = run({ createdAt: new Date(at.getTime() - 24 * HOUR), scoreAvg: 94 })
+    expect(summarizeBotEval([run({ scoreAvg: 91.1 }), previous], start, end)).toBeNull()
+    expect(summarizeBotEval([run({ scoreAvg: 91 }), previous], start, end)).toMatchObject({ previousScoreAvg: 94, scoreAvg: 91 })
+  })
+
+  it('M5: run verified terbaru yang dinilai, walau ada run legacy sesudahnya', () => {
+    const failedVerified = run({ passed: false, scoreAvg: 70, createdAt: new Date(at.getTime() - HOUR) })
+    const laterLegacy = run({ brain: 'legacy', passed: true, scoreAvg: 95 })
+    expect(summarizeBotEval([laterLegacy, failedVerified], start, end)).toMatchObject({ brain: 'verified', passed: false, scoreAvg: 70 })
+    // run legacy saja (diagnosis) tidak pernah jadi bagian "Uji bot"
+    expect(summarizeBotEval([run({ brain: 'legacy', passed: false, scoreAvg: 50 })], start, end)).toBeNull()
+  })
+
+  it('run otak lain tidak dipakai sebagai pembanding', () => {
+    const legacyRun = run({ brain: 'legacy', createdAt: new Date(at.getTime() - 24 * HOUR), scoreAvg: 99 })
+    expect(summarizeBotEval([run({ scoreAvg: 90 }), legacyRun], start, end)).toBeNull()
+  })
+
+  it('botBrain baru dikembalikan ke legacy -> bagian memuat alasannya', () => {
+    const reason = 'Evaluasi menemukan 1 klaim salah angka/tanggal/inklusi (putaran 2 D01); otak bot dikembalikan ke legacy.'
+    const section = summarizeBotEval([run({ passed: false, fabricatedCount: 1, detail: { autoRevert: { reason } } })], start, end)
+    expect(section?.revertedToLegacy).toBe(true)
+    expect(section?.reasons.join(' ')).toContain(reason)
+  })
+
+  it('run terakhir yang bukan dari hari ini tidak diulang di ringkasan hari ini', () => {
+    const old = run({ passed: false, createdAt: new Date(start.getTime() - HOUR) })
+    expect(summarizeBotEval([old], start, end)).toBeNull()
+  })
+})
+
+describe('collectDay — Uji bot', () => {
+  it('membaca BotEvalRun sebelum akhir hari dan mengembalikan bagiannya', async () => {
+    mockPrisma.conversation.findMany.mockResolvedValue([])
+    mockPrisma.botDecisionRun.findMany.mockResolvedValue([])
+    mockPrisma.knowledgeGapLog.findMany.mockResolvedValue([])
+    mockPrisma.botEvalRun.findMany.mockResolvedValue([
+      { brain: 'verified', createdAt: new Date(end.getTime() - HOUR), scoreAvg: 70, maxScore: 96, passed: false, fabricatedCount: 0, detail: {} },
+    ] as never)
+
+    const day = await collectDay(start, end, { excludeIndonesian: false })
+
+    const args = mockPrisma.botEvalRun.findMany.mock.calls[0][0] as { where: { createdAt: { lt: Date } }; orderBy: unknown }
+    expect(args.where.createdAt.lt).toEqual(end)
+    expect(args.orderBy).toEqual({ createdAt: 'desc' })
+    expect(day.botEval).toMatchObject({ brain: 'verified', passed: false, scoreAvg: 70 })
   })
 })

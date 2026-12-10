@@ -1,0 +1,192 @@
+{
+  "_comment": "Stable organization facts (AD-03). Values copied verbatim from the approved sources (docs/CANONICAL_FACTS.md + src/lib/schemas/entityGraph.ts). No PT incorporation year is asserted (owner decision 2026-08-03) — foundingDate 2015 is the brand/guesthouse era; 2023 is TDUP formalization. This file asserts NO rating. The public rating is single-source and live: jvto-web getAggregateRating.ts reads the live Prisma review_stats row first, falling back to credentials-and-public-evidence/review-platforms.json (profiles[].platform=='Google Maps'). Owner decision 2026-08-15 stands — Google Maps only, never a blended average (Trustpilot counts still conflict: review-platforms.json 51 vs jvto-web/src/lib/jvtoReviews.ts 44). A duplicate aggregateRating field lived here until 2026-08-19; nothing read it (build-organization.mjs builds the node from an explicit allowlist), and its snapshot had already drifted — 149 here vs 152 served in production — so it was removed rather than left as a trap for the next audit to 'reconnect'.",
+  "legalName": "PT Java Volcano Rendezvous",
+  "brandName": "Java Volcano Tour Operator",
+  "shortName": "JVTO",
+  "regionLabel": "East Java, Indonesia",
+  "websiteUrl": "https://javavolcano-touroperator.com",
+  "telephone": "+6282244788833",
+  "email": "hello@javavolcano-touroperator.com",
+  "foundingDate": "2015",
+  "slogan": "Private volcano tours with police-led safety. Ijen, Bromo, Tumpak Sewu.",
+  "address": {
+    "streetAddress": "Jl. Khairil Anwar No.102 A",
+    "addressLocality": "Bondowoso",
+    "addressRegion": "Jawa Timur",
+    "postalCode": "68214",
+    "addressCountry": "ID",
+    "displayLines": [
+      "Jl. Khairil Anwar No.102 A, Badean",
+      "Bondowoso, East Java 68214, Indonesia"
+    ]
+  },
+  "geo": {
+    "latitude": -7.9151,
+    "longitude": 113.8232
+  },
+  "identifiers": [
+    {
+      "type": "NIB",
+      "value": "1102230032918"
+    },
+    {
+      "type": "TDUP",
+      "value": "1102230032918",
+      "dateIssued": "2023-02-11",
+      "note": "Shares its value with the NIB by design, not by error: under Indonesia's OSS regime the TDUP is issued against the business's existing NIB rather than carrying a separate number. Both documents are published under verify-jvto and show the same figure. jvto-web's check:fact-drift warns about the collision; this note is the answer."
+    },
+    {
+      "type": "AHU",
+      "value": "AHU-0010187.AH.01.01.TAHUN 2023",
+      "dateIssued": "2023-02-08",
+      "description": "Menkumham decree approving the legal entity PT Java Volcano Rendezvous, read verbatim from legal/AHU-PTJVR.pdf. Replaces 'AHU-0023020' (corrected 2026-08-21): that string was never an AHU number — it was a truncated fragment of the SABH registration number 4023020635102174 printed in the same decree, first committed as literal 'AHU-0023020...' with the note 'Truncated in source dataset; replace with full AHU number if available'. The ellipsis and the note were dropped later, promoting the fragment to look like an identifier."
+    },
+    {
+      "type": "AHU (Daftar Perseroan)",
+      "value": "AHU-0026835.AH.01.11.TAHUN 2023",
+      "dateIssued": "2023-02-08",
+      "description": "Company-register entry recorded on the same decree."
+    },
+    {
+      "type": "SABH Registration Number",
+      "value": "4023020635102174",
+      "description": "Nomor Pendaftaran in the decree; also the kode parameter of the ahu.go.id verification QR."
+    },
+    {
+      "type": "NPWP",
+      "credentialKey": "npwp"
+    },
+    {
+      "type": "GBP",
+      "value": "2182713168697300120",
+      "description": "Google Business Profile ID for Java Volcano Tour Operator (used by Google Things to Do Operator Booking Module)."
+    }
+  ],
+  "logo": "https://javavolcano-touroperator.com/assets/img/jvto-color.png",
+  "sameAs": [
+    "https://www.trustpilot.com/review/javavolcano-touroperator.com",
+    "https://www.google.com/maps?cid=1266403973589689021",
+    "https://www.tripadvisor.com/Attraction_Review-g297715-d19983165-Reviews-Java_Volcano_Tour_Operator-Surabaya_East_Java_Java.html",
+    "https://www.getyourguide.com/java-volcano-tour-operator-s260697/",
+    "https://www.isic.org/discounts/?providerId=259268",
+    "https://www.indecon.id/spotlight-networks/java-volcano-tour-operator/",
+    "https://ahu.go.id/sabh/perseroan/qrcode/?kode=NDAyMzAyMDYzNTEwMjE3NF8yXzA4IEZlYnJ1YXJpIDIwMjNfMDggRmVicnVhcmkgMjAyMw==",
+    "https://www.facebook.com/javavolcanotours/",
+    "https://www.instagram.com/javavolcanotouroperator/"
+  ],
+  "hasCredential": [
+    {
+      "credentialKey": "nib",
+      "name": "Business Identification Number (NIB)",
+      "credentialCategory": "Indonesian Business Registration"
+    },
+    {
+      "credentialKey": "tdup",
+      "name": "Tourism Business Registration (TDUP)",
+      "credentialCategory": "Indonesian Tourism Business Licence",
+      "_comment": "The TDUP carries the same number as the NIB because Indonesia's OSS system issues the sectoral tourism licence against the business's NIB — this is normal OSS behaviour, not a duplicated identifier. Noted 2026-08-21 so the two credentials sharing a number does not read as an error."
+    },
+    {
+      "credentialKey": "hpwki",
+      "name": "HPWKI (Ijen Special-Interest Tourism Association) — Supervisory Board member, held by founder Agung Sambuko",
+      "credentialCategory": "Himpunan Pelaku Wisata Khusus Ijen — Ijen special-tourism association, supervised by BBKSDA Jawa Timur",
+      "_comment": "Corrected 2026-08-21 against the document itself. The PDF is Menkumham decree AHU-0001072.AH.01.07.TAHUN 2024 establishing HPWKI as a legal entity; its annex lists AGUNG SAMBUKO as PENGAWAS · ANGGOTA (supervisory board member). So the credential is a named position held by the founder, not a corporate membership held by PT Java Volcano Rendezvous, and AHU-0001072 is HPWKI's own legal-entity number, not a JVTO membership number. A supervisory seat outranks 'member', so stating it accurately is stronger, not weaker."
+    },
+    {
+      "credentialKey": "ahu-0010187",
+      "name": "Menkumham decree — legal entity approval, PT Java Volcano Rendezvous",
+      "credentialCategory": "Indonesian legal-entity establishment decree",
+      "_comment": "Added 2026-08-21. The document was already public and hashed in the manifest but had never been declared as a credential, so the strongest corporate document JVTO holds was absent from the proof surface."
+    },
+    {
+      "credentialKey": "sip-ahmad-irwandanu-2026",
+      "name": "Medical Practice Licence (SIP) — dr. Ahmad Irwandanu, Ijen pre-ascent screening physician",
+      "credentialCategory": "Indonesian medical practice licence (Permenkes 2052/Menkes/Per/X/2011)",
+      "_comment": "Added 2026-08-21. Licence of the physician who signs the Ijen health certificates; STR QN00001073380217 valid to 2031-01-06 (printed on the SIP), electronically signed via BSrE. Live and public since before this date but never declared."
+    },
+    {
+      "credentialKey": "bbksda-se-1658",
+      "name": "BBKSDA Jawa Timur circular — TWA Kawah Ijen access regime",
+      "credentialCategory": "Conservation-authority circular — regulates access to the Ijen crater area; not a permit issued to JVTO",
+      "_comment": "Added 2026-08-21 with the full circular number; the number published until then, 'SE.1658/KSA.9/2024', was missing the K2/BIDTEK.1 segment and could not be matched to the document. Scope, resolved 2026-08-21: this circular reopens TWA Kawah Ijen from 2024-09-08 after the July closure and names basic climbing gear plus 'protokol kesehatan yang berlaku'. It does NOT itself state the health-certificate requirement — that came from SE.35/K2/BIDTEK.1/KSA/1/2024 (6 January 2024), which is recorded separately in credentials.json. Both are signed by Kepala BBKSDA Jawa Timur Nur Patria Kurniawan. Keep the two apart: this one governs current access; SE.35 is what the screening requirement rests on. Corroboration for that split, recorded 2026-08-23 so it is not re-litigated: three independent outlets attribute the health-certificate requirement to SE.35 by number — TIMES Indonesia 2024-01-05, detikJatim 2024-01-05 (all six requirements verbatim, quoting Dwi Putro Sugiarto, Kepala Seksi Konservasi BKSDA Wilayah V Banyuwangi), and Liputan6 2024-01-06 (quoting Sigit Hariwibowo, Kepala Pos TWA Kawah Ijen). Upstream llm-wiki holds the latter two as E030 and E031. An earlier instruction to retract this note and repoint the requirement to SE.1658 was withdrawn: reading the circular settled it in favour of what this note already said. JVTO publishes no validity window for the surat sehat (owner decision 2026-10-02: the Ministry of Forestry portal states one, but it is not republished; see ijen-crater-tour-requirements.json authoritySource.note)."
+    },
+    {
+      "credentialKey": "npwp",
+      "name": "Corporate tax registration (NPWP)",
+      "credentialCategory": "Indonesian corporate taxpayer registration (KPP Pratama Situbondo)"
+    },
+    {
+      "credentialKey": "sprin-wal-travel",
+      "name": "Traffic-escort order for PT Java Volcano Rendezvous (Sprin/70/II/HUK.6.6./2024)",
+      "credentialCategory": "Law enforcement — single-route traffic escort order that names the company, issued by Satlantas Polres Bondowoso"
+    }
+  ],
+  "award": [
+    "Booking.com Guest Review Award 2015 — Ijen Bondowoso Homestay (Score 9.4/10)",
+    "Stefan Loose Reiseführer Indonesien — Editorial Feature (4th Edition, 2018)"
+  ],
+  "memberOf": [
+    {
+      "name": "INDECON (Indonesian Ecotourism Network)",
+      "sameAs": "https://www.indecon.id/spotlight-networks/java-volcano-tour-operator/"
+    },
+    {
+      "name": "ISIC (International Student Identity Card)",
+      "description": "JVTO is listed as provider ID 259268 in the ISIC discount directory (a listing, not a verified partnership).",
+      "sameAs": "https://www.isic.org/discounts/?providerId=259268"
+    }
+  ],
+  "subjectOf": [
+    {
+      "type": "NewsArticle",
+      "headline": "Suka Duka Polisi Pariwisata Bondowoso: Tegakkan Prokes Sambil Lawan Dingin",
+      "datePublished": "2021-03-14",
+      "url": "https://news.detik.com/berita-jawa-timur/d-5492690/suka-duka-polisi-pariwisata-bondowoso-tegakkan-prokes-sambil-lawan-dingin",
+      "publisherName": "Detik.com"
+    },
+    {
+      "type": "NewsArticle",
+      "headline": "Polpar Dibentuk untuk Mendukung Ijen Geopark",
+      "datePublished": "2021-03-24",
+      "url": "https://radarjember.jawapos.com/bondowoso/791102263/polpar-dibentuk-untuk-mendukung-ijen-geopark",
+      "publisherName": "Radar Jember / Jawa Pos"
+    },
+    {
+      "type": "NewsArticle",
+      "headline": "Tak Seharusnya Bau Menyengat Itu Ada",
+      "datePublished": "2021-05-27",
+      "publisherName": "Radar Jember / Jawa Pos"
+    },
+    {
+      "type": "Book",
+      "name": "Stefan Loose Reiseführer Indonesien",
+      "isbn": "978-3-7701-7881-0",
+      "datePublished": "2018-07-05",
+      "publisherName": "DuMont Reiseverlag"
+    }
+  ],
+  "bookingChannel": "Website only — bookings are created, confirmed, modified, cancelled, and transferred only on javavolcano-touroperator.com; WhatsApp and email are support channels.",
+  "siteTrustTiles": [
+    {
+      "id": "police",
+      "href": "/verify-jvto/police-safety",
+      "label": "Tourist Police-Led",
+      "text": "Founder Bripka Agung Sambuko is assigned to Tourist Police (POLPAR) Bondowoso under order Sprin/4954/XI/2020. Read the order and what it covers."
+    },
+    {
+      "id": "licensed",
+      "href": "/verify-jvto/legal",
+      "label": "Licensed Operator",
+      "text": "PT Java Volcano Rendezvous. NIB (Indonesian Business Identification Number) and TDUP (Tourism Business Registration) No. 1102230032918."
+    },
+    {
+      "id": "office",
+      "href": "/contact",
+      "label": "Bondowoso Office",
+      "text": "Jl. Khairil Anwar No.102 A, Bondowoso, East Java: the office that plans, staffs and answers for every booked trip."
+    }
+  ],
+  "lastReviewed": "2026-08-04",
+  "owner": "organization-identity",
+  "reviewStatus": "domain-owner-assigned-by-audit"
+}

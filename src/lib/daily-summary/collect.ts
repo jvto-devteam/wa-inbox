@@ -11,8 +11,10 @@ import {
   TRANSCRIPT_MAX_MESSAGES,
   UNREPLIED_MIN_MS,
 } from './config'
-import type { TripBriefSummary } from './payload-schema'
+import type { BotEvalSection, TripBriefSummary } from './payload-schema'
+import { VERIFIED_PASS_RATIO } from '@/lib/bot/verified/eval-gate'
 import { automatedMessageIds } from '@/lib/summary-items/automated'
+import { knowledgeGapLabel } from '@/lib/inbox/gap-labels'
 
 /**
  * Mengumpulkan bahan ringkasan satu hari WIB. Hanya membaca; tidak ada yang ditulis di sini.
@@ -78,9 +80,13 @@ export type CollectedDay = {
     contactName: string | null
     topic: string
     reason: string
+    /** Label Indonesia dari peta yang sama dengan Inbox (`gap-labels.ts`). */
+    label: string
     messageText: string
   }>
   openGapTotal: number
+  /** "Uji bot": null bila evaluasi hari itu lulus tanpa penurunan (`summarizeBotEval`). */
+  botEval?: BotEvalSection | null
   /** Nama kontak untuk percakapan yang muncul di run/gap tapi tidak aktif di jendela lookback. */
   contactNames: Map<string, string | null>
 }
@@ -198,6 +204,81 @@ export function summarizeTripBrief(value: unknown): TripBriefSummary | null {
   return Object.keys(present).length > 0 ? present : null
 }
 
+/** Satu baris BotEvalRun, hanya kolom yang dibaca ringkasan harian. */
+export type BotEvalRunRow = {
+  brain: string
+  createdAt: Date
+  scoreAvg: number
+  maxScore: number
+  passed: boolean
+  fabricatedCount: number
+  detail: unknown
+}
+
+const oneDecimal = (n: number): string => (Math.round(n * 10) / 10).toString()
+
+/** Penurunan skor yang dilaporkan: satu soal penuh (3 poin). Di bawahnya derau penilai antar malam. */
+export const BOT_EVAL_DROP_ALERT = 3
+
+/** `detail.autoRevert.reason` yang ditulis run-eval.ts saat botBrain dikembalikan ke legacy; undefined bila tidak ada. */
+function autoRevertReason(detail: unknown): string | undefined {
+  if (typeof detail !== 'object' || detail === null || !('autoRevert' in detail)) return undefined
+  const revert = detail.autoRevert
+  if (typeof revert !== 'object' || revert === null || !('reason' in revert)) return undefined
+  return typeof revert.reason === 'string' ? revert.reason : undefined
+}
+
+/** Jumlah soal yang tidak bisa dinilai (`detail.rounds[].unjudged`, ditulis run-eval.ts) di semua putaran. */
+function unjudgedCount(detail: unknown): number {
+  if (typeof detail !== 'object' || detail === null || !('rounds' in detail) || !Array.isArray(detail.rounds)) return 0
+  return (detail.rounds as unknown[]).reduce<number>((n, round) => {
+    const value = typeof round === 'object' && round !== null && 'unjudged' in round ? round.unjudged : 0
+    return n + (typeof value === 'number' ? value : 0)
+  }, 0)
+}
+
+/**
+ * Bagian "Uji bot" untuk hari [start, end): `runs` urut terbaru dulu, sebelum `end`. Yang dinilai run `verified`
+ * terbaru (run `--brain legacy` hanya diagnosis dan tidak boleh menutupi run verified yang gagal). Ada hanya bila
+ * run itu jatuh di hari itu DAN (gagal, atau skornya turun >= BOT_EVAL_DROP_ALERT dari run verified sebelumnya, atau
+ * botBrain baru dikembalikan ke legacy). Run lulus tanpa penurunan -> null: tidak ada yang perlu dibaca owner.
+ */
+export function summarizeBotEval(runs: readonly BotEvalRunRow[], start: Date, end: Date): BotEvalSection | null {
+  const verified = runs.filter((r) => r.brain === 'verified')
+  const latest = verified[0]
+  if (!latest || latest.createdAt < start || latest.createdAt >= end) return null
+  const previous = verified[1]
+  const revert = autoRevertReason(latest.detail)
+  const dropped = previous !== undefined && previous.scoreAvg - latest.scoreAvg >= BOT_EVAL_DROP_ALERT
+
+  if (latest.passed && !dropped && !revert) return null
+
+  const reasons: string[] = []
+  if (!latest.passed) {
+    const percent = latest.maxScore > 0 ? (latest.scoreAvg / latest.maxScore) * 100 : 0
+    reasons.push(
+      `Evaluasi tidak lulus: skor rata-rata ${oneDecimal(latest.scoreAvg)} dari ${latest.maxScore} (${oneDecimal(percent)}%), ambang ${oneDecimal(VERIFIED_PASS_RATIO * 100)}%.`
+    )
+  }
+  if (latest.fabricatedCount > 0) reasons.push(`${latest.fabricatedCount} klaim salah angka/tanggal/inklusi pada evaluasi ini.`)
+  const unjudged = unjudgedCount(latest.detail)
+  if (unjudged > 0) reasons.push(`${unjudged} soal tidak bisa dinilai (penilai atau jalur bot gagal), jadi evaluasi tidak boleh dianggap lulus.`)
+  if (dropped) reasons.push(`Skor turun dari ${oneDecimal(previous.scoreAvg)} ke ${oneDecimal(latest.scoreAvg)}.`)
+  if (revert) reasons.push(`botBrain dikembalikan ke legacy: ${revert}`)
+
+  return {
+    brain: latest.brain,
+    at: latest.createdAt.toISOString(),
+    scoreAvg: latest.scoreAvg,
+    maxScore: latest.maxScore,
+    previousScoreAvg: previous?.scoreAvg ?? null,
+    passed: latest.passed,
+    fabricatedCount: latest.fabricatedCount,
+    revertedToLegacy: revert !== undefined,
+    reasons,
+  }
+}
+
 export async function collectDay(start: Date, end: Date, options: CollectOptions): Promise<CollectedDay> {
   const included = (phone: string | null) => !(options.excludeIndonesian && isIndonesianNumber(phone))
   const lookbackStart = new Date(end.getTime() - LOOKBACK_MS)
@@ -244,7 +325,7 @@ export async function collectDay(start: Date, end: Date, options: CollectOptions
     })
   }
 
-  const [runs, allGaps, openGaps] = await Promise.all([
+  const [runs, allGaps, openGaps, evalRuns] = await Promise.all([
     prisma.botDecisionRun.findMany({
       where: { status: 'HANDOFF', startedAt: inDay },
       orderBy: { startedAt: 'asc' },
@@ -267,6 +348,13 @@ export async function collectDay(start: Date, end: Date, options: CollectOptions
     prisma.knowledgeGapLog.findMany({
       where: { resolvedAt: null, conversation: { isTest: false } },
       select: { conversation: { select: { contact: { select: { phone: true } } } } },
+    }),
+    // Run evaluasi terbaru sampai akhir hari: yang pertama dinilai, yang berikutnya jadi pembanding.
+    prisma.botEvalRun.findMany({
+      where: { createdAt: { lt: end } },
+      orderBy: { createdAt: 'desc' },
+      take: 10,
+      select: { brain: true, createdAt: true, scoreAvg: true, maxScore: true, passed: true, fabricatedCount: true, detail: true },
     }),
   ])
 
@@ -297,9 +385,11 @@ export async function collectDay(start: Date, end: Date, options: CollectOptions
       contactName: g.conversation.contact.name,
       topic: g.topic,
       reason: g.reason,
+      label: knowledgeGapLabel(g.reason),
       messageText: g.messageText,
     })),
     openGapTotal,
+    botEval: summarizeBotEval(evalRuns, start, end),
     contactNames,
   }
 }

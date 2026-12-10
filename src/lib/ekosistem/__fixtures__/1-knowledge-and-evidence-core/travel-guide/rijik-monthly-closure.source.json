@@ -1,0 +1,141 @@
+{
+  "schema_version": "jvto/source/public-web-page/v1",
+  "source_type": "public_web_page_source",
+  "domain": "travel-guide",
+  "slug": "rijik-monthly-closure",
+  "route": "/travel-guide/rijik-monthly-closure",
+  "meta": {
+    "route": "/travel-guide/rijik-monthly-closure",
+    "title": "Ijen Rijik: The Monthly Closure Day at Kawah Ijen",
+    "navLabel": "Ijen Rijik Monthly Closure",
+    "navOrder": 10,
+    "appliesTo": { "destinationModule": "dest:ijen" },
+    "scope": {
+      "answers": "Why does Kawah Ijen close on the first Friday of every month, and how does JVTO schedule around it?",
+      "notHere": [
+        {
+          "topic": "Weather, volcano alerts, closures and the Plan-B framework",
+          "home": "/travel-guide/weather-and-closures"
+        },
+        {
+          "topic": "The Ijen health certificate and screening",
+          "home": "/travel-guide/ijen-health-screening"
+        },
+        {
+          "topic": "Best months and seasons for each destination",
+          "home": "/travel-guide/best-time-to-visit"
+        }
+      ]
+    },
+    "browserTitle": "Ijen Rijik: The Monthly Closure Day at Kawah Ijen | JVTO",
+    "description": "Ijen closes on the first Friday of every month for Rijik cleanup. See how JVTO schedules Ijen-inclusive tours around this closure.",
+    "section": "travel-guide",
+    "status": "published",
+    "owner": "operations",
+    "lastReviewed": "2026-08-15",
+    "evidenceDocumentSlugs": ["bbksda-surat-edaran-se-1658-ksa-9-2024"],
+    "schemaTypes": [
+      "WebPage"
+    ],
+    "faqKey": "travel-guide-rijik-monthly-closure",
+    "summary": "Why Kawah Ijen closes on the first Friday of every month (the Rijik conservation cleanup, since March 2019) and how JVTO schedules Ijen itineraries around it.",
+    "answerFirst": "Kawah Ijen closes to all visitors on the first Friday of every month for Rijik, a scheduled conservation cleanup running since March 2019 in which park staff and volunteers typically remove an estimated 100-150 kg of waste. JVTO checks this calendar before confirming any Ijen-inclusive itinerary."
+  },
+  "seo": {
+    "title": "Ijen Rijik: The Monthly Closure Day at Kawah Ijen | JVTO",
+    "canonicalRoute": "/travel-guide/rijik-monthly-closure",
+    "schemaTypes": [
+      "WebPage"
+    ]
+  },
+  "content": {
+    "format": "json",
+    "payload": {
+      "meta": {
+        "route": "/travel-guide/rijik-monthly-closure",
+        "title": "Ijen Rijik: The Monthly Closure Day at Kawah Ijen",
+        "browserTitle": "Ijen Rijik: The Monthly Closure Day at Kawah Ijen | JVTO",
+        "section": "travel-guide",
+        "status": "published",
+        "owner": "operations",
+        "lastReviewed": "2026-08-15",
+        "schemaTypes": [
+          "WebPage"
+        ],
+        "faqKey": "travel-guide-rijik-monthly-closure"
+      },
+      "sections": [
+        {
+          "id": "intro",
+          "body_md": "Kawah Ijen closes to **all** visitors on the first Friday of every month. Not only JVTO guests — the whole park. It has worked this way since **March 2019**, for a volunteer conservation programme called **Rijik** (Javanese for *tidy* or *clean*), during which park staff and volunteers clear an estimated **100–150 kg of waste** from the crater area.\n\nArriving on a Rijik day means being turned away at the gate after a midnight pickup and a night drive — the closure is a park operations detail and does not appear on ticket-booking pages. JVTO checks the TWA Ijen calendar before confirming any Ijen-inclusive itinerary, so a confirmed booking never lands on one."
+        },
+        {
+          "id": "what-is-rijik",
+          "title": "What the Rijik cleanup is.",
+          "body_md": "Rijik is a scheduled ecosystem-cleaning day at TWA Ijen, the Ijen Nature Tourism Park, managed by **BBKSDA Jawa Timur**. On the first Friday of each month the park closes to tourism **and** to mining traffic, so staff and community volunteers can clear the crater rim, the descent trail and the shoreline of the sulfur lake — waste that accumulates between cleanups from the steady flow of visitors and traditional sulfur miners.\n\nThe programme has held this fixed monthly cadence since **March 2019**, which makes it a predictable recurring closure rather than an emergency one."
+        },
+        {
+          "id": "check-your-dates",
+          "title": "How to check whether your dates are affected.",
+          "body_md": "The rule is fixed and needs no announcement: **the first Friday of the month**. Count forward to the first Friday that falls in your travel month — if your planned Ijen ascent lands on it, the gate will be shut. Because the closure follows the calendar rather than conditions, it can be checked months ahead, unlike a weather or alert-status closure.\n\nTwo details catch people out. The closure applies to the **hiking date**, which for a blue-fire ascent is the night *before* the sunrise you have in mind — a Friday-morning summit means a Thursday-night departure, and it is the Friday that counts. And the park does not publish the closure on ticket-booking pages, so an itinerary assembled from booking sites alone will not surface it.\n\nJVTO verifies the date against the TWA Ijen calendar before a booking is confirmed. If you are travelling independently, treat the first Friday as unavailable and plan the ascent for any other night."
+        },
+        {
+          "id": "why-it-matters",
+          "title": "What a wasted Rijik day actually costs.",
+          "body_md": "Ijen night hikes are logistically unforgiving. Guests are collected from Bondowoso-area hotels around midnight to reach the rim inside the blue-fire window before dawn. From the **Paltuding** trailhead the ascent is roughly **3 km and about 1.5–2 hours** on foot to a crater rim at **2,386 m**.\n\nA self-planned itinerary that lands on a Rijik closure spends all of that — the midnight start, the drive, the altitude gain — and is stopped at the gate, with no refund mechanism at the park level and, on a short trip, usually no second night available to retry. That is the whole cost of a detail that takes one calendar check to avoid."
+        },
+        {
+          "id": "rijik-vs-pvmbg",
+          "title": "Rijik is not a volcanic-alert closure.",
+          "body_md": "Two different closures affect Kawah Ijen and they are often confused.\n\n**Rijik** is a conservation closure. It is scheduled, falls on the first Friday of the month, and happens regardless of volcanic conditions. It can be planned around indefinitely in advance.\n\nA **PVMBG closure** is a safety closure. It is unscheduled, triggered when gas emissions or seismic activity cross an official threshold, and can be imposed or lifted at short notice. It cannot be predicted from a calendar.\n\nJVTO tracks both: the fixed Rijik calendar for routine scheduling, and real-time PVMBG alerts for safety-driven changes. How the second kind is handled is set out in [Weather & Closures](/travel-guide/weather-and-closures)."
+        },
+        {
+          "id": "how-jvto-handles",
+          "title": "How JVTO schedules around it.",
+          "body_md": "- **Checked before confirmation.** The TWA Ijen closure calendar is checked against your requested dates before any Ijen-inclusive itinerary is confirmed.\n- **Reordered, not cancelled.** If your preferred window contains the first Friday, the itinerary is resequenced — Bromo or Madakaripura moves first — so the closure falls on a day you were not ascending anyway. This is the same alternative-route approach used for alert-driven closures.\n- **Distinguished from safety closures.** Rijik is treated as a fixed conservation date, separate from PVMBG alert-status closures.\n- **Covered by the standard terms.** In the rare case a closure makes a programme genuinely unworkable, the JVTO Lifetime Package Credit terms apply — see [Booking, Payment & Cancellation Policy](/policy/booking-payment-cancellation)."
+        }
+      ],
+      "lastReviewed": "2026-08-15",
+      "owner": "health-safety",
+      "reviewStatus": "domain-owner-assigned-by-audit",
+      "related": [
+        {
+          "label": "Ijen Crater",
+          "href": "/destinations/ijen-crater"
+        }
+      ]
+    }
+  },
+  "faq": {
+    "key": "travel-guide-rijik-monthly-closure",
+    "payload": {
+      "key": "travel-guide-rijik-monthly-closure",
+      "items": [
+        {
+          "question": "Why does Kawah Ijen close on the first Friday of every month?",
+          "answer": "Since March 2019, TWA Ijen (the Ijen Nature Tourism Park) has closed to all visitors on the first Friday of every month for \"Rijik\" — a scheduled ecosystem-cleaning day. Park staff and volunteers descend into the crater area to remove trash left behind by tourism and mining traffic, typically collecting an estimated 100–150 kg of waste per session. It is a recurring conservation closure, not an emergency shutdown or a sign of a safety incident."
+        },
+        {
+          "question": "Will my JVTO tour ever be cancelled because of the Rijik closure day?",
+          "answer": "No. JVTO checks the TWA Ijen closure calendar before confirming any Ijen-inclusive itinerary and schedules guest departures to avoid the first Friday of the month. If a guest's preferred travel window happens to land on a Rijik closure day, JVTO adjusts the itinerary order in advance — for example, visiting Bromo or Madakaripura first — so the closure never disrupts a confirmed booking."
+        }
+      ],
+      "lastReviewed": "2026-08-07",
+      "owner": "knowledge-faq",
+      "reviewStatus": "domain-owner-assigned-by-audit"
+    }
+  },
+  "output_targets": [
+    "public_website",
+    "json_ld",
+    "knowledge_feed"
+  ],
+  "source_trace": {
+    "generated_at": "2026-08-13T02:02:52.042Z",
+    "source_files": [
+      "1-knowledge-and-evidence-core/health-and-safety-rules/rijik-monthly-closure.json",
+      "1-knowledge-and-evidence-core/faqs/travel-guide-rijik-monthly-closure.json"
+    ],
+    "migration_note": "Initial CMS-editable source consolidation. The migration originals were removed on 2026-10-10 (git history keeps them); this file is the only source."
+  }
+}

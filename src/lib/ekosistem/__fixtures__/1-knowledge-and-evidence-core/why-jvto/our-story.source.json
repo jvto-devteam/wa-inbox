@@ -1,0 +1,22 @@
+{
+  "schema_version": "jvto/source/public-web-page/v1",
+  "source_type": "public_web_page_source",
+  "route": "/why-jvto/our-story",
+  "meta": {
+    "route": "/why-jvto/our-story",
+    "title": "Our Story: Roots & Continuity Since 2015",
+    "status": "published"
+  },
+  "content": {
+    "format": "json",
+    "payload": {
+      "sections": [
+        {
+          "id": "company-bio",
+          "title": "Company bio",
+          "body_md": "JVTO grew from a humble local guesthouse in Bondowoso into a licensed tour operator shaped by the Tourist Police experience of our founder, Mr. Sam.\n\nWe saw the gaps in safety standards first-hand and decided to build something different: private-only routes, realistic driving days, and clear written rules.\n\nToday, we act as a bridge between wild adventure and professional safety standards.\n\n---"
+        }
+      ]
+    }
+  }
+}

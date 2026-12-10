@@ -895,6 +895,12 @@ model Settings {
   // pelanggan dan data booking dikirim ke DeepSeek; `ollamaModel` diabaikan, nama model dari env
   // DEEPSEEK_MODEL (bawaan deepseek-chat). Ditambahkan 2026-11-11 saat Ollama cloud menjawab 402.
   llmProvider                 String         @default("ollama")
+  // Otak bot (bot terverifikasi, spec 2026-12-09 §7): `legacy` (bawaan; jalur lama), `shadow` (jalur
+  // lama yang membalas, jalur terverifikasi hanya dicatat untuk perbandingan) atau `verified`
+  // (jalur terverifikasi yang membalas). Disimpan langsung dari /chatbot, tanpa lapisan persetujuan.
+  // Pindah ke `verified` ditolak oleh PATCH /api/settings kecuali ada BotEvalRun lulus untuk commit
+  // yang sedang berjalan (src/lib/bot/verified/eval-gate.ts); `legacy` dan `shadow` selalu boleh.
+  botBrain                    String         @default("legacy")
   // --- Pengaman outbound (dulu kolom Json `safetyConfig` di tabel kebijakan channel) ---
   //
   // Empat angka yang dibaca src/lib/outbound/safety-guard.ts sebelum sebuah pesan benar-benar
@@ -1238,4 +1244,23 @@ model CallEscalation {
   updatedAt      DateTime @updatedAt
 
   @@index([status, armedAt])
+}
+
+/// Hasil satu evaluasi bot terverifikasi (spec 2026-12-09 §8.2): `runs` kali jalan atas set soal, rata-rata skor
+/// `scoreAvg` dari `maxScore`, `fabricatedCount` jawaban yang mengarang. `passed` hanya bila rasio >= 75/84, tanpa
+/// karangan. Penjaga pindah otak (`canSwitchToVerified`) membaca baris terbaru `brain 'verified'` untuk commit yang berjalan.
+model BotEvalRun {
+  id              String   @id @default(cuid())
+  commit          String
+  /// legacy | verified
+  brain           String
+  runs            Int
+  scoreAvg        Float
+  maxScore        Int
+  fabricatedCount Int
+  passed          Boolean
+  detail          Json
+  createdAt       DateTime @default(now())
+
+  @@index([commit, brain, createdAt])
 }

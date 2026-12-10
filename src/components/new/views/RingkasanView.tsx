@@ -218,6 +218,23 @@ export function RingkasanView() {
             ))}
         </div>
       )}
+      {/* Spec §5.9: bot hanya muncul sebagai pengecualian -- pertanyaan tanpa data (dengan label alasannya) dan Uji bot. */}
+      {D && (D.gaps.length > 0 || D.botEval) && (
+        <div className="card" id="r-bot" style={{ marginTop: 12 }}>
+          <div className="pg-sec">Bot · perlu dilihat</div>
+          {D.botEval && (
+            <div className="item" style={{ '--ac': D.botEval.passed ? 'var(--warn)' : 'var(--bad)' } as React.CSSProperties}>
+              <div><b>Uji bot ({D.botEval.brain})</b>{D.botEval.reasons.map((r, i) => <p key={i}>{r}</p>)}</div>
+            </div>
+          )}
+          {D.gaps.map((g, i) => (
+            <div key={i} className="item">
+              <div><b>{g.name}</b> <span className="pill neu">{g.label}</span><p>{g.text}</p></div>
+              <div className="acts"><a className="btn sm" href={chatHref(g.conversationId, g.messageId)}>Buka chat</a></div>
+            </div>
+          ))}
+        </div>
+      )}
       {admin && D && (
         <button className="rfab" aria-label="Buat ulang ringkasan" disabled={busy} onClick={() => st.sheet('Buat ulang ringkasan?', [{ label: 'Buat ulang', run: () => { void regen() } }])}>
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

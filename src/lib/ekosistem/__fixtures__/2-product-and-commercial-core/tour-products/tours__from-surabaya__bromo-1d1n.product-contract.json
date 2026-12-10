@@ -1,0 +1,841 @@
+{
+  "id": "73",
+  "packageId": "1D1N",
+  "slug": "tours/from-surabaya/bromo-1d1n",
+  "name": "1 Day Bromo Midnight Experience from Surabaya",
+  "shortLabel": "1D1N Bromo Midnight Tour (SUB)",
+  "seoDescription": "Private midnight Bromo sunrise tour from Surabaya by 4WD jeep, back in Surabaya the same day. Tourist Police-led. From IDR 1.55M/pax (2 travelers).",
+  "status": "active",
+  "version": "1.0.0",
+  "category": {
+    "id": "reluger",
+    "name": "Reguler Package"
+  },
+  "originCity": "Surabaya",
+  "endCity": "Surabaya",
+  "duration": {
+    "days": 1,
+    "nights": 1,
+    "label": "1D1N",
+    "durationId": "8"
+  },
+  "route": [
+    "Mount Bromo"
+  ],
+  "keyExperiences": [
+    {
+      "name": "Mount Bromo",
+      "highlight": "Sunrise over Tengger Caldera and sacred Hindu ceremonies"
+    }
+  ],
+  "physicalDifficulty": "moderate",
+  "description": "Private 1-day Mount Bromo tour from Surabaya. Midnight departure, sunrise at Penanjakan, Sea of Sand. Includes transport, permits and guide. East Java.",
+  "answerFirst": "Private tour of 1 day and 1 night from Surabaya, covering Mount Bromo (2,329 m) and ending in Surabaya. Included are a private vehicle with a dedicated driver, a private 4WD jeep for the Bromo sunrise, entrance fees and permits. The Bromo sunrise is viewed from Penanjakan at 2,770 m, and a full Bromo visit takes 5–6 hours.",
+  "inclusions": [
+    "Private Transport: Air-conditioned private vehicles (MPV for 1-3 guests, Toyota Hiace for 4-9 guests, Toyota Hiace plus MPV for 10-11 guests, and one Toyota Hiace for every 9 guests above that) with a dedicated driver. This includes fuel, tolls, and parking fees.",
+    "Tour Guides: English-speaking guides. For 1-3 guests, a driver-guide. For 4+ guests, a separate local guide will be provided at each main destination (Bromo).",
+    "Mineral Water: Daily supply.",
+    "Full Assistance: From your arrival to your final drop-off.",
+    "All Entrance Fees & Permits: to attractions",
+    "Meals: As mentioned in the itinerary",
+    "Private 4WD Jeep: For the Mount Bromo sunrise tour.",
+    "JVTO Travel T-Shirt: One complimentary JVTO branded T-shirt per person on every confirmed booking. Available in sizes XXS–XXL. Groups of 10+ pax receive a custom-designed group T-shirt."
+  ],
+  "exclusions": [
+    "International/Domestic Air Tickets: To and from your tour's starting and ending points.",
+    "Indonesian VISA: (If applicable).",
+    "Travel Insurance: JVTO recommends a policy covering trip interruptions, medical emergencies, and lost luggage.",
+    "Meals Not Stated in Itinerary: Specific lunches and additional dinners are at your own expense.",
+    "Personal Expenses: Such as snacks, souvenirs, beverages, laundry, etc. It is recommended to carry at least IDR 500,000 per person for these.",
+    "Tips: For drivers and guides (at your discretion)."
+  ],
+  "travelerRequirements": [],
+  "accommodationPlan": [],
+  "gear": {
+    "provided": [],
+    "recommended": [
+      "Warm layers (5–15°C)",
+      "Sturdy hiking shoes",
+      "Waterproof bag",
+      "Rain jacket",
+      "Sunscreen",
+      "Personal medications"
+    ]
+  },
+  "marketing": {
+    "perfectFor": [
+      "Travelers starting in Surabaya",
+      "Travelers with a short East Java window",
+      "Travelers focused on East Java's volcano landscapes",
+      "Private groups wanting one accountable operator from pickup to handover"
+    ],
+    "highlightsBullets": [
+      "Midnight departure for optimal sunrise timing at Kingkong Hill",
+      "Vintage 4WD Jeep experience to sunrise viewpoint",
+      "Bromo crater exploration with sulfur smoke views",
+      "Whispering Sand mystical landscape discovery",
+      "Complete experience returning to Surabaya by noon"
+    ],
+    "uniqueSellingPoints": [
+      "Midnight departure for optimal sunrise timing at Kingkong Hill",
+      "Vintage 4WD Jeep experience to sunrise viewpoint",
+      "Bromo crater exploration with sulfur smoke views"
+    ],
+    "safetyPositioning": "JVTO coordinates the private vehicle, destination timing and local access required by this itinerary, and applies the documented Plan B process when official access or operating conditions change."
+  },
+  "provider": {
+    "brand": "Java Volcano Tour Operator (JVTO)",
+    "legalEntity": "PT Java Volcano Rendezvous",
+    "nib": "1102230032918",
+    "tdup": "1102230032918",
+    "official": {
+      "website": "https://javavolcano-touroperator.com",
+      "whatsapp": "+62 822-4478-8833",
+      "email": "hello@javavolcano-touroperator.com",
+      "googleBusinessProfileId": "2182713168697300120"
+    },
+    "policyRef": {
+      "booking": "/policy/booking.json",
+      "inclusions": "/policy/inclusions_exclusions.json"
+    },
+    "policyVersion": "2025-11-09"
+  },
+  "compliance": {
+    "destinationsWhitelist": true,
+    "itineraryTablesGenerated": true,
+    "healthScreeningIncluded": false,
+    "touristPoliceSupport": true
+  },
+  "operationalComplexityNote": "Overnight departure, pre-dawn cold exposure, jeep timing, and same-day return make this a short route with a disciplined rhythm.",
+  "canonical_id": "1D1N",
+  "effectiveFrom": "2026-08-07",
+  "effective_date": "2026-08-07",
+  "effective_date_basis": "data_extraction_date; replace when JVTO defines formal commercial effective dates",
+  "lastReviewed": "2026-12-07",
+  "pickup_coverage": {
+    "origin_city": "Surabaya",
+    "end_city": "Surabaya",
+    "supported_pickup_cities": [
+      "Surabaya"
+    ],
+    "supported_dropoff_cities": [
+      "Surabaya"
+    ],
+    "min_lead_time_hours": 24,
+    "requires_availability_check": false,
+    "source_ref": "2-product-and-commercial-core/channel-availability/tours__from-surabaya__bromo-1d1n.channel-availability.json"
+  },
+  "pricing": {
+    "pricing_rule_ref": "archive/orphan-copies-2026-11-22/pricing-rules/tours__from-surabaya__bromo-1d1n.pricing.json",
+    "currency": "IDR",
+    "low_price": 1000000,
+    "high_price": 1550000,
+    "tiers_count": 5
+  },
+  "deposit": {
+    "deposit_rule_ref": "2-product-and-commercial-core/deposit-rules/deposit-and-balance-rules.json",
+    "standard_deposit_rule_id": "standard-deposit",
+    "standard_deposit_value": 20,
+    "standard_deposit_unit": "percent_of_total_booking_value"
+  },
+  "add_ons": {
+    "add_on_index_ref": "2-product-and-commercial-core/add-ons/add-ons-index.json",
+    "product_add_ons_count": 1
+  },
+  "luggage_constraints": {
+    "rule_ref": "2-product-and-commercial-core/luggage-and-pax-rules/vehicle-rooming-pax-rules.json",
+    "max_pax_recommended": 100,
+    "min_pax_operational": 2
+  },
+  "health_requirements": {
+    "requirement_ref": "2-product-and-commercial-core/health-requirements/ijen-health-requirements-by-product.json",
+    "includes_ijen": false,
+    "health_screening_included": false,
+    "requirement_summary": "No Ijen health screening requirement identified for this route"
+  },
+  "closure_plan_b": {
+    "rule_ref": "4-operations-core/closure-and-plan-b/closure-plan-b-rules.json",
+    "road_situation_ref": "4-operations-core/closure-and-plan-b/road-situation-profiles.json",
+    "affected_destination_names": [
+      "Mount Bromo"
+    ]
+  },
+  "cancellation_policy": {
+    "commercial_rule_ref": "2-product-and-commercial-core/cancellation-and-credit-rules/package-credit-rules.json",
+    "public_policy_ref": "1-knowledge-and-evidence-core/policies/booking-payment-cancellation.source.json"
+  },
+  "channel_availability": {
+    "channel_availability_ref": "2-product-and-commercial-core/channel-availability/tours__from-surabaya__bromo-1d1n.channel-availability.json",
+    "order_channel_enabled": {
+      "JVTO": true,
+      "KLOOK": false,
+      "TRAVELOKA": false,
+      "TIKETCOM": false,
+      "OTHERS": false
+    },
+    "is_freesale": true,
+    "status": "active"
+  },
+  "contract_refs": {
+    "itinerary_ref": "archive/orphan-copies-2026-11-22/routes-and-itineraries/tours__from-surabaya__bromo-1d1n.itinerary.json",
+    "website_output_ref": "5-experience-engine/public-website/tours__from-surabaya__bromo-1d1n.website-output.json",
+    "json_ld_ref": "5-experience-engine/json-ld/schema-types-index.json"
+  },
+  "tags": [
+    "Surabaya",
+    "Surabaya"
+  ],
+  "gallery": [
+    "/uploads/1-day-bromo-midnight-experience-from-surabaya_0.jpg",
+    "/uploads/1-day-bromo-midnight-experience-from-surabaya_1.webp",
+    "/uploads/1-day-bromo-midnight-experience-from-surabaya_2.webp",
+    "/uploads/1-day-bromo-midnight-experience-from-surabaya_3.webp",
+    "/uploads/1-day-bromo-midnight-experience-from-surabaya_4.webp",
+    "/uploads/1-day-bromo-midnight-experience-from-surabaya_5.webp"
+  ],
+  "imageUrl": "/uploads/1-day-bromo-midnight-experience-from-surabaya_0.jpg",
+  "heroImageRights": {
+    "holder": "jvto",
+    "decision": "pdp-hero-image-rights"
+  },
+  "itineraryDays": [
+    {
+      "day": 1,
+      "title": "Midnight Departure from Surabaya for Bromo Sunrise",
+      "summary": "This route leaves Surabaya late at night and heads directly toward the Bromo side for sunrise timing. After the jeep sequence, viewpoint access, crater handling, and the main Bromo stops, the route returns to Surabaya the same day.",
+      "activities": [
+        {
+          "type": "TravelAction",
+          "name": "Surabaya to Bromo Pickup",
+          "description": "Pickup at your location in Surabaya. Our team meets you at the agreed pick-up point, confirms the booking details, and begins the overnight overland drive toward the Bromo transit point to start the midnight tour flow.",
+          "fromLocation": "Surabaya City",
+          "toLocation": "Transit Stop",
+          "timeWindow": "00:00",
+          "durationMinutes": 150
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Start Bromo Sunrise Tour",
+          "description": "Arrive at the Bromo transit point and transition to a private 4WD Jeep. After switching vehicles, the Bromo sunrise program starts, continuing by Jeep into the Bromo area according to the sunrise touring sequence.",
+          "location": "Transit Stop",
+          "timeWindow": "02:30",
+          "durationMinutes": 180
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Bromo Sunrise Viewing",
+          "description": "Witness the sunrise from the viewpoint area. This is the dedicated time window for sunrise viewing, taking photos, and enjoying the changing light across the landscape from the designated Bromo viewpoint.",
+          "location": "Bromo Kingkong Hill",
+          "timeWindow": "05:30",
+          "durationMinutes": 210,
+          "locationGeo": {
+            "lat": -7.942,
+            "lng": 112.953
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Explore Sea of Sand and Bromo Crater",
+          "description": "Explore the Sea of Sand and continue to the Bromo crater area. This segment covers moving through the Sea of Sand zone and completing the approach to the crater, including the climb up to the crater viewpoint/rim area as stated in the route plan.",
+          "location": "Sea of Sand & Bromo Crater",
+          "timeWindow": "07:00",
+          "durationMinutes": 120,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/1764649856442-820608003-bromo-new.jpg",
+          "locationGeo": {
+            "lat": -7.942,
+            "lng": 112.953
+          }
+        },
+        {
+          "type": "TravelAction",
+          "name": "Return to Transit Point",
+          "description": "After completing the Bromo activity sequence, return from the Bromo area to the transit point. This is the regrouping and transfer-back step before the breakfast stop and the return drive.",
+          "fromLocation": "Bromo Area",
+          "toLocation": "Transit Stop",
+          "timeWindow": "09:00",
+          "durationMinutes": 30
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Simple Breakfast",
+          "description": "Enjoy a simple breakfast at a local restaurant (included). This is a short, practical meal break after the Bromo morning route, with time to sit down and recharge before departing back to Surabaya.",
+          "location": "Local Restaurant",
+          "timeWindow": "09:30",
+          "durationMinutes": 60
+        },
+        {
+          "type": "TravelAction",
+          "name": "Bromo to Surabaya Return",
+          "description": "Start the journey back to Surabaya. This is the main return transfer segment by road after finishing the Bromo sunrise route and breakfast stop.",
+          "fromLocation": "Bromo Area",
+          "toLocation": "Surabaya City",
+          "timeWindow": "10:30",
+          "durationMinutes": 240,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_surabaya_city.webp",
+          "locationGeo": {
+            "lat": -7.262669,
+            "lng": 112.740746
+          }
+        },
+        {
+          "type": "TravelAction",
+          "name": "Arrival in Surabaya",
+          "description": "Estimated arrival back in Surabaya. Upon arrival, proceed with the final transfer to your requested drop-off point (hotel/airport/station). Tour ends after the drop-off is completed.",
+          "fromLocation": "Surabaya City",
+          "toLocation": "Surabaya City",
+          "timeWindow": "14:30",
+          "durationMinutes": 30,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_surabaya_city.webp",
+          "locationGeo": {
+            "lat": -7.262669,
+            "lng": 112.740746
+          }
+        }
+      ],
+      "mealsPlan": {
+        "breakfast": "included",
+        "lunch": "own expense",
+        "dinner": "own expense"
+      },
+      "mealsNotes": "",
+      "overnight": null
+    }
+  ],
+  "source_trace": {
+    "migration_note": "Editorial fields (name, description, marketing, keyExperiences, physicalDifficulty, inclusions/exclusions, travelerRequirements, accommodationPlan, gear, itineraryDays, provider, compliance, tags, gallery, imageUrl, category, duration, route) synced 1:1 from the live Prisma `packages` row as part of the single-content-source (ekosistem-only) consolidation, 2026-08-18. itineraryDays added — previously absent from this file. Operational/transactional fields (pricing, deposit, add_ons pricing, channel_availability, aggregateRating) intentionally left untouched — they remain Prisma-sourced at read time per the standing editorial-vs-operational split. Phase 2 (2026-08-18): pricing (offers), add-on prices, compliance, and channelMetadata also snapshotted from Prisma into ekosistem per owner decision to use ekosistem as the sole source for pricing/availability too, not just editorial content. No live sync exists going forward -- price changes must be edited directly in this file and deployed. Phase 3 (2026-08-18): faqs[] added (published package_faqs snapshot from Prisma, 13 items) -- replaces the live Prisma FAQ join that previously backed the tour-page FAQPage schema.",
+    "generated_at": "2026-08-18T00:00:00.000Z"
+  },
+  "offers": {
+    "currency": "IDR",
+    "aggregateOffer": {
+      "lowPrice": 1000000,
+      "highPrice": 1550000
+    },
+    "tiers": [
+      {
+        "sku": "1D1N-1",
+        "paxMin": 11,
+        "paxMax": 0,
+        "pricePerPerson": 1000000
+      },
+      {
+        "sku": "1D1N-2",
+        "paxMin": 8,
+        "paxMax": 10,
+        "pricePerPerson": 1050000
+      },
+      {
+        "sku": "1D1N-3",
+        "paxMin": 5,
+        "paxMax": 7,
+        "pricePerPerson": 1250000
+      },
+      {
+        "sku": "1D1N-4",
+        "paxMin": 3,
+        "paxMax": 4,
+        "pricePerPerson": 1400000
+      },
+      {
+        "sku": "1D1N-5",
+        "paxMin": 2,
+        "paxMax": 2,
+        "pricePerPerson": 1550000
+      }
+    ]
+  },
+  "addOns": [
+    {
+      "id": "2",
+      "name": "Madakaripura Waterfall",
+      "type": "madakaripura",
+      "description": "",
+      "transportType": null,
+      "transportDestination": "Madakaripura Waterfall",
+      "price": 200000
+    }
+  ],
+  "channelMetadata": {
+    "internalPackageId": "1D1N",
+    "orderChannelEnabled": {
+      "JVTO": true,
+      "KLOOK": false,
+      "TRAVELOKA": false,
+      "TIKETCOM": false,
+      "OTHERS": false
+    },
+    "externalPackageIds": {
+      "klook": "",
+      "traveloka": "",
+      "tiketcom": "",
+      "googleThingsToDo": "package-bromo-1d1n-1D1N"
+    },
+    "isFreesale": true,
+    "requiresAvailabilityCheck": false,
+    "supportedPickupCities": [
+      "Surabaya"
+    ],
+    "supportedDropoffCities": [
+      "Surabaya"
+    ],
+    "languageOffered": [
+      "en"
+    ],
+    "status": "active",
+    "minLeadTimeHours": 24,
+    "maxPaxRecommended": 100,
+    "minPaxOperational": 2
+  },
+  "faqs": [
+    {
+      "id": "derived-pickup",
+      "derived": true,
+      "question": "Where does the 1 Day Bromo Midnight Experience from Surabaya pick me up?",
+      "answer": "Pickup is in Surabaya. Day 1 begins at 00:00 with \"Surabaya to Bromo Pickup\" from Surabaya City. Book at least 24 hours before Day 1."
+    },
+    {
+      "id": "derived-route",
+      "derived": true,
+      "question": "In what order does the 1 Day Bromo Midnight Experience from Surabaya run, and where does it end?",
+      "answer": "Day 1: Mount Bromo. The tour starts in Surabaya and ends in Surabaya. The last step, on Day 1 at 14:30, is \"Arrival in Surabaya\"."
+    },
+    {
+      "id": "derived-group-size",
+      "derived": true,
+      "question": "Can I book the 1 Day Bromo Midnight Experience from Surabaya as a solo traveller?",
+      "answer": "No. This tour runs for at least 2 guests and has no 1-guest price tier: its tiers are 2, 3-4, 5-7, 8-10 and 11 or more guests. The per-person price falls as the group grows."
+    },
+    {
+      "id": "derived-vehicle-luggage",
+      "derived": true,
+      "question": "Which vehicle carries my group and luggage on the 1 Day Bromo Midnight Experience from Surabaya?",
+      "answer": "MPV (Toyota Avanza/Innova): up to 3 guests, with space for 3 medium bags; Toyota Hiace: up to 9 guests, with space for 11 medium bags. Larger groups add vehicles by group size. On Day 1 at Mount Bromo: Private jeep(s) for sunrise and crater viewpoints; max about 4 guests per jeep for comfort and safety."
+    },
+    {
+      "id": "derived-stop-requirements",
+      "derived": true,
+      "question": "What does each stop on the 1 Day Bromo Midnight Experience from Surabaya require?",
+      "answer": "Mount Bromo (Day 1): effort moderate; gear: warm layers and closed shoes."
+    },
+    {
+      "id": "derived-closure-plan-b",
+      "derived": true,
+      "question": "What happens if a stop on the 1 Day Bromo Midnight Experience from Surabaya is closed or restricted?",
+      "answer": "If a stop is closed or restricted, JVTO contacts you in advance where possible, explains what changed and why, and proposes alternatives such as different viewpoints, adjusted timing, replacement destinations, or route reorder. On this route JVTO watches Bromo volcanic alert levels and national park restrictions; the Yadnya Kasada ceremony window at Bromo, with its access restrictions and crowds. JVTO does not bypass official restrictions from BBKSDA, BBTNBTS, BNPB, park management, or safety authorities."
+    },
+    {
+      "id": "derived-deposit",
+      "derived": true,
+      "question": "How much is the deposit on the 1 Day Bromo Midnight Experience from Surabaya, and when is the balance due?",
+      "answer": "For 2 guests at IDR 1,550,000 per person (IDR 3,100,000 in all), the deposit is IDR 620,000 when you book well ahead; a booking close to Day 1 can require a larger payment, as the deposit answer above explains. The balance is due no later than 5 days before Day 1 by card or QRIS, and 3 days before Day 1 by bank wire or Wise."
+    }
+  ],
+  "destinationModules": [
+    "dest:bromo"
+  ],
+  "gearItems": [
+    {
+      "item": "warm layers",
+      "kind": "required",
+      "dayNumbers": [
+        1
+      ],
+      "destination": "dest:bromo"
+    },
+    {
+      "item": "closed shoes",
+      "kind": "required",
+      "dayNumbers": [
+        1
+      ],
+      "destination": "dest:bromo"
+    },
+    {
+      "item": "Warm layers (5–15°C)",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Sturdy hiking shoes",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Waterproof bag",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Rain jacket",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Sunscreen",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Personal medications",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    }
+  ],
+  "difficulty": {
+    "overall": "moderate",
+    "scale": [
+      "easy",
+      "moderate",
+      "moderate_to_strenuous",
+      "strenuous"
+    ],
+    "source": "destination pdpModule.fitness",
+    "days": [
+      {
+        "dayNumber": 1,
+        "effort": "moderate",
+        "destinations": [
+          "dest:bromo"
+        ]
+      }
+    ]
+  },
+  "ratings": {
+    "route": {
+      "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/reviews.json",
+      "select": "reviews where packageSlug == contract.slug (hub-eligible)",
+      "checkedAt": "lastSynced"
+    },
+    "operator": {
+      "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/review-platforms.json",
+      "platform": "Google Maps",
+      "checkedAt": "verifiedAt"
+    },
+    "channel": [
+      {
+        "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/review-platforms.json",
+        "platform": "Trustpilot",
+        "checkedAt": "verifiedAt"
+      },
+      {
+        "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/review-platforms.json",
+        "platform": "TripAdvisor",
+        "checkedAt": "verifiedAt"
+      }
+    ]
+  },
+  "availability": {
+    "source": "ops_closure_calendar",
+    "status": "calendar",
+    "leadTimeHours": 24,
+    "instantConfirmationEligible": true,
+    "availabilityResponseSla": "instant",
+    "closuresRef": "4-operations-core/closure-and-plan-b/departure-closures.json"
+  },
+  "publicationBlockers": [],
+  "beforeYouGo": {
+    "destinations": [
+      {
+        "destination": "dest:bromo",
+        "fitness": "moderate",
+        "requiredGear": [
+          "warm layers",
+          "closed shoes"
+        ],
+        "operationalFlags": [
+          "pre_dawn_start",
+          "jeep_handoff",
+          "weather_dependent_sunrise"
+        ],
+        "source": "1-knowledge-and-evidence-core/destination-knowledge/mount-bromo.content.json"
+      }
+    ],
+    "health": {
+      "summary": "No Ijen health screening requirement identified for this route",
+      "includesIjen": false,
+      "source": "health_requirements.requirement_summary"
+    }
+  },
+  "pdpLayout": "v2",
+  "pdpLayoutEnabled": true,
+  "dayImages": [
+    {
+      "dayNumber": 1,
+      "image": "https://javavolcano-touroperator.com/uploads/1764649856442-820608003-bromo-new.jpg",
+      "source": "itineraryDays[0].activities[3].locationImage"
+    }
+  ],
+  "pickup": {
+    "startTime": "00:00",
+    "startTimeRef": "itineraryDays[0].activities[0].timeWindow",
+    "origin": {
+      "ref": "itineraryDays[0].activities[0].fromLocation",
+      "node": "surabaya",
+      "name": "Surabaya",
+      "lat": -7.2575,
+      "lng": 112.7521
+    },
+    "waypoints": [
+      {
+        "ref": "destinationModules[0]",
+        "node": "bromo",
+        "name": "Bromo",
+        "lat": -7.9046,
+        "lng": 112.9525
+      }
+    ],
+    "destination": {
+      "ref": "itineraryDays[0].activities[7].toLocation",
+      "node": "surabaya",
+      "name": "Surabaya",
+      "lat": -7.2575,
+      "lng": 112.7521
+    },
+    "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=-7.2575,112.7521&destination=-7.2575,112.7521&waypoints=-7.9046,112.9525&travelmode=driving"
+  },
+  "vehicleImages": {
+    "plansSource": "4-operations-core/vehicle-assignment/vehicle-plans.json",
+    "rulesSource": "2-product-and-commercial-core/luggage-and-pax-rules/vehicle-rooming-pax-rules.json",
+    "rows": [
+      {
+        "ruleIndex": 0,
+        "groupSize": "1-3 guests",
+        "images": [
+          {
+            "type": "MPV",
+            "src": "https://legacy.jvto.me/assets/img/cars/avanza.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[0].banner"
+          }
+        ]
+      },
+      {
+        "ruleIndex": 1,
+        "groupSize": "4-9 guests",
+        "images": [
+          {
+            "type": "Hiace",
+            "src": "https://legacy.jvto.me/assets/img/cars/hiace.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[1].banner"
+          }
+        ]
+      },
+      {
+        "ruleIndex": 2,
+        "groupSize": "10-11 guests",
+        "images": [
+          {
+            "type": "Hiace",
+            "src": "https://legacy.jvto.me/assets/img/cars/hiace.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[1].banner"
+          },
+          {
+            "type": "MPV",
+            "src": "https://legacy.jvto.me/assets/img/cars/avanza.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[0].banner"
+          }
+        ]
+      },
+      {
+        "ruleIndex": 3,
+        "groupSize": "12-18 guests",
+        "images": [
+          {
+            "type": "Hiace",
+            "src": "https://legacy.jvto.me/assets/img/cars/hiace.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[1].banner"
+          }
+        ]
+      },
+      {
+        "ruleIndex": 4,
+        "groupSize": "19 guests and above",
+        "images": [
+          {
+            "type": "Hiace",
+            "src": "https://legacy.jvto.me/assets/img/cars/hiace.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[1].banner"
+          }
+        ]
+      }
+    ],
+    "jeep": {
+      "src": "/assets/img/cars/jeep.webp",
+      "source": "jvto-web public/assets/img/cars/jeep.webp (v1 TourDetail.tsx jeep slide)",
+      "specsRef": "vehiclePlans[0].vehiclePlan.jeepSpecs"
+    }
+  },
+  "goodToKnow": [
+    {
+      "id": "effort",
+      "kind": "effort",
+      "ref": "difficulty.overall",
+      "value": "moderate"
+    },
+    {
+      "id": "flag-bromo-pre_dawn_start",
+      "kind": "operationalFlag",
+      "destination": "dest:bromo",
+      "ref": "beforeYouGo.destinations[0].operationalFlags[0]",
+      "value": "pre_dawn_start"
+    },
+    {
+      "id": "flag-bromo-jeep_handoff",
+      "kind": "operationalFlag",
+      "destination": "dest:bromo",
+      "ref": "beforeYouGo.destinations[0].operationalFlags[1]",
+      "value": "jeep_handoff"
+    },
+    {
+      "id": "flag-bromo-weather_dependent_sunrise",
+      "kind": "operationalFlag",
+      "destination": "dest:bromo",
+      "ref": "beforeYouGo.destinations[0].operationalFlags[2]",
+      "value": "weather_dependent_sunrise"
+    }
+  ],
+  "reviewDistribution": {
+    "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/reviews.json",
+    "select": "hub-eligible reviews where packageSlug == contract.slug",
+    "minReviews": 5,
+    "scale": [
+      5,
+      4,
+      3,
+      2,
+      1
+    ]
+  },
+  "packageCode": "1D1N",
+  "featuredReviews": {
+    "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/reviews.json",
+    "rule": "hub-eligible reviews of this tour; star desc, crewCodes first, text >= 200 chars first, date desc, length desc",
+    "ids": [
+      90
+    ]
+  },
+  "audienceFit": [
+    {
+      "audienceId": "origin-surabaya",
+      "label": "Travelers starting in Surabaya",
+      "dimension": "origin",
+      "fitReason": "The private itinerary begins in Surabaya and manages the route through to Surabaya.",
+      "tripEvidence": [
+        "Start: Surabaya",
+        "Final handover: Surabaya"
+      ],
+      "preparationNeeded": [
+        "Confirm the exact pickup and final drop-off details before travel."
+      ],
+      "evidenceRefs": [
+        "2-product-and-commercial-core/tour-products/tours__from-surabaya__bromo-1d1n.product-contract.json"
+      ]
+    },
+    {
+      "audienceId": "short-east-java-window",
+      "label": "Travelers with a short East Java window",
+      "dimension": "duration",
+      "fitReason": "The itinerary concentrates the listed activities into 1 day.",
+      "tripEvidence": [
+        "1-day itinerary",
+        "Overnight departure, pre-dawn cold exposure, jeep timing, and same-day return make this a short route with a disciplined rhythm."
+      ],
+      "preparationNeeded": [
+        "Effort level: moderate.",
+        "Pre-dawn starts: Day 1 at 00:00.",
+        "Be ready for the transfer windows shown in the itinerary."
+      ],
+      "evidenceRefs": [
+        "2-product-and-commercial-core/tour-products/tours__from-surabaya__bromo-1d1n.product-contract.json"
+      ]
+    },
+    {
+      "audienceId": "volcano-focused-route",
+      "label": "Travelers focused on East Java's volcano landscapes",
+      "dimension": "interest",
+      "fitReason": "The principal itinerary stages are built around the volcano experiences named in the route.",
+      "tripEvidence": [
+        "Route: Mount Bromo"
+      ],
+      "preparationNeeded": [
+        "Prepare for cool pre-dawn conditions and the walking demands stated for each day."
+      ],
+      "evidenceRefs": [
+        "2-product-and-commercial-core/tour-products/tours__from-surabaya__bromo-1d1n.product-contract.json"
+      ]
+    },
+    {
+      "audienceId": "private-accountable-operator",
+      "label": "Private groups wanting one accountable operator from pickup to handover",
+      "dimension": "group",
+      "fitReason": "A dedicated private vehicle and operating team coordinate the booked journey rather than combining unrelated guests.",
+      "tripEvidence": [
+        "Private Transport: Air-conditioned private vehicles (MPV for 1-3 guests, Toyota Hiace for 4-9 guests, Toyota Hiace plus MPV for 10-11 guests, and one Toyota Hiace for every 9 guests above that) with a dedicated driver. This includes fuel, tolls, and parking fees.",
+        "Final handover: Surabaya"
+      ],
+      "preparationNeeded": [
+        "Provide complete pickup, luggage and onward-connection details before the tour."
+      ],
+      "evidenceRefs": [
+        "2-product-and-commercial-core/tour-products/tours__from-surabaya__bromo-1d1n.product-contract.json",
+        "1-knowledge-and-evidence-core/policies/inclusions-exclusions.source.json",
+        "1-knowledge-and-evidence-core/people-and-crew/people.json"
+      ]
+    }
+  ],
+  "journeyResponsibility": {
+    "summary": "JVTO manages the booked journey as one operating sequence—people, timing, transport, destination coordination, required preparation, changed conditions and final handover.",
+    "responsibleTeam": "JVTO operations team with the assigned drivers and guides, who run the private vehicle, destination timing, accommodation handovers and the documented Plan B for this itinerary through the final handover.",
+    "stages": [
+      {
+        "stage": "Pickup and trip start",
+        "commitment": "JVTO confirms the pickup details in Surabaya and assigns the private transport stated in this product contract.",
+        "sourceRefs": [
+          "2-product-and-commercial-core/tour-products/tours__from-surabaya__bromo-1d1n.product-contract.json"
+        ]
+      },
+      {
+        "stage": "Daily execution",
+        "commitment": "The JVTO operations team coordinates the booked vehicle, destination sequence, accommodation handovers and the inclusions stated for each day.",
+        "sourceRefs": [
+          "2-product-and-commercial-core/tour-products/tours__from-surabaya__bromo-1d1n.product-contract.json",
+          "1-knowledge-and-evidence-core/people-and-crew/people.json"
+        ]
+      },
+      {
+        "stage": "Changed conditions and Plan B",
+        "commitment": "When official access or operating conditions change, JVTO applies the documented closure and Plan B process and explains the available route or commercial options.",
+        "sourceRefs": [
+          "2-product-and-commercial-core/tour-products/tours__from-surabaya__bromo-1d1n.product-contract.json",
+          "4-operations-core/closure-and-plan-b/closure-plan-b-rules.json"
+        ]
+      },
+      {
+        "stage": "Final handover",
+        "commitment": "The operating responsibility continues through the confirmed final handover in Surabaya.",
+        "sourceRefs": [
+          "2-product-and-commercial-core/tour-products/tours__from-surabaya__bromo-1d1n.product-contract.json"
+        ]
+      }
+    ],
+    "proofLinks": [
+      {
+        "label": "Verify JVTO",
+        "href": "/verify-jvto"
+      },
+      {
+        "label": "Meet the operating team",
+        "href": "/why-jvto/our-team"
+      },
+      {
+        "label": "Booking, payment and cancellation policy",
+        "href": "/policy/booking-payment-cancellation"
+      }
+    ]
+  }
+}

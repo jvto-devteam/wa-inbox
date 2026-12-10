@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { prisma } from '@/lib/db'
+import { OPERATOR_RUN_WHERE } from '@/lib/bot-control/decision-recorder'
 import type { AiAgentKey } from '@/lib/ai-office/activity'
 import type { BookingData } from '@/lib/booking/client'
 import { bookingContextForReview } from '@/lib/chat-review/booking-context'
@@ -267,9 +268,9 @@ const botStats: ReadTool = {
   run: async (_args, { now }) => {
     const start = todayStart(now)
     const [byMode, byStatus, replies] = await Promise.all([
-      prisma.botDecisionRun.groupBy({ by: ['mode'], where: { startedAt: { gte: start } }, _count: { _all: true } }),
-      prisma.botDecisionRun.groupBy({ by: ['status'], where: { startedAt: { gte: start } }, _count: { _all: true } }),
-      prisma.botDecisionRun.count({ where: { startedAt: { gte: start }, replyText: { not: null } } }),
+      prisma.botDecisionRun.groupBy({ by: ['mode'], where: { ...OPERATOR_RUN_WHERE, startedAt: { gte: start } }, _count: { _all: true } }),
+      prisma.botDecisionRun.groupBy({ by: ['status'], where: { ...OPERATOR_RUN_WHERE, startedAt: { gte: start } }, _count: { _all: true } }),
+      prisma.botDecisionRun.count({ where: { ...OPERATOR_RUN_WHERE, startedAt: { gte: start }, replyText: { not: null } } }),
     ])
     return {
       perMode: Object.fromEntries(byMode.map((r) => [r.mode, r._count._all])),
@@ -288,6 +289,7 @@ const botDecisions: ReadTool = {
   run: async (args) => {
     const rows = await prisma.botDecisionRun.findMany({
       where: {
+        ...OPERATOR_RUN_WHERE,
         ...(args.conversationId ? { conversationId: String(args.conversationId) } : {}),
         ...(args.hanyaHandoff ? { mode: 'handoff' } : {}),
       },

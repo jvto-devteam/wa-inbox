@@ -5,6 +5,7 @@ import { prisma } from '@/lib/db'
 import { verifySessionToken } from '@/lib/auth/session'
 import { SAFETY_BOUNDS } from '@/lib/outbound/safety-bounds'
 import { writeBotAuditLog } from '@/lib/bot-control/audit'
+import { canSwitchToVerified } from '@/lib/bot/verified/eval-gate'
 import { GET, PATCH } from './route'
 
 // `vi.mock` factories are hoisted above regular imports and `let`/`const`
@@ -14,6 +15,7 @@ import { GET, PATCH } from './route'
 vi.mock('@/lib/db', () => ({ prisma: mockDeep<PrismaClient>() }))
 vi.mock('@/lib/auth/session', () => ({ verifySessionToken: vi.fn() }))
 vi.mock('@/lib/bot-control/audit', () => ({ writeBotAuditLog: vi.fn() }))
+vi.mock('@/lib/bot/verified/eval-gate', () => ({ canSwitchToVerified: vi.fn() }))
 
 const mockPrisma = prisma as unknown as DeepMockProxy<PrismaClient>
 
@@ -307,5 +309,49 @@ describe('PATCH /api/settings — ambang pengaman outbound', () => {
 
     expect((await patch({ campaignRatePerMinute: 25 })).status).toBe(403)
     expect(writeBotAuditLog).not.toHaveBeenCalled()
+  })
+})
+
+describe('PATCH /api/settings botBrain', () => {
+  const patch = (body: unknown) =>
+    PATCH(new Request('http://localhost/api/settings', { method: 'PATCH', headers: adminCookie, body: JSON.stringify(body) }))
+
+  it("rejects 'verified' with 409 and an Indonesian error while the eval has not passed, writing nothing", async () => {
+    vi.mocked(canSwitchToVerified).mockResolvedValue({ ok: false, reason: 'Belum ada hasil evaluasi untuk otak terverifikasi.' })
+    const res = await patch({ botBrain: 'verified' })
+    expect(res.status).toBe(409)
+    expect(await res.json()).toEqual({ error: 'Belum ada hasil evaluasi untuk otak terverifikasi.' })
+    expect(mockPrisma.settings.update).not.toHaveBeenCalled()
+    expect(writeBotAuditLog).not.toHaveBeenCalled()
+  })
+
+  it("accepts 'verified' once the eval gate allows it, and audits the field name", async () => {
+    vi.mocked(canSwitchToVerified).mockResolvedValue({ ok: true })
+    mockPrisma.settings.update.mockResolvedValue({ id: 1, botBrain: 'verified' } as never)
+    const res = await patch({ botBrain: 'verified' })
+    expect(res.status).toBe(200)
+    expect(mockPrisma.settings.update).toHaveBeenCalledWith({ where: { id: 1 }, data: { botBrain: 'verified' } })
+    expect(writeBotAuditLog).toHaveBeenCalledWith(expect.objectContaining({ entityKey: 'botBrain' }))
+  })
+
+  it.each(['legacy', 'shadow'] as const)("always accepts '%s' without consulting the eval gate", async (brain) => {
+    mockPrisma.settings.update.mockResolvedValue({ id: 1, botBrain: brain } as never)
+    const res = await patch({ botBrain: brain })
+    expect(res.status).toBe(200)
+    expect(canSwitchToVerified).not.toHaveBeenCalled()
+    expect(mockPrisma.settings.update).toHaveBeenCalledWith({ where: { id: 1 }, data: { botBrain: brain } })
+  })
+
+  it('rejects unknown brain values with 400', async () => {
+    expect((await patch({ botBrain: 'turbo' })).status).toBe(400)
+    expect(mockPrisma.settings.update).not.toHaveBeenCalled()
+  })
+
+  it('still requires an admin, before the eval gate is consulted', async () => {
+    vi.mocked(verifySessionToken).mockResolvedValue({ accountId: 'acc_agent', role: 'AGENT', tokenVersion: 0 })
+    const res = await patch({ botBrain: 'verified' })
+    expect(res.status).toBe(403)
+    expect(canSwitchToVerified).not.toHaveBeenCalled()
+    expect(mockPrisma.settings.update).not.toHaveBeenCalled()
   })
 })

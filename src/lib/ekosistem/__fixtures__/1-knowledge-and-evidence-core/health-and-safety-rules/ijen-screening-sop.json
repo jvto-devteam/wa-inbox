@@ -1,0 +1,390 @@
+{
+  "schema_version": "jvto/health-sop/v1",
+  "id": "IHS-SOP-001",
+  "title": "Ijen Health Screening — Standar Prosedur Operasional dan Dasar Ilmiah Skrining Kesehatan Pra Pendakian Kawah Ijen",
+  "language": "id",
+  "version": "0.3",
+  "version_label": "Operationally valid v0.3; signed archival copy pending",
+  "document_date": "2026-10-02",
+  "status": "owner_confirmed_physician_validated",
+  "publish": true,
+  "validity": {
+    "operational_status": "valid",
+    "confirmed_by_owner": true,
+    "owner_confirmation_date": "2026-11-09",
+    "physician_review_status": "approved",
+    "physician_review_date": "2026-10-03",
+    "signed_copy_archival_status": "pending",
+    "signed_copy_is_publication_blocker": false
+  },
+  "publication": {
+    "public_points_status": "approved_for_public_projection",
+    "medical_diagnosis_boundary": "Public content explains JVTO's screening process and governance. It does not diagnose a guest or replace the responsible physician's assessment.",
+    "route_profile_status": "withheld_pending_canonical_route_reconciliation",
+    "medical_zoning_status": "withheld_pending_canonical_route_reconciliation"
+  },
+  "publish_rule": "Only the points listed in public_points may be rendered publicly (measurement ranges, measurement procedure, priority symptoms, clinical governance). The GPX route profile and medical zoning stay unpublished until reconciled with JVTO canonical route data. No pass/fail or go/no-go rule is added beyond what the SOP states; final assessment is the physician's.",
+  "approval": {
+    "approved_by": "dr. Ahmad Irwandanu",
+    "approved_date": "2026-10-03",
+    "signed_document": null,
+    "note": "Confirmed correct by dr. Ahmad Irwandanu; relayed by the JVTO owner on 2026-10-03. The stored .docx still carries the draft status line and no signature; replace it with the signed copy when received (signed_document slot)."
+  },
+  "responsible_physician": {
+    "name": "dr. Ahmad Irwandanu",
+    "role": "Dokter Umum",
+    "str": "QN00001073380217",
+    "verify_url": "https://satusehat.kemkes.go.id/sdmk/nakes/QN00001073380217"
+  },
+  "source_document": {
+    "path": "1-knowledge-and-evidence-core/health-and-safety-rules/source-docs/IHS-SOP-001_v0.3_draft.docx",
+    "sha256": "d2c32c1524e4583ae828581a0190ff86ce7713c5151be6dc267ef4f2fae1f85a",
+    "bytes": 140936,
+    "received_from": "owner, 2026-10-02"
+  },
+  "scope": "Dewasa; skrining pra-kegiatan dan pengawasan berbasis segmen rute",
+  "clinical_principle": "Interpretasi menggabungkan kondisi pengukuran, elevasi, baseline peserta, penyakit penyerta, serta gejala yang menyertai. Tindakan akhir adalah penilaian dokter, bukan ambang lulus/tidak-lulus otomatis.",
+  "route_profile": {
+    "status": "third_party_track_unreconciled",
+    "source": "Kawah_Ijen_Volcano(1).gpx — AllTrails; 1.387 track point",
+    "note": "AllTrails track. Its distance/elevation figures (e.g. start 1.876 m, max 2.380 m, 9,30 km round trip) are NOT reconciled with JVTO's canonical route data (crater rim 2,386 m, destination-knowledge/index.json) and must not be published until reconciled.",
+    "metrics": [
+      {
+        "metric": "Jarak pulang-pergi",
+        "result": "9,30 km",
+        "interpretation": "Geodesik dari 1.387 titik"
+      },
+      {
+        "metric": "Titik mulai/selesai",
+        "result": "±1.876 m",
+        "interpretation": "Track tertutup; start dan finish sama"
+      },
+      {
+        "metric": "Elevasi maksimum",
+        "result": "±2.380 m pada km 4,03",
+        "interpretation": "Selisih vertikal bersih dari start ±504 m"
+      },
+      {
+        "metric": "Akumulasi naik",
+        "result": "±614 m",
+        "interpretation": "Estimasi dari elevasi median-smoothed; lebih stabil dari penjumlahan mentah"
+      },
+      {
+        "metric": "Jarak ≥2.200 m",
+        "result": "5,34 km (57,4%)",
+        "interpretation": "Lebih dari separuh lintasan"
+      },
+      {
+        "metric": "Jarak ≥2.300 m",
+        "result": "2,69 km (29,0%)",
+        "interpretation": "Hampir sepertiga lintasan"
+      },
+      {
+        "metric": "Kemiringan maksimum outbound",
+        "result": "±26,2%/250 m; ±24,1%/500 m",
+        "interpretation": "Rata-rata pada jendela bergulir"
+      },
+      {
+        "metric": "Waypoint istirahat",
+        "result": "km 1,91; ±2.185 m",
+        "interpretation": "Berada di tengah tanjakan progresif"
+      },
+      {
+        "metric": "Waypoint sudut pandang",
+        "result": "km 4,55; ±2.367 m",
+        "interpretation": "Area tinggi/relatif datar"
+      }
+    ]
+  },
+  "medical_zoning": [
+    {
+      "segment": "Start km 0,00",
+      "route_profile": "±1.876 m",
+      "physiological_situation": "Baseline pada elevasi sedang",
+      "medical_operational_advice": "Setelah duduk ≥5 menit, catat gejala, SpO₂, nadi, dan tekanan darah. Bandingkan dengan baseline dataran rendah bila tersedia. Temuan klinis prioritas diteruskan kepada dokter."
+    },
+    {
+      "segment": "Pemanasan km 0,00–0,50",
+      "route_profile": "1.878→1.920 m +8,5% rata-rata",
+      "physiological_situation": "Kenaikan bertahap",
+      "medical_operational_advice": "Gunakan pace awal yang stabil. Catat sesak, rasa sempit di dada, pusing, palpitasi, serta pola pemulihan setelah perlambatan."
+    },
+    {
+      "segment": "Tanjakan pertama km 0,50–2,25",
+      "route_profile": "1.920→2.265 m +19,7% rata-rata",
+      "physiological_situation": "Kemiringan meningkat dari 14,6% menjadi 18,5% dan sekitar 23–25%",
+      "medical_operational_advice": "Atur pace sesuai kemampuan. Lakukan observasi di waypoint km 1,91/2.185 m setelah 3–5 menit pemulihan di udara bersih. Catat gejala, SpO₂, nadi, dan kemampuan pulih sebelum melanjutkan."
+    },
+    {
+      "segment": "Transisi km 2,25–3,00",
+      "route_profile": "2.265→2.287 m +2,9%",
+      "physiological_situation": "Kemiringan lebih rendah",
+      "medical_operational_advice": "Gunakan sebagai titik observasi kedua. Ulang SpO₂ dan nadi setelah sinyal stabil serta catat durasi pemulihan."
+    },
+    {
+      "segment": "Tanjakan kedua km 3,00–4,03",
+      "route_profile": "2.287→2.379 m +9,0%",
+      "physiological_situation": "Kenaikan menuju elevasi maksimum",
+      "medical_operational_advice": "Catat sakit kepala, mual, pusing, gangguan keseimbangan, sesak, dan rasa sempit di dada. Hasil dipadukan dengan tren dari start dan checkpoint sebelumnya."
+    },
+    {
+      "segment": "Zona tinggi km 4,03–5,30",
+      "route_profile": "2.367–2.379 m relatif datar",
+      "physiological_situation": "Elevasi tertinggi dan observasi kondisi udara",
+      "medical_operational_advice": "Catat SpO₂, nadi, gejala, informasi plume, arah angin, dan hasil monitor gas bila tersedia. Durasi berada di area disesuaikan dengan kondisi lapangan."
+    },
+    {
+      "segment": "Turun awal km 5,30–7,00",
+      "route_profile": "2.377→2.276 m",
+      "physiological_situation": "Elevasi menurun",
+      "medical_operational_advice": "Pantau gejala respirasi, nyeri dada, pusing, kebingungan, dan kemampuan berjalan. Berikan pendampingan ketika gejala memengaruhi mobilitas."
+    },
+    {
+      "segment": "Turun curam km 7,00–8,50",
+      "route_profile": "2.276→1.956 m −21,4% rata-rata",
+      "physiological_situation": "Kemiringan turun tinggi",
+      "medical_operational_advice": "Sesuaikan kecepatan dan jarak antarpeserta. Observasi keseimbangan, koordinasi, pusing, sinkop, kelemahan, dan gangguan penglihatan."
+    },
+    {
+      "segment": "Finish km 8,50–9,30",
+      "route_profile": "1.956→1.878 m",
+      "physiological_situation": "Pemulihan",
+      "medical_operational_advice": "Catat gejala akhir, tindakan, waktu tempuh, durasi pemulihan, serta SpO₂ dan nadi bila diukur."
+    }
+  ],
+  "parameters": [
+    {
+      "parameter": "SpO₂ dataran rendah",
+      "baseline_range": "≥95% dan stabil",
+      "needs_remeasurement": "92–94% terkonfirmasi",
+      "priority_finding": "≤91% menetap atau disertai gejala",
+      "action": "Ulangi pembacaan; telaah klinis pada nilai rendah atau gejala [5,8]"
+    },
+    {
+      "parameter": "SpO₂ start 1.876 m",
+      "baseline_range": "Catat sebagai baseline lokal",
+      "needs_remeasurement": "Perubahan dari baseline dataran rendah",
+      "priority_finding": "Nilai rendah yang menetap atau disertai gejala",
+      "action": "Verifikasi sinyal, ulang setelah istirahat, dan gunakan penilaian dokter"
+    },
+    {
+      "parameter": "SpO₂ checkpoint",
+      "baseline_range": "Catat setelah 3–5 menit pemulihan",
+      "needs_remeasurement": "Perubahan dari baseline start",
+      "priority_finding": "Tren menurun bersama gejala",
+      "action": "Perpanjang pemulihan dan lakukan penilaian klinis; studi 2.086 m menunjukkan desaturasi dapat terjadi saat olahraga [6]"
+    },
+    {
+      "parameter": "Tekanan darah istirahat",
+      "baseline_range": "<140/<90 tanpa gejala",
+      "needs_remeasurement": "140–179 atau 90–109",
+      "priority_finding": "≥180 atau ≥110 setelah ulang; >180/120 dengan gejala",
+      "action": "Ulangi pengukuran dan ikuti penilaian klinis sesuai AHA dan ESC [14,16]"
+    },
+    {
+      "parameter": "Nadi setelah pemulihan",
+      "baseline_range": "50–100; 40–49 dapat sesuai baseline atlet",
+      "needs_remeasurement": "101–119 persisten atau irama meragukan",
+      "priority_finding": ">120 persisten, <40 di luar baseline, atau aritmia dengan gejala",
+      "action": "Ulangi setelah pemulihan dan teruskan temuan kepada dokter [15,16]"
+    },
+    {
+      "parameter": "Respirasi dan gejala",
+      "baseline_range": "Tanpa gejala aktif",
+      "needs_remeasurement": "Kontrol asma meragukan, infeksi atau eksaserbasi baru",
+      "priority_finding": "Wheeze aktif, sesak istirahat, nyeri dada, sianosis, kebingungan, atau ataksia",
+      "action": "Penilaian dokter dan tindakan sesuai tingkat keparahan [3–5,9,11]"
+    }
+  ],
+  "decision_flow": [
+    {
+      "finding": "Temuan klinis prioritas",
+      "action": "Lakukan penilaian segera dan tentukan kebutuhan penghentian, penurunan, atau rujukan sesuai kondisi."
+    },
+    {
+      "finding": "Plume atau penutupan",
+      "action": "Ikuti informasi petugas dan status kawasan; pindahkan peserta ke area udara bersih."
+    },
+    {
+      "finding": "Hasil perlu verifikasi",
+      "action": "Perbaiki teknik, hangatkan tangan, istirahat, ulang, dan catat seluruh pembacaan."
+    },
+    {
+      "finding": "Nilai saat aktivitas",
+      "action": "Catat sebagai respons aktivitas; gunakan hasil setelah pemulihan untuk perbandingan dengan rentang istirahat."
+    },
+    {
+      "finding": "Gejala bertambah saat naik",
+      "action": "Hentikan kenaikan, lakukan penilaian di udara bersih, dan tentukan tindakan klinis berikutnya."
+    }
+  ],
+  "procedures": {
+    "lowland_baseline": [
+      "Lakukan sebelum perjalanan pada lokasi <1.500 m; catat elevasi, gejala, obat, dan status penyakit.",
+      "Duduk tenang ≥5 menit; hindari pengukuran segera setelah berjalan, merokok, kafein, atau aktivitas berat; ikuti standar fasilitas.",
+      "Ambil SpO₂ dengan sinyal stabil dan tangan hangat; ukur tekanan darah dengan manset sesuai; catat nadi dan keteraturan."
+    ],
+    "start_baseline": [
+      "Lakukan setelah peserta berada di area start dan duduk ≥5 menit, sebelum tanjakan dan sebelum paparan plume yang diketahui.",
+      "Catat waktu tiba di elevasi, gejala, suhu/kelembapan bila tersedia, dan perbedaan dari baseline dataran rendah.",
+      "Bila nilai berbeda dari kondisi klinis, ulang pada jari lain atau perangkat terverifikasi dan simpan seluruh hasil."
+    ],
+    "route_checkpoint": [
+      "Lakukan pemeriksaan di area berhenti yang aman dan udara bersih. Ketika plume melintas, pindahkan peserta sebelum melakukan pengukuran.",
+      "Catat durasi pemulihan sebelum pembacaan. Interval 3–5 menit digunakan secara konsisten pada setiap checkpoint.",
+      "Nilai gejala lebih dahulu, kemudian SpO₂ dan nadi. Tekanan darah hanya jika aman, praktis, dan hasil akan mengubah keputusan.",
+      "Dokumentasikan nilai, kualitas sinyal, elevasi, segmen, gejala, pace sejak checkpoint sebelumnya, dan keputusan."
+    ],
+    "priority_clinical_symptoms": [
+      "Nyeri/tekanan dada, sesak istirahat, sianosis, tidak mampu berbicara kalimat penuh, wheeze berat.",
+      "Pingsan/hampir pingsan, kebingungan, penurunan kesadaran, kejang, defisit neurologis, atau ataksia.",
+      "Iritasi mata/tenggorokan, batuk, chest tightness, atau sesak yang muncul bersama plume dan tidak cepat membaik setelah keluar.",
+      "Tekanan >180/120 mmHg disertai gejala akut kardiovaskular/neurologis."
+    ]
+  },
+  "environment_response": [
+    {
+      "situation": "Sebelum berangkat",
+      "action": "Cek status resmi kawasan, informasi petugas, monitor gas bila tersedia, angin, dan rencana evakuasi."
+    },
+    {
+      "situation": "Plume terlihat atau tercium atau timbul iritasi",
+      "action": "Hentikan kenaikan dan bergerak menuju udara bersih sesuai instruksi lokal. Lakukan pengukuran setelah peserta keluar dari plume."
+    },
+    {
+      "situation": "Asma/wheeze/chest tightness",
+      "action": "Keluar dari paparan; gunakan reliever milik peserta sesuai resep/action plan; nilai respons; eskalasi bila tidak membaik atau berat."
+    },
+    {
+      "situation": "SpO₂ dalam rentang awal dengan gejala gas",
+      "action": "Catat sebagai paparan simptomatik dan nilai batuk, iritasi, wheeze, rasa sempit di dada, serta sesak."
+    },
+    {
+      "situation": "Setelah paparan",
+      "action": "Pantau gejala respirasi persisten/berulang; rujuk sesuai tingkat keparahan dan dokumentasikan lokasi/waktu paparan."
+    }
+  ],
+  "governance": [
+    "Dokter penanggung jawab mengesahkan ambang, mengevaluasi hasil borderline/merah, menetapkan rujukan, dan memimpin audit kejadian.",
+    "Petugas skrining mencatat hasil dan menjalankan algoritme sesuai kompetensinya; diagnosis dan keputusan klinis berada pada dokter.",
+    "Pemandu menjalankan tindakan lapangan berdasarkan gejala prioritas, status lingkungan, dan instruksi petugas kawasan.",
+    "Setiap pembacaan, pengukuran ulang, gejala, keputusan, lokasi, elevasi, dan waktu disimpan dalam audit trail.",
+    "SOP ditinjau minimal setiap 12 bulan, setelah insiden, setelah perubahan aturan kawasan, atau ketika data validasi baru tersedia."
+  ],
+  "action_summary": [
+    {
+      "phase": "Sebelum start",
+      "trigger": "Gejala prioritas, BP ≥180/110 setelah ulang, HR >120 persisten, nilai SpO₂ rendah yang menetap, wheeze aktif",
+      "action": "Penilaian dokter dan keputusan mulai, tunda, atau rujuk"
+    },
+    {
+      "phase": "Tanjakan pertama",
+      "trigger": "Gejala meningkat atau pemulihan lambat di km 1,91",
+      "action": "Nilai di udara bersih dan tentukan kelanjutan berdasarkan pemeriksaan"
+    },
+    {
+      "phase": "Zona transisi",
+      "trigger": "Tren memburuk setelah rest 3–5 menit",
+      "action": "Hentikan kenaikan; dokter/penurunan sesuai klinis"
+    },
+    {
+      "phase": "Zona tinggi",
+      "trigger": "Plume, iritasi, atau instruksi petugas",
+      "action": "Bergerak ke udara bersih dan ikuti instruksi kawasan"
+    },
+    {
+      "phase": "Turun curam",
+      "trigger": "Pusing, ataksia, sinkop, atau kelemahan",
+      "action": "Berhenti di tempat aman dan lakukan pendampingan atau evakuasi sesuai kondisi"
+    },
+    {
+      "phase": "Finish",
+      "trigger": "Gejala respirasi/neurologis persisten",
+      "action": "Evaluasi medis dan dokumentasi paparan/outcome"
+    }
+  ],
+  "references": [
+    {
+      "n": 1,
+      "text": "File GPX yang diberikan pengguna. Kawah_Ijen_Volcano(1).gpx. Creator: AllTrails.com; dianalisis 2 Oktober 2026."
+    },
+    {
+      "n": 2,
+      "text": "NOAA, NASA, USAF. U.S. Standard Atmosphere, 1976. Washington, DC: U.S. Government Printing Office; 1976."
+    },
+    {
+      "n": 3,
+      "text": "Luks AM, et al. Wilderness Medical Society Clinical Practice Guidelines for the Prevention, Diagnosis, and Treatment of Acute Altitude Illness: 2024 Update. Wilderness Environ Med. 2024;35(1S):2S–19S. doi:10.1016/j.wem.2023.05.013."
+    },
+    {
+      "n": 4,
+      "text": "Centers for Disease Control and Prevention. High-Altitude Travel and Altitude Illness. CDC Yellow Book 2026. Updated 23 April 2025."
+    },
+    {
+      "n": 5,
+      "text": "Coker RK, et al. BTS Clinical Statement on Air Travel for Passengers with Respiratory Disease. Thorax. 2022;77:329–350. doi:10.1136/thoraxjnl-2021-218110."
+    },
+    {
+      "n": 6,
+      "text": "Wiseman RL, Kelly PT, Swanney MP, McNamara KP, Beckert L. Hypoxemia in Healthy Subjects at Moderate Altitude. Aviat Space Environ Med. 2013;84(1):22–26. doi:10.3357/ASEM.3366.2013."
+    },
+    {
+      "n": 7,
+      "text": "Looney DP, Santee WR, Hansen EO, et al. Estimating Energy Expenditure during Level, Uphill, and Downhill Walking. Med Sci Sports Exerc. 2019;51(9):1954–1960. doi:10.1249/MSS.0000000000002002."
+    },
+    {
+      "n": 8,
+      "text": "U.S. Food and Drug Administration. Pulse Oximeter Basics; and Pulse Oximeters for Medical Purposes—Draft Guidance. 2025."
+    },
+    {
+      "n": 9,
+      "text": "U.S. Environmental Protection Agency. Sulfur Dioxide Basics. Updated 2 January 2026."
+    },
+    {
+      "n": 10,
+      "text": "Susetyo SH, Abidin AU, Nagaya T, Kato N, Matsui Y. Environmental health risk assessment and acute effects of sulfur dioxide inhalation exposure on traditional sulfur miners at Ijen Crater Volcano, Indonesia. Toxicology Reports. 2024;13:101772. doi:10.1016/j.toxrep.2024.101772."
+    },
+    {
+      "n": 11,
+      "text": "Sheppard D, Saisho A, Nadel JA, Boushey HA. Exercise increases sulfur dioxide-induced bronchoconstriction in asthmatic subjects. Am Rev Respir Dis. 1981;123(5):486–491. doi:10.1164/arrd.1981.123.5.486."
+    },
+    {
+      "n": 12,
+      "text": "Bethel RA, Erle DJ, Epstein J, Sheppard D, Nadel JA, Boushey HA. Effect of exercise rate and route of inhalation on sulfur-dioxide-induced bronchoconstriction in asthmatic subjects. Am Rev Respir Dis. 1983;128(4):592–596. doi:10.1164/arrd.1983.128.4.592."
+    },
+    {
+      "n": 13,
+      "text": "National Institute for Occupational Safety and Health. NIOSH Pocket Guide to Chemical Hazards: Sulfur dioxide. REL TWA 2 ppm; ST 5 ppm; IDLH 100 ppm."
+    },
+    {
+      "n": 14,
+      "text": "American Heart Association. Understanding Blood Pressure Readings. Reviewed 14 August 2025."
+    },
+    {
+      "n": 15,
+      "text": "American Heart Association. Are heart rate and blood pressure the same? 17 May 2023."
+    },
+    {
+      "n": 16,
+      "text": "McEvoy JW, et al. 2024 ESC Guidelines for the Management of Elevated Blood Pressure and Hypertension. Eur Heart J. 2024;45:3912–4018. doi:10.1093/eurheartj/ehae178."
+    },
+    {
+      "n": 17,
+      "text": "Kementerian Energi dan Sumber Daya Mineral Republik Indonesia. Badan Geologi Tingkatkan Status Gunung Api Ijen Menjadi Waspada. Siaran Pers 007.Pers/04/SJI/2023; 7 Januari 2023."
+    },
+    {
+      "n": 18,
+      "text": "Kementerian Kesehatan Republik Indonesia. SatuSehat SDMK—Profil Tenaga Medis Ahmad Irwandanu; QN00001073380217. Diakses 2 Oktober 2026. https://satusehat.kemkes.go.id/sdmk/nakes/QN00001073380217"
+    }
+  ],
+  "open_items_for_physician": [
+    "Signed approval sheet (signed copy of the .docx)",
+    "Referral facility and emergency number (SOP closing note)"
+  ],
+  "public_points": [
+    "parameters (baseline range, re-measurement, priority finding, physician step) for SpO2, blood pressure, pulse, respiratory history",
+    "procedures.lowland_baseline",
+    "procedures.priority_clinical_symptoms",
+    "governance"
+  ]
+}

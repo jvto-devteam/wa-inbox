@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { prisma } from '@/lib/db'
+import { OPERATOR_RUN_WHERE } from '@/lib/bot-control/decision-recorder'
 import { getSession } from '@/lib/auth/get-session'
 
 /**
@@ -104,25 +105,25 @@ export async function GET(req: Request) {
     const [statusGroups, latency, flagged, topicStatusGroups, jobStatusGroups] = await Promise.all([
       prisma.botDecisionRun.groupBy({
         by: ['status'],
-        where: { startedAt: { gte: since } },
+        where: { ...OPERATOR_RUN_WHERE, startedAt: { gte: since } },
         _count: { _all: true },
       }),
       prisma.botDecisionRun.aggregate({
-        where: { startedAt: { gte: since }, latencyMs: { not: null } },
+        where: { ...OPERATOR_RUN_WHERE, startedAt: { gte: since }, latencyMs: { not: null } },
         _avg: { latencyMs: true },
         _max: { latencyMs: true },
       }),
-      prisma.botDecisionRun.count({ where: { startedAt: { gte: since }, flaggedAt: { not: null } } }),
+      prisma.botDecisionRun.count({ where: { ...OPERATOR_RUN_WHERE, startedAt: { gte: since }, flaggedAt: { not: null } } }),
       // R53: dua sumbu klasifikasi giliran BotDecisionRun (lihat komentar `topic`/`job` di
       // schema) -- sama persis dengan groupBy status di atas, hanya sumbunya ditambah satu.
       prisma.botDecisionRun.groupBy({
         by: ['topic', 'status'],
-        where: { startedAt: { gte: since }, topic: { not: null } },
+        where: { ...OPERATOR_RUN_WHERE, startedAt: { gte: since }, topic: { not: null } },
         _count: { _all: true },
       }),
       prisma.botDecisionRun.groupBy({
         by: ['job', 'status'],
-        where: { startedAt: { gte: since }, job: { not: null } },
+        where: { ...OPERATOR_RUN_WHERE, startedAt: { gte: since }, job: { not: null } },
         _count: { _all: true },
       }),
     ])

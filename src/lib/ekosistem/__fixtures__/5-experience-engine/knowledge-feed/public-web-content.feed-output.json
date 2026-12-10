@@ -1,0 +1,106 @@
+{
+  "schema_version": "jvto/output/knowledge-feed/v1",
+  "output_type": "public_web_content_feed",
+  "generated_at": "2026-12-07T18:10:36.000Z",
+  "record_count": 5,
+  "records": [
+    {
+      "route": "/tours",
+      "domain": "tours",
+      "slug": "index",
+      "title": "Private Bromo, Ijen & Tumpak Sewu Tours",
+      "summary": "Every private East Java tour from Bali or Surabaya in one list: Bromo sunrise, Ijen blue fire, Tumpak Sewu, Madakaripura and Papuma. Tourist Police-led.",
+      "answerFirst": "JVTO runs {PACKAGE_COUNT} private itineraries across East Java, departing Surabaya or Bali and ranging from 1D1N to 6D5N. Bromo at 2,329 m is about 3 hours from Juanda Airport and Kawah Ijen at 2,386 m is 5–6 hours away. Every tour is private, with one vehicle and a crew set by group size for your party alone, plus park entrance fees and the accommodation listed in each itinerary, and every package that visits Ijen includes health screening under BBKSDA SE.35/K2/BIDTEK.1/KSA/1/2024. From {PRICE_FROM}.",
+      "status": "published",
+      "owner": "editorial",
+      "lastReviewed": "2026-12-02",
+      "outputTargets": [
+        "public_website",
+        "json_ld",
+        "knowledge_feed"
+      ],
+      "sourceFiles": [
+        "jvto-web:src/app/(website)/tours/page.tsx (fallbackSeo constant)"
+      ]
+    },
+    {
+      "route": "/travel-guide/rijik-monthly-closure",
+      "domain": "travel-guide",
+      "slug": "rijik-monthly-closure",
+      "title": "Ijen Rijik: The Monthly Closure Day at Kawah Ijen",
+      "summary": "Why Kawah Ijen closes on the first Friday of every month (the Rijik conservation cleanup, since March 2019) and how JVTO schedules Ijen itineraries around it.",
+      "answerFirst": "Kawah Ijen closes to all visitors on the first Friday of every month for Rijik, a scheduled conservation cleanup running since March 2019 in which park staff and volunteers typically remove an estimated 100-150 kg of waste. JVTO checks this calendar before confirming any Ijen-inclusive itinerary.",
+      "status": "published",
+      "owner": "operations",
+      "lastReviewed": "2026-08-15",
+      "outputTargets": [
+        "public_website",
+        "json_ld",
+        "knowledge_feed"
+      ],
+      "sourceFiles": [
+        "1-knowledge-and-evidence-core/health-and-safety-rules/rijik-monthly-closure.json",
+        "1-knowledge-and-evidence-core/faqs/travel-guide-rijik-monthly-closure.json"
+      ]
+    },
+    {
+      "route": "/travel-guide/ijen-health-screening",
+      "domain": "travel-guide",
+      "slug": "ijen-health-screening",
+      "title": "Ijen Health Certificate — Real Checks, Digital Proof",
+      "summary": "The mandatory Ijen health screening: real checks at your hotel, a BSrE-signed digital certificate, checked at the crater access gate.",
+      "answerFirst": "Every guest needs a doctor-issued health certificate before Kawah Ijen crater entry (rim 2,386 m), under BBKSDA SE.35/K2/BIDTEK.1/KSA/1/2024. Screening is included in your package, done at your hotel the evening before: SpO2, blood pressure, pulse and respiratory history, checked by Dr Ahmad Irwandanu (STR QN00001073380217; SIP published with SHA-256), BSrE-signed. If not cleared, only that guest's climb is cancelled.",
+      "status": "published",
+      "owner": "operations",
+      "lastReviewed": "2026-08-04",
+      "outputTargets": [
+        "public_website",
+        "json_ld",
+        "knowledge_feed"
+      ],
+      "sourceFiles": [
+        "1-knowledge-and-evidence-core/health-and-safety-rules/ijen-health-screening.md",
+        "1-knowledge-and-evidence-core/faqs/travel-guide-ijen-health-screening.json"
+      ]
+    },
+    {
+      "route": "/policy/booking-payment-cancellation",
+      "domain": "policy",
+      "slug": "booking-payment-cancellation",
+      "title": "JVTO Booking, Payment & Cancellation Policy",
+      "summary": "Booking is website-only with a 20% deposit; full cancellation 48h+ before Day 1 converts to 100% Lifetime Package Credit.",
+      "answerFirst": "Bookings are made only on javavolcano-touroperator.com with a 20% deposit, and up to 100% if Day 1 is within 14 days. Card balances are due no later than 5 days before Day 1 and bank wire or Wise balances no later than 3 days before. Cancel the whole booking 48 hours or more before Day 1 and 100% of your payment converts to Lifetime Package Credit — non-expiring, never cash — and the official E-Voucher/Invoice PDF is the binding document.",
+      "status": "published",
+      "owner": "legal",
+      "lastReviewed": "2026-08-11",
+      "outputTargets": [
+        "public_website",
+        "json_ld",
+        "knowledge_feed"
+      ],
+      "sourceFiles": [
+        "1-knowledge-and-evidence-core/policies/booking-payment-cancellation.json"
+      ]
+    },
+    {
+      "route": "/travel-guide/faq",
+      "domain": "travel-guide",
+      "slug": "faq",
+      "title": "Frequently Asked Questions",
+      "summary": "Frequently asked questions about JVTO private Bromo, Ijen, and Tumpak Sewu tours — booking, payments, safety, health screening, weather, luggage, groups, and support.",
+      "answerFirst": "This page answers the questions asked most often about booking, payment, weather closures, luggage and groups of about 18 or more, each linked to the binding policy page. JVTO tours are 100% private: no shared seat-in-coach bookings, and your vehicle, driver and guide serve your party alone.",
+      "status": "published",
+      "owner": "editorial",
+      "lastReviewed": "2026-08-06",
+      "outputTargets": [
+        "public_website",
+        "json_ld",
+        "knowledge_feed"
+      ],
+      "sourceFiles": [
+        "1-knowledge-and-evidence-core/faqs/travel-guide-faq-page.json",
+        "1-knowledge-and-evidence-core/faqs/travel-guide-faq-page.json"
+      ]
+    }
+  ]
+}

@@ -471,6 +471,21 @@ describe('sendDraft', () => {
     })
   })
 
+  it('Task 11: gap jalur verified (verified_claim_removed) ikut tertulis saat draf dikirim', async () => {
+    mockPrisma.messageDraft.findUnique.mockResolvedValue(
+      draftRow({
+        pendingKnowledgeGaps: [{ topic: 'price', reason: 'verified_claim_removed', messageText: 'How much is Ijen?' }],
+      }) as never
+    )
+    mockPrisma.knowledgeGapLog.create.mockResolvedValue({ id: 'gap_1' } as never)
+
+    await sendDraft({ conversationId: CONVERSATION_ID, messageId: MESSAGE_ID, accountId: ACCOUNT_ID })
+
+    expect(mockPrisma.knowledgeGapLog.create).toHaveBeenCalledWith({
+      data: { conversationId: CONVERSATION_ID, topic: 'price', reason: 'verified_claim_removed', messageText: 'How much is Ijen?' },
+    })
+  })
+
   it('satu baris pendingKnowledgeGaps yang gagal ditulis tidak menggagalkan pengiriman', async () => {
     mockPrisma.messageDraft.findUnique.mockResolvedValue(
       draftRow({

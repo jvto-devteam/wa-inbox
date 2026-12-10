@@ -113,6 +113,7 @@ export function buildPayload(
     handoffs: [],
     gaps: { newCount: day.gaps.length, openTotal: day.openGapTotal, byReason: [], byTopic: [], items: [] },
     conversations: [],
+    ...(day.botEval ? { botEval: day.botEval } : {}),
   }
 
   const stillWaiting = new Set<string>()

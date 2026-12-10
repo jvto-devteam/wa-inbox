@@ -1884,7 +1884,7 @@ describe('runBotForConversation — catatan gap tidak bersumber', () => {
 describe('mode balasan', () => {
   beforeEach(() => {
     vi.useFakeTimers()
-    vi.mocked(generateSuggestionsForLatest).mockReset()
+    vi.mocked(generateSuggestionsForLatest).mockReset().mockResolvedValue(undefined as never)
     vi.mocked(decideAndRespond).mockReset()
     vi.mocked(sendMessage).mockReset()
   })

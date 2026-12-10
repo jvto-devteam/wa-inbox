@@ -1,7 +1,9 @@
-// LLM provider shim. Talks only to the VPS's own Ollama daemon, matching chatbot-web's setup --
-// no other hosted-API fallback. Whether customer text leaves the VPS depends on the MODEL TAG,
-// not on this file: a `-cloud` tag (the production default, gemma4:31b-cloud) makes the daemon
-// forward inference to ollama.com; only a local tag keeps it on the machine. Two
+// LLM provider shim. Talks to the VPS's own Ollama daemon by default, matching chatbot-web's setup;
+// DeepSeek's hosted API is the only other provider, picked by the operator (Settings.llmProvider, see
+// the DeepSeek block below). With Ollama, whether customer text leaves
+// the VPS depends on the MODEL TAG, not on this file: a `-cloud` tag (the production default,
+// gemma4:31b-cloud) makes the daemon forward inference to ollama.com; only a local tag keeps it on the
+// machine. With DeepSeek selected, customer text always leaves the VPS. Two
 // hard rules live here, both fail-safe rules for the bot brain that calls this file:
 //
 //   1. Every request is bounded by a timeout. `decideAndRespond` is awaited inline
@@ -63,6 +65,9 @@ export type LLMOptions = {
    * yang boleh menunggu lebih lama, karena tidak ada pelanggan atau webhook yang tertahan.
    */
   timeoutMs?: number
+  /** Hanya dipakai jalur DeepSeek (mesin verified): suhu dan mode JSON. Ollama mengabaikannya. */
+  temperature?: number
+  json?: boolean
 }
 
 // A provider that answers with a non-string or a blank string has not answered.
@@ -120,7 +125,8 @@ async function callDeepSeek(
   system?: string,
   history?: LLMOptions['history'],
   context?: string,
-  timeoutMs?: number
+  timeoutMs?: number,
+  extra: { temperature?: number; json?: boolean } = {}
 ): Promise<string> {
   const apiKey = process.env.DEEPSEEK_API_KEY
   if (!apiKey) throw new Error('DEEPSEEK_API_KEY belum diisi')
@@ -130,6 +136,8 @@ async function callDeepSeek(
     body: JSON.stringify({
       model: process.env.DEEPSEEK_MODEL || DEFAULT_DEEPSEEK_MODEL,
       stream: false,
+      ...(extra.temperature === undefined ? {} : { temperature: extra.temperature }),
+      ...(extra.json ? { response_format: { type: 'json_object' } } : {}),
       messages: [
         ...(system ? [{ role: 'system', content: system }] : []),
         ...(context ? [{ role: 'system', content: context }] : []),
@@ -163,7 +171,7 @@ async function activeProvider(): Promise<'ollama' | 'deepseek'> {
 
 export async function callLLM(prompt: string, opts?: LLMOptions): Promise<string> {
   if ((await activeProvider()) === 'deepseek') {
-    return callDeepSeek(prompt, opts?.system, opts?.history, opts?.context, opts?.timeoutMs)
+    return callDeepSeek(prompt, opts?.system, opts?.history, opts?.context, opts?.timeoutMs, { temperature: opts?.temperature, json: opts?.json })
   }
   return callOllama(prompt, opts?.system, opts?.model, opts?.history, opts?.context, opts?.timeoutMs)
 }

@@ -54,3 +54,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 /.playwright-mcp
+
+# last-good snapshot of the ekosistem data (src/lib/ekosistem)
+/.cache/

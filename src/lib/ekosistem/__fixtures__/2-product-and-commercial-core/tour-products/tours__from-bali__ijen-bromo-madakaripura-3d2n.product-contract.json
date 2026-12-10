@@ -1,0 +1,1424 @@
+{
+  "id": "63",
+  "packageId": "package-BALI-3D2N-003",
+  "slug": "tours/from-bali/ijen-bromo-madakaripura-3d2n",
+  "name": "3 Day Ijen, Bromo & Madakaripura Waterfall Journey from Bali to Surabaya",
+  "shortLabel": "3D2N Ijen-Bromo-Madakaripura (BALI-SUB)",
+  "seoDescription": "Private 3D2N Ijen blue fire, Bromo sunrise and Madakaripura, Bali to Surabaya, ferry included. Tourist Police-led. From IDR 4.05M/pax (2 travelers).",
+  "status": "active",
+  "version": "1.0.0",
+  "category": {
+    "id": "reluger",
+    "name": "Reguler Package"
+  },
+  "originCity": "Bali",
+  "endCity": "Surabaya",
+  "duration": {
+    "days": 3,
+    "nights": 2,
+    "label": "3D2N",
+    "durationId": "2"
+  },
+  "route": [
+    "Ijen Crater",
+    "Mount Bromo",
+    "Madakaripura Waterfall"
+  ],
+  "keyExperiences": [
+    {
+      "name": "Ijen Crater",
+      "highlight": "Acidic crater lake"
+    },
+    {
+      "name": "Mount Bromo",
+      "highlight": "Sunrise over Tengger Caldera and sacred Hindu ceremonies"
+    },
+    {
+      "name": "Madakaripura Waterfall",
+      "highlight": "Sacred 200-meter canyon waterfall and Gajah Mada's meditation site"
+    }
+  ],
+  "physicalDifficulty": "moderate_to_strenuous",
+  "description": "This route adds waterfall contrast to the core Bali-origin volcano sequence while keeping a forward finish into Surabaya. It is a strong option for guests who want a richer cross-island route without looping back into Bali.",
+  "answerFirst": "One-way private overland tour of 3 days and 2 nights from Bali, covering Kawah Ijen (2,386 m), Mount Bromo (2,329 m) and Madakaripura Waterfall (200 m high), and ending in Surabaya. Included are a private vehicle with a dedicated driver, a private 4WD jeep for the Bromo sunrise, gas masks for Ijen, entrance fees, permits and hotel accommodation with breakfast. Ijen requires a doctor's health certificate under BBKSDA SE.35/K2/BIDTEK.1/KSA/1/2024, and JVTO includes the screening for every guest, done the evening before the climb.",
+  "inclusions": [
+    "Private Transport: Air-conditioned private vehicles (MPV for 1-3 guests, Toyota Hiace for 4-9 guests, Toyota Hiace plus MPV for 10-11 guests, and one Toyota Hiace for every 9 guests above that) with a dedicated driver. This includes fuel, tolls, and parking fees.",
+    "Tour Guides: English-speaking guides. For 1-3 guests, a driver-guide. For 4+ guests, a separate local guide will be provided at each main destination (Ijen, Bromo, Madakaripura).",
+    "Mineral Water: Daily supply.",
+    "Health Screening: Ijen authorities require a doctor's health certificate. Included in your JVTO package, done at your hotel the evening before the climb. You only need your passport.",
+    "Full Assistance: From your arrival to your final drop-off.",
+    "Hotel Accommodation: including daily breakfast.",
+    "All Entrance Fees & Permits: to attractions",
+    "Meals: As mentioned in the itinerary",
+    "Private 4WD Jeep: For the Mount Bromo sunrise tour.",
+    "JVTO Travel T-Shirt: One complimentary JVTO branded T-shirt per person on every confirmed booking. Available in sizes XXS–XXL. Groups of 10+ pax receive a custom-designed group T-shirt.",
+    "Gas Mask: Volcanic-grade gas mask, owned and provided by JVTO for each guest on Ijen Crater routes at no extra charge. Worn at the crater rim, where H₂S/SO₂ gas drifts up from the crater floor.",
+    "Ferry Tickets: Gilimanuk Harbour (Bali) to Ketapang Harbour (Banyuwangi, Java)."
+  ],
+  "exclusions": [
+    "International/Domestic Air Tickets: To and from your tour's starting and ending points.",
+    "Indonesian VISA: (If applicable).",
+    "Travel Insurance: JVTO recommends a policy covering trip interruptions, medical emergencies, and lost luggage.",
+    "Meals Not Stated in Itinerary: Specific lunches and additional dinners are at your own expense.",
+    "Personal Expenses: Such as snacks, souvenirs, beverages, laundry, etc. It is recommended to carry at least IDR 500,000 per person for these.",
+    "Tips: For drivers and guides (at your discretion)."
+  ],
+  "travelerRequirements": [
+    "Moderate fitness for trekking",
+    "Printed passport copy for Ijen permit",
+    "Warm clothing (5–15°C)",
+    "Sturdy hiking shoes and water shoes",
+    "Small daypack for essentials"
+  ],
+  "accommodationPlan": [
+    {
+      "night": 1,
+      "name": "Luminor Hotel",
+      "area": "Ijen Crater",
+      "status": "confirmed",
+      "image": "https://legacy.jvto.me/assets/img/hotels/luminor-bwi.jpeg"
+    },
+    {
+      "night": 2,
+      "name": "Joglo Kecombrang Bromo",
+      "area": "Mount Bromo",
+      "status": "confirmed",
+      "image": "https://legacy.jvto.me/assets/img/hotels/kecombrang.jpg"
+    }
+  ],
+  "gear": {
+    "provided": [
+      "Gas masks (Ijen)",
+      "Headlamps",
+      "Trekking poles",
+      "Helmet"
+    ],
+    "recommended": [
+      "Warm layers (5–15°C)",
+      "Sturdy hiking shoes & water shoes",
+      "Waterproof bag",
+      "Rain jacket",
+      "Sunscreen",
+      "Personal medications"
+    ]
+  },
+  "marketing": {
+    "perfectFor": [
+      "Travelers starting in Bali",
+      "Travelers who want one operator across a multi-stop route",
+      "Travelers combining waterfall terrain and volcano landscapes",
+      "Travelers ready for Ijen's entry preparation",
+      "Private groups wanting one accountable operator from pickup to handover"
+    ],
+    "highlightsBullets": [
+      "Private Bali-origin route combining Ijen, Bromo, and Madakaripura with a Surabaya finish",
+      "Adds waterfall contrast to the core two-volcano sequence without stretching into a longer expedition",
+      "Starts in Bali and ends with the final handover in Surabaya",
+      "Private handling keeps ferry, screening, sunrise timing, and final transfer logic coherent"
+    ],
+    "safetyPositioning": "JVTO provides the route equipment listed in this contract and follows official access or closure instructions.",
+    "uniqueSellingPoints": [
+      "Bali departure convenience",
+      "Cross-island adventure",
+      "Ferry inclusion",
+      "Romantic couple-focused experience"
+    ]
+  },
+  "provider": {
+    "brand": "Java Volcano Tour Operator (JVTO)",
+    "legalEntity": "PT Java Volcano Rendezvous",
+    "nib": "1102230032918",
+    "tdup": "1102230032918",
+    "official": {
+      "website": "https://javavolcano-touroperator.com",
+      "whatsapp": "+62 822-4478-8833",
+      "email": "hello@javavolcano-touroperator.com",
+      "googleBusinessProfileId": "2182713168697300120"
+    },
+    "policyRef": {
+      "booking": "/policy/booking.json",
+      "inclusions": "/policy/inclusions_exclusions.json"
+    },
+    "policyVersion": "2025-11-09"
+  },
+  "compliance": {
+    "destinationsWhitelist": true,
+    "itineraryTablesGenerated": true,
+    "healthScreeningIncluded": true,
+    "touristPoliceSupport": true
+  },
+  "operationalComplexityNote": "Cross-island handoff, Ijen screening, and a packed final day make this a compact but high-coordination route with a cleaner Surabaya finish than the Bali round-trip option.",
+  "canonical_id": "package-BALI-3D2N-003",
+  "effectiveFrom": "2026-08-07",
+  "effective_date": "2026-08-07",
+  "effective_date_basis": "data_extraction_date; replace when JVTO defines formal commercial effective dates",
+  "lastReviewed": "2026-12-07",
+  "pickup_coverage": {
+    "origin_city": "Bali",
+    "end_city": "Surabaya",
+    "supported_pickup_cities": [
+      "Bali"
+    ],
+    "supported_dropoff_cities": [
+      "Surabaya"
+    ],
+    "min_lead_time_hours": 24,
+    "requires_availability_check": false,
+    "source_ref": "2-product-and-commercial-core/channel-availability/tours__from-bali__ijen-bromo-madakaripura-3d2n.channel-availability.json"
+  },
+  "pricing": {
+    "pricing_rule_ref": "archive/orphan-copies-2026-11-22/pricing-rules/tours__from-bali__ijen-bromo-madakaripura-3d2n.pricing.json",
+    "currency": "IDR",
+    "low_price": 2850000,
+    "high_price": 7500000,
+    "tiers_count": 7
+  },
+  "deposit": {
+    "deposit_rule_ref": "2-product-and-commercial-core/deposit-rules/deposit-and-balance-rules.json",
+    "standard_deposit_rule_id": "standard-deposit",
+    "standard_deposit_value": 20,
+    "standard_deposit_unit": "percent_of_total_booking_value"
+  },
+  "add_ons": {
+    "add_on_index_ref": "2-product-and-commercial-core/add-ons/add-ons-index.json",
+    "product_add_ons_count": 0
+  },
+  "luggage_constraints": {
+    "rule_ref": "2-product-and-commercial-core/luggage-and-pax-rules/vehicle-rooming-pax-rules.json",
+    "max_pax_recommended": 100,
+    "min_pax_operational": 1
+  },
+  "health_requirements": {
+    "requirement_ref": "2-product-and-commercial-core/health-requirements/ijen-health-requirements-by-product.json",
+    "includes_ijen": true,
+    "health_screening_included": true,
+    "requirement_summary": "Ijen health screening required before crater-zone access"
+  },
+  "closure_plan_b": {
+    "rule_ref": "4-operations-core/closure-and-plan-b/closure-plan-b-rules.json",
+    "road_situation_ref": "4-operations-core/closure-and-plan-b/road-situation-profiles.json",
+    "affected_destination_names": [
+      "Ijen Crater",
+      "Mount Bromo",
+      "Madakaripura Waterfall"
+    ]
+  },
+  "cancellation_policy": {
+    "commercial_rule_ref": "2-product-and-commercial-core/cancellation-and-credit-rules/package-credit-rules.json",
+    "public_policy_ref": "1-knowledge-and-evidence-core/policies/booking-payment-cancellation.source.json"
+  },
+  "channel_availability": {
+    "channel_availability_ref": "2-product-and-commercial-core/channel-availability/tours__from-bali__ijen-bromo-madakaripura-3d2n.channel-availability.json",
+    "order_channel_enabled": {
+      "JVTO": true,
+      "KLOOK": false,
+      "TRAVELOKA": false,
+      "TIKETCOM": false,
+      "OTHERS": false
+    },
+    "is_freesale": true,
+    "status": "active"
+  },
+  "contract_refs": {
+    "itinerary_ref": "archive/orphan-copies-2026-11-22/routes-and-itineraries/tours__from-bali__ijen-bromo-madakaripura-3d2n.itinerary.json",
+    "website_output_ref": "5-experience-engine/public-website/tours__from-bali__ijen-bromo-madakaripura-3d2n.website-output.json",
+    "json_ld_ref": "5-experience-engine/json-ld/schema-types-index.json"
+  },
+  "tags": [
+    "3d2n",
+    "bali",
+    "surabaya",
+    "ijen",
+    "bromo",
+    "madakaripura",
+    "cross-province",
+    "ferry-included",
+    "site_visible"
+  ],
+  "gallery": [
+    "/uploads/3-day-ijen-bromo-madakaripura-waterfall-journey-from-bali-to-surabaya_0.webp",
+    "/uploads/3-day-ijen-bromo-madakaripura-waterfall-journey-from-bali-to-surabaya_1.webp",
+    "/uploads/3-day-ijen-bromo-madakaripura-waterfall-journey-from-bali-to-surabaya_2.webp",
+    "/uploads/3-day-ijen-bromo-madakaripura-waterfall-journey-from-bali-to-surabaya_3.webp",
+    "/uploads/3-day-ijen-bromo-madakaripura-waterfall-journey-from-bali-to-surabaya_4.webp",
+    "/uploads/3-day-ijen-bromo-madakaripura-waterfall-journey-from-bali-to-surabaya_5.webp"
+  ],
+  "imageUrl": "/uploads/3-day-ijen-bromo-madakaripura-waterfall-journey-from-bali-to-surabaya_0.webp",
+  "heroImageRights": {
+    "holder": "jvto",
+    "decision": "pdp-hero-image-rights"
+  },
+  "itineraryDays": [
+    {
+      "day": 1,
+      "title": "Bali to Banyuwangi for Ijen Staging",
+      "summary": "The route starts in Bali and crosses into East Java before positioning on the Ijen side. After hotel check-in, the required screening is completed before the climb window begins.",
+      "activities": [
+        {
+          "type": "TravelAction",
+          "name": "Bali Hotel Pick-up to Gilimanuk",
+          "description": "Pick up at your hotel in Bali and depart for Gilimanuk Harbor. This is the overland transfer segment across Bali toward the ferry port to continue the journey to Banyuwangi.",
+          "fromLocation": "Bali Hotel",
+          "toLocation": "Gilimanuk Harbour",
+          "timeWindow": "10:00",
+          "durationMinutes": 240,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_gilimanuk_harbour.webp",
+          "locationGeo": {
+            "lat": -8.170173,
+            "lng": 114.43565
+          }
+        },
+        {
+          "type": "TravelAction",
+          "name": "Ferry Crossing to Ketapang",
+          "description": "Arrive at Gilimanuk Harbor and proceed with the ferry boarding process. This step covers arrival at the harbor and completing the necessary boarding flow to cross to Ketapang Port.",
+          "fromLocation": "Gilimanuk Harbour",
+          "toLocation": "Ketapang Harbour",
+          "timeWindow": "14:00",
+          "durationMinutes": 60,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_ketapang_harbour.webp",
+          "locationGeo": {
+            "lat": -8.1518,
+            "lng": 114.3859
+          }
+        },
+        {
+          "type": "TravelAction",
+          "name": "Transfer to hotel in Banyuwangi",
+          "description": "Arrive at Ketapang Port, Banyuwangi, at about 14:00 local time. The crossing takes about 1 hour, and East Java runs 1 hour behind Bali (WIB, UTC+7, against WITA, UTC+8), so you land at Ketapang at about the same clock time you left Gilimanuk. From the port it is a short transfer to the hotel in Banyuwangi.",
+          "fromLocation": "Ketapang Harbour",
+          "toLocation": "Banyuwangi Hotel",
+          "timeWindow": "14:00",
+          "durationMinutes": 15,
+          "locationGeo": {
+            "lat": -8.218824,
+            "lng": 114.36915
+          }
+        },
+        {
+          "type": "CheckInAction",
+          "name": "Hotel Check-in",
+          "description": "Check-in at the Banyuwangi hotel. This step covers arrival at your accommodation and completing the standard check-in process so you can settle in after the crossing.",
+          "location": "Banyuwangi Hotel",
+          "timeWindow": "14:15",
+          "durationMinutes": 10,
+          "locationGeo": {
+            "lat": -8.218824,
+            "lng": 114.36915
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Ijen Health Screening",
+          "description": "A health screening will be conducted by medical personnel at your hotel the evening before the Ijen climb. This is a quick procedure to check vital signs as a prerequisite for climbing Ijen, included in your package and completed at the hotel before the evening program.",
+          "location": "Your Hotel (Health Screening)",
+          "timeWindow": "14:30",
+          "durationMinutes": 15,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_ijen_health_screening.webp"
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Dinner",
+          "description": "Dinner at the hotel or a nearby restaurant (own expense). This is the planned dinner window in Banyuwangi city after check-in and the health screening, with dining costs handled personally.",
+          "location": "Banyuwangi City",
+          "timeWindow": "19:00",
+          "durationMinutes": 60,
+          "locationGeo": {
+            "lat": -8.218824,
+            "lng": 114.36915
+          }
+        }
+      ],
+      "mealsPlan": {
+        "breakfast": "own expense",
+        "lunch": "own expense",
+        "dinner": "own expense"
+      },
+      "mealsNotes": "",
+      "overnight": "Banyuwangi Hotel"
+    },
+    {
+      "day": 2,
+      "title": "Ijen Climb and Transfer Toward the Bromo Side",
+      "summary": "After the Ijen sequence, the route continues west toward the Bromo side. This day works when guests understand it as a real connection day rather than as a light transition.",
+      "activities": [
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Ijen Tour Experience",
+          "description": "Follow the entire Ijen tour series. This block represents the full scheduled Ijen program as arranged for the day, completed in sequence before the onward transfer to the Bromo area later.",
+          "location": "Ijen Area",
+          "timeWindow": "00:00",
+          "durationMinutes": 540,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/1764649921055-338810628-1687447803_whatsapp_image_2019-05-12_at_4.46.53_pm.jpeg",
+          "locationGeo": {
+            "lat": -8.058,
+            "lng": 114.242
+          }
+        },
+        {
+          "type": "TravelAction",
+          "name": "Return to Bondowoso Hotel",
+          "description": "Depart from the Ijen area after completing the hike and transfer back to the hotel in Bondowoso.",
+          "fromLocation": "Ijen Area",
+          "toLocation": "Bondowoso Hotel",
+          "timeWindow": "09:00",
+          "durationMinutes": 120,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_riverside_homestay.webp",
+          "locationGeo": {
+            "lat": -7.911725,
+            "lng": 113.82174
+          }
+        },
+        {
+          "type": "CheckOutAction",
+          "name": "Ijen Hotel Check-out",
+          "description": "Check-out from the Ijen area hotel. This is the formal check-out step after finishing the Ijen tour series, preparing for lunch and the transfer toward the Bromo area.",
+          "location": "Bondowoso Hotel",
+          "timeWindow": "11:00",
+          "durationMinutes": 10,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_riverside_homestay.webp",
+          "locationGeo": {
+            "lat": -7.911725,
+            "lng": 113.82174
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Lunch at Restaurant",
+          "description": "Enjoy lunch at a local restaurant (included). This is the planned meal break after hotel check-out, allowing time to sit down, eat, and reset before the overland drive to Bromo.",
+          "location": "Local Restaurant",
+          "timeWindow": "11:30",
+          "durationMinutes": 60
+        },
+        {
+          "type": "TravelAction",
+          "name": "Journey to Bromo",
+          "description": "Start the journey to the Bromo area (about 3-4 hours). This is the main overland transfer segment from the Ijen-area base (Bondowoso City) to the Bromo area accommodation zone.",
+          "fromLocation": "Bondowoso City",
+          "toLocation": "Bromo Area",
+          "timeWindow": "12:30",
+          "durationMinutes": 210,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_bromo_area.webp",
+          "locationGeo": {
+            "lat": -7.918183,
+            "lng": 113.02834
+          }
+        },
+        {
+          "type": "CheckInAction",
+          "name": "Bromo Hotel Check-in",
+          "description": "Arrive in Bromo area, check-in hotel. This step covers arrival at the accommodation and completing check-in so you can rest and prepare for the next day’s Bromo program.",
+          "location": "Bromo Hotel",
+          "timeWindow": "16:00",
+          "durationMinutes": 10,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_joglo_kecombrang.webp",
+          "locationGeo": {
+            "lat": -7.918183,
+            "lng": 113.02834
+          }
+        }
+      ],
+      "mealsPlan": {
+        "breakfast": "included",
+        "lunch": "included",
+        "dinner": "own expense"
+      },
+      "mealsNotes": "",
+      "overnight": "Bromo Area"
+    },
+    {
+      "day": 3,
+      "title": "Bromo Sunrise, Madakaripura, and Finish in Surabaya",
+      "summary": "The final day combines the Bromo sunrise sequence with Madakaripura before the route finishes in Surabaya. It is a strong fit for travelers who want a forward East Java finish instead of returning to Bali.",
+      "activities": [
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Bromo Jeep Tour Experience",
+          "description": "Starting the Bromo Jeep tour. Begin the scheduled Mount Bromo sunrise tour sequence by Jeep, completing the morning program within the allocated time block.",
+          "location": "Sea of Sand & Bromo Crater",
+          "timeWindow": "02:30",
+          "durationMinutes": 390,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/1764649856442-820608003-bromo-new.jpg",
+          "locationGeo": {
+            "lat": -7.942,
+            "lng": 112.953
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Hotel Breakfast",
+          "description": "Back to the hotel for breakfast. Return to the Bromo hotel after the morning Jeep tour and take a short breakfast break before the mid-day transition.",
+          "location": "Bromo Hotel",
+          "timeWindow": "09:00",
+          "durationMinutes": 30,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_joglo_kecombrang.webp",
+          "locationGeo": {
+            "lat": -7.918183,
+            "lng": 113.02834
+          }
+        },
+        {
+          "type": "CheckOutAction",
+          "name": "Bromo Hotel Check-out",
+          "description": "Check-out, travel to Madakaripura. Complete hotel check-out and begin the transfer toward Madakaripura Waterfall to continue the day’s itinerary sequence.",
+          "location": "Bromo Hotel",
+          "timeWindow": "11:00",
+          "durationMinutes": 10,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_joglo_kecombrang.webp",
+          "locationGeo": {
+            "lat": -7.918183,
+            "lng": 113.02834
+          }
+        },
+        {
+          "type": "TravelAction",
+          "name": "Check-out and Transfer to Madakaripura",
+          "description": "Depart from the Bromo hotel after check-out and continue the overland transfer to Madakaripura Waterfall.",
+          "fromLocation": "Bromo Hotel",
+          "toLocation": "Madakaripura Waterfall",
+          "timeWindow": "11:10",
+          "durationMinutes": 20,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/1764650020192-295296217-madakaripura1.jpg",
+          "locationGeo": {
+            "lat": -7.933,
+            "lng": 113.008
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Madakaripura Trekking",
+          "description": "Arrive at Madakaripura and start trekking. This is the main on-site activity window at Madakaripura Waterfall, dedicated to the trek segment as listed in the schedule.",
+          "location": "Madakaripura Waterfall",
+          "timeWindow": "11:30",
+          "durationMinutes": 180,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/1764650020192-295296217-madakaripura1.jpg",
+          "locationGeo": {
+            "lat": -7.933,
+            "lng": 113.008
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Lunch After Trek (Own Expense)",
+          "description": "After trekking, have lunch (fees not included). This is the planned meal break after the Madakaripura trekking segment, with dining costs handled personally.",
+          "location": "Madakaripura Waterfall",
+          "timeWindow": "13:30",
+          "durationMinutes": 60,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/1764650020192-295296217-madakaripura1.jpg",
+          "locationGeo": {
+            "lat": -7.933,
+            "lng": 113.008
+          }
+        },
+        {
+          "type": "TravelAction",
+          "name": "Transfer to Surabaya",
+          "description": "Journey to Surabaya. Begin the return transfer from the Madakaripura area to Surabaya, closing the day tour route.",
+          "fromLocation": "Madakaripura Waterfall",
+          "toLocation": "Surabaya City",
+          "timeWindow": "14:30",
+          "durationMinutes": 120,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_surabaya_city.webp",
+          "locationGeo": {
+            "lat": -7.262669,
+            "lng": 112.740746
+          }
+        },
+        {
+          "type": "TravelAction",
+          "name": "Arrival in Surabaya",
+          "description": "Arrived in Surabaya. Complete arrival procedures and proceed to the final drop-off point as applicable.",
+          "fromLocation": "Surabaya City",
+          "toLocation": "Surabaya City",
+          "timeWindow": "16:30",
+          "durationMinutes": 0,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_surabaya_city.webp",
+          "locationGeo": {
+            "lat": -7.262669,
+            "lng": 112.740746
+          }
+        }
+      ],
+      "mealsPlan": {
+        "breakfast": "included",
+        "lunch": "own expense",
+        "dinner": "own expense"
+      },
+      "mealsNotes": "",
+      "overnight": null
+    }
+  ],
+  "source_trace": {
+    "migration_note": "Editorial fields (name, description, marketing, keyExperiences, physicalDifficulty, inclusions/exclusions, travelerRequirements, accommodationPlan, gear, itineraryDays, provider, compliance, tags, gallery, imageUrl, category, duration, route) synced 1:1 from the live Prisma `packages` row as part of the single-content-source (ekosistem-only) consolidation, 2026-08-18. itineraryDays added — previously absent from this file. Operational/transactional fields (pricing, deposit, add_ons pricing, channel_availability, aggregateRating) intentionally left untouched — they remain Prisma-sourced at read time per the standing editorial-vs-operational split. Phase 2 (2026-08-18): pricing (offers), add-on prices, compliance, and channelMetadata also snapshotted from Prisma into ekosistem per owner decision to use ekosistem as the sole source for pricing/availability too, not just editorial content. No live sync exists going forward -- price changes must be edited directly in this file and deployed. Phase 3 (2026-08-18): faqs[] added (published package_faqs snapshot from Prisma, 48 items) -- replaces the live Prisma FAQ join that previously backed the tour-page FAQPage schema.",
+    "generated_at": "2026-08-18T00:00:00.000Z"
+  },
+  "offers": {
+    "currency": "IDR",
+    "aggregateOffer": {
+      "lowPrice": 2850000,
+      "highPrice": 7500000
+    },
+    "tiers": [
+      {
+        "sku": "package-BALI-3D2N-003-1",
+        "paxMin": 11,
+        "paxMax": 0,
+        "pricePerPerson": 2850000
+      },
+      {
+        "sku": "package-BALI-3D2N-003-2",
+        "paxMin": 8,
+        "paxMax": 10,
+        "pricePerPerson": 3050000
+      },
+      {
+        "sku": "package-BALI-3D2N-003-3",
+        "paxMin": 6,
+        "paxMax": 7,
+        "pricePerPerson": 3350000
+      },
+      {
+        "sku": "package-BALI-3D2N-003-4",
+        "paxMin": 4,
+        "paxMax": 5,
+        "pricePerPerson": 3550000
+      },
+      {
+        "sku": "package-BALI-3D2N-003-5",
+        "paxMin": 3,
+        "paxMax": 3,
+        "pricePerPerson": 3800000
+      },
+      {
+        "sku": "package-BALI-3D2N-003-6",
+        "paxMin": 2,
+        "paxMax": 2,
+        "pricePerPerson": 4050000
+      },
+      {
+        "sku": "package-BALI-3D2N-003-7",
+        "paxMin": 1,
+        "paxMax": 1,
+        "pricePerPerson": 7500000
+      }
+    ]
+  },
+  "addOns": [],
+  "channelMetadata": {
+    "internalPackageId": "package-BALI-3D2N-003",
+    "orderChannelEnabled": {
+      "JVTO": true,
+      "KLOOK": false,
+      "TRAVELOKA": false,
+      "TIKETCOM": false,
+      "OTHERS": false
+    },
+    "externalPackageIds": {
+      "klook": "",
+      "traveloka": "",
+      "tiketcom": "",
+      "googleThingsToDo": "package-BALI-3D2N-003"
+    },
+    "isFreesale": true,
+    "requiresAvailabilityCheck": false,
+    "supportedPickupCities": [
+      "Bali"
+    ],
+    "supportedDropoffCities": [
+      "Surabaya"
+    ],
+    "languageOffered": [
+      "en"
+    ],
+    "status": "active",
+    "minLeadTimeHours": 24,
+    "maxPaxRecommended": 100,
+    "minPaxOperational": 1
+  },
+  "faqs": [
+    {
+      "id": "derived-pickup",
+      "derived": true,
+      "question": "Where does the 3 Day Ijen, Bromo & Madakaripura Waterfall Journey from Bali to Surabaya pick me up?",
+      "answer": "Pickup is in Bali. Day 1 begins at 10:00 with \"Bali Hotel Pick-up to Gilimanuk\" from Bali Hotel. Book at least 24 hours before Day 1."
+    },
+    {
+      "id": "derived-route",
+      "derived": true,
+      "question": "In what order does the 3 Day Ijen, Bromo & Madakaripura Waterfall Journey from Bali to Surabaya run, and where does it end?",
+      "answer": "Day 1: transfer to Banyuwangi Hotel. Day 2: Kawah Ijen. Day 3: Mount Bromo and Madakaripura Waterfall. The tour starts in Bali and ends in Surabaya. The last step, on Day 3 at 16:30, is \"Arrival in Surabaya\"."
+    },
+    {
+      "id": "derived-group-size",
+      "derived": true,
+      "question": "Can I book the 3 Day Ijen, Bromo & Madakaripura Waterfall Journey from Bali to Surabaya as a solo traveller?",
+      "answer": "Yes. This tour has a 1-guest price tier: its tiers are 1, 2, 3, 4-5, 6-7, 8-10 and 11 or more guests. The per-person price falls as the group grows."
+    },
+    {
+      "id": "derived-vehicle-luggage",
+      "derived": true,
+      "question": "Which vehicle carries my group and luggage on the 3 Day Ijen, Bromo & Madakaripura Waterfall Journey from Bali to Surabaya?",
+      "answer": "MPV (Toyota Avanza/Innova): up to 3 guests, with space for 3 medium bags; Toyota Hiace: up to 9 guests, with space for 11 medium bags. Larger groups add vehicles by group size. On Day 3 at Mount Bromo: Private jeep(s) for sunrise and crater viewpoints; max about 4 guests per jeep for comfort and safety."
+    },
+    {
+      "id": "derived-stop-requirements",
+      "derived": true,
+      "question": "What does each stop on the 3 Day Ijen, Bromo & Madakaripura Waterfall Journey from Bali to Surabaya require?",
+      "answer": "Kawah Ijen (Day 2): effort moderate to strenuous, minimum age 10; gear: gas mask (provided), headlamp (provided), warm layers and trekking shoes. Every guest must pass the Ijen health screening before crater-zone access. Mount Bromo (Day 3): effort moderate; gear: warm layers and closed shoes. Madakaripura Waterfall (Day 3): effort moderate; gear: waterproof layer and wet-grip footwear."
+    },
+    {
+      "id": "derived-closure-plan-b",
+      "derived": true,
+      "question": "What happens if a stop on the 3 Day Ijen, Bromo & Madakaripura Waterfall Journey from Bali to Surabaya is closed or restricted?",
+      "answer": "If a stop is closed or restricted, JVTO contacts you in advance where possible, explains what changed and why, and proposes alternatives such as different viewpoints, adjusted timing, replacement destinations, or route reorder. On this route JVTO watches Bromo volcanic alert levels and national park restrictions; the Yadnya Kasada ceremony window at Bromo, with its access restrictions and crowds; Ijen first-Friday Rijik monthly closure; Ijen gas and BBKSDA safety closures; Madakaripura rainfall and stream levels. JVTO does not bypass official restrictions from BBKSDA, BBTNBTS, BNPB, park management, or safety authorities."
+    },
+    {
+      "id": "derived-deposit",
+      "derived": true,
+      "question": "How much is the deposit on the 3 Day Ijen, Bromo & Madakaripura Waterfall Journey from Bali to Surabaya, and when is the balance due?",
+      "answer": "For 2 guests at IDR 4,050,000 per person (IDR 8,100,000 in all), the deposit is IDR 1,620,000 when you book well ahead; a booking close to Day 1 can require a larger payment, as the deposit answer above explains. The balance is due no later than 5 days before Day 1 by card or QRIS, and 3 days before Day 1 by bank wire or Wise."
+    },
+    {
+      "id": "derived-hotel",
+      "derived": true,
+      "question": "Which hotels are booked on the 3 Day Ijen, Bromo & Madakaripura Waterfall Journey from Bali to Surabaya, and how are rooms shared?",
+      "answer": "Night 1: Luminor Hotel (Ijen Crater); Night 2: Joglo Kecombrang Bromo (Mount Bromo). Each hotel named here is confirmed when you book. Rooms: Even-numbered groups: 1 room per 2 guests, king or twin. Odd-numbered groups: 1 room per 2 guests plus 1 extra bed in one room. A standard room holds 2 guests, plus the designated extra bed where one is added. Separate rooms or extra rooms can be requested subject to confirmation and supplement."
+    }
+  ],
+  "destinationModules": [
+    "dest:ijen",
+    "dest:bromo",
+    "dest:madakaripura"
+  ],
+  "gearItems": [
+    {
+      "item": "gas mask",
+      "kind": "provided",
+      "dayNumbers": [
+        2
+      ],
+      "destination": "dest:ijen"
+    },
+    {
+      "item": "headlamp",
+      "kind": "provided",
+      "dayNumbers": [
+        2
+      ],
+      "destination": "dest:ijen"
+    },
+    {
+      "item": "warm layers",
+      "kind": "required",
+      "dayNumbers": [
+        2
+      ],
+      "destination": "dest:ijen"
+    },
+    {
+      "item": "trekking shoes",
+      "kind": "required",
+      "dayNumbers": [
+        2
+      ],
+      "destination": "dest:ijen"
+    },
+    {
+      "item": "warm layers",
+      "kind": "required",
+      "dayNumbers": [
+        3
+      ],
+      "destination": "dest:bromo"
+    },
+    {
+      "item": "closed shoes",
+      "kind": "required",
+      "dayNumbers": [
+        3
+      ],
+      "destination": "dest:bromo"
+    },
+    {
+      "item": "waterproof layer",
+      "kind": "required",
+      "dayNumbers": [
+        3
+      ],
+      "destination": "dest:madakaripura"
+    },
+    {
+      "item": "wet-grip footwear",
+      "kind": "required",
+      "dayNumbers": [
+        3
+      ],
+      "destination": "dest:madakaripura"
+    },
+    {
+      "item": "Trekking poles",
+      "kind": "provided",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Helmet",
+      "kind": "provided",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Warm layers (5–15°C)",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Sturdy hiking shoes & water shoes",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Waterproof bag",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Rain jacket",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Sunscreen",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Personal medications",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    }
+  ],
+  "difficulty": {
+    "overall": "moderate_to_strenuous",
+    "scale": [
+      "easy",
+      "moderate",
+      "moderate_to_strenuous",
+      "strenuous"
+    ],
+    "source": "destination pdpModule.fitness",
+    "days": [
+      {
+        "dayNumber": 1,
+        "effort": null,
+        "destinations": []
+      },
+      {
+        "dayNumber": 2,
+        "effort": "moderate_to_strenuous",
+        "destinations": [
+          "dest:ijen"
+        ]
+      },
+      {
+        "dayNumber": 3,
+        "effort": "moderate",
+        "destinations": [
+          "dest:bromo",
+          "dest:madakaripura"
+        ]
+      }
+    ]
+  },
+  "ratings": {
+    "route": {
+      "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/reviews.json",
+      "select": "reviews where packageSlug == contract.slug (hub-eligible)",
+      "checkedAt": "lastSynced"
+    },
+    "operator": {
+      "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/review-platforms.json",
+      "platform": "Google Maps",
+      "checkedAt": "verifiedAt"
+    },
+    "channel": [
+      {
+        "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/review-platforms.json",
+        "platform": "Trustpilot",
+        "checkedAt": "verifiedAt"
+      },
+      {
+        "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/review-platforms.json",
+        "platform": "TripAdvisor",
+        "checkedAt": "verifiedAt"
+      }
+    ]
+  },
+  "availability": {
+    "source": "ops_closure_calendar",
+    "status": "calendar",
+    "leadTimeHours": 24,
+    "instantConfirmationEligible": true,
+    "availabilityResponseSla": "instant",
+    "closuresRef": "4-operations-core/closure-and-plan-b/departure-closures.json"
+  },
+  "publicationBlockers": [],
+  "beforeYouGo": null,
+  "pdpLayout": "v2",
+  "pdpLayoutEnabled": true,
+  "dayImages": [
+    {
+      "dayNumber": 1,
+      "image": "https://javavolcano-touroperator.com/uploads/location_gilimanuk_harbour.webp",
+      "source": "itineraryDays[0].activities[0].locationImage"
+    },
+    {
+      "dayNumber": 2,
+      "image": "https://javavolcano-touroperator.com/uploads/1764649921055-338810628-1687447803_whatsapp_image_2019-05-12_at_4.46.53_pm.jpeg",
+      "source": "itineraryDays[1].activities[0].locationImage"
+    },
+    {
+      "dayNumber": 3,
+      "image": "https://javavolcano-touroperator.com/uploads/1764649856442-820608003-bromo-new.jpg",
+      "source": "itineraryDays[2].activities[0].locationImage"
+    }
+  ],
+  "pickup": {
+    "startTime": "10:00",
+    "startTimeRef": "itineraryDays[0].activities[0].timeWindow",
+    "origin": {
+      "ref": "itineraryDays[0].activities[0].fromLocation",
+      "node": "bali",
+      "name": "Bali",
+      "lat": -8.6705,
+      "lng": 115.2126
+    },
+    "waypoints": [
+      {
+        "ref": "destinationModules[0]",
+        "node": "ijen",
+        "name": "Ijen",
+        "lat": -8.059,
+        "lng": 114.22
+      },
+      {
+        "ref": "destinationModules[1]",
+        "node": "bromo",
+        "name": "Bromo",
+        "lat": -7.9046,
+        "lng": 112.9525
+      },
+      {
+        "ref": "destinationModules[2]",
+        "node": "madakaripura",
+        "name": "Madakaripura Waterfall",
+        "lat": -7.9003,
+        "lng": 113.143
+      }
+    ],
+    "destination": {
+      "ref": "itineraryDays[2].activities[7].toLocation",
+      "node": "surabaya",
+      "name": "Surabaya",
+      "lat": -7.2575,
+      "lng": 112.7521
+    },
+    "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=-8.6705,115.2126&destination=-7.2575,112.7521&waypoints=-8.059,114.22%7C-7.9046,112.9525%7C-7.9003,113.143&travelmode=driving"
+  },
+  "vehicleImages": {
+    "plansSource": "4-operations-core/vehicle-assignment/vehicle-plans.json",
+    "rulesSource": "2-product-and-commercial-core/luggage-and-pax-rules/vehicle-rooming-pax-rules.json",
+    "rows": [
+      {
+        "ruleIndex": 0,
+        "groupSize": "1-3 guests",
+        "images": [
+          {
+            "type": "MPV",
+            "src": "https://legacy.jvto.me/assets/img/cars/avanza.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[0].banner"
+          }
+        ]
+      },
+      {
+        "ruleIndex": 1,
+        "groupSize": "4-9 guests",
+        "images": [
+          {
+            "type": "Hiace",
+            "src": "https://legacy.jvto.me/assets/img/cars/hiace.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[1].banner"
+          }
+        ]
+      },
+      {
+        "ruleIndex": 2,
+        "groupSize": "10-11 guests",
+        "images": [
+          {
+            "type": "Hiace",
+            "src": "https://legacy.jvto.me/assets/img/cars/hiace.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[1].banner"
+          },
+          {
+            "type": "MPV",
+            "src": "https://legacy.jvto.me/assets/img/cars/avanza.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[0].banner"
+          }
+        ]
+      },
+      {
+        "ruleIndex": 3,
+        "groupSize": "12-18 guests",
+        "images": [
+          {
+            "type": "Hiace",
+            "src": "https://legacy.jvto.me/assets/img/cars/hiace.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[1].banner"
+          }
+        ]
+      },
+      {
+        "ruleIndex": 4,
+        "groupSize": "19 guests and above",
+        "images": [
+          {
+            "type": "Hiace",
+            "src": "https://legacy.jvto.me/assets/img/cars/hiace.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[1].banner"
+          }
+        ]
+      }
+    ],
+    "jeep": {
+      "src": "/assets/img/cars/jeep.webp",
+      "source": "jvto-web public/assets/img/cars/jeep.webp (v1 TourDetail.tsx jeep slide)",
+      "specsRef": "vehiclePlans[0].vehiclePlan.jeepSpecs"
+    }
+  },
+  "goodToKnow": [
+    {
+      "id": "ijen-health-screening",
+      "kind": "health",
+      "ref": "health_requirements.requirement_summary"
+    },
+    {
+      "id": "requirement-1",
+      "kind": "requirement",
+      "ref": "travelerRequirements[0]"
+    },
+    {
+      "id": "requirement-2",
+      "kind": "requirement",
+      "ref": "travelerRequirements[1]"
+    },
+    {
+      "id": "requirement-3",
+      "kind": "requirement",
+      "ref": "travelerRequirements[2]"
+    },
+    {
+      "id": "requirement-4",
+      "kind": "requirement",
+      "ref": "travelerRequirements[3]"
+    },
+    {
+      "id": "requirement-5",
+      "kind": "requirement",
+      "ref": "travelerRequirements[4]"
+    },
+    {
+      "id": "effort",
+      "kind": "effort",
+      "ref": "difficulty.overall",
+      "value": "moderate_to_strenuous"
+    }
+  ],
+  "reviewDistribution": {
+    "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/reviews.json",
+    "select": "hub-eligible reviews where packageSlug == contract.slug",
+    "minReviews": 5,
+    "scale": [
+      5,
+      4,
+      3,
+      2,
+      1
+    ]
+  },
+  "packageCode": "BALI-3D2N-003",
+  "featuredReviews": {
+    "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/reviews.json",
+    "rule": "hub-eligible reviews of this tour; star desc, crewCodes first, text >= 200 chars first, date desc, length desc",
+    "ids": []
+  },
+  "audienceFit": [
+    {
+      "audienceId": "origin-bali",
+      "label": "Travelers starting in Bali",
+      "dimension": "origin",
+      "fitReason": "The private itinerary begins in Bali and manages the route through to Surabaya.",
+      "tripEvidence": [
+        "Start: Bali",
+        "Final handover: Surabaya"
+      ],
+      "preparationNeeded": [
+        "Confirm the exact pickup and final drop-off details before travel."
+      ],
+      "evidenceRefs": [
+        "2-product-and-commercial-core/tour-products/tours__from-bali__ijen-bromo-madakaripura-3d2n.product-contract.json"
+      ]
+    },
+    {
+      "audienceId": "multi-stop-overland",
+      "label": "Travelers who want one operator across a multi-stop route",
+      "dimension": "pace",
+      "fitReason": "JVTO coordinates 3 days across 3 principal stops instead of selling each transfer separately.",
+      "tripEvidence": [
+        "Route: Ijen Crater · Mount Bromo · Madakaripura Waterfall",
+        "Cross-island handoff, Ijen screening, and a packed final day make this a compact but high-coordination route with a cleaner Surabaya finish than the Bali round-trip option."
+      ],
+      "preparationNeeded": [
+        "Effort level: moderate to strenuous.",
+        "Pre-dawn starts: Day 2 at 00:00, Day 3 at 02:30.",
+        "Plan for repeated hotel departures, road transfers and destination-specific start times."
+      ],
+      "evidenceRefs": [
+        "2-product-and-commercial-core/tour-products/tours__from-bali__ijen-bromo-madakaripura-3d2n.product-contract.json",
+        "4-operations-core/closure-and-plan-b/closure-plan-b-rules.json"
+      ]
+    },
+    {
+      "audienceId": "waterfall-volcano-route",
+      "label": "Travelers combining waterfall terrain and volcano landscapes",
+      "dimension": "interest",
+      "fitReason": "The itinerary includes both mountain and wet-terrain stages, each with different timing and footwear needs.",
+      "tripEvidence": [
+        "Route: Ijen Crater · Mount Bromo · Madakaripura Waterfall"
+      ],
+      "preparationNeeded": [
+        "Bring footwear and clothing suitable for both mountain temperatures and wet waterfall access."
+      ],
+      "evidenceRefs": [
+        "2-product-and-commercial-core/tour-products/tours__from-bali__ijen-bromo-madakaripura-3d2n.product-contract.json"
+      ]
+    },
+    {
+      "audienceId": "ijen-screening-prepared",
+      "label": "Travelers ready for Ijen's entry preparation",
+      "dimension": "accessibility",
+      "fitReason": "The Ijen permit is included in the package; guests prepare the two items listed here.",
+      "tripEvidence": [
+        "Ijen health screening required before crater-zone access"
+      ],
+      "preparationNeeded": [
+        "Share relevant health information with the medical professional and follow the resulting guidance.",
+        "Bring a printed passport copy for the Ijen permit."
+      ],
+      "evidenceRefs": [
+        "2-product-and-commercial-core/tour-products/tours__from-bali__ijen-bromo-madakaripura-3d2n.product-contract.json",
+        "1-knowledge-and-evidence-core/health-and-safety-rules/ijen-screening-sop.json"
+      ]
+    },
+    {
+      "audienceId": "private-accountable-operator",
+      "label": "Private groups wanting one accountable operator from pickup to handover",
+      "dimension": "group",
+      "fitReason": "A dedicated private vehicle and operating team coordinate the booked journey rather than combining unrelated guests.",
+      "tripEvidence": [
+        "Private Transport: Air-conditioned private vehicles (MPV for 1-3 guests, Toyota Hiace for 4-9 guests, Toyota Hiace plus MPV for 10-11 guests, and one Toyota Hiace for every 9 guests above that) with a dedicated driver. This includes fuel, tolls, and parking fees.",
+        "Final handover: Surabaya"
+      ],
+      "preparationNeeded": [
+        "Provide complete pickup, luggage and onward-connection details before the tour."
+      ],
+      "evidenceRefs": [
+        "2-product-and-commercial-core/tour-products/tours__from-bali__ijen-bromo-madakaripura-3d2n.product-contract.json",
+        "1-knowledge-and-evidence-core/policies/inclusions-exclusions.source.json",
+        "1-knowledge-and-evidence-core/people-and-crew/people.json"
+      ]
+    }
+  ],
+  "journeyResponsibility": {
+    "summary": "JVTO manages the booked journey as one operating sequence—people, timing, transport, destination coordination, required preparation, changed conditions and final handover.",
+    "responsibleTeam": "JVTO operations team, assigned drivers and guides, with the responsible physician for clinical assessment before the Ijen climb.",
+    "stages": [
+      {
+        "stage": "Pickup and trip start",
+        "commitment": "JVTO confirms the pickup details in Bali and assigns the private transport stated in this product contract.",
+        "sourceRefs": [
+          "2-product-and-commercial-core/tour-products/tours__from-bali__ijen-bromo-madakaripura-3d2n.product-contract.json"
+        ]
+      },
+      {
+        "stage": "Daily execution",
+        "commitment": "The JVTO operations team coordinates the booked vehicle, destination sequence, accommodation handovers and the inclusions stated for each day.",
+        "sourceRefs": [
+          "2-product-and-commercial-core/tour-products/tours__from-bali__ijen-bromo-madakaripura-3d2n.product-contract.json",
+          "1-knowledge-and-evidence-core/people-and-crew/people.json"
+        ]
+      },
+      {
+        "stage": "Ijen health preparation",
+        "commitment": "JVTO coordinates the required pre-climb screening. Clinical interpretation and the final medical assessment remain with the responsible physician.",
+        "sourceRefs": [
+          "2-product-and-commercial-core/tour-products/tours__from-bali__ijen-bromo-madakaripura-3d2n.product-contract.json",
+          "1-knowledge-and-evidence-core/health-and-safety-rules/ijen-screening-sop.json"
+        ]
+      },
+      {
+        "stage": "Changed conditions and Plan B",
+        "commitment": "When official access or operating conditions change, JVTO applies the documented closure and Plan B process and explains the available route or commercial options.",
+        "sourceRefs": [
+          "2-product-and-commercial-core/tour-products/tours__from-bali__ijen-bromo-madakaripura-3d2n.product-contract.json",
+          "4-operations-core/closure-and-plan-b/closure-plan-b-rules.json"
+        ]
+      },
+      {
+        "stage": "Final handover",
+        "commitment": "The operating responsibility continues through the confirmed final handover in Surabaya.",
+        "sourceRefs": [
+          "2-product-and-commercial-core/tour-products/tours__from-bali__ijen-bromo-madakaripura-3d2n.product-contract.json"
+        ]
+      }
+    ],
+    "proofLinks": [
+      {
+        "label": "Verify JVTO",
+        "href": "/verify-jvto"
+      },
+      {
+        "label": "Meet the operating team",
+        "href": "/why-jvto/our-team"
+      },
+      {
+        "label": "Booking, payment and cancellation policy",
+        "href": "/policy/booking-payment-cancellation"
+      }
+    ]
+  },
+  "fieldGallery": [
+    {
+      "src": "/images/trips/tp-c4ac4d866163.webp",
+      "thumbnail": "/images/trips/tp-c4ac4d866163-480.webp",
+      "caption": "The guide and driver sit up front as two guests give a thumbs-up and peace sign behind.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "00732a14a712cbec26c5ac5c30b9df18028937db187f416922f872a7343ddf9a",
+      "location": {
+        "id": "bali",
+        "name": "Bali",
+        "lat": -8.6705,
+        "lng": 115.2126
+      }
+    },
+    {
+      "src": "/images/trips/tp-1ca0d99e99b2.webp",
+      "thumbnail": "/images/trips/tp-1ca0d99e99b2-480.webp",
+      "caption": "Two guests stand on the Ijen trail above a sea of clouds under a pastel dawn sky.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "width": 1080,
+      "height": 811,
+      "sha256": "1db7194fc023107eb7940f3204d2940af25f0c1dd312671210f51d0df32e3b48",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-9e4ee94cd513.webp",
+      "thumbnail": "/images/trips/tp-9e4ee94cd513-480.webp",
+      "caption": "A guest takes a selfie beside the Kawah Ijen 2386 MDPL sign on the rim, with the turquoise lake below.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "width": 800,
+      "height": 600,
+      "sha256": "05daa61dece5e881ec82c81f29b5f1d51f90ce0520c78f5baff5c1897fb51c73",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-3bf3a5c7fcd4.webp",
+      "thumbnail": "/images/trips/tp-3bf3a5c7fcd4-480.webp",
+      "caption": "Two guests with trekking poles pose on the Ijen crater rim trail beside parked hand carts.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "width": 800,
+      "height": 600,
+      "sha256": "72c30f97c7229fd633dd09e9f01b5cc28ccf052a7a495bc3109d642ca4da2dcd",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-c3ede699439f.webp",
+      "thumbnail": "/images/trips/tp-c3ede699439f-480.webp",
+      "caption": "A silhouetted guest waves from the roof of a jeep on the Bromo sand sea with Mount Batok behind.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "eacb97602ed4ef0b7d29ea0ff27de2215618a175eed9097ddd06c44fca72e08d",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-0b7180d74126.webp",
+      "thumbnail": "/images/trips/tp-0b7180d74126-480.webp",
+      "caption": "Two guests sit at a wooden table by a window overlooking Mount Bromo, Batok and Semeru.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "682c7aa36563f5730cc1bfe943cd46f9d43569defb8fb82d19536d691187ab16",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-c762bc2d2e5e.webp",
+      "thumbnail": "/images/trips/tp-c762bc2d2e5e-480.webp",
+      "caption": "Two guests stand at the viewpoint railing above the Bromo caldera, with Mount Batok and Semeru beyond.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "413e9ec59e91a4e61127b11aca10941d368d742b7acb273603c9d82e29ae4af1",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-ecf44dd2353e.webp",
+      "thumbnail": "/images/trips/tp-ecf44dd2353e-480.webp",
+      "caption": "Pre-Ijen health screening for guests on the 3 Day Ijen, Bromo & Madakaripura Waterfall Journey from Bali to Surabaya (trip d7c4ce).",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "be568656c324a201a5ee5b7cf819ba2497ea647a67c279dac21395b7b1d61d59",
+      "location": {
+        "id": "bondowoso",
+        "name": "Bondowoso",
+        "lat": -7.9111849,
+        "lng": 113.82271
+      }
+    },
+    {
+      "src": "/images/trips/tp-302ecbc12907.webp",
+      "thumbnail": "/images/trips/tp-302ecbc12907-480.webp",
+      "caption": "Four people take a selfie on a city street beside a no-parking sign at the end of the trip.",
+      "creator": "kiki",
+      "credit": "Photo: Kiki, JVTO guide",
+      "width": 1080,
+      "height": 810,
+      "sha256": "4d6a22172daa0850af9a8e50d147794216b228c6cfa6fa32d1a05be615859635",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-20fa0fde720c.webp",
+      "thumbnail": "/images/trips/tp-20fa0fde720c-480.webp",
+      "caption": "Three guests on the Ijen crater rim at first light, with the sea of cloud behind them.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-09-03",
+      "width": 1080,
+      "height": 810,
+      "sha256": "acc6d27846139e69afa76792a208f066494945daeade38405d2ee12f689fc842",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-2ba27371f294.webp",
+      "thumbnail": "/images/trips/tp-2ba27371f294-480.webp",
+      "caption": "Guests with backpacks sort their luggage beside an open vehicle in a parking area under a clear blue sky.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-09-03",
+      "width": 1080,
+      "height": 810,
+      "sha256": "5ffb49d5e13acc57a06d70ef5e6b7e5f27104b29eceb7b3f9d9b1be2959a556c",
+      "location": {
+        "id": "bali",
+        "name": "Bali",
+        "lat": -8.6705,
+        "lng": 115.2126
+      }
+    },
+    {
+      "src": "/images/trips/tp-80f1f99af741.webp",
+      "thumbnail": "/images/trips/tp-80f1f99af741-480.webp",
+      "caption": "Guests sitting on the Ijen crater rim at sunrise, looking down at the turquoise acid lake through the steam.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-09-03",
+      "width": 1080,
+      "height": 810,
+      "sha256": "45a1ccf2e39112f3f997516e4150177d7900634f3fdae975f7ee8bbef7f13d2a",
+      "location": {
+        "ref": "/destinations/ijen-crater#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-d9bc14970dbb.webp",
+      "thumbnail": "/images/trips/tp-d9bc14970dbb-480.webp",
+      "caption": "Two guests stand and one sits on the roof of a red jeep on the Bromo sand sea below the caldera wall.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-09-03",
+      "width": 1080,
+      "height": 810,
+      "sha256": "44bfd6b7fbfeab105f3fa330b8f3286b5eb6cd7fbbabc56d78a1c8754fec6b3c",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-276248ac39aa.webp",
+      "thumbnail": "/images/trips/tp-276248ac39aa-480.webp",
+      "caption": "Guests watch the Mount Bromo caldera, Batok cone and Semeru emerge from morning mist at the viewpoint.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-09-03",
+      "width": 1080,
+      "height": 810,
+      "sha256": "a97480e7d28ff4e3fc20db86908e479cf5d514364d33720e2c52fabbe1711a0e",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-a1f5b11582e2.webp",
+      "thumbnail": "/images/trips/tp-a1f5b11582e2-480.webp",
+      "caption": "Guests stand with their luggage at an airport departure curb under a steel canopy roof.",
+      "creator": "boy",
+      "credit": "Photo: Boy, JVTO guide",
+      "uploadDate": "2026-09-03",
+      "width": 1080,
+      "height": 810,
+      "sha256": "e0310d3575c392d1cd310dc59580cea022ae6c972e493268c7057f02caafcad1",
+      "location": {
+        "id": "surabaya-airport",
+        "name": "Juanda Intl Airport",
+        "lat": -7.3748,
+        "lng": 112.7949
+      }
+    }
+  ]
+}

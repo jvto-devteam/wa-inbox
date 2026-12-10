@@ -33,6 +33,9 @@ describe('GET /api/ai-office', () => {
     db.message.findFirst.mockResolvedValue({ createdAt: new Date('2026-10-23T01:15:00Z'), conversationId: 'c4' } as never)
     db.message.count.mockResolvedValue(9)
     const body = await (await GET(req())).json()
+    // I2: a verified_shadow row is an unsent draft; it is never the bot's "last" job nor counted today.
+    expect(db.botDecisionRun.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { mode: { not: 'verified_shadow' } } }))
+    expect(db.botDecisionRun.count).toHaveBeenCalledWith({ where: expect.objectContaining({ mode: { not: 'verified_shadow' } }) })
     expect(body.agents.map((a: { agent: string; lastLabel: string; todayCount: number }) => [a.agent, a.lastLabel, a.todayCount])).toEqual([
       ['topik', 'Memberi label topik pesan', 9],
       ['bot', 'Menjawab dari knowledge base', 7],

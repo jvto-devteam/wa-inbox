@@ -1,0 +1,79 @@
+{
+  "schema_version": "jvto/source/safety-permit-matrix/v1",
+  "lastReviewed": "2026-12-03",
+  "owner": "knowledge",
+  "note": "One row per requirement a guest must satisfy to enter or take part. legalBasis names a key in policies/legislation.json; null means the requirement is an operator or park-management practice with no circular recorded in this repo. validityWindow stays null unless a source states one — no source does.",
+  "destinations": {
+    "ijen-crater": {
+      "label": "Kawah Ijen",
+      "lastReviewed": "2026-12-03",
+      "requirements": [
+        {
+          "key": "health-certificate",
+          "label": "Health certificate (surat keterangan sehat)",
+          "appliesTo": "every-guest",
+          "conditional": false,
+          "legalBasis": "bbksda-se-35",
+          "evidenceStatus": "media_sourced",
+          "validityWindow": null,
+          "performedByKey": "dr-ahmad-irwandanu",
+          "where": "guest hotel, evening before the climb"
+        },
+        {
+          "key": "crater-access",
+          "label": "Crater access",
+          "appliesTo": "every-guest",
+          "conditional": false,
+          "legalBasis": "bbksda-se-2047",
+          "evidenceStatus": "held_document",
+          "value": "rim-only",
+          "note": "The crater floor is closed to visitors; guides enforce the rim-only rule on every climb."
+        },
+        {
+          "key": "crater-reopening",
+          "label": "Area reopened",
+          "appliesTo": "every-guest",
+          "conditional": false,
+          "legalBasis": "bbksda-se-1658",
+          "evidenceStatus": "held_document",
+          "value": "reopened 2024-09-08"
+        }
+      ]
+    },
+    "mount-bromo": {
+      "label": "Mount Bromo",
+      "lastReviewed": "2026-12-03",
+      "requirements": [
+        {
+          "key": "park-entry-ticket",
+          "label": "National park entry ticket",
+          "appliesTo": "every-guest",
+          "conditional": false,
+          "legalBasis": null,
+          "evidenceStatus": "operator_practice",
+          "validityWindow": null,
+          "value": "Booked online by JVTO for every guest (bromotenggersemeru.org)",
+          "sourceRef": "state/handoff-2026-12-01-wave4-ready.md"
+        }
+      ]
+    },
+    "tumpak-sewu-waterfall": {
+      "label": "Tumpak Sewu Waterfall",
+      "lastReviewed": "2026-12-03",
+      "requirements": [],
+      "note": "No per-guest statutory permit is recorded in this repo; local site management is paid on arrival and included in the quoted price."
+    },
+    "madakaripura-waterfall": {
+      "label": "Madakaripura Waterfall",
+      "lastReviewed": "2026-12-03",
+      "requirements": [],
+      "note": "No per-guest statutory permit is recorded in this repo; helmets are provided by the local site manager."
+    },
+    "papuma-beach": {
+      "label": "Papuma Beach",
+      "lastReviewed": "2026-12-03",
+      "requirements": [],
+      "note": "No per-guest statutory permit is recorded in this repo."
+    }
+  }
+}

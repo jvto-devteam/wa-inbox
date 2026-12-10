@@ -1,0 +1,1508 @@
+{
+  "id": "74",
+  "packageId": "package-SUB-6D5N-001",
+  "slug": "tours/from-surabaya/ijen-papuma-tumpak-sewu-bromo-malang-6d5n",
+  "name": "6 Day Ijen, Papuma Beach, Tumpak Sewu, Bromo & Malang City Discovery from Surabaya",
+  "shortLabel": "6D5N Ijen,Papuma,TumpakSewu,Bromo,Malang (SUB)",
+  "seoDescription": "Private 6D5N Ijen, Papuma, Tumpak Sewu, Bromo and Malang, round trip from Surabaya, hotels included. Tourist Police-led. From IDR 6.05M/pax (2 travelers).",
+  "status": "active",
+  "version": "1.0.0",
+  "category": {
+    "id": "reluger",
+    "name": "Reguler Package"
+  },
+  "originCity": "Surabaya",
+  "endCity": "Surabaya",
+  "duration": {
+    "days": 6,
+    "nights": 5,
+    "label": "6D5N",
+    "durationId": "5"
+  },
+  "route": [
+    "Ijen Crater",
+    "Mount Bromo",
+    "Malang City",
+    "Papuma Beach",
+    "Tumpak Sewu Waterfall"
+  ],
+  "keyExperiences": [
+    {
+      "name": "Ijen Crater",
+      "highlight": "Acidic crater lake"
+    },
+    {
+      "name": "Mount Bromo",
+      "highlight": "Sunrise over Tengger Caldera and sacred Hindu ceremonies"
+    },
+    {
+      "name": "Malang City",
+      "highlight": ""
+    },
+    {
+      "name": "Papuma Beach",
+      "highlight": "White sand beach with turquoise waters and unique rock formations. Cape headland Tanjung Papuma ~86m. The only coastal stop on a JVTO East Java circuit — between Ijen night hike and Tumpak Sewu canyon descent."
+    }
+  ],
+  "physicalDifficulty": "strenuous",
+  "description": "Private 6-day complete East Java tour: Ijen crater, Papuma Beach, Tumpak Sewu, Bromo sunrise, Malang city. JVTO's longest itinerary, at six days.",
+  "answerFirst": "Private tour of 6 days and 5 nights from Surabaya, covering Kawah Ijen (2,386 m), Papuma Beach (86 m headland), Tumpak Sewu Waterfall (about 120 m high), Mount Bromo (2,329 m) and the Malang–Batu area, and ending in Surabaya. Included are a private vehicle with a dedicated driver, a private 4WD jeep for the Bromo sunrise, gas masks for Ijen, entrance fees, permits and hotel accommodation with breakfast. Ijen requires a doctor's health certificate under BBKSDA SE.35/K2/BIDTEK.1/KSA/1/2024, and JVTO includes the screening for every guest, done the evening before the climb.",
+  "inclusions": [
+    "Private Transport: Air-conditioned private vehicles (MPV for 1-3 guests, Toyota Hiace for 4-9 guests, Toyota Hiace plus MPV for 10-11 guests, and one Toyota Hiace for every 9 guests above that) with a dedicated driver. This includes fuel, tolls, and parking fees.",
+    "Tour Guides: English-speaking guides. For 1-3 guests, a driver-guide. For 4+ guests, a separate local guide will be provided at each main destination (Ijen, Bromo, Papuma, Tumpak Sewu).",
+    "Mineral Water: Daily supply.",
+    "Health Screening: Ijen authorities require a doctor's health certificate. Included in your JVTO package, done at your hotel the evening before the climb. You only need your passport.",
+    "Full Assistance: From your arrival to your final drop-off.",
+    "Hotel Accommodation: including daily breakfast.",
+    "All Entrance Fees & Permits: to attractions",
+    "Meals: As mentioned in the itinerary",
+    "Private 4WD Jeep: For the Mount Bromo sunrise tour.",
+    "JVTO Travel T-Shirt: One complimentary JVTO branded T-shirt per person on every confirmed booking. Available in sizes XXS–XXL. Groups of 10+ pax receive a custom-designed group T-shirt.",
+    "Gas Mask: Volcanic-grade gas mask, owned and provided by JVTO for each guest on Ijen Crater routes at no extra charge. Worn at the crater rim, where H₂S/SO₂ gas drifts up from the crater floor."
+  ],
+  "exclusions": [
+    "International/Domestic Air Tickets: To and from your tour's starting and ending points.",
+    "Indonesian VISA: (If applicable).",
+    "Travel Insurance: JVTO recommends a policy covering trip interruptions, medical emergencies, and lost luggage.",
+    "Meals Not Stated in Itinerary: Specific lunches and additional dinners are at your own expense.",
+    "Personal Expenses: Such as snacks, souvenirs, beverages, laundry, etc. It is recommended to carry at least IDR 500,000 per person for these.",
+    "Tips: For drivers and guides (at your discretion)."
+  ],
+  "travelerRequirements": [],
+  "accommodationPlan": [
+    {
+      "night": 1,
+      "name": "Riverside Homestay",
+      "area": "Ijen Crater",
+      "status": "confirmed",
+      "image": "https://legacy.jvto.me/assets/img/hotels/riverside.png"
+    },
+    {
+      "night": 2,
+      "name": "Doho Homestay",
+      "area": "Papuma Beach",
+      "status": "confirmed",
+      "image": "https://legacy.jvto.me/assets/img/hotels/1722678237_getlstd-property-photo.jpg"
+    },
+    {
+      "night": 3,
+      "name": "Joglo Kecombrang Bromo",
+      "area": "Mount Bromo",
+      "status": "confirmed",
+      "image": "https://legacy.jvto.me/assets/img/hotels/kecombrang.jpg"
+    },
+    {
+      "night": 4,
+      "name": "Whiz Prime Malang",
+      "area": "Malang City",
+      "status": "confirmed",
+      "image": "https://legacy.jvto.me/assets/img/hotels/whiz-malang.jpg"
+    },
+    {
+      "night": 5,
+      "name": "Whiz Prime Malang",
+      "area": "Malang City",
+      "status": "confirmed",
+      "image": "https://legacy.jvto.me/assets/img/hotels/whiz-malang.jpg"
+    }
+  ],
+  "gear": {
+    "provided": [
+      "Gas masks (Ijen)",
+      "Headlamps",
+      "Trekking poles"
+    ],
+    "recommended": [
+      "Warm layers (5–15°C)",
+      "Sturdy hiking shoes & water shoes",
+      "Waterproof bag",
+      "Rain jacket",
+      "Beachwear",
+      "Sunscreen",
+      "Personal medications"
+    ]
+  },
+  "marketing": {
+    "perfectFor": [
+      "Travelers starting in Surabaya",
+      "Travelers who want one operator across a multi-stop route",
+      "Travelers combining East Java's coast, waterfalls and volcanoes",
+      "Travelers ready for Ijen's entry preparation",
+      "Private groups wanting one accountable operator from pickup to handover"
+    ],
+    "highlightsBullets": [
+      "Ijen crater lake before sunrise",
+      "Stargazing and sunrise over Bromo",
+      "Tumpak Sewu thousand-stream waterfall",
+      "Papuma Beach sunset",
+      "Batu City exploration with Rainbow Village"
+    ],
+    "uniqueSellingPoints": [
+      "Ijen crater lake before sunrise",
+      "Stargazing and sunrise over Bromo",
+      "Tumpak Sewu thousand-stream waterfall"
+    ],
+    "safetyPositioning": "JVTO provides the route equipment listed in this contract and follows official access or closure instructions."
+  },
+  "provider": {
+    "brand": "Java Volcano Tour Operator (JVTO)",
+    "legalEntity": "PT Java Volcano Rendezvous",
+    "nib": "1102230032918",
+    "tdup": "1102230032918",
+    "official": {
+      "website": "https://javavolcano-touroperator.com",
+      "whatsapp": "+62 822-4478-8833",
+      "email": "hello@javavolcano-touroperator.com",
+      "googleBusinessProfileId": "2182713168697300120"
+    },
+    "policyRef": {
+      "booking": "/policy/booking.json",
+      "inclusions": "/policy/inclusions_exclusions.json"
+    },
+    "policyVersion": "2025-11-09"
+  },
+  "compliance": {
+    "destinationsWhitelist": true,
+    "itineraryTablesGenerated": true,
+    "healthScreeningIncluded": true,
+    "touristPoliceSupport": true
+  },
+  "operationalComplexityNote": "This long route still depends on Ijen screening, waterfall footing, and several heavy transfer days, but the extended structure makes the progression easier to absorb than a shorter sprint.",
+  "canonical_id": "package-SUB-6D5N-001",
+  "effectiveFrom": "2026-08-07",
+  "effective_date": "2026-08-07",
+  "effective_date_basis": "data_extraction_date; replace when JVTO defines formal commercial effective dates",
+  "lastReviewed": "2026-12-07",
+  "pickup_coverage": {
+    "origin_city": "Surabaya",
+    "end_city": "Surabaya",
+    "supported_pickup_cities": [
+      "Surabaya"
+    ],
+    "supported_dropoff_cities": [
+      "Surabaya"
+    ],
+    "min_lead_time_hours": 24,
+    "requires_availability_check": false,
+    "source_ref": "2-product-and-commercial-core/channel-availability/tours__from-surabaya__ijen-papuma-tumpak-sewu-bromo-malang-6d5n.channel-availability.json"
+  },
+  "pricing": {
+    "pricing_rule_ref": "archive/orphan-copies-2026-11-22/pricing-rules/tours__from-surabaya__ijen-papuma-tumpak-sewu-bromo-malang-6d5n.pricing.json",
+    "currency": "IDR",
+    "low_price": 4750000,
+    "high_price": 6050000,
+    "tiers_count": 6
+  },
+  "deposit": {
+    "deposit_rule_ref": "2-product-and-commercial-core/deposit-rules/deposit-and-balance-rules.json",
+    "standard_deposit_rule_id": "standard-deposit",
+    "standard_deposit_value": 20,
+    "standard_deposit_unit": "percent_of_total_booking_value"
+  },
+  "add_ons": {
+    "add_on_index_ref": "2-product-and-commercial-core/add-ons/add-ons-index.json",
+    "product_add_ons_count": 1
+  },
+  "luggage_constraints": {
+    "rule_ref": "2-product-and-commercial-core/luggage-and-pax-rules/vehicle-rooming-pax-rules.json",
+    "max_pax_recommended": 100,
+    "min_pax_operational": 2
+  },
+  "health_requirements": {
+    "requirement_ref": "2-product-and-commercial-core/health-requirements/ijen-health-requirements-by-product.json",
+    "includes_ijen": true,
+    "health_screening_included": true,
+    "requirement_summary": "Ijen health screening required before crater-zone access"
+  },
+  "closure_plan_b": {
+    "rule_ref": "4-operations-core/closure-and-plan-b/closure-plan-b-rules.json",
+    "road_situation_ref": "4-operations-core/closure-and-plan-b/road-situation-profiles.json",
+    "affected_destination_names": [
+      "Ijen Crater",
+      "Mount Bromo",
+      "Malang City",
+      "Papuma Beach",
+      "Tumpak Sewu Waterfall"
+    ]
+  },
+  "cancellation_policy": {
+    "commercial_rule_ref": "2-product-and-commercial-core/cancellation-and-credit-rules/package-credit-rules.json",
+    "public_policy_ref": "1-knowledge-and-evidence-core/policies/booking-payment-cancellation.source.json"
+  },
+  "channel_availability": {
+    "channel_availability_ref": "2-product-and-commercial-core/channel-availability/tours__from-surabaya__ijen-papuma-tumpak-sewu-bromo-malang-6d5n.channel-availability.json",
+    "order_channel_enabled": {
+      "JVTO": true,
+      "KLOOK": false,
+      "TRAVELOKA": false,
+      "TIKETCOM": false,
+      "OTHERS": false
+    },
+    "is_freesale": true,
+    "status": "active"
+  },
+  "contract_refs": {
+    "itinerary_ref": "archive/orphan-copies-2026-11-22/routes-and-itineraries/tours__from-surabaya__ijen-papuma-tumpak-sewu-bromo-malang-6d5n.itinerary.json",
+    "website_output_ref": "5-experience-engine/public-website/tours__from-surabaya__ijen-papuma-tumpak-sewu-bromo-malang-6d5n.website-output.json",
+    "json_ld_ref": "5-experience-engine/json-ld/schema-types-index.json"
+  },
+  "tags": [
+    "Surabaya",
+    "Surabaya"
+  ],
+  "gallery": [
+    "/uploads/6-day-ijen-papuma-beach-tumpak-sewu-bromo-malang-city-discovery-from-surabaya_0.jpg",
+    "/uploads/6-day-ijen-papuma-beach-tumpak-sewu-bromo-malang-city-discovery-from-surabaya_1.webp",
+    "/uploads/6-day-ijen-papuma-beach-tumpak-sewu-bromo-malang-city-discovery-from-surabaya_2.webp",
+    "/uploads/6-day-ijen-papuma-beach-tumpak-sewu-bromo-malang-city-discovery-from-surabaya_3.webp",
+    "/uploads/6-day-ijen-papuma-beach-tumpak-sewu-bromo-malang-city-discovery-from-surabaya_4.webp",
+    "/uploads/6-day-ijen-papuma-beach-tumpak-sewu-bromo-malang-city-discovery-from-surabaya_5.webp",
+    "/uploads/6-day-ijen-papuma-beach-tumpak-sewu-bromo-malang-city-discovery-from-surabaya_6.webp",
+    "/uploads/6-day-ijen-papuma-beach-tumpak-sewu-bromo-malang-city-discovery-from-surabaya_7.webp",
+    "/uploads/6-day-ijen-papuma-beach-tumpak-sewu-bromo-malang-city-discovery-from-surabaya_8.webp",
+    "/uploads/6-day-ijen-papuma-beach-tumpak-sewu-bromo-malang-city-discovery-from-surabaya_9.webp",
+    "/uploads/6-day-ijen-papuma-beach-tumpak-sewu-bromo-malang-city-discovery-from-surabaya_10.webp",
+    "/uploads/6-day-ijen-papuma-beach-tumpak-sewu-bromo-malang-city-discovery-from-surabaya_11.webp"
+  ],
+  "imageUrl": "/uploads/6-day-ijen-papuma-beach-tumpak-sewu-bromo-malang-city-discovery-from-surabaya_0.jpg",
+  "heroImageRights": {
+    "holder": "jvto",
+    "decision": "pdp-hero-image-rights"
+  },
+  "itineraryDays": [
+    {
+      "day": 1,
+      "title": "Surabaya to Bondowoso for Ijen Staging",
+      "summary": "The route begins with a transfer from Surabaya to the Bondowoso side so the Ijen segment can be handled properly. After hotel check-in, the required screening is completed before the climb window begins.",
+      "activities": [
+        {
+          "type": "TravelAction",
+          "name": "Surabaya to Bondowoso Transfer",
+          "description": "Pickup by our team at your location in Surabaya. After meeting at the confirmed pick-up point, begin the overland transfer toward Bondowoso (Ijen area) as scheduled in the route plan.",
+          "fromLocation": "Surabaya City",
+          "toLocation": "RM Handayani - Wisata Paiton",
+          "timeWindow": "11:00",
+          "durationMinutes": 150,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_rm_handayani.webp",
+          "locationGeo": {
+            "lat": -7.718039,
+            "lng": 113.537009
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Lunch at Local Restaurant",
+          "description": "Stop at a local restaurant for lunch (cost not included). This is the planned meal break during the transfer, allowing time to order food and rest briefly before continuing to Bondowoso.",
+          "location": "RM Handayani - Wisata Paiton",
+          "timeWindow": "13:30",
+          "durationMinutes": 60,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_rm_handayani.webp",
+          "locationGeo": {
+            "lat": -7.718039,
+            "lng": 113.537009
+          }
+        },
+        {
+          "type": "TravelAction",
+          "name": "Local Restaurant to Bondowoso Transfer",
+          "description": "Continue the overland journey from the restaurant toward Bondowoso, arriving in time for hotel check-in.",
+          "fromLocation": "RM Handayani - Wisata Paiton",
+          "toLocation": "Bondowoso Hotel",
+          "timeWindow": "14:30",
+          "durationMinutes": 90,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_riverside_homestay.webp",
+          "locationGeo": {
+            "lat": -7.911725,
+            "lng": 113.82174
+          }
+        },
+        {
+          "type": "CheckInAction",
+          "name": "Check-in Bondowoso Hotel",
+          "description": "Arrive in Bondowoso and complete the hotel check-in process. This step covers arrival at the accommodation and the basic check-in procedure so you can settle in after the transfer.",
+          "location": "Bondowoso Hotel",
+          "timeWindow": "16:00",
+          "durationMinutes": 10,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_riverside_homestay.webp",
+          "locationGeo": {
+            "lat": -7.911725,
+            "lng": 113.82174
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Ijen health screening",
+          "description": "A health screening will be conducted by medical personnel directly at your hotel. This is a scheduled screening session as listed in the itinerary to complete the required check before the Ijen-area program.",
+          "location": "Bondowoso Hotel",
+          "timeWindow": "17:00",
+          "durationMinutes": 90,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_riverside_homestay.webp",
+          "locationGeo": {
+            "lat": -7.911725,
+            "lng": 113.82174
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Dinner at Accommodation",
+          "description": "Dinner is served at the accommodation or a nearby restaurant (included). This is the planned dinner time after the transfer and screening, scheduled as an included meal for the day.",
+          "location": "Bondowoso Hotel",
+          "timeWindow": "18:30",
+          "durationMinutes": 60,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_riverside_homestay.webp",
+          "locationGeo": {
+            "lat": -7.911725,
+            "lng": 113.82174
+          }
+        }
+      ],
+      "mealsPlan": {
+        "breakfast": "own expense",
+        "lunch": "own expense",
+        "dinner": "included"
+      },
+      "mealsNotes": "",
+      "overnight": "Bondowoso Hotel"
+    },
+    {
+      "day": 2,
+      "title": "Ijen Climb and Continue to the Papuma Side",
+      "summary": "After the Ijen sequence, the route continues south toward the Papuma side. This day establishes the wider East Java contrast that defines the route as an overland journey rather than a short volcano pair.",
+      "activities": [
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Ijen Tour",
+          "description": "Take the Ijen tour. This block represents completing the scheduled Ijen program for the day, finished in full before the onward travel sequence to Jember and Papuma Beach.",
+          "location": "Ijen Area",
+          "timeWindow": "00:00",
+          "durationMinutes": 540,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/1764649921055-338810628-1687447803_whatsapp_image_2019-05-12_at_4.46.53_pm.jpeg",
+          "locationGeo": {
+            "lat": -8.058,
+            "lng": 114.242
+          }
+        },
+        {
+          "type": "TravelAction",
+          "name": "Return to Bondowoso Hotel",
+          "description": "Depart from the Ijen area after completing the hike and transfer back to the hotel in Bondowoso.",
+          "fromLocation": "Ijen Area",
+          "toLocation": "Bondowoso Hotel",
+          "timeWindow": "09:00",
+          "durationMinutes": 180,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_riverside_homestay.webp",
+          "locationGeo": {
+            "lat": -7.911725,
+            "lng": 113.82174
+          }
+        },
+        {
+          "type": "CheckOutAction",
+          "name": "Ijen Hotel Check-out",
+          "description": "Check out hotels in the Ijen area. This is the departure step from the Ijen-area accommodation after completing the Ijen tour block, transitioning to lunch and onward travel.",
+          "location": "Bondowoso Hotel",
+          "timeWindow": "12:00",
+          "durationMinutes": 10,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_riverside_homestay.webp",
+          "locationGeo": {
+            "lat": -7.911725,
+            "lng": 113.82174
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Lunch at Restaurant",
+          "description": "Lunch at a local restaurant (included). This is the planned meal stop after check-out, providing time to eat before the transfer toward Jember.",
+          "location": "Local Restaurant",
+          "timeWindow": "12:00",
+          "durationMinutes": 60
+        },
+        {
+          "type": "TravelAction",
+          "name": "Journey to Jember",
+          "description": "Journey to Jember. This segment is the overland transfer from the Ijen-area base (Bondowoso City) to Jember as scheduled for the day’s long itinerary.",
+          "fromLocation": "Bondowoso City",
+          "toLocation": "Jember City",
+          "timeWindow": "13:00",
+          "durationMinutes": 60,
+          "locationGeo": {
+            "lat": -8.172329,
+            "lng": 113.69943
+          }
+        },
+        {
+          "type": "CheckInAction",
+          "name": "Jember Hotel Check-in",
+          "description": "Arrive in Jember, check-in, then head straight to Papuma Beach. This step covers arriving at the Jember hotel, completing check-in efficiently, and continuing onward to the beach for the late-afternoon program.",
+          "location": "Jember Hotel",
+          "timeWindow": "14:00",
+          "durationMinutes": 30,
+          "locationGeo": {
+            "lat": -8.172329,
+            "lng": 113.69943
+          }
+        },
+        {
+          "type": "TravelAction",
+          "name": "Transfer to Papuma Beach",
+          "description": "Depart from the Jember hotel and transfer to Papuma Beach in time for the sunset window.",
+          "fromLocation": "Jember Hotel",
+          "toLocation": "Papuma Beach",
+          "timeWindow": "14:30",
+          "durationMinutes": 90,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/1764650056490-963808584-papuma1.jpg",
+          "locationGeo": {
+            "lat": -8.43,
+            "lng": 113.5536
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Papuma Sunset Experience",
+          "description": "Enjoying the sunset. This is the dedicated time window at Papuma Beach to relax, take photos, and experience the late-day atmosphere during sunset hour.",
+          "location": "Papuma Beach",
+          "timeWindow": "17:00",
+          "durationMinutes": 60,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/1764650056490-963808584-papuma1.jpg",
+          "locationGeo": {
+            "lat": -8.43,
+            "lng": 113.5536
+          }
+        },
+        {
+          "type": "TravelAction",
+          "name": "Return to Jember Hotel",
+          "description": "Back to the hotel in Jember. This is the return transfer segment after the sunset stop, concluding the day’s coastal visit upon arrival back at the Jember accommodation.",
+          "fromLocation": "Papuma Beach",
+          "toLocation": "Jember Hotel",
+          "timeWindow": "18:00",
+          "durationMinutes": 60,
+          "locationGeo": {
+            "lat": -8.172329,
+            "lng": 113.69943
+          }
+        }
+      ],
+      "mealsPlan": {
+        "breakfast": "included",
+        "lunch": "included",
+        "dinner": "own expense"
+      },
+      "mealsNotes": "",
+      "overnight": "Jember Hotel"
+    },
+    {
+      "day": 3,
+      "title": "Papuma Area to Tumpak Sewu and Transfer to Bromo",
+      "summary": "The third day keeps the route moving toward the Tumpak Sewu side. It works when guests understand it as purposeful overland progression rather than as idle transfer time.",
+      "activities": [
+        {
+          "type": "CheckOutAction",
+          "name": "Check out from hotel",
+          "description": "Check out hotel. Complete the standard hotel check-out process in Jember, confirm departure readiness, and prepare for the early transfer toward the early Tumpak Sewu (Lumajang) area.",
+          "location": "Jember Hotel",
+          "timeWindow": "03:30",
+          "durationMinutes": 10,
+          "locationGeo": {
+            "lat": -8.172329,
+            "lng": 113.69943
+          }
+        },
+        {
+          "type": "TravelAction",
+          "name": "Journey to Tumpak Sewu",
+          "description": "Transfer to Tumpak Sewu waterfall. Depart from the hotel in Jember and begin the direct overland drive to the Tumpak Sewu area, using the allocated travel window for the point-to-point transfer.",
+          "fromLocation": "Jember Hotel",
+          "toLocation": "Tumpak Sewu Area",
+          "timeWindow": "03:30",
+          "durationMinutes": 180,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_tumpak_sewu_area.webp",
+          "locationGeo": {
+            "lat": -8.230531,
+            "lng": 112.92016
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Explore Tumpak Sewu Waterfall",
+          "description": "Arrive at the Tumpak Sewu area (Lumajang), and explore Tumpak Sewu Waterfall. Use this activity block for the on-site waterfall experience in the Tumpak Sewu area, following the planned visit duration for exploration and viewing as scheduled.",
+          "location": "Tumpak Sewu Waterfall",
+          "timeWindow": "06:30",
+          "durationMinutes": 240,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/1764650032945-926940542-tumpak-sewu1.jpg",
+          "locationGeo": {
+            "lat": -8.227,
+            "lng": 112.915
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Lunch",
+          "description": "Finish explore Tumpak Sewu and having lunch at local warung in Tumpak Sewu area",
+          "location": "Tumpak Sewu Area",
+          "timeWindow": "12:00",
+          "durationMinutes": 60,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_tumpak_sewu_area.webp",
+          "locationGeo": {
+            "lat": -8.230531,
+            "lng": 112.92016
+          }
+        },
+        {
+          "type": "TravelAction",
+          "name": "Transfer to Bromo",
+          "description": "Transfer to hotel in Bromo area",
+          "fromLocation": "Tumpak Sewu Area",
+          "toLocation": "Bromo Area",
+          "timeWindow": "13:00",
+          "durationMinutes": 180,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_bromo_area.webp",
+          "locationGeo": {
+            "lat": -7.918183,
+            "lng": 113.02834
+          }
+        }
+      ],
+      "mealsPlan": {
+        "breakfast": "included",
+        "lunch": "included",
+        "dinner": "own expense"
+      },
+      "mealsNotes": "",
+      "overnight": "Bromo Area"
+    },
+    {
+      "day": 4,
+      "title": "Bromo Sunrise and Continue to Malang",
+      "summary": "The waterfall segment changes the route rhythm before the journey continues toward the Bromo side. It should be treated as real terrain, not simply as a scenic add-on before the final mountain phase.",
+      "activities": [
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Bromo Jeep Tour Experience",
+          "description": "Starting the Bromo Jeep tour. Begin the early-morning Jeep-based Bromo sunrise program, completing the Mount Bromo touring block as scheduled before continuing onward later in the day.",
+          "location": "Sea of Sand & Bromo Crater",
+          "timeWindow": "02:00",
+          "durationMinutes": 420,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/1764649856442-820608003-bromo-new.jpg",
+          "locationGeo": {
+            "lat": -7.942,
+            "lng": 112.953
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Hotel Breakfast",
+          "description": "Back to the hotel for breakfast. Return to the Bromo hotel after the morning program for breakfast and a short rest before check-out and departure to Malang.",
+          "location": "Bromo Hotel",
+          "timeWindow": "09:00",
+          "durationMinutes": 30,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_joglo_kecombrang.webp",
+          "locationGeo": {
+            "lat": -7.918183,
+            "lng": 113.02834
+          }
+        },
+        {
+          "type": "CheckOutAction",
+          "name": "Bromo Hotel Check-out",
+          "description": "Check-out hotel. Complete the hotel check-out and prepare for the transfer from the Bromo area to the Malang area.",
+          "location": "Bromo Hotel",
+          "timeWindow": "12:00",
+          "durationMinutes": 30,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_joglo_kecombrang.webp",
+          "locationGeo": {
+            "lat": -7.918183,
+            "lng": 113.02834
+          }
+        },
+        {
+          "type": "TravelAction",
+          "name": "Transfer to Malang",
+          "description": "Travel to Malang (about 2-3 hours). Begin the road transfer from the Bromo area to Malang, transitioning from the volcano region to the city accommodation area.",
+          "fromLocation": "Bromo Area",
+          "toLocation": "Malang City",
+          "timeWindow": "12:00",
+          "durationMinutes": 150,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/1764650260256-879736859-1687331560_santera_2.jpg",
+          "locationGeo": {
+            "lat": -7.976468,
+            "lng": 112.62813
+          }
+        },
+        {
+          "type": "CheckInAction",
+          "name": "Malang Hotel Check-in",
+          "description": "Arrive in Malang, check-in hotel. Reach Malang and complete the hotel check-in process, concluding the day’s relocation after the Bromo sunrise program.",
+          "location": "Malang Hotel",
+          "timeWindow": "14:30",
+          "durationMinutes": 10,
+          "locationGeo": {
+            "lat": -7.976468,
+            "lng": 112.62813
+          }
+        }
+      ],
+      "mealsPlan": {
+        "breakfast": "included",
+        "lunch": "own expense",
+        "dinner": "own expense"
+      },
+      "mealsNotes": "",
+      "overnight": "Malang Hotel"
+    },
+    {
+      "day": 5,
+      "title": "Malang and Batu Highlights",
+      "summary": "The fifth day completes the Bromo sequence before the route continues to Malang. This creates a softer closing phase and gives the itinerary more room after the main mountain segment.",
+      "activities": [
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Hotel Breakfast",
+          "description": "Breakfast at your hotel. Start the day with breakfast at the accommodation, allowing time to prepare for the scheduled city tour departure.",
+          "location": "Malang Hotel",
+          "timeWindow": "08:00",
+          "durationMinutes": 60,
+          "locationGeo": {
+            "lat": -7.976468,
+            "lng": 112.62813
+          }
+        },
+        {
+          "type": "TravelAction",
+          "name": "Malang Hotel Pick-up",
+          "description": "Pick up at your hotel in Malang. Meet at the hotel pick-up point, confirm the day’s route flow, and begin the city tour sequence from Malang.",
+          "fromLocation": "Malang Hotel",
+          "toLocation": "Jodipan Colorful Village",
+          "timeWindow": "09:00",
+          "durationMinutes": 30,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_jodipan_colorful_village.webp",
+          "locationGeo": {
+            "lat": -7.988872,
+            "lng": 112.638794
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Visit Jodipan Colorful Village",
+          "description": "Visiting Jodipan Colorful Village. Arrive at the village area and spend the allotted time walking through the colorful neighborhood setting, focusing on the scheduled visit and photo opportunities during this stop.",
+          "location": "Jodipan Colorful Village",
+          "timeWindow": "09:30",
+          "durationMinutes": 60,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_jodipan_colorful_village.webp",
+          "locationGeo": {
+            "lat": -7.988872,
+            "lng": 112.638794
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Explore San Terra De Laponte",
+          "description": "Exploring San Terra De Laponte. Use this visit block to explore the attraction area as scheduled, following the on-site flow for sightseeing and taking photos within the allocated time window.",
+          "location": "San Terra De Laponte",
+          "timeWindow": "11:00",
+          "durationMinutes": 120,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_san_terra_de_laponte.webp",
+          "locationGeo": {
+            "lat": -7.8731,
+            "lng": 112.5288
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Lunch in Batu",
+          "description": "Lunch in Batu (cost not included). Take the planned meal break in Batu, with time allocated to choose food and rest briefly before continuing the afternoon stops.",
+          "location": "Batu City",
+          "timeWindow": "13:00",
+          "durationMinutes": 60,
+          "locationGeo": {
+            "lat": -7.873082,
+            "lng": 112.52883
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Photo Session at Taman Langit",
+          "description": "Take photos at Taman Langit & Goa Pinus. This segment is dedicated to visiting both photo-focused spots as listed, using the scheduled duration to explore viewpoints and complete the planned photo session.",
+          "location": "Taman Langit & Goa Pinus",
+          "timeWindow": "14:00",
+          "durationMinutes": 90,
+          "locationGeo": {
+            "lat": -7.8283,
+            "lng": 112.5445
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Visit Apple Picking Agrotourism",
+          "description": "Visiting Apple Picking Agrotourism. Use this stop to experience the apple-picking agrotourism visit as scheduled, including time for the on-site activity flow within the allotted duration.",
+          "location": "Apple Picking Agrotourism",
+          "timeWindow": "16:00",
+          "durationMinutes": 60,
+          "locationGeo": {
+            "lat": -7.8607,
+            "lng": 112.5195
+          }
+        },
+        {
+          "type": "TravelAction",
+          "name": "Return to Malang Hotel",
+          "description": "Back to the hotel in Malang. Conclude the city tour route and return by road to the hotel, completing the day’s program upon arrival back at the accommodation.",
+          "fromLocation": "Batu City",
+          "toLocation": "Malang Hotel",
+          "timeWindow": "17:00",
+          "durationMinutes": 60,
+          "locationGeo": {
+            "lat": -7.976468,
+            "lng": 112.62813
+          }
+        }
+      ],
+      "mealsPlan": {
+        "breakfast": "included",
+        "lunch": "own expense",
+        "dinner": "own expense"
+      },
+      "mealsNotes": "",
+      "overnight": "Malang Hotel"
+    },
+    {
+      "day": 6,
+      "title": "Free Time and Juanda Airport Transfer",
+      "summary": "The final day is reserved for the last Malang-based segment and a clean transfer toward Surabaya for the airport handoff. It suits travelers who want a long East Java route to end in a controlled and readable way.",
+      "activities": [
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Breakfast and Free Time",
+          "description": "Breakfast at the hotel and free time until check-out time. This block is reserved for your morning meal and unstructured time at the hotel before the scheduled airport transfer.",
+          "location": "Accommodation",
+          "timeWindow": "08:00",
+          "durationMinutes": 60
+        },
+        {
+          "type": "TravelAction",
+          "name": "Transfer to Juanda Airport",
+          "description": "Pick up at your Malang hotel lobby (planned 4 hours before your flight departure time) and transfer by road to Juanda Airport, about 2 hours. This segment covers the direct road transfer to the airport for your departure connection.",
+          "fromLocation": "Accommodation",
+          "toLocation": "Surabaya Airport",
+          "timeWindow": "09:00",
+          "durationMinutes": 120,
+          "locationGeo": {
+            "lat": -7.3798,
+            "lng": 112.7869
+          }
+        }
+      ],
+      "mealsPlan": {
+        "breakfast": "included",
+        "lunch": "own expense",
+        "dinner": "own expense"
+      },
+      "mealsNotes": "",
+      "overnight": null
+    }
+  ],
+  "source_trace": {
+    "migration_note": "Editorial fields (name, description, marketing, keyExperiences, physicalDifficulty, inclusions/exclusions, travelerRequirements, accommodationPlan, gear, itineraryDays, provider, compliance, tags, gallery, imageUrl, category, duration, route) synced 1:1 from the live Prisma `packages` row as part of the single-content-source (ekosistem-only) consolidation, 2026-08-18. itineraryDays added — previously absent from this file. Operational/transactional fields (pricing, deposit, add_ons pricing, channel_availability, aggregateRating) intentionally left untouched — they remain Prisma-sourced at read time per the standing editorial-vs-operational split. Phase 2 (2026-08-18): pricing (offers), add-on prices, compliance, and channelMetadata also snapshotted from Prisma into ekosistem per owner decision to use ekosistem as the sole source for pricing/availability too, not just editorial content. No live sync exists going forward -- price changes must be edited directly in this file and deployed. Phase 3 (2026-08-18): faqs[] added (published package_faqs snapshot from Prisma, 71 items) -- replaces the live Prisma FAQ join that previously backed the tour-page FAQPage schema.",
+    "generated_at": "2026-08-18T00:00:00.000Z"
+  },
+  "offers": {
+    "currency": "IDR",
+    "aggregateOffer": {
+      "lowPrice": 4750000,
+      "highPrice": 6050000
+    },
+    "tiers": [
+      {
+        "sku": "package-SUB-6D5N-001-1",
+        "paxMin": 11,
+        "paxMax": 0,
+        "pricePerPerson": 4750000
+      },
+      {
+        "sku": "package-SUB-6D5N-001-2",
+        "paxMin": 8,
+        "paxMax": 10,
+        "pricePerPerson": 4950000
+      },
+      {
+        "sku": "package-SUB-6D5N-001-3",
+        "paxMin": 6,
+        "paxMax": 7,
+        "pricePerPerson": 5250000
+      },
+      {
+        "sku": "package-SUB-6D5N-001-4",
+        "paxMin": 4,
+        "paxMax": 5,
+        "pricePerPerson": 5550000
+      },
+      {
+        "sku": "package-SUB-6D5N-001-5",
+        "paxMin": 3,
+        "paxMax": 3,
+        "pricePerPerson": 5750000
+      },
+      {
+        "sku": "package-SUB-6D5N-001-6",
+        "paxMin": 2,
+        "paxMax": 2,
+        "pricePerPerson": 6050000
+      }
+    ]
+  },
+  "addOns": [
+    {
+      "id": "2",
+      "name": "Madakaripura Waterfall",
+      "type": "madakaripura",
+      "description": "",
+      "transportType": null,
+      "transportDestination": "Madakaripura Waterfall",
+      "price": 200000
+    }
+  ],
+  "channelMetadata": {
+    "internalPackageId": "package-SUB-6D5N-001",
+    "orderChannelEnabled": {
+      "JVTO": true,
+      "KLOOK": false,
+      "TRAVELOKA": false,
+      "TIKETCOM": false,
+      "OTHERS": false
+    },
+    "externalPackageIds": {
+      "klook": "",
+      "traveloka": "",
+      "tiketcom": "",
+      "googleThingsToDo": "package-SUB-6D5N-001"
+    },
+    "isFreesale": true,
+    "requiresAvailabilityCheck": false,
+    "supportedPickupCities": [
+      "Surabaya"
+    ],
+    "supportedDropoffCities": [
+      "Surabaya"
+    ],
+    "languageOffered": [
+      "en"
+    ],
+    "status": "active",
+    "minLeadTimeHours": 24,
+    "maxPaxRecommended": 100,
+    "minPaxOperational": 2
+  },
+  "faqs": [
+    {
+      "question": "How long does it take to reach Papuma from Surabaya or Bali?",
+      "answer": "On Surabaya-origin packages, Papuma is reached after the Kawah Ijen night hike (Day 2 on 4D3N packages). The overland transfer from the Ijen area to Papuma takes roughly 2–3 hours. Guests arriving from Bali travel via the Gilimanuk–Ketapang ferry crossing into East Java — the Bali-to-Ijen segment takes 5–7 hours, with Papuma following the next day. JVTO manages all connections and travel timing."
+    },
+    {
+      "question": "Where do guests stay on the Papuma leg?",
+      "answer": "On Papuma-family packages, guests overnight at Doho Homestay on the Papuma side (after the Ijen day). Breakfast is included. The following morning, guests continue overland toward Tumpak Sewu. Hotel categories are standard; upgrades may be available on request at additional cost. Dietary requirements (vegetarian, vegan, gluten-free) should be declared at booking."
+    },
+    {
+      "question": "Is Papuma Beach suitable for families with children?",
+      "answer": "Yes. The beach is relatively flat and accessible, and the cape headland walk is a gentle ascent without technical sections. Families have joined multi-destination JVTO packages that include Papuma. Key consideration: other legs on the same package (Kawah Ijen night hike, Tumpak Sewu canyon) require moderate to high fitness — assess the full itinerary against your group's abilities."
+    },
+    {
+      "id": "derived-pickup",
+      "derived": true,
+      "question": "Where does the 6 Day Ijen, Papuma Beach, Tumpak Sewu, Bromo & Malang City Discovery from Surabaya pick me up?",
+      "answer": "Pickup is in Surabaya. Day 1 begins at 11:00 with \"Surabaya to Bondowoso Transfer\" from Surabaya City. Book at least 24 hours before Day 1."
+    },
+    {
+      "id": "derived-route",
+      "derived": true,
+      "question": "In what order does the 6 Day Ijen, Papuma Beach, Tumpak Sewu, Bromo & Malang City Discovery from Surabaya run, and where does it end?",
+      "answer": "Day 1: transfer to Bondowoso Hotel. Day 2: Kawah Ijen and Papuma Beach. Day 3: Tumpak Sewu. Day 4: Mount Bromo. Day 5: Malang. Day 6: transfer to Surabaya Airport. The tour starts in Surabaya and ends in Surabaya. The last step, on Day 6 at 09:00, is \"Transfer to Juanda Airport\"."
+    },
+    {
+      "id": "derived-group-size",
+      "derived": true,
+      "question": "Can I book the 6 Day Ijen, Papuma Beach, Tumpak Sewu, Bromo & Malang City Discovery from Surabaya as a solo traveller?",
+      "answer": "No. This tour runs for at least 2 guests and has no 1-guest price tier: its tiers are 2, 3, 4-5, 6-7, 8-10 and 11 or more guests. The per-person price falls as the group grows."
+    },
+    {
+      "id": "derived-vehicle-luggage",
+      "derived": true,
+      "question": "Which vehicle carries my group and luggage on the 6 Day Ijen, Papuma Beach, Tumpak Sewu, Bromo & Malang City Discovery from Surabaya?",
+      "answer": "MPV (Toyota Avanza/Innova): up to 3 guests, with space for 3 medium bags; Toyota Hiace: up to 9 guests, with space for 11 medium bags. Larger groups add vehicles by group size. On Day 4 at Mount Bromo: Private jeep(s) for sunrise and crater viewpoints; max about 4 guests per jeep for comfort and safety."
+    },
+    {
+      "id": "derived-stop-requirements",
+      "derived": true,
+      "question": "What does each stop on the 6 Day Ijen, Papuma Beach, Tumpak Sewu, Bromo & Malang City Discovery from Surabaya require?",
+      "answer": "Kawah Ijen (Day 2): effort moderate to strenuous, minimum age 10; gear: gas mask (provided), headlamp (provided), warm layers and trekking shoes. Every guest must pass the Ijen health screening before crater-zone access. Papuma Beach (Day 2): effort easy; gear: sun protection. Tumpak Sewu (Day 3): effort strenuous; gear: wet-grip footwear and quick-dry clothing. Mount Bromo (Day 4): effort moderate; gear: warm layers and closed shoes. Malang (Day 5): effort easy."
+    },
+    {
+      "id": "derived-closure-plan-b",
+      "derived": true,
+      "question": "What happens if a stop on the 6 Day Ijen, Papuma Beach, Tumpak Sewu, Bromo & Malang City Discovery from Surabaya is closed or restricted?",
+      "answer": "If a stop is closed or restricted, JVTO contacts you in advance where possible, explains what changed and why, and proposes alternatives such as different viewpoints, adjusted timing, replacement destinations, or route reorder. On this route JVTO watches Bromo volcanic alert levels and national park restrictions; the Yadnya Kasada ceremony window at Bromo, with its access restrictions and crowds; Ijen first-Friday Rijik monthly closure; Ijen gas and BBKSDA safety closures; Tumpak Sewu rainfall and canyon descent safety. JVTO does not bypass official restrictions from BBKSDA, BBTNBTS, BNPB, park management, or safety authorities."
+    },
+    {
+      "id": "derived-deposit",
+      "derived": true,
+      "question": "How much is the deposit on the 6 Day Ijen, Papuma Beach, Tumpak Sewu, Bromo & Malang City Discovery from Surabaya, and when is the balance due?",
+      "answer": "For 2 guests at IDR 6,050,000 per person (IDR 12,100,000 in all), the deposit is IDR 2,420,000 when you book well ahead; a booking close to Day 1 can require a larger payment, as the deposit answer above explains. The balance is due no later than 5 days before Day 1 by card or QRIS, and 3 days before Day 1 by bank wire or Wise."
+    },
+    {
+      "id": "derived-hotel",
+      "derived": true,
+      "question": "Which hotels are booked on the 6 Day Ijen, Papuma Beach, Tumpak Sewu, Bromo & Malang City Discovery from Surabaya, and how are rooms shared?",
+      "answer": "Night 1: Riverside Homestay (Ijen Crater); Night 2: Doho Homestay (Papuma Beach); Night 3: Joglo Kecombrang Bromo (Mount Bromo); Night 4: Whiz Prime Malang (Malang City); Night 5: Whiz Prime Malang (Malang City). Each hotel named here is confirmed when you book. Rooms: Even-numbered groups: 1 room per 2 guests, king or twin. Odd-numbered groups: 1 room per 2 guests plus 1 extra bed in one room. A standard room holds 2 guests, plus the designated extra bed where one is added. Separate rooms or extra rooms can be requested subject to confirmation and supplement."
+    }
+  ],
+  "destinationModules": [
+    "dest:ijen",
+    "dest:papuma",
+    "dest:tumpak-sewu",
+    "dest:bromo",
+    "dest:malang"
+  ],
+  "gearItems": [
+    {
+      "item": "gas mask",
+      "kind": "provided",
+      "dayNumbers": [
+        2
+      ],
+      "destination": "dest:ijen"
+    },
+    {
+      "item": "headlamp",
+      "kind": "provided",
+      "dayNumbers": [
+        2
+      ],
+      "destination": "dest:ijen"
+    },
+    {
+      "item": "warm layers",
+      "kind": "required",
+      "dayNumbers": [
+        2
+      ],
+      "destination": "dest:ijen"
+    },
+    {
+      "item": "trekking shoes",
+      "kind": "required",
+      "dayNumbers": [
+        2
+      ],
+      "destination": "dest:ijen"
+    },
+    {
+      "item": "sun protection",
+      "kind": "required",
+      "dayNumbers": [
+        2
+      ],
+      "destination": "dest:papuma"
+    },
+    {
+      "item": "wet-grip footwear",
+      "kind": "required",
+      "dayNumbers": [
+        3
+      ],
+      "destination": "dest:tumpak-sewu"
+    },
+    {
+      "item": "quick-dry clothing",
+      "kind": "required",
+      "dayNumbers": [
+        3
+      ],
+      "destination": "dest:tumpak-sewu"
+    },
+    {
+      "item": "warm layers",
+      "kind": "required",
+      "dayNumbers": [
+        4
+      ],
+      "destination": "dest:bromo"
+    },
+    {
+      "item": "closed shoes",
+      "kind": "required",
+      "dayNumbers": [
+        4
+      ],
+      "destination": "dest:bromo"
+    },
+    {
+      "item": "Trekking poles",
+      "kind": "provided",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Warm layers (5–15°C)",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Sturdy hiking shoes & water shoes",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Waterproof bag",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Rain jacket",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Beachwear",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Sunscreen",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Personal medications",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    }
+  ],
+  "difficulty": {
+    "overall": "strenuous",
+    "scale": [
+      "easy",
+      "moderate",
+      "moderate_to_strenuous",
+      "strenuous"
+    ],
+    "source": "destination pdpModule.fitness",
+    "days": [
+      {
+        "dayNumber": 1,
+        "effort": null,
+        "destinations": []
+      },
+      {
+        "dayNumber": 2,
+        "effort": "moderate_to_strenuous",
+        "destinations": [
+          "dest:ijen",
+          "dest:papuma"
+        ]
+      },
+      {
+        "dayNumber": 3,
+        "effort": "strenuous",
+        "destinations": [
+          "dest:tumpak-sewu"
+        ]
+      },
+      {
+        "dayNumber": 4,
+        "effort": "moderate",
+        "destinations": [
+          "dest:bromo"
+        ]
+      },
+      {
+        "dayNumber": 5,
+        "effort": "easy",
+        "destinations": [
+          "dest:malang"
+        ]
+      },
+      {
+        "dayNumber": 6,
+        "effort": null,
+        "destinations": []
+      }
+    ]
+  },
+  "ratings": {
+    "route": {
+      "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/reviews.json",
+      "select": "reviews where packageSlug == contract.slug (hub-eligible)",
+      "checkedAt": "lastSynced"
+    },
+    "operator": {
+      "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/review-platforms.json",
+      "platform": "Google Maps",
+      "checkedAt": "verifiedAt"
+    },
+    "channel": [
+      {
+        "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/review-platforms.json",
+        "platform": "Trustpilot",
+        "checkedAt": "verifiedAt"
+      },
+      {
+        "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/review-platforms.json",
+        "platform": "TripAdvisor",
+        "checkedAt": "verifiedAt"
+      }
+    ]
+  },
+  "availability": {
+    "source": "ops_closure_calendar",
+    "status": "calendar",
+    "leadTimeHours": 24,
+    "instantConfirmationEligible": true,
+    "availabilityResponseSla": "instant",
+    "closuresRef": "4-operations-core/closure-and-plan-b/departure-closures.json"
+  },
+  "publicationBlockers": [],
+  "beforeYouGo": null,
+  "pdpLayout": "v2",
+  "pdpLayoutEnabled": true,
+  "dayImages": [
+    {
+      "dayNumber": 1,
+      "image": "https://javavolcano-touroperator.com/uploads/location_rm_handayani.webp",
+      "source": "itineraryDays[0].activities[1].locationImage"
+    },
+    {
+      "dayNumber": 2,
+      "image": "https://javavolcano-touroperator.com/uploads/1764649921055-338810628-1687447803_whatsapp_image_2019-05-12_at_4.46.53_pm.jpeg",
+      "source": "itineraryDays[1].activities[0].locationImage"
+    },
+    {
+      "dayNumber": 3,
+      "image": "https://javavolcano-touroperator.com/uploads/1764650032945-926940542-tumpak-sewu1.jpg",
+      "source": "itineraryDays[2].activities[2].locationImage"
+    },
+    {
+      "dayNumber": 4,
+      "image": "https://javavolcano-touroperator.com/uploads/1764649856442-820608003-bromo-new.jpg",
+      "source": "itineraryDays[3].activities[0].locationImage"
+    },
+    {
+      "dayNumber": 5,
+      "image": "https://javavolcano-touroperator.com/uploads/location_jodipan_colorful_village.webp",
+      "source": "itineraryDays[4].activities[2].locationImage"
+    },
+    {
+      "dayNumber": 6,
+      "image": "/uploads/6-day-ijen-papuma-beach-tumpak-sewu-bromo-malang-city-discovery-from-surabaya_5.webp",
+      "source": "gallery[5]"
+    }
+  ],
+  "pickup": {
+    "startTime": "11:00",
+    "startTimeRef": "itineraryDays[0].activities[0].timeWindow",
+    "origin": {
+      "ref": "itineraryDays[0].activities[0].fromLocation",
+      "node": "surabaya",
+      "name": "Surabaya",
+      "lat": -7.2575,
+      "lng": 112.7521
+    },
+    "waypoints": [
+      {
+        "ref": "destinationModules[0]",
+        "node": "ijen",
+        "name": "Ijen",
+        "lat": -8.059,
+        "lng": 114.22
+      },
+      {
+        "ref": "destinationModules[1]",
+        "node": "papuma",
+        "name": "Tanjung Papuma",
+        "lat": -8.4297,
+        "lng": 113.553
+      },
+      {
+        "ref": "destinationModules[2]",
+        "node": "tumpak-sewu",
+        "name": "Tumpak Sewu Waterfall",
+        "lat": -8.2306,
+        "lng": 112.917
+      },
+      {
+        "ref": "destinationModules[3]",
+        "node": "bromo",
+        "name": "Bromo",
+        "lat": -7.9046,
+        "lng": 112.9525
+      },
+      {
+        "ref": "destinationModules[4]",
+        "node": "malang",
+        "name": "Malang",
+        "lat": -7.9778,
+        "lng": 112.6342
+      }
+    ],
+    "destination": {
+      "ref": "itineraryDays[5].activities[1].toLocation",
+      "node": "surabaya-airport",
+      "name": "Juanda Intl Airport",
+      "lat": -7.3748,
+      "lng": 112.7949
+    },
+    "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=-7.2575,112.7521&destination=-7.3748,112.7949&waypoints=-8.059,114.22%7C-8.4297,113.553%7C-8.2306,112.917%7C-7.9046,112.9525%7C-7.9778,112.6342&travelmode=driving"
+  },
+  "vehicleImages": {
+    "plansSource": "4-operations-core/vehicle-assignment/vehicle-plans.json",
+    "rulesSource": "2-product-and-commercial-core/luggage-and-pax-rules/vehicle-rooming-pax-rules.json",
+    "rows": [
+      {
+        "ruleIndex": 0,
+        "groupSize": "1-3 guests",
+        "images": [
+          {
+            "type": "MPV",
+            "src": "https://legacy.jvto.me/assets/img/cars/avanza.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[0].banner"
+          }
+        ]
+      },
+      {
+        "ruleIndex": 1,
+        "groupSize": "4-9 guests",
+        "images": [
+          {
+            "type": "Hiace",
+            "src": "https://legacy.jvto.me/assets/img/cars/hiace.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[1].banner"
+          }
+        ]
+      },
+      {
+        "ruleIndex": 2,
+        "groupSize": "10-11 guests",
+        "images": [
+          {
+            "type": "Hiace",
+            "src": "https://legacy.jvto.me/assets/img/cars/hiace.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[1].banner"
+          },
+          {
+            "type": "MPV",
+            "src": "https://legacy.jvto.me/assets/img/cars/avanza.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[0].banner"
+          }
+        ]
+      },
+      {
+        "ruleIndex": 3,
+        "groupSize": "12-18 guests",
+        "images": [
+          {
+            "type": "Hiace",
+            "src": "https://legacy.jvto.me/assets/img/cars/hiace.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[1].banner"
+          }
+        ]
+      },
+      {
+        "ruleIndex": 4,
+        "groupSize": "19 guests and above",
+        "images": [
+          {
+            "type": "Hiace",
+            "src": "https://legacy.jvto.me/assets/img/cars/hiace.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[1].banner"
+          }
+        ]
+      }
+    ],
+    "jeep": {
+      "src": "/assets/img/cars/jeep.webp",
+      "source": "jvto-web public/assets/img/cars/jeep.webp (v1 TourDetail.tsx jeep slide)",
+      "specsRef": "vehiclePlans[0].vehiclePlan.jeepSpecs"
+    }
+  },
+  "goodToKnow": [
+    {
+      "id": "ijen-health-screening",
+      "kind": "health",
+      "ref": "health_requirements.requirement_summary"
+    },
+    {
+      "id": "effort",
+      "kind": "effort",
+      "ref": "difficulty.overall",
+      "value": "strenuous"
+    }
+  ],
+  "reviewDistribution": {
+    "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/reviews.json",
+    "select": "hub-eligible reviews where packageSlug == contract.slug",
+    "minReviews": 5,
+    "scale": [
+      5,
+      4,
+      3,
+      2,
+      1
+    ]
+  },
+  "packageCode": "SUB-6D5N-001",
+  "featuredReviews": {
+    "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/reviews.json",
+    "rule": "hub-eligible reviews of this tour; star desc, crewCodes first, text >= 200 chars first, date desc, length desc",
+    "ids": []
+  },
+  "audienceFit": [
+    {
+      "audienceId": "origin-surabaya",
+      "label": "Travelers starting in Surabaya",
+      "dimension": "origin",
+      "fitReason": "The private itinerary begins in Surabaya and manages the route through to Surabaya.",
+      "tripEvidence": [
+        "Start: Surabaya",
+        "Final handover: Surabaya"
+      ],
+      "preparationNeeded": [
+        "Confirm the exact pickup and final drop-off details before travel."
+      ],
+      "evidenceRefs": [
+        "2-product-and-commercial-core/tour-products/tours__from-surabaya__ijen-papuma-tumpak-sewu-bromo-malang-6d5n.product-contract.json"
+      ]
+    },
+    {
+      "audienceId": "multi-stop-overland",
+      "label": "Travelers who want one operator across a multi-stop route",
+      "dimension": "pace",
+      "fitReason": "JVTO coordinates 6 days across 5 principal stops instead of selling each transfer separately.",
+      "tripEvidence": [
+        "Route: Ijen Crater · Mount Bromo · Malang City · Papuma Beach · Tumpak Sewu Waterfall",
+        "This long route still depends on Ijen screening, waterfall footing, and several heavy transfer days, but the extended structure makes the progression easier to absorb than a shorter sprint."
+      ],
+      "preparationNeeded": [
+        "Effort level: strenuous.",
+        "Pre-dawn starts: Day 2 at 00:00, Day 3 at 03:30, Day 4 at 02:00.",
+        "Plan for repeated hotel departures, road transfers and destination-specific start times."
+      ],
+      "evidenceRefs": [
+        "2-product-and-commercial-core/tour-products/tours__from-surabaya__ijen-papuma-tumpak-sewu-bromo-malang-6d5n.product-contract.json",
+        "4-operations-core/closure-and-plan-b/closure-plan-b-rules.json"
+      ]
+    },
+    {
+      "audienceId": "coast-volcano-route",
+      "label": "Travelers combining East Java's coast, waterfalls and volcanoes",
+      "dimension": "interest",
+      "fitReason": "The route deliberately combines coastal scenery with inland mountain and waterfall stages.",
+      "tripEvidence": [
+        "Route: Ijen Crater · Mount Bromo · Malang City · Papuma Beach · Tumpak Sewu Waterfall"
+      ],
+      "preparationNeeded": [
+        "Pack for changing temperatures, wet terrain and early mountain departures."
+      ],
+      "evidenceRefs": [
+        "2-product-and-commercial-core/tour-products/tours__from-surabaya__ijen-papuma-tumpak-sewu-bromo-malang-6d5n.product-contract.json"
+      ]
+    },
+    {
+      "audienceId": "ijen-screening-prepared",
+      "label": "Travelers ready for Ijen's entry preparation",
+      "dimension": "accessibility",
+      "fitReason": "The Ijen permit is included in the package; guests prepare the two items listed here.",
+      "tripEvidence": [
+        "Ijen health screening required before crater-zone access"
+      ],
+      "preparationNeeded": [
+        "Share relevant health information with the medical professional and follow the resulting guidance.",
+        "Bring a printed passport copy for the Ijen permit."
+      ],
+      "evidenceRefs": [
+        "2-product-and-commercial-core/tour-products/tours__from-surabaya__ijen-papuma-tumpak-sewu-bromo-malang-6d5n.product-contract.json",
+        "1-knowledge-and-evidence-core/health-and-safety-rules/ijen-screening-sop.json"
+      ]
+    },
+    {
+      "audienceId": "private-accountable-operator",
+      "label": "Private groups wanting one accountable operator from pickup to handover",
+      "dimension": "group",
+      "fitReason": "A dedicated private vehicle and operating team coordinate the booked journey rather than combining unrelated guests.",
+      "tripEvidence": [
+        "Private Transport: Air-conditioned private vehicles (MPV for 1-3 guests, Toyota Hiace for 4-9 guests, Toyota Hiace plus MPV for 10-11 guests, and one Toyota Hiace for every 9 guests above that) with a dedicated driver. This includes fuel, tolls, and parking fees.",
+        "Final handover: Surabaya"
+      ],
+      "preparationNeeded": [
+        "Provide complete pickup, luggage and onward-connection details before the tour."
+      ],
+      "evidenceRefs": [
+        "2-product-and-commercial-core/tour-products/tours__from-surabaya__ijen-papuma-tumpak-sewu-bromo-malang-6d5n.product-contract.json",
+        "1-knowledge-and-evidence-core/policies/inclusions-exclusions.source.json",
+        "1-knowledge-and-evidence-core/people-and-crew/people.json"
+      ]
+    }
+  ],
+  "journeyResponsibility": {
+    "summary": "JVTO manages the booked journey as one operating sequence—people, timing, transport, destination coordination, required preparation, changed conditions and final handover.",
+    "responsibleTeam": "JVTO operations team, assigned drivers and guides, with the responsible physician for clinical assessment before the Ijen climb.",
+    "stages": [
+      {
+        "stage": "Pickup and trip start",
+        "commitment": "JVTO confirms the pickup details in Surabaya and assigns the private transport stated in this product contract.",
+        "sourceRefs": [
+          "2-product-and-commercial-core/tour-products/tours__from-surabaya__ijen-papuma-tumpak-sewu-bromo-malang-6d5n.product-contract.json"
+        ]
+      },
+      {
+        "stage": "Daily execution",
+        "commitment": "The JVTO operations team coordinates the booked vehicle, destination sequence, accommodation handovers and the inclusions stated for each day.",
+        "sourceRefs": [
+          "2-product-and-commercial-core/tour-products/tours__from-surabaya__ijen-papuma-tumpak-sewu-bromo-malang-6d5n.product-contract.json",
+          "1-knowledge-and-evidence-core/people-and-crew/people.json"
+        ]
+      },
+      {
+        "stage": "Ijen health preparation",
+        "commitment": "JVTO coordinates the required pre-climb screening. Clinical interpretation and the final medical assessment remain with the responsible physician.",
+        "sourceRefs": [
+          "2-product-and-commercial-core/tour-products/tours__from-surabaya__ijen-papuma-tumpak-sewu-bromo-malang-6d5n.product-contract.json",
+          "1-knowledge-and-evidence-core/health-and-safety-rules/ijen-screening-sop.json"
+        ]
+      },
+      {
+        "stage": "Changed conditions and Plan B",
+        "commitment": "When official access or operating conditions change, JVTO applies the documented closure and Plan B process and explains the available route or commercial options.",
+        "sourceRefs": [
+          "2-product-and-commercial-core/tour-products/tours__from-surabaya__ijen-papuma-tumpak-sewu-bromo-malang-6d5n.product-contract.json",
+          "4-operations-core/closure-and-plan-b/closure-plan-b-rules.json"
+        ]
+      },
+      {
+        "stage": "Final handover",
+        "commitment": "The operating responsibility continues through the confirmed final handover in Surabaya.",
+        "sourceRefs": [
+          "2-product-and-commercial-core/tour-products/tours__from-surabaya__ijen-papuma-tumpak-sewu-bromo-malang-6d5n.product-contract.json"
+        ]
+      }
+    ],
+    "proofLinks": [
+      {
+        "label": "Verify JVTO",
+        "href": "/verify-jvto"
+      },
+      {
+        "label": "Meet the operating team",
+        "href": "/why-jvto/our-team"
+      },
+      {
+        "label": "Booking, payment and cancellation policy",
+        "href": "/policy/booking-payment-cancellation"
+      }
+    ]
+  }
+}

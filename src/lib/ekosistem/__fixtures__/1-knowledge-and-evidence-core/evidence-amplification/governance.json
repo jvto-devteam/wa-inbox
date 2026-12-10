@@ -1,0 +1,208 @@
+{
+  "schema_version": "jvto/evidence-amplification-governance/v1",
+  "owner": "JVTO founder",
+  "lastReviewed": "2026-11-09",
+  "principle": "Preserve and expose evidence with provenance and boundaries. Never delete or suppress a source merely because it is not ready for direct publication.",
+  "dispositions": [
+    "publish_directly",
+    "publish_with_context",
+    "derive_and_show",
+    "link_to_proof",
+    "cite_as_historical",
+    "internal_only_privacy",
+    "superseded"
+  ],
+  "documentCardLabels": {
+    "issuer": "Issued by",
+    "number": "Number",
+    "issued": "Issued",
+    "hash": "SHA-256",
+    "openDocument": "Open document",
+    "verifyIndependently": "Verify independently",
+    "historical": "Historical record",
+    "reviewed": "Reviewed"
+  },
+  "criticalClaimIds": ["C1", "C4", "C5", "OPS-IDENTITY", "OPS-SCREENING", "OPS-CONDITIONS", "OPS-POLICE"],
+  "highRiskClaimIds": ["C2", "C3", "C7", "C8", "C9", "OPS-CREW", "OPS-JOURNEY", "OPS-VERIFY", "OPS-CONTACT", "OPS-HISTORY"],
+  "prohibitedWording": {
+    "C1": ["guaranteed safe", "zero risk", "government guaranteed",
+      "maximum safety"],
+    "C4": ["medical clearance guaranteed", "automatically fit to climb", "website diagnosis"],
+    "C5": ["Google verified operator", "Google compliant"],
+    "C7": ["expert guide"],
+    "C8": ["corporate HPWKI member", "official INDECON member"],
+    "C9": ["endorsed by the media"],
+    "OPS-IDENTITY": ["incorporated in 2016", "surabaya-based operator"],
+    "OPS-SCREENING": ["screening guarantees", "online health check", "self-declaration is enough"],
+    "OPS-CONDITIONS": ["never cancelled", "blue fire guaranteed"],
+    "OPS-POLICE": ["police-standard discipline", "police-operated tours"],
+    "OPS-CONTACT": ["our expert team"]
+  },
+  "claimLimitations": {
+    "C1": { "file": "4-operations-core/closure-and-plan-b/closure-plan-b-rules.json", "path": ["restrictionBoundary"] },
+    "C4": { "file": "4-operations-core/health-certificate-status/ijen-health-screening-workflow.json", "path": ["riskBoundary"] },
+    "OPS-CONDITIONS": { "file": "4-operations-core/closure-and-plan-b/closure-plan-b-rules.json", "path": ["restrictionBoundary"] },
+    "OPS-SCREENING": { "file": "4-operations-core/health-certificate-status/ijen-health-screening-workflow.json", "path": ["riskBoundary"] },
+    "OPS-POLICE": { "file": "2-product-and-commercial-core/add-ons/police-escort-large-groups.json", "path": ["service", "boundary"] }
+  },
+  "defaultApplicablePages": {
+    "C1": ["/", "/why-jvto/the-jvto-difference", "/travel-guide/safety-on-tours"],
+    "C2": ["/", "/tours"],
+    "C3": ["/tours", "/policy/inclusions-exclusions"],
+    "C4": ["/travel-guide/ijen-health-screening"],
+    "C5": ["/verify-jvto"],
+    "C6": ["/why-jvto/reviews"],
+    "C7": ["/why-jvto/our-team"],
+    "C8": ["/verify-jvto"],
+    "C9": ["/verify-jvto/press-recognition"]
+  },
+  "travelerQuestionsHeading": "Six questions to ask any operator, answered with evidence",
+  "travelerQuestionsReadLabel": "Where this is answered",
+  "travelerQuestionsHereLabel": "On this page",
+  "travelerQuestionsRoutes": ["/entity", "/why-jvto/the-jvto-difference", "/verify-jvto", "/verify-jvto/legal", "/verify-jvto/police-safety", "/verify-jvto/press-recognition", "/verify-jvto/history-artifacts", "/travel-guide/ijen-health-screening", "/travel-guide/safety-on-tours", "/travel-guide/weather-and-closures", "/policy/booking-payment-cancellation", "/policy/inclusions-exclusions", "/contact"],
+  "travelerQuestions": [
+    {
+      "id": "Q1",
+      "question": "Who am I trusting?",
+      "claimIds": ["OPS-IDENTITY", "OPS-CONTACT", "OPS-HISTORY", "C5"],
+      "homeRoute": "/verify-jvto/legal"
+    },
+    {
+      "id": "Q2",
+      "question": "Who will manage me on the ground?",
+      "claimIds": ["OPS-CREW", "C7", "C2", "C8"],
+      "homeRoute": "/why-jvto/our-team"
+    },
+    {
+      "id": "Q3",
+      "question": "What happens across several days?",
+      "claimIds": ["OPS-JOURNEY", "C3", "POL-IE-01", "POL-IE-02", "POL-IE-03", "POL-IE-06", "POL-BPC-01", "POL-BPC-06"],
+      "homeRoute": "/why-jvto/the-jvto-difference"
+    },
+    {
+      "id": "Q4",
+      "question": "What happens when conditions change?",
+      "claimIds": ["OPS-CONDITIONS", "POL-BPC-07", "POL-BPC-10", "POL-BPC-11"],
+      "homeRoute": "/travel-guide/weather-and-closures"
+    },
+    {
+      "id": "Q5",
+      "question": "How are health and destination risks governed?",
+      "claimIds": ["OPS-SCREENING", "OPS-POLICE", "C4", "C1", "POL-IE-04"],
+      "homeRoute": "/travel-guide/ijen-health-screening"
+    },
+    {
+      "id": "Q6",
+      "question": "What can I independently verify?",
+      "claimIds": ["OPS-VERIFY", "C5", "C6", "C9", "POL-BPC-02", "POL-BPC-03", "POL-BPC-08", "POL-BPC-09"],
+      "homeRoute": "/verify-jvto"
+    }
+  ],
+  "operationalClaims": [
+    {
+      "claimId": "OPS-IDENTITY",
+      "claimCategory": "legal-identity",
+      "claimText": "Java Volcano Tour Operator (JVTO) is run by PT Java Volcano Rendezvous from its operations office at Jl. Khairil Anwar No.102 A, Bondowoso, under NIB (Business Identification Number) and TDUP (Tourism Business Registration) 1102230032918 and Menkumham decree AHU-0010187.AH.01.01.TAHUN 2023.",
+      "evidenceIds": ["nib-1102230032918", "tdup-1102230032918", "ahu-ptjvr-2023", "npwp-ptjvr", "office-photo"],
+      "applicablePages": ["/", "/entity", "/why-jvto", "/verify-jvto/legal", "/contact"],
+      "reviewOwner": "credentials",
+      "lastVerifiedAt": "2026-11-09"
+    },
+    {
+      "claimId": "OPS-CONTACT",
+      "claimCategory": "contact-continuity",
+      "claimText": "The same Bondowoso office answers before, during and after the trip: WhatsApp +62 822 4478 8833 and hello@javavolcano-touroperator.com from 08:00 to 22:00 WIB, with the emergency numbers printed on the E-Voucher for the days on tour.",
+      "evidenceIds": ["google-maps-live-cid", "office-photo", "policy-inclusions-exclusions"],
+      "applicablePages": ["/contact"],
+      "reviewOwner": "operations",
+      "lastVerifiedAt": "2026-11-09"
+    },
+    {
+      "claimId": "OPS-HISTORY",
+      "claimCategory": "historical-continuity",
+      "claimText": "The brand has operated from the same Bondowoso address under the same founder since the 2015 guesthouse era; the 2015 Booking.com award shipped to that address and a Stefan Loose guidebook page are kept as historical records.",
+      "evidenceIds": ["booking-2015-plaque", "booking-2015-shipping-label", "stefan-loose-guidebook-page-287", "founder-with-guests-stefan-loose"],
+      "applicablePages": ["/why-jvto", "/verify-jvto/history-artifacts"],
+      "reviewOwner": "credentials",
+      "lastVerifiedAt": "2026-11-09"
+    },
+    {
+      "claimId": "OPS-CREW",
+      "claimCategory": "crew-assignment",
+      "claimText": "Groups of 1–3 guests travel with one English-speaking driver-guide; groups of 4–11 have a driver plus a separate escort guide, and licensed local site guides join where a site requires them. JVTO's Ijen guides carry member cards (KTA) from HPWKI (Himpunan Pelaku Wisata Khusus Ijen, the Ijen guide association) and attended the guide training run by BBKSDA (Balai Besar Konservasi Sumber Daya Alam, the East Java conservation agency) on 20–22 May 2024.",
+      "evidenceIds": ["kta-anjas", "kta-gufron", "kta-kiki", "kta-rendi", "kta-taufik", "hpwki-approval", "press-bbksda-ijen-guide-training", "policy-inclusions-exclusions"],
+      "applicablePages": ["/", "/why-jvto", "/why-jvto/the-jvto-difference", "/travel-guide/safety-on-tours", "/policy/inclusions-exclusions"],
+      "reviewOwner": "operations",
+      "lastVerifiedAt": "2026-11-09"
+    },
+    {
+      "claimId": "OPS-JOURNEY",
+      "claimCategory": "journey-ownership",
+      "claimText": "One booking covers the whole sequence — pickup, private vehicle, hotels with breakfast, entrance tickets and permits, the Ijen screening where Ijen is on the route, and the final drop-off — and every inclusion is written on the E-Voucher, the binding document.",
+      "evidenceIds": ["policy-inclusions-exclusions", "policy-booking-payment-cancellation", "guest-welcome-evening", "baratha-hotel-departure-team"],
+      "applicablePages": ["/", "/why-jvto/the-jvto-difference", "/policy/inclusions-exclusions"],
+      "reviewOwner": "operations",
+      "lastVerifiedAt": "2026-11-09"
+    },
+    {
+      "claimId": "OPS-CONDITIONS",
+      "claimCategory": "contingency",
+      "claimText": "When BBKSDA, the Bromo national park or BNPB closes a site, JVTO follows the closure, contacts guests before the day, offers the written Plan-B alternatives for that route, and applies the policy remedies when an element cannot run.",
+      "evidenceIds": ["bbksda-surat-edaran-se-1658-ksa-9-2024", "bbksda-ticket-terms-screenshot", "policy-booking-payment-cancellation", "ijen-geopark-briefing"],
+      "applicablePages": ["/travel-guide/weather-and-closures", "/travel-guide/safety-on-tours", "/policy/booking-payment-cancellation"],
+      "reviewOwner": "operations",
+      "lastVerifiedAt": "2026-11-09"
+    },
+    {
+      "claimId": "OPS-SCREENING",
+      "claimCategory": "medical-protocol",
+      "claimText": "Every guest on an Ijen itinerary is screened before the ascent, at the hotel or the JVTO office, under SOP IHS-SOP-001 with dr. Ahmad Irwandanu as responsible physician; the screening result decides whether the guest climbs, and website content is not a diagnosis.",
+      "evidenceIds": ["sip-dr-ahmad-irwandanu-2026", "ijen-screening-hotel-03", "ijen-screening-hotel-04", "jvto-office-screening-1", "print-surat-sehat", "bbksda-ticket-terms-screenshot"],
+      "applicablePages": ["/", "/travel-guide/ijen-health-screening", "/why-jvto/the-jvto-difference"],
+      "reviewOwner": "medical",
+      "lastVerifiedAt": "2026-11-09"
+    },
+    {
+      "claimId": "OPS-POLICE",
+      "claimCategory": "police-coordination",
+      "claimText": "JVTO's founder, Bripka Agung Sambuko, is a serving Tourist Police (POLPAR) officer at Polres Bondowoso under Sprin/4954/XI/2020; police escort for a group is requested through official channels, is not automatic, and the police do not operate or guarantee JVTO tours.",
+      "evidenceIds": ["sprin-polpar", "sprin-wal-travel-2024-02-12", "press-detik-polisi-pariwisata-2021-03-14", "press-radarjember-polpar-ijen-geopark-2021-03-24", "ijen-geopark-briefing", "police-escort-arrival-day"],
+      "applicablePages": ["/", "/why-jvto", "/why-jvto/the-jvto-difference", "/verify-jvto/police-safety", "/travel-guide/safety-on-tours"],
+      "reviewOwner": "credentials",
+      "lastVerifiedAt": "2026-11-09"
+    },
+    {
+      "claimId": "OPS-VERIFY",
+      "claimCategory": "verification",
+      "claimText": "Each licence, decree and assignment letter JVTO cites is published with its issuer, number and SHA-256 hash, and the company registration can be checked independently in the OSS and AHU registries.",
+      "evidenceIds": ["nib-1102230032918", "ahu-ptjvr-2023", "hpwki-approval", "sip-dr-ahmad-irwandanu-2026", "sprin-polpar", "bbksda-surat-edaran-se-1658-ksa-9-2024"],
+      "applicablePages": ["/verify-jvto", "/verify-jvto/legal", "/entity"],
+      "reviewOwner": "credentials",
+      "lastVerifiedAt": "2026-11-09"
+    }
+  ],
+  "policyEvidence": [
+    {
+      "evidenceId": "policy-booking-payment-cancellation",
+      "title": "JVTO booking, payment and cancellation terms (published policy page)",
+      "issuer": "PT Java Volcano Rendezvous",
+      "documentUrl": "/policy/booking-payment-cancellation",
+      "reviewedAt": "2026-08-11",
+      "narrativePrefix": "POL-BPC-"
+    },
+    {
+      "evidenceId": "policy-inclusions-exclusions",
+      "title": "JVTO inclusions and exclusions terms, v5 (published policy page)",
+      "issuer": "PT Java Volcano Rendezvous",
+      "documentNumber": "Version 5, 2026-01-17",
+      "documentUrl": "/policy/inclusions-exclusions",
+      "reviewedAt": "2026-08-04",
+      "narrativePrefix": "POL-IE-"
+    }
+  ],
+  "liveProfiles": {
+    "google-maps-live-cid": { "title": "Google Maps business profile (public rating source)", "verifyUrl": "https://www.google.com/maps?cid=1266403973589689021" },
+    "trustpilot-live-profile": { "title": "Trustpilot public profile", "verifyUrl": "https://www.trustpilot.com/review/javavolcano-touroperator.com" },
+    "tripadvisor-live-profile": { "title": "TripAdvisor public profile", "verifyUrl": "https://www.tripadvisor.com/Attraction_Review-g297715-d19983165-Reviews-Java_Volcano_Tour_Operator-Surabaya_East_Java_Java.html" }
+  }
+}

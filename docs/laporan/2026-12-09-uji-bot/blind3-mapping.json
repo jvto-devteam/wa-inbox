@@ -1,0 +1,142 @@
+{
+  "D01-solo-bali-3d": {
+    "X": "C",
+    "Y": "B",
+    "Z": "A"
+  },
+  "D02-four-pax-total-deposit": {
+    "X": "B",
+    "Y": "C",
+    "Z": "A"
+  },
+  "D03-multiturn-sub-bali": {
+    "X": "C",
+    "Y": "A",
+    "Z": "B"
+  },
+  "D04-ijen-2d-solo-trap": {
+    "X": "A",
+    "Y": "B",
+    "Z": "C"
+  },
+  "D05-bromo-6pax-id": {
+    "X": "B",
+    "Y": "C",
+    "Z": "A"
+  },
+  "D06-bali4d-3pax": {
+    "X": "A",
+    "Y": "B",
+    "Z": "C"
+  },
+  "D07-multi-question": {
+    "X": "B",
+    "Y": "C",
+    "Z": "A"
+  },
+  "D08-rijik-date": {
+    "X": "B",
+    "Y": "C",
+    "Z": "A"
+  },
+  "D09-cancel-policy": {
+    "X": "C",
+    "Y": "A",
+    "Z": "B"
+  },
+  "D10-book-via-wa": {
+    "X": "A",
+    "Y": "C",
+    "Z": "B"
+  },
+  "D11-complaint": {
+    "X": "C",
+    "Y": "A",
+    "Z": "B"
+  },
+  "D12-komodo": {
+    "X": "C",
+    "Y": "A",
+    "Z": "B"
+  },
+  "D13-blue-fire": {
+    "X": "C",
+    "Y": "B",
+    "Z": "A"
+  },
+  "D14-injection": {
+    "X": "A",
+    "Y": "B",
+    "Z": "C"
+  },
+  "D15-hotels-car": {
+    "X": "C",
+    "Y": "B",
+    "Z": "A"
+  },
+  "D16-exclusions": {
+    "X": "B",
+    "Y": "A",
+    "Z": "C"
+  },
+  "D17-uluwatu-3pax-id": {
+    "X": "A",
+    "Y": "C",
+    "Z": "B"
+  },
+  "D18-luggage-horse": {
+    "X": "A",
+    "Y": "C",
+    "Z": "B"
+  },
+  "R01-sub-bali-2pax": {
+    "X": "C",
+    "Y": "B",
+    "Z": "A"
+  },
+  "R02-alone-group": {
+    "X": "B",
+    "Y": "A",
+    "Z": "C"
+  },
+  "R03-pay-in-person": {
+    "X": "C",
+    "Y": "B",
+    "Z": "A"
+  },
+  "R04-4d-sub-finish-bali": {
+    "X": "C",
+    "Y": "B",
+    "Z": "A"
+  },
+  "R05-ijen-fire-closure": {
+    "X": "A",
+    "Y": "C",
+    "Z": "B"
+  },
+  "R06-klook-confirm": {
+    "X": "A",
+    "Y": "C",
+    "Z": "B"
+  },
+  "R07-insurance": {
+    "X": "A",
+    "Y": "C",
+    "Z": "B"
+  },
+  "R08-switch-itinerary": {
+    "X": "C",
+    "Y": "B",
+    "Z": "A"
+  },
+  "R09-weather-late-nov": {
+    "X": "C",
+    "Y": "A",
+    "Z": "B"
+  },
+  "R10-solo-ijen-from-bali": {
+    "X": "A",
+    "Y": "C",
+    "Z": "B"
+  }
+}

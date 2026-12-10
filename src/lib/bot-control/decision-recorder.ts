@@ -24,6 +24,13 @@ import { EXISTING_BOT_FLOW_KEY, WHATSAPP_EXISTING_BOT_FLOW } from '@/lib/bot-con
 
 export type DecisionRunStatus = 'REPLIED' | 'CLARIFIED' | 'HANDOFF' | 'FAILED' | 'SKIPPED' | 'SIMULATED'
 
+/**
+ * Filter for every operator count and list of decision runs (dashboard, Kantor AI). A `verified_shadow` row is the unsent
+ * draft of the verified brain next to the real decision of the same turn: counting or showing it doubles every turn and
+ * presents a reply the customer never got.
+ */
+export const OPERATOR_RUN_WHERE = { mode: { not: 'verified_shadow' } } satisfies Prisma.BotDecisionRunWhereInput
+
 export type RecordDecisionRunParams = {
   /**
    * Id yang sudah dibuat pemanggil di AWAL penanganan pesan (src/lib/pipeline/tracer.ts),
@@ -71,6 +78,7 @@ type DecisionLike = {
   steps?: unknown
   verification?: unknown
   knowledge?: unknown
+  brain?: unknown
 }
 
 function asDecision(value: unknown): DecisionLike {
@@ -195,6 +203,7 @@ export async function recordBotDecisionRun(params: RecordDecisionRunParams): Pro
       simulated: params.simulated,
     })
     const mode = asDecision(params.decision).mode
+    const isVerified = asDecision(params.decision).brain === 'verified'
     const verification = verificationForDecision(params.decision)
     // `trace` is a non-nullable Json column. sanitizeTrace returns JSON null for a run that had
     // no decision at all (an exception before the orchestrator returned), and Prisma rejects a
@@ -234,9 +243,10 @@ export async function recordBotDecisionRun(params: RecordDecisionRunParams): Pro
         replyText: replyTextForDecision(params.decision),
         status,
         // Pinned to the registry rather than hardcoded, so the Decision Logs page and the Flow
-        // Map cannot disagree about which flow produced a run.
-        flowKey: EXISTING_BOT_FLOW_KEY,
-        flowVersion: WHATSAPP_EXISTING_BOT_FLOW.version,
+        // Map cannot disagree about which flow produced a run. Task 11: a decision made by the
+        // verified brain is not that flow; it is marked 'verified' (no version) instead.
+        flowKey: isVerified ? 'verified' : EXISTING_BOT_FLOW_KEY,
+        flowVersion: isVerified ? null : WHATSAPP_EXISTING_BOT_FLOW.version,
         startedAt: params.startedAt,
         finishedAt: params.finishedAt,
         latencyMs: Math.max(0, params.finishedAt.getTime() - params.startedAt.getTime()),

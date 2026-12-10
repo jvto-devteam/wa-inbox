@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
 import { mockDeep, mockReset, type DeepMockProxy } from 'vitest-mock-extended'
 import type { PrismaClient } from '@prisma/client'
 
@@ -9,7 +9,7 @@ vi.mock('@/lib/booking-actions/history', () => ({ recordEvent: vi.fn() }))
 
 import { prisma } from '@/lib/db'
 import { executeBookingAction } from '@/lib/booking-actions/execute'
-import { ALL_ACTIONS, findAction } from './agent-tools'
+import { ALL_ACTIONS, findAction, findTool } from './agent-tools'
 
 const db = prisma as unknown as DeepMockProxy<PrismaClient>
 const ubah = findAction('ubah_booking')!
@@ -80,5 +80,30 @@ describe('nyalakan/matikan bot per chat', () => {
       await action.run({ conversationId: 'c1' }, { accountId: 'a1', isAdmin: true, now: new Date() })
       expect(db.conversation.update).toHaveBeenCalledWith({ where: { id: 'c1' }, data: { replyMode } })
     }
+  })
+})
+
+describe('alat bot tidak menghitung draf verified_shadow (I2)', () => {
+  const ctx = { now: new Date('2026-12-10T05:00:00Z'), isAdmin: false }
+  const noShadow = expect.objectContaining({ where: expect.objectContaining({ mode: { not: 'verified_shadow' } }) })
+
+  it('statistik_bot: per mode, per status dan jumlah balasan tanpa baris shadow', async () => {
+    const groupBy = db.botDecisionRun.groupBy as unknown as Mock
+    groupBy.mockResolvedValue([])
+    db.botDecisionRun.count.mockResolvedValue(0)
+    await findTool('statistik_bot')!.run({}, ctx)
+    expect(groupBy).toHaveBeenCalledTimes(2)
+    for (const call of groupBy.mock.calls) expect(call[0]).toEqual(noShadow)
+    expect(db.botDecisionRun.count).toHaveBeenCalledWith(noShadow)
+  })
+
+  it('keputusan_bot: daftar keputusan tanpa balasan shadow yang tidak terkirim', async () => {
+    db.botDecisionRun.findMany.mockResolvedValue([] as never)
+    db.conversation.findMany.mockResolvedValue([] as never)
+    await findTool('keputusan_bot')!.run({}, ctx)
+    await findTool('keputusan_bot')!.run({ hanyaHandoff: true }, ctx)
+    for (const call of db.botDecisionRun.findMany.mock.calls) expect(call[0]?.where).toEqual(expect.objectContaining({ mode: expect.anything() }))
+    expect(db.botDecisionRun.findMany.mock.calls[0][0]?.where).toEqual(expect.objectContaining({ mode: { not: 'verified_shadow' } }))
+    expect(db.botDecisionRun.findMany.mock.calls[1][0]?.where).toEqual(expect.objectContaining({ mode: 'handoff' }))
   })
 })

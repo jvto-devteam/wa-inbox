@@ -1,0 +1,64 @@
+{
+  "_comment": "Single home for the Ijen trail numbers and access status. Prose in ijen-crater.content.json, destinations-master.json, ijen-crater-tour-requirements.json and the crew bios must agree with this file; scripts/test/ijen-route-profiles.test.mjs fails when it does not. The two route profiles are different measurements, not competing claims: the guest route JVTO describes and the full GPS track exported from AllTrails. Do not copy the GPS track figures over the guest-route figures.",
+  "schema_version": "jvto/source/ijen-route-profiles/v1",
+  "lastReviewed": "2026-12-05",
+  "owner": "destination-knowledge",
+  "routeProfiles": [
+    {
+      "routeId": "paltuding-rim",
+      "label": "Paltuding trailhead to crater rim (the route JVTO guests walk)",
+      "guestRoute": true,
+      "distanceKmOneWay": 3,
+      "distanceKmRoundTrip": 6,
+      "startAltitudeM": 1800,
+      "maxAltitudeM": 2386,
+      "gainM": 590,
+      "ascentMinutes": [90, 120],
+      "roundTripHours": [4, 5],
+      "method": "operator-stated field figures, as printed in the Ijen pillar answers",
+      "source": "destination-knowledge/ijen-crater.content.json (trail_details, FAQ 'how long and how hard')",
+      "routeProfileVerifiedAt": null,
+      "openSlot": "state/goals.json backlog 'ijen-route-gps-verification': a JVTO-recorded GPS track would replace the operator-stated method"
+    },
+    {
+      "routeId": "historical-gps-full",
+      "label": "Full GPS track exported from AllTrails (historical record, not the guest-route figure)",
+      "guestRoute": false,
+      "lengthM": 8977,
+      "gainM": 797,
+      "minAltitudeM": 1872,
+      "maxAltitudeM": 2379,
+      "method": "GPS track as exported (route_geojson in ijen-crater.content.json)",
+      "source": "AllTrails.com export, route_geojson properties.source",
+      "note": "Its start altitude (1,872 m) and highest point (2,379 m) differ from the Paltuding gate (1,800 m) and the rim (2,386 m) that JVTO publishes, so it is a separate measurement of a longer track and is shown only as such.",
+      "routeProfileVerifiedAt": "2026-11-26"
+    }
+  ],
+  "accessStatus": {
+    "alertLevel": null,
+    "alertLevelNote": "Volatile: never stored here. Read /ops/volcanic-status.json (PVMBG) on the day.",
+    "rim": "accessible in normal operations",
+    "floor": "closed to visitors (BBKSDA SE.2047/K.2/BIDTEK.1/KSA/8/2023)",
+    "blueFire": "visible only in darkness from the rim; weather and gas dependent, not guaranteed",
+    "regularClosure": "Rijik closures: see /travel-guide/rijik-monthly-closure",
+    "healthRequirement": "mandatory medical certificate for every guest (BBKSDA SE.35/K2/BIDTEK.1/KSA/1/2024); no validity window is stated by any source",
+    "gateHours": { "trailOpens": "02:00 WIB", "trailCloses": "12:00 WIB", "hotelDeparture": "00:00", "authority": "BBKSDA Jawa Timur" },
+    "sourceDoc": "BBKSDA SE.2047/K.2/BIDTEK.1/KSA/8/2023",
+    "supportingDocs": ["BBKSDA SE.35/K2/BIDTEK.1/KSA/1/2024", "BBKSDA SE.1658/K2/BIDTEK.1/KSA/9/2024"],
+    "accessStatusCheckedAt": "2026-12-06"
+  },
+  "blueFireTemperature": {
+    "approxC": 600,
+    "sourceStatus": "no source recorded",
+    "openSlot": "state/goals.json backlog 'ijen-blue-fire-600c-source': attach a primary source; the owner's wording stays published meanwhile"
+  },
+  "geopark": {
+    "name": "Ijen UNESCO Global Geopark",
+    "relation": "Kawah Ijen lies inside the geopark; the Ijen Volcano Complex, Kawah Ijen, TWA Kawah Ijen (BBKSDA) and the geopark are four separate entities",
+    "recognised": "2023-05-24",
+    "geosites": 21,
+    "sourceStatus": "report-sourced (docs/research/2026-12-05-blueprint-forensic-trust-fortress.md, S-A and S-B); the date and geosite count stay out of public text until a UNESCO or PIGGI page is attached",
+    "openSlot": "state/goals.json backlog 'ijen-geopark-primary-source'",
+    "press": "press-radarjember-polpar-ijen-geopark-2021-03-24"
+  }
+}

@@ -347,6 +347,8 @@ const gapItemSchema = z.object({
   contactName: z.string().nullable(),
   topic: z.string(),
   reason: z.string(),
+  /** Label owner dari `knowledgeGapLabel(reason)`. Opsional: payload lama tidak punya. */
+  label: z.string().optional(),
   messageText: z.string(),
 })
 
@@ -356,6 +358,24 @@ const conversationSummarySchema = z.object({
   outbound: z.number(),
   review: reviewField,
 })
+
+/**
+ * Bagian "Uji bot": hanya ada bila evaluasi terakhir hari itu gagal, skornya turun dari run sebelumnya, atau botBrain
+ * baru dikembalikan ke `legacy` (collect.ts `summarizeBotEval`). Opsional: ringkasan lama dan hari tanpa temuan tidak punya.
+ */
+export const botEvalSectionSchema = z.object({
+  brain: z.string(),
+  at: z.string(),
+  scoreAvg: z.number(),
+  maxScore: z.number(),
+  previousScoreAvg: z.number().nullable(),
+  passed: z.boolean(),
+  fabricatedCount: z.number(),
+  revertedToLegacy: z.boolean(),
+  /** Kalimat Indonesia siap tampil: kenapa bagian ini ada. */
+  reasons: z.array(z.string()),
+})
+export type BotEvalSection = z.infer<typeof botEvalSectionSchema>
 
 export const dailySummaryPayloadSchema = z.object({
   version: z.literal(1),
@@ -398,6 +418,7 @@ export const dailySummaryPayloadSchema = z.object({
     items: z.array(gapItemSchema),
   }),
   conversations: z.array(conversationSummarySchema),
+  botEval: botEvalSectionSchema.nullable().optional(),
 })
 
 export type DailySummaryPayload = z.infer<typeof dailySummaryPayloadSchema>

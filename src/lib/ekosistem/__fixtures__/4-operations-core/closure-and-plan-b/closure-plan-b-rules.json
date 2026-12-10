@@ -1,0 +1,171 @@
+{
+  "id": "closure-plan-b-rules",
+  "watchedConditions": [
+    "Bromo volcanic alert levels and national park restrictions",
+    "Kasada festival restriction/crowding window",
+    "Ijen first-Friday Rijik monthly closure",
+    "Ijen gas and BBKSDA safety closures",
+    "Tumpak Sewu rainfall and canyon descent safety",
+    "Madakaripura rainfall and stream levels"
+  ],
+  "planBSteps": [
+    "Contact guest in advance where possible.",
+    "Explain what changed and why.",
+    "Propose reasonable alternatives such as different viewpoints, adjusted timing, replacement destinations, or route reorder.",
+    "Where a verified official event makes the whole tour impossible before Day 1, convert all payments already made into Lifetime Package Credit; where it affects part of the tour after Day 1 has begun and no suitable alternative is available, a refund of the affected component applies."
+  ],
+  "restrictionBoundary": "JVTO does not bypass official restrictions from BBKSDA, BBTNBTS, BNPB, park management, or safety authorities.",
+  "dataStatus": "extracted",
+  "reviewStatus": "ready",
+  "alternatives": {
+    "_comment": "Plan B replacement stops per destination, added 2026-12-01 on the owner's word (Ijen side named by the owner: Kalipait, Kawah Wurung, Baluran; Papuma and Bromo surroundings requested by the owner). Used only when an official closure or a safety call stops the planned stop (planBSteps step 3). AllTrails figures are AllTrails' recorded tracks (state/external-corroboration/alltrails-2026-11-30.json), third-party data, never JVTO first-hand experience. geo null = no source recorded yet; fill from a JVTO crew visit or a map pin, never guessed.",
+    "dest:ijen": {
+      "ownerApproved": true,
+      "pois": [
+        {
+          "id": "kalipait",
+          "name": "Kalipait Waterfall",
+          "area": "Ijen foothills, Banyuwangi side (Ijen Crater Nature Park)",
+          "geo": null,
+          "geoSource": null,
+          "allTrails": {
+            "trailId": 11091437,
+            "url": "https://www.alltrails.com/trail/indonesia/east-java/air-terjun-kalipait",
+            "lengthM": 483,
+            "difficulty": "Moderate"
+          },
+          "note": "Acidic, sulphur-coloured stream fed by seepage from the Ijen crater lake; short walk."
+        },
+        {
+          "id": "kawah-wurung",
+          "name": "Kawah Wurung",
+          "area": "Bondowoso (Ijen plateau)",
+          "geo": null,
+          "geoSource": null,
+          "note": "Not on AllTrails (checked 2026-12-01). Also listed in destination-knowledge/things-to-do-ijen.places.json."
+        },
+        {
+          "id": "baluran",
+          "name": "Baluran National Park (Bekol savanna)",
+          "area": "Situbondo",
+          "geo": {
+            "lat": -7.8417,
+            "lng": 114.4083
+          },
+          "geoSource": "2-product-and-commercial-core/routes-and-itineraries/tomtom-geotag-index.json",
+          "allTrails": {
+            "trailId": 10970449,
+            "url": "https://www.alltrails.com/trail/indonesia/east-java/bukit-batuhitam",
+            "lengthM": 8530,
+            "difficulty": "Easy"
+          }
+        }
+      ]
+    },
+    "dest:papuma": {
+      "ownerApproved": false,
+      "pois": [
+        {
+          "id": "watu-ulo",
+          "name": "Watu Ulo Beach",
+          "area": "Ambulu, Jember, next to Papuma",
+          "geo": null,
+          "geoSource": null,
+          "allTrails": {
+            "trailId": 11125659,
+            "url": "https://www.alltrails.com/trail/indonesia/east-java/pantai-watu-ulo",
+            "lengthM": 2736,
+            "difficulty": "Easy"
+          }
+        },
+        {
+          "id": "payangan",
+          "name": "Payangan Beach",
+          "area": "Ambulu, Jember",
+          "geo": null,
+          "geoSource": null,
+          "allTrails": {
+            "trailId": 11083490,
+            "url": "https://www.alltrails.com/trail/indonesia/east-java/pantai-payangan",
+            "lengthM": 1287,
+            "difficulty": "Easy"
+          }
+        },
+        {
+          "id": "bukit-domba",
+          "name": "Sheep Hill (Bukit Domba)",
+          "area": "Payangan, Jember",
+          "geo": null,
+          "geoSource": null,
+          "allTrails": {
+            "trailId": 11083498,
+            "url": "https://www.alltrails.com/trail/indonesia/east-java/bukit-domba",
+            "lengthM": 1770,
+            "difficulty": "Moderate"
+          }
+        }
+      ]
+    },
+    "dest:bromo": {
+      "ownerApproved": false,
+      "pois": [
+        {
+          "id": "king-kong-hill-seruni",
+          "name": "King Kong Hill and Seruni viewpoint",
+          "area": "Cemoro Lawang rim, outside the caldera floor",
+          "geo": null,
+          "geoSource": null,
+          "allTrails": {
+            "trailId": 10427529,
+            "url": "https://www.alltrails.com/trail/indonesia/east-java/king-kong-hill-and-seruni-sunrise-trail",
+            "lengthM": 7886,
+            "difficulty": "Moderate"
+          }
+        },
+        {
+          "id": "penanjakan",
+          "name": "Mount Penanjakan viewpoint",
+          "area": "Tengger caldera rim",
+          "geo": null,
+          "geoSource": null,
+          "allTrails": {
+            "trailId": 11182523,
+            "url": "https://www.alltrails.com/trail/indonesia/east-java/gunung-penanjakan-via-cemoro-lawang",
+            "lengthM": 11426,
+            "difficulty": "Moderate"
+          }
+        },
+        {
+          "id": "coban-pelangi",
+          "name": "Coban Pelangi Waterfall",
+          "area": "Bromo Tengger Semeru NP, Malang side",
+          "geo": null,
+          "geoSource": null,
+          "allTrails": {
+            "trailId": 11182508,
+            "url": "https://www.alltrails.com/trail/indonesia/east-java/air-terjun-coban-pelangi",
+            "lengthM": 2575,
+            "difficulty": "Moderate"
+          }
+        },
+        {
+          "id": "madakaripura",
+          "name": "Madakaripura Waterfall",
+          "area": "Probolinggo",
+          "geo": {
+            "lat": -7.9003,
+            "lng": 113.143
+          },
+          "geoSource": "2-product-and-commercial-core/routes-and-itineraries/tomtom-geotag-index.json",
+          "allTrails": {
+            "trailId": 10346232,
+            "url": "https://www.alltrails.com/trail/indonesia/east-java/madakaripura-waterfalls",
+            "lengthM": 4023,
+            "difficulty": "Hard"
+          },
+          "note": "Already a JVTO destination with its own page."
+        }
+      ]
+    }
+  }
+}
