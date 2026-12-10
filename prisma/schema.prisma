@@ -41,6 +41,23 @@ model Account {
   assignedConversations Conversation[] @relation("AssignedAgent")
   notes                 Note[]
   pushSubscriptions     PushSubscription[]
+  passkeys              PasskeyCredential[]
+}
+
+// Sidik jari / Face ID untuk /chat (WebAuthn). Satu akun slot bisa dikosongkan dari Pengaturan.
+model PasskeyCredential {
+  id           String    @id @default(cuid())
+  accountId    String
+  account      Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  credentialId String    @unique
+  publicKey    Bytes
+  counter      Int
+  transports   String[]
+  deviceName   String?
+  createdAt    DateTime  @default(now())
+  lastUsedAt   DateTime?
+
+  @@index([accountId])
 }
 
 // Langganan Web Push (satu baris per perangkat/browser). `endpoint` unik; 404/410 dari layanan push
