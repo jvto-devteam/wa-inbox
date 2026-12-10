@@ -91,3 +91,23 @@ describe('/', () => {
   })
 
 })
+
+describe('shell khusus chat', () => {
+  it('tanpa menu, tanpa pindah halaman, tautan /inbox tetap di /chat', async () => {
+    path = '/chat'
+    stubReportFetch()
+    const { container } = render(
+      <NewShell chatOnly>
+        <a href="/inbox?conversation=c1">buka chat</a>
+      </NewShell>
+    )
+    await screen.findByText('buka chat')
+    expect(container.querySelector('aside.side')).toBeNull()
+    expect(container.querySelector('nav.mtab')).toBeNull()
+    expect(container.querySelector('.top')).toBeNull()
+    expect(push).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByText('buka chat'))
+    expect(push).toHaveBeenCalledWith('/chat?conversation=c1')
+    expect(viewFromPath('/chat')).toBe('inbox')
+  })
+})

@@ -46,7 +46,8 @@ function initialsOf(name: string): string {
   return ((w[0]?.[0] ?? '') + (w[1]?.[0] ?? '')).toUpperCase() || '?'
 }
 
-export function NewShell({ children }: { children: React.ReactNode }) {
+/** `chatOnly` (/chat): hanya inbox -- tanpa menu, bar atas, dan tab bawah; tidak mengambil data halaman lain. */
+export function NewShell({ children, chatOnly = false }: { children: React.ReactNode; chatOnly?: boolean }) {
   const router = useRouter()
   const pathname = usePathname()
   const view = viewFromPath(pathname)
@@ -95,10 +96,11 @@ export function NewShell({ children }: { children: React.ReactNode }) {
 
   const go = useCallback((v: ViewKey) => {
     closeAll()
+    if (chatOnly) return
     if (v === 'inbox') setMstate('list')
     if (ROUTES[v] !== pathname) router.push(ROUTES[v])
     window.scrollTo(0, 0)
-  }, [closeAll, pathname, router])
+  }, [chatOnly, closeAll, pathname, router])
 
   const store: NewStore = useMemo(() => ({
     s, set, view, isM, mstate, go, toast,
@@ -151,6 +153,7 @@ export function NewShell({ children }: { children: React.ReactNode }) {
 
   // Lencana menu: saat mount, tiap menit, dan seketika saat antrean berubah. Gagal = lencana lama dibiarkan.
   useEffect(() => {
+    if (chatOnly) return
     let cancelled = false
     const num = (v: unknown) => (typeof v === 'number' ? v : undefined)
     const load = () => {
@@ -166,7 +169,21 @@ export function NewShell({ children }: { children: React.ReactNode }) {
     const timer = setInterval(load, COUNT_POLL_MS)
     window.addEventListener(SUMMARY_ITEMS_CHANGED, load)
     return () => { cancelled = true; clearInterval(timer); window.removeEventListener(SUMMARY_ITEMS_CHANGED, load) }
-  }, [])
+  }, [chatOnly])
+
+  // Tautan di panel kanan menunjuk /inbox, yang butuh login password; di /chat dibuka di /chat.
+  useEffect(() => {
+    if (!chatOnly) return
+    const stay = (e: MouseEvent) => {
+      const href = (e.target as HTMLElement).closest('a')?.getAttribute('href')
+      if (!href || !/^\/inbox(\?|$)/.test(href)) return
+      e.preventDefault()
+      e.stopPropagation()
+      router.push('/chat' + href.slice('/inbox'.length))
+    }
+    document.addEventListener('click', stay, true)
+    return () => document.removeEventListener('click', stay, true)
+  }, [chatOnly, router])
 
   // Pencarian global: nama, nomor, atau isi chat (GET /api/conversations?q=, sama dengan pencarian Inbox).
   useEffect(() => {
@@ -223,6 +240,7 @@ export function NewShell({ children }: { children: React.ReactNode }) {
     isM && view === 'inbox' && mstate === 'chat' ? 'm-inchat' : '',
     isM && mInfo ? 'm-info' : '',
     isM && mSearch ? 'm-search' : '',
+    chatOnly ? 'chat-only' : '',
   ].filter(Boolean).join(' ')
 
   if (!mounted) return <div className="nwa" />
@@ -231,103 +249,109 @@ export function NewShell({ children }: { children: React.ReactNode }) {
     <StoreCtx.Provider value={store}>
       <div className={rootCls} data-theme={theme}>
         <div className="app anim">
-          <aside className="side" id="side">
-            <div className="brand"><div className="logo">JV</div><div><b>WA Inbox</b><span>JVTO</span></div></div>
-            <div className="nav">
-              {SIDE.map((v) => (
-                <button key={v} className={view === v ? 'on' : ''} title={TITLES[v]} onClick={() => go(v)}>
-                  <svg viewBox="0 0 24 24">{NAV_ICON[v]}</svg>
-                  <span className="lbl">{TITLES[v]}</span>
-                  {!!badges[v] && (
-                    <span className={'bd' + (v === 'inbox' ? '' : ' w')}>{badges[v]}</span>
-                  )}
-                </button>
-              ))}
-            </div>
-          </aside>
-          <main className="main">
-            <div className="top">
-              <div className="tl">
-                <button className="btn sm menu" aria-label="Buka menu" onClick={() => { if (!isM) setCol((p) => ({ ...p, c: !p.c })) }}>☰</button>
-                <h1 className="ptitle">{TITLES[view]}</h1>
-              </div>
-              <div className="swrap">
-                <label className="sbox">
-                  <SearchIcon />
-                  <input ref={gsRef} placeholder="Cari nama, nomor, atau isi chat" aria-label="Pencarian global" value={q}
-                    onChange={(e) => { setQ(e.target.value); setSidx(0); setSOpen(true) }}
-                    onFocus={() => setSOpen(true)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') { e.preventDefault(); pick(hits[sel]) }
-                      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-                        e.preventDefault()
-                        const n = hits.length
-                        if (n) setSidx((sel + (e.key === 'ArrowDown' ? 1 : n - 1)) % n)
-                      } else if (e.key === 'Escape') { setQ(''); setSOpen(false) }
-                    }} />
-                  <kbd>⌘K</kbd>
-                </label>
-                <button className="mcancel" onClick={() => { setMSearch(false); setQ(''); setSOpen(false) }}>Batal</button>
-                {sOpen && q.trim() && (
-                  <div className="sres">
-                    {searching ? <div className="mut" style={{ padding: 12 }}>Mencari…</div> : hits.length ? hits.map((r, i) => (
-                      <button key={r.id} type="button" className={i === sel ? 'act' : ''} onClick={() => pick(r)}>
-                        <span className="pill info">Chat</span>
-                        <span style={{ minWidth: 0 }}>
-                          <b>{r.n}</b>
-                          <div className="mut sm" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.s}</div>
-                        </span>
-                      </button>
-                    )) : <div className="mut" style={{ padding: 12 }}>Tidak ditemukan: {q}</div>}
-                  </div>
-                )}
-              </div>
-              <div className="attn">
-                {s.pause && (
-                  <button className="pill bad" onClick={() => { set((d) => { d.btab = 'Agent' }); go('bot') }}>Agent dijeda</button>
-                )}
-                <button className="mbtn" aria-label="Cari" onClick={() => { setMSearch(true); setTimeout(() => gsRef.current?.focus(), 0) }}>
-                  <SearchIcon size={22} />
-                </button>
-                <button className="btn sm" id="theme" aria-label="Ganti tema" onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}>◐</button>
-                <div className="umenu" id="umenu">
-                  <button className="ubtn" aria-haspopup="menu" aria-expanded={udrop} aria-label="Menu akun" onClick={() => setUdrop((o) => !o)}>
-                    <span className="uav">{initialsOf(me?.name ?? '')}</span><span className="uname">{me?.name ?? '…'}</span>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          {!chatOnly && (
+            <aside className="side" id="side">
+              <div className="brand"><div className="logo">JV</div><div><b>WA Inbox</b><span>JVTO</span></div></div>
+              <div className="nav">
+                {SIDE.map((v) => (
+                  <button key={v} className={view === v ? 'on' : ''} title={TITLES[v]} onClick={() => go(v)}>
+                    <svg viewBox="0 0 24 24">{NAV_ICON[v]}</svg>
+                    <span className="lbl">{TITLES[v]}</span>
+                    {!!badges[v] && (
+                      <span className={'bd' + (v === 'inbox' ? '' : ' w')}>{badges[v]}</span>
+                    )}
                   </button>
-                  {udrop && (
-                    <div className="udrop" role="menu">
-                      <div className="uh"><b>{me?.name ?? '…'}</b><div className="mut sm">{me?.role === 'ADMIN' ? 'Admin' : me?.role === 'AGENT' ? 'Agen' : me?.role ?? ''} · JVTO</div></div>
-                      <button role="menuitem" className="out" disabled={loggingOut} onClick={() => { setUdrop(false); void logout() }}>{loggingOut ? 'Keluar…' : 'Keluar'}</button>
+                ))}
+              </div>
+            </aside>
+          )}
+          <main className="main">
+            {!chatOnly && (
+              <div className="top">
+                <div className="tl">
+                  <button className="btn sm menu" aria-label="Buka menu" onClick={() => { if (!isM) setCol((p) => ({ ...p, c: !p.c })) }}>☰</button>
+                  <h1 className="ptitle">{TITLES[view]}</h1>
+                </div>
+                <div className="swrap">
+                  <label className="sbox">
+                    <SearchIcon />
+                    <input ref={gsRef} placeholder="Cari nama, nomor, atau isi chat" aria-label="Pencarian global" value={q}
+                      onChange={(e) => { setQ(e.target.value); setSidx(0); setSOpen(true) }}
+                      onFocus={() => setSOpen(true)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') { e.preventDefault(); pick(hits[sel]) }
+                        else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                          e.preventDefault()
+                          const n = hits.length
+                          if (n) setSidx((sel + (e.key === 'ArrowDown' ? 1 : n - 1)) % n)
+                        } else if (e.key === 'Escape') { setQ(''); setSOpen(false) }
+                      }} />
+                    <kbd>⌘K</kbd>
+                  </label>
+                  <button className="mcancel" onClick={() => { setMSearch(false); setQ(''); setSOpen(false) }}>Batal</button>
+                  {sOpen && q.trim() && (
+                    <div className="sres">
+                      {searching ? <div className="mut" style={{ padding: 12 }}>Mencari…</div> : hits.length ? hits.map((r, i) => (
+                        <button key={r.id} type="button" className={i === sel ? 'act' : ''} onClick={() => pick(r)}>
+                          <span className="pill info">Chat</span>
+                          <span style={{ minWidth: 0 }}>
+                            <b>{r.n}</b>
+                            <div className="mut sm" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.s}</div>
+                          </span>
+                        </button>
+                      )) : <div className="mut" style={{ padding: 12 }}>Tidak ditemukan: {q}</div>}
                     </div>
                   )}
                 </div>
+                <div className="attn">
+                  {s.pause && (
+                    <button className="pill bad" onClick={() => { set((d) => { d.btab = 'Agent' }); go('bot') }}>Agent dijeda</button>
+                  )}
+                  <button className="mbtn" aria-label="Cari" onClick={() => { setMSearch(true); setTimeout(() => gsRef.current?.focus(), 0) }}>
+                    <SearchIcon size={22} />
+                  </button>
+                  <button className="btn sm" id="theme" aria-label="Ganti tema" onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}>◐</button>
+                  <div className="umenu" id="umenu">
+                    <button className="ubtn" aria-haspopup="menu" aria-expanded={udrop} aria-label="Menu akun" onClick={() => setUdrop((o) => !o)}>
+                      <span className="uav">{initialsOf(me?.name ?? '')}</span><span className="uname">{me?.name ?? '…'}</span>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                    </button>
+                    {udrop && (
+                      <div className="udrop" role="menu">
+                        <div className="uh"><b>{me?.name ?? '…'}</b><div className="mut sm">{me?.role === 'ADMIN' ? 'Admin' : me?.role === 'AGENT' ? 'Agen' : me?.role ?? ''} · JVTO</div></div>
+                        <button role="menuitem" className="out" disabled={loggingOut} onClick={() => { setUdrop(false); void logout() }}>{loggingOut ? 'Keluar…' : 'Keluar'}</button>
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
-            </div>
+            )}
             {children}
           </main>
         </div>
 
         <div id="toast">{toastM && <div key={toastM.n} className="toast" role="status">{toastM.m}</div>}</div>
 
-        <nav className="mtab" aria-label="Menu utama">
-          {MTAB.map((v) => (
-            <button key={v} className={view === v ? 'on' : ''} onClick={() => go(v)}>
+        {!chatOnly && (
+          <nav className="mtab" aria-label="Menu utama">
+            {MTAB.map((v) => (
+              <button key={v} className={view === v ? 'on' : ''} onClick={() => go(v)}>
+                <span className="mi">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">{NAV_ICON[v]}</svg>
+                  {!!badges[v] && <b className="mbd">{badges[v]}</b>}
+                </span>
+                <span>{TITLES[v]}</span>
+              </button>
+            ))}
+            <button className={MORE.includes(view) ? 'on' : ''} onClick={() => setMore(true)}>
               <span className="mi">
-                <svg viewBox="0 0 24 24" aria-hidden="true">{NAV_ICON[v]}</svg>
-                {!!badges[v] && <b className="mbd">{badges[v]}</b>}
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor" /><circle cx="12" cy="12" r="1.6" fill="currentColor" /><circle cx="19" cy="12" r="1.6" fill="currentColor" /></svg>
+                {!!badges.agent && <b className="mbd">{badges.agent}</b>}
               </span>
-              <span>{TITLES[v]}</span>
+              <span>Lainnya</span>
             </button>
-          ))}
-          <button className={MORE.includes(view) ? 'on' : ''} onClick={() => setMore(true)}>
-            <span className="mi">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor" /><circle cx="12" cy="12" r="1.6" fill="currentColor" /><circle cx="19" cy="12" r="1.6" fill="currentColor" /></svg>
-              {!!badges.agent && <b className="mbd">{badges.agent}</b>}
-            </span>
-            <span>Lainnya</span>
-          </button>
-        </nav>
+          </nav>
+        )}
         {more && (
           <div className="msheet">
             <div className="mscrim" onClick={() => setMore(false)} />

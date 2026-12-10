@@ -8,7 +8,7 @@ import { InboxScreen } from '@/components/inbox/InboxScreen'
 import { LegacyFrame } from '../LegacyFrame'
 import { useNew } from '../store'
 
-export function InboxView() {
+export function InboxView({ basePath = '/inbox' }: { basePath?: '/inbox' | '/chat' }) {
   const st = useNew()
   const { setChatMode, toggleInfo } = st
   // Di ponsel, bar atas dan bar tab bawah disembunyikan selagi satu chat terbuka (sama dengan tampilan contoh).
@@ -20,7 +20,7 @@ export function InboxView() {
           halaman padanannya. */}
       <LegacyFrame skin={false} className="inbox-frame">
         <Suspense fallback={<div className="mut" style={{ padding: 16 }}>Memuat inbox…</div>}>
-          <InboxScreen basePath="/inbox" onSelectedChange={onSelectedChange} onInfo={onInfo} />
+          <InboxScreen basePath={basePath} onSelectedChange={onSelectedChange} onInfo={onInfo} />
         </Suspense>
       </LegacyFrame>
       <div className="infoscrim" onClick={() => toggleInfo(false)} />

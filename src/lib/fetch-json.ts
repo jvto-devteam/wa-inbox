@@ -43,6 +43,11 @@ export function redirectToLogin({ keepPath = true }: { keepPath?: boolean } = {}
   if (typeof globalThis.location === 'undefined') return
   // Guard against a redirect loop if something on the login screen ever calls an API.
   if (globalThis.location.pathname === LOGIN_PATH) return
+  // PWA /chat dibuka sidik jari, bukan password: muat ulang halamannya, ia menampilkan layar kunci.
+  if (globalThis.location.pathname === '/chat') {
+    globalThis.location.href = '/chat'
+    return
+  }
   // Halaman yang sedang dibuka ikut dititipkan: sesudah masuk lagi, operator kembali ke sini.
   globalThis.location.href = keepPath ? loginPathFor(globalThis.location.pathname, globalThis.location.search ?? '') : LOGIN_PATH
 }

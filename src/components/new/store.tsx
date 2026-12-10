@@ -20,7 +20,7 @@ export const ROUTES: Record<ViewKey, string> = {
 }
 
 /** Halaman lama yang tetap ada (tanpa padanan baru) dan menu yang menaunginya. */
-const ALIASES: [string, ViewKey][] = [['/bot-control', 'bot'], ['/templates', 'template']]
+const ALIASES: [string, ViewKey][] = [['/bot-control', 'bot'], ['/templates', 'template'], ['/chat', 'inbox']]
 
 export const TITLES: Record<ViewKey, string> = {
   hub: 'Dashboard',

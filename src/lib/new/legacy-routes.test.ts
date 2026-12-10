@@ -34,7 +34,7 @@ function pageExists(path: string): boolean {
     const dyn = existsSync(base) ? readdirSync(base).find((d) => /^\[.+\]$/.test(d)) : undefined
     return dyn ? tryDir(join(base, dyn), rest.slice(1)) : false
   }
-  return tryDir(APP, segs) || tryDir(join(ROOT, 'src', 'app'), segs)
+  return tryDir(APP, segs) || tryDir(join(ROOT, 'src', 'app', '(chat)'), segs) || tryDir(join(ROOT, 'src', 'app'), segs)
 }
 
 describe('alamat aplikasi', () => {

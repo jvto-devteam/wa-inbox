@@ -950,3 +950,7 @@
  .nwa .lg-mbrand{display:flex}
  .nwa .lg-card{padding:22px 18px}
 }
+
+/* /chat: hanya inbox */
+.nwa.chat-only .app{grid-template-columns:minmax(0,1fr)}
+@media (max-width:860px){.nwa.chat-only .app{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);height:100dvh}}
