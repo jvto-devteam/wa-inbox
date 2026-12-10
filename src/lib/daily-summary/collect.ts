@@ -217,6 +217,9 @@ export type BotEvalRunRow = {
 
 const oneDecimal = (n: number): string => (Math.round(n * 10) / 10).toString()
 
+/** Penurunan skor yang dilaporkan: satu soal penuh (3 poin). Di bawahnya derau penilai antar malam. */
+export const BOT_EVAL_DROP_ALERT = 3
+
 /** `detail.autoRevert.reason` yang ditulis run-eval.ts saat botBrain dikembalikan ke legacy; undefined bila tidak ada. */
 function autoRevertReason(detail: unknown): string | undefined {
   if (typeof detail !== 'object' || detail === null || !('autoRevert' in detail)) return undefined
@@ -235,16 +238,18 @@ function unjudgedCount(detail: unknown): number {
 }
 
 /**
- * Bagian "Uji bot" untuk hari [start, end): `runs` urut terbaru dulu, sebelum `end`. Ada hanya bila run terakhir
- * jatuh di hari itu DAN (gagal, atau skornya turun dari run sebelumnya dengan otak yang sama, atau botBrain
- * baru dikembalikan ke legacy). Run lulus tanpa penurunan -> null: tidak ada yang perlu dibaca owner.
+ * Bagian "Uji bot" untuk hari [start, end): `runs` urut terbaru dulu, sebelum `end`. Yang dinilai run `verified`
+ * terbaru (run `--brain legacy` hanya diagnosis dan tidak boleh menutupi run verified yang gagal). Ada hanya bila
+ * run itu jatuh di hari itu DAN (gagal, atau skornya turun >= BOT_EVAL_DROP_ALERT dari run verified sebelumnya, atau
+ * botBrain baru dikembalikan ke legacy). Run lulus tanpa penurunan -> null: tidak ada yang perlu dibaca owner.
  */
 export function summarizeBotEval(runs: readonly BotEvalRunRow[], start: Date, end: Date): BotEvalSection | null {
-  const latest = runs[0]
+  const verified = runs.filter((r) => r.brain === 'verified')
+  const latest = verified[0]
   if (!latest || latest.createdAt < start || latest.createdAt >= end) return null
-  const previous = runs.slice(1).find((r) => r.brain === latest.brain)
+  const previous = verified[1]
   const revert = autoRevertReason(latest.detail)
-  const dropped = previous !== undefined && latest.scoreAvg < previous.scoreAvg
+  const dropped = previous !== undefined && previous.scoreAvg - latest.scoreAvg >= BOT_EVAL_DROP_ALERT
 
   if (latest.passed && !dropped && !revert) return null
 

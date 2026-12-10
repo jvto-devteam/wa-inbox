@@ -226,6 +226,20 @@ describe('summarizeBotEval — bagian "Uji bot" di ringkasan harian', () => {
     expect(section?.reasons.join(' ')).toMatch(/turun dari 94(\.0)? ke 90/)
   })
 
+  it('I4: penurunan di bawah 3 poin (derau penilai) tidak dilaporkan; 3 poin atau lebih dilaporkan', () => {
+    const previous = run({ createdAt: new Date(at.getTime() - 24 * HOUR), scoreAvg: 94 })
+    expect(summarizeBotEval([run({ scoreAvg: 91.1 }), previous], start, end)).toBeNull()
+    expect(summarizeBotEval([run({ scoreAvg: 91 }), previous], start, end)).toMatchObject({ previousScoreAvg: 94, scoreAvg: 91 })
+  })
+
+  it('M5: run verified terbaru yang dinilai, walau ada run legacy sesudahnya', () => {
+    const failedVerified = run({ passed: false, scoreAvg: 70, createdAt: new Date(at.getTime() - HOUR) })
+    const laterLegacy = run({ brain: 'legacy', passed: true, scoreAvg: 95 })
+    expect(summarizeBotEval([laterLegacy, failedVerified], start, end)).toMatchObject({ brain: 'verified', passed: false, scoreAvg: 70 })
+    // run legacy saja (diagnosis) tidak pernah jadi bagian "Uji bot"
+    expect(summarizeBotEval([run({ brain: 'legacy', passed: false, scoreAvg: 50 })], start, end)).toBeNull()
+  })
+
   it('run otak lain tidak dipakai sebagai pembanding', () => {
     const legacyRun = run({ brain: 'legacy', createdAt: new Date(at.getTime() - 24 * HOUR), scoreAvg: 99 })
     expect(summarizeBotEval([run({ scoreAvg: 90 }), legacyRun], start, end)).toBeNull()

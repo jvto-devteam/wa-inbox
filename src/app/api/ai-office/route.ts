@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
+import { OPERATOR_RUN_WHERE } from '@/lib/bot-control/decision-recorder'
 import { getSession } from '@/lib/auth/get-session'
 import { jakartaDayKey, jakartaDayRange } from '@/lib/daily-summary/time'
 import type { AiAgentKey } from '@/lib/ai-office/activity'
@@ -42,8 +43,8 @@ export async function GET(req: Request) {
     const { start } = jakartaDayRange(jakartaDayKey(new Date()))
 
     const [botLast, botToday, reviewLast, reviewToday, bookingLast, bookingToday, topicLast, topicToday] = await Promise.all([
-      prisma.botDecisionRun.findFirst({ orderBy: { startedAt: 'desc' }, select: { startedAt: true, mode: true, conversationId: true } }),
-      prisma.botDecisionRun.count({ where: { startedAt: { gte: start } } }),
+      prisma.botDecisionRun.findFirst({ where: OPERATOR_RUN_WHERE, orderBy: { startedAt: 'desc' }, select: { startedAt: true, mode: true, conversationId: true } }),
+      prisma.botDecisionRun.count({ where: { ...OPERATOR_RUN_WHERE, startedAt: { gte: start } } }),
       prisma.conversation.findFirst({ where: { chatReviewAt: { not: null } }, orderBy: { chatReviewAt: 'desc' }, select: { id: true, chatReviewAt: true } }),
       prisma.conversation.count({ where: { chatReviewAt: { gte: start } } }),
       prisma.bookingActionEvent.findFirst({

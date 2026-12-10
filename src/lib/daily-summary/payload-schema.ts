@@ -347,6 +347,8 @@ const gapItemSchema = z.object({
   contactName: z.string().nullable(),
   topic: z.string(),
   reason: z.string(),
+  /** Label owner dari `knowledgeGapLabel(reason)`. Opsional: payload lama tidak punya. */
+  label: z.string().optional(),
   messageText: z.string(),
 })
 

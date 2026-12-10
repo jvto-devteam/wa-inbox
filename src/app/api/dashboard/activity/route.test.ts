@@ -48,6 +48,16 @@ beforeEach(() => {
 })
 
 describe('GET /api/dashboard/activity', () => {
+  it('I2: tidak ada query yang menghitung baris verified_shadow (draf yang tidak terkirim)', async () => {
+    await GET(req())
+    const noShadow = expect.objectContaining({ mode: { not: 'verified_shadow' } })
+    const groupBy = mockPrisma.botDecisionRun.groupBy as unknown as Mock
+    expect(groupBy).toHaveBeenCalledTimes(3)
+    for (const call of groupBy.mock.calls) expect(call[0].where).toEqual(noShadow)
+    expect(mockPrisma.botDecisionRun.aggregate.mock.calls[0][0].where).toEqual(noShadow)
+    expect(mockPrisma.botDecisionRun.count.mock.calls[0][0]?.where).toEqual(noShadow)
+  })
+
   it('mengelompokkan keputusan per topik, dan urut total menurun', async () => {
     topicStatusFixture = [
       { topic: 'route_endpoint', status: 'CLARIFIED', _count: { _all: 12 } },

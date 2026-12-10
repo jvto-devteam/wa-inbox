@@ -143,6 +143,19 @@ describe('buildPayload', () => {
     expect(p.gaps.byTopic[0]).toEqual({ key: 'ijen', count: 2 })
     expect(p.gaps.openTotal).toBe(9)
   })
+
+  it('I3: label gap ikut tersimpan lewat skema (round-trip); payload lama tanpa label tetap lolos', () => {
+    const gap = { id: 'g1', conversationId: 'open', messageId: null, contactName: null, topic: 'ijen', reason: 'verified_no_data', label: 'Belum ada datanya', messageText: 'x' }
+    const p = buildPayload(DATE, day([], { gaps: [gap] }), new Map(), end)
+    const parsed = dailySummaryPayloadSchema.safeParse(JSON.parse(JSON.stringify(p)))
+    expect(parsed.success).toBe(true)
+    expect(parsed.data?.gaps.items[0]).toMatchObject({ reason: 'verified_no_data', label: 'Belum ada datanya' })
+
+    const legacy = buildPayload(DATE, day([], { gaps: [{ ...gap, label: undefined as unknown as string }] }), new Map(), end)
+    const parsedOld = dailySummaryPayloadSchema.safeParse(JSON.parse(JSON.stringify(legacy)))
+    expect(parsedOld.success).toBe(true)
+    expect(parsedOld.data?.gaps.items[0].label).toBeUndefined()
+  })
 })
 
 describe('buildPayload — Uji bot', () => {

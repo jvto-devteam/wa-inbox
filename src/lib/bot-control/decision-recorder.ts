@@ -24,6 +24,13 @@ import { EXISTING_BOT_FLOW_KEY, WHATSAPP_EXISTING_BOT_FLOW } from '@/lib/bot-con
 
 export type DecisionRunStatus = 'REPLIED' | 'CLARIFIED' | 'HANDOFF' | 'FAILED' | 'SKIPPED' | 'SIMULATED'
 
+/**
+ * Filter for every operator count and list of decision runs (dashboard, Kantor AI). A `verified_shadow` row is the unsent
+ * draft of the verified brain next to the real decision of the same turn: counting or showing it doubles every turn and
+ * presents a reply the customer never got.
+ */
+export const OPERATOR_RUN_WHERE = { mode: { not: 'verified_shadow' } } satisfies Prisma.BotDecisionRunWhereInput
+
 export type RecordDecisionRunParams = {
   /**
    * Id yang sudah dibuat pemanggil di AWAL penanganan pesan (src/lib/pipeline/tracer.ts),

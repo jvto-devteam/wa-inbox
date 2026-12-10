@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { sampleReport, stubReportFetch } from './__fixtures__/report'
-import { stubSummaryFetch } from './__fixtures__/summary'
+import { sampleSummary, stubSummaryFetch } from './__fixtures__/summary'
 import { stubQueueFetch } from './__fixtures__/antrean'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NewShell } from './Shell'
@@ -151,6 +151,28 @@ describe('tata letak berbeda per halaman /new', () => {
     fireEvent.click(within(emma[0] as HTMLElement).getByText('Lepas'))
     fireEvent.click(within(document.querySelector('.msheet') as HTMLElement).getByText('Lepas'))
     await waitFor(() => expect(fn.mock.calls.some(([u]) => String(u) === '/api/summary-items/i1/drop')).toBe(true))
+  })
+
+  it('Ringkasan: celah data bot (dengan label) dan Uji bot tampil hanya bila ada pengecualian', async () => {
+    const res = sampleSummary()
+    res.summary!.payload!.gaps.items = [
+      { id: 'g1', conversationId: 'c1', messageId: 'm1', contactName: 'Emma R.', topic: 'ijen', reason: 'verified_no_data', label: 'Belum ada datanya', messageText: 'Is there an ATM near the homestay?' },
+    ]
+    res.summary!.payload!.botEval = { brain: 'verified', at: '', scoreAvg: 80, maxScore: 96, previousScoreAvg: null, passed: false, fabricatedCount: 0, revertedToLegacy: false, reasons: ['Evaluasi tidak lulus: skor rata-rata 80 dari 96.'] }
+    stubSummaryFetch(res)
+    const { unmount } = show(<RingkasanView />)
+    await waitFor(() => expect(document.getElementById('r-bot')).not.toBeNull())
+    const card = document.getElementById('r-bot')!
+    expect(card.textContent).toContain('Belum ada datanya')
+    expect(card.textContent).toContain('Is there an ATM near the homestay?')
+    expect(card.textContent).toContain('Evaluasi tidak lulus: skor rata-rata 80 dari 96.')
+    expect(card.querySelector('a')?.getAttribute('href')).toBe('/inbox?conversation=c1&message=m1')
+    unmount()
+
+    stubSummaryFetch()
+    show(<RingkasanView />)
+    await waitFor(() => expect(document.querySelector('.pg-urgent')).not.toBeNull())
+    expect(document.getElementById('r-bot')).toBeNull()
   })
 
   it('Ringkasan: admin membuat ulang lewat POST generate; non-admin tanpa tombol', async () => {

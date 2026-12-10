@@ -2,11 +2,13 @@
 // Fungsi murni: payload ringkasan harian → poin penting per jenis + daftar per percakapan.
 import type { DailySummaryResponse } from '@/app/api/daily-summary/route'
 import type { SummaryItemStatus } from '@/lib/summary-items/status'
+import { knowledgeGapLabel } from '@/lib/inbox/gap-labels'
 import {
   normalizePoint,
   normalizeQuestion,
   POINT_KINDS,
   unkeptPromises,
+  type BotEvalSection,
   type ConversationReview,
   type PointKind,
 } from '@/lib/daily-summary/payload-schema'
@@ -34,6 +36,15 @@ export interface SummaryChat {
   active: boolean
 }
 
+/** Satu pertanyaan yang tidak bisa dijawab bot dari data (KnowledgeGapLog hari itu), dengan label owner. */
+export interface SummaryGap {
+  label: string
+  name: string
+  text: string
+  conversationId: string
+  messageId: string | null
+}
+
 export interface SummaryDay {
   date: string
   status: string
@@ -43,6 +54,9 @@ export interface SummaryDay {
   /** AR-04: janji admin belum ditepati SEKARANG = isi tab Janji Admin di Antrean (item PROMISE OPEN). */
   openPromises: number
   chats: SummaryChat[]
+  /** Spec §5.9: hanya pengecualian bot (celah data, Uji bot); kosong/null = tidak ada yang perlu dibaca. */
+  gaps: SummaryGap[]
+  botEval: BotEvalSection | null
 }
 
 /** Href Inbox untuk satu percakapan, opsional menyorot pesan. */
@@ -100,5 +114,9 @@ export function summaryDay(res: DailySummaryResponse): SummaryDay | null {
     points,
     openPromises: res.openPromises,
     chats,
+    gaps: (p?.gaps.items ?? [])
+      .filter((g) => !res.hidden[g.conversationId])
+      .map((g) => ({ label: g.label ?? knowledgeGapLabel(g.reason), name: g.contactName || 'Tanpa nama', text: g.messageText, conversationId: g.conversationId, messageId: g.messageId })),
+    botEval: p?.botEval ?? null,
   }
 }

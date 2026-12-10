@@ -63,4 +63,24 @@ describe('summaryDay', () => {
     expect(chatHref('c1')).toBe('/inbox?conversation=c1')
     expect(chatHref('c1', 'm7')).toBe('/inbox?conversation=c1&message=m7')
   })
+
+  it('I3/I4: celah data bot dengan labelnya dan bagian Uji bot ikut ke halaman Ringkasan; yang tersaring tidak', () => {
+    const res = sampleSummary()
+    const p = res.summary!.payload!
+    p.gaps.items = [
+      { id: 'g1', conversationId: 'c1', messageId: 'm1', contactName: 'Emma R.', topic: 'ijen', reason: 'verified_no_data', label: 'Belum ada datanya', messageText: 'Is there an ATM near the homestay?' },
+      // payload lama tanpa label: label dari kode alasannya
+      { id: 'g2', conversationId: 'c1', messageId: null, contactName: 'Emma R.', topic: 'harga', reason: 'eko_unavailable', messageText: 'How much?' },
+      { id: 'g3', conversationId: 'c2', messageId: null, contactName: 'Lukas B.', topic: 'x', reason: 'verified_no_data', label: 'Belum ada datanya', messageText: 'y' },
+    ]
+    p.botEval = { brain: 'verified', at: '', scoreAvg: 80, maxScore: 96, previousScoreAvg: null, passed: false, fabricatedCount: 0, revertedToLegacy: false, reasons: ['Evaluasi tidak lulus.'] }
+    res.hidden = { c2: 'NOMOR_INDONESIA' }
+    const D = summaryDay(res)!
+    expect(D.gaps).toEqual([
+      { label: 'Belum ada datanya', name: 'Emma R.', text: 'Is there an ATM near the homestay?', conversationId: 'c1', messageId: 'm1' },
+      { label: 'Data ekosistem tidak terbaca', name: 'Emma R.', text: 'How much?', conversationId: 'c1', messageId: null },
+    ])
+    expect(D.botEval?.reasons).toEqual(['Evaluasi tidak lulus.'])
+    expect(summaryDay(sampleSummary())).toMatchObject({ gaps: [], botEval: null })
+  })
 })

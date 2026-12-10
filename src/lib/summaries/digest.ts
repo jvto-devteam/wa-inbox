@@ -13,11 +13,13 @@
  * percakapan yang sama lintas hari) dan kode booking backoffice (bukan data pribadi; perlu untuk
  * mengaitkan insight ke booking).
  */
+import { knowledgeGapLabel } from '@/lib/inbox/gap-labels'
 import {
   dailySummaryPayloadSchema,
   normalizePoint,
   normalizePromise,
   normalizeQuestion,
+  type BotEvalSection,
   type ConversationReview,
   type DailySummaryPayload,
 } from '@/lib/daily-summary/payload-schema'
@@ -125,7 +127,15 @@ export type SummaryDigest = {
     tripBrief: DailySummaryPayload['newLeads'][number]['tripBrief']
   }[]
   handoffs: { count: number; stillWaiting: number }
-  gaps: { newCount: number; openTotal: number; byReason: { key: string; count: number }[]; byTopic: { key: string; count: number }[] }
+  gaps: {
+    newCount: number
+    openTotal: number
+    /** `label` = kalimat owner untuk kode alasan (knowledgeGapLabel). */
+    byReason: { key: string; count: number; label: string }[]
+    byTopic: { key: string; count: number }[]
+  }
+  /** Bagian "Uji bot" (hanya pengecualian, collect.ts summarizeBotEval); null bila tidak ada. */
+  botEval: BotEvalSection | null
 }
 
 /**
@@ -173,6 +183,12 @@ export function buildSummaryDigest(
       tripBrief: n.tripBrief,
     })),
     handoffs: { count: p.handoffs.length, stillWaiting: p.handoffs.filter((h) => h.stillWaiting).length },
-    gaps: { newCount: p.gaps.newCount, openTotal: p.gaps.openTotal, byReason: p.gaps.byReason, byTopic: p.gaps.byTopic },
+    gaps: {
+      newCount: p.gaps.newCount,
+      openTotal: p.gaps.openTotal,
+      byReason: p.gaps.byReason.map((r) => ({ ...r, label: knowledgeGapLabel(r.key) })),
+      byTopic: p.gaps.byTopic,
+    },
+    botEval: p.botEval ?? null,
   }
 }
