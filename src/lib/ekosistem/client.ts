@@ -303,15 +303,34 @@ async function readSnapshotFile(file: string): Promise<EkoSnapshot | null> {
   }
 }
 
+/** Share of the last good package count a live snapshot must keep (I6): fewer means a contract field or flag broke. */
+const MIN_PACKAGE_SHARE = 0.8
+
+/**
+ * Throws when a live snapshot parses but is degenerate: no package at all, or far fewer than the last good one. Every
+ * file can still parse when an ekosistem commit renames a contract field or the channel flags, and the bot would then
+ * tell customers that real tours are not offered.
+ */
+function assertPlausible(snapshot: EkoSnapshot, previous: EkoSnapshot | null): void {
+  const count = snapshot.packages.length
+  if (count < 1) throw new EkoUnavailableError('the live ekosistem data has no offered package')
+  const floor = previous ? Math.ceil(MIN_PACKAGE_SHARE * previous.packages.length) : 0
+  if (count < floor) {
+    throw new EkoUnavailableError(`the live ekosistem data has ${count} offered packages, the last good snapshot ${previous?.packages.length} (at least ${floor} expected)`)
+  }
+}
+
 export async function loadEkoSnapshot(opts: { dir?: string; snapshotFile?: string; now?: number } = {}): Promise<EkoSnapshot> {
   const now = opts.now ?? Date.now()
-  const dir = opts.dir ?? process.env.EKOSISTEM_DIR
-  const snapshotFile = opts.snapshotFile ?? process.env.EKO_SNAPSHOT_FILE ?? '.cache/eko-snapshot.json'
+  // `||`, not `??`: an empty line in .env ("EKO_SNAPSHOT_FILE=") loads as '' and must still mean the default.
+  const dir = opts.dir ?? (process.env.EKOSISTEM_DIR?.trim() || undefined)
+  const snapshotFile = opts.snapshotFile ?? (process.env.EKO_SNAPSHOT_FILE?.trim() || '.cache/eko-snapshot.json')
 
   if (memory && memory.dir === dir && now - memory.at < TTL_MS) return memory.snapshot
 
   try {
     const snapshot = await loadLive(dir, now)
+    assertPlausible(snapshot, lastGood ?? (await readSnapshotFile(snapshotFile)))
     memory = { dir, at: now, snapshot }
     lastGood = snapshot
     await writeSnapshotFile(snapshotFile, snapshot)

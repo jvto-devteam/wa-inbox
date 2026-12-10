@@ -32,8 +32,10 @@ Catatan kecil (tidak menghalangi): `PENDING_GAP_REASONS` ganda di `message-draft
 Semua perintah di VPS `jvto` (PATH nvm Node 22 sudah diekspor, CLAUDE.md §7). Jalankan satu per satu dan berhenti bila ada
 yang gagal.
 
-1. **Siapkan env.** Di `.env` VPS: `EKOSISTEM_DIR=/var/www/jvto-ekosistem` (folder hanya dibaca). `EKO_SNAPSHOT_FILE` boleh
-   dibiarkan kosong (bawaan `.cache/eko-snapshot.json`). Kosong dua-duanya: jalur `verified` tidak bisa jalan dan eval gagal.
+1. **Siapkan env.** Di `.env` VPS: `EKOSISTEM_DIR=/var/www/jvto-ekosistem` (folder hanya dibaca). `EKO_SNAPSHOT_FILE` tidak
+   perlu ditulis: tanpa baris itu, atau dengan baris kosong, salinan terakhir disimpan di `.cache/eko-snapshot.json`. Tanpa
+   `EKOSISTEM_DIR`, jalur `verified` hanya bisa memakai salinan terakhir itu; bila salinannya belum ada, jalur `verified` tidak
+   bisa jalan dan eval gagal.
 2. **Deploy** kode seperti biasa: `git fetch --all`, pastikan sinkron dengan origin, lalu `git checkout` commit yang disetujui.
    (Commit ini yang akan dicocokkan dengan hasil eval, jadi jangan menyalin berkas tanpa `git`.)
 3. **Migrasi.** `prisma/migrations/20261210090000_bot_brain_eval_run/migration.sql` sudah dibuat offline dan aditif

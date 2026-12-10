@@ -118,8 +118,12 @@ describe('loadEkoSnapshot', () => {
   })
 
   it('never reads forbidden files', async () => {
-    await load()
-    const asked = readFileSpy.mock.calls.map((call) => path.relative(FIXTURES, String(call[0])).replace(/\\/g, '/'))
+    const snapshotFile = freshSnapshotFile()
+    await load(FIXTURES, { snapshotFile })
+    // The last-good snapshot file (read for the package floor) is our own cache, not an ekosistem file.
+    const asked = readFileSpy.mock.calls
+      .filter((call) => String(call[0]) !== snapshotFile)
+      .map((call) => path.relative(FIXTURES, String(call[0])).replace(/\\/g, '/'))
     expect(asked.length).toBeGreaterThan(10)
     for (const rel of asked) {
       expect(rel.startsWith('archive/')).toBe(false)
@@ -276,6 +280,72 @@ describe('loadEkoSnapshot', () => {
     expect(fallback.packages.map((p) => p.slug)).toContain(BALI)
     expect(fallback.deposit.fullPaymentWithinDays).toBe(14)
     expect(fallback.loadedAt).toBe(live.loadedAt)
+  })
+
+  it('I5: an empty EKO_SNAPSHOT_FILE (as .env loads "EKO_SNAPSHOT_FILE=") still uses .cache/eko-snapshot.json', async () => {
+    vi.stubEnv('EKO_SNAPSHOT_FILE', '  ')
+    const mkdir = vi.spyOn(fsp, 'mkdir').mockResolvedValue(undefined)
+    const write = vi.spyOn(fsp, 'writeFile').mockResolvedValue(undefined)
+    const rename = vi.spyOn(fsp, 'rename').mockResolvedValue(undefined)
+    try {
+      await loadEkoSnapshot({ dir: FIXTURES })
+      expect(String(write.mock.calls[0]?.[0])).toMatch(/^\.cache\/eko-snapshot\.json\.\d+\.tmp$/)
+      expect(rename).toHaveBeenCalledWith(expect.any(String), '.cache/eko-snapshot.json')
+
+      resetEkoCache()
+      readFileSpy.mockClear()
+      await loadEkoSnapshot({ dir: path.join(tmp, 'does-not-exist') }).catch(() => undefined)
+      expect(readFileSpy.mock.calls.map((c) => String(c[0]))).toContain('.cache/eko-snapshot.json')
+    } finally {
+      mkdir.mockRestore()
+      write.mockRestore()
+      rename.mockRestore()
+      vi.unstubAllEnvs()
+    }
+  })
+
+  it('I6: a live snapshot with no package is never accepted; with no last good one it is unavailable', async () => {
+    const dir = await copyFixtures('no-packages')
+    const contracts = path.join(dir, `${CORE}/tour-products`)
+    for (const f of await fsp.readdir(contracts)) if (f.endsWith('.product-contract.json')) await rm(path.join(contracts, f))
+    const snapshotFile = freshSnapshotFile()
+    await expect(load(dir, { snapshotFile })).rejects.toBeInstanceOf(EkoUnavailableError)
+    await expect(fsp.access(snapshotFile)).rejects.toThrow()
+  })
+
+  it('I6: a drop below 80% of the last good package count serves the last good snapshot and keeps it on disk', async () => {
+    const full = await load(FIXTURES)
+    const keep = async (name: string, slugs: string[]) => {
+      const dir = await copyFixtures(name)
+      const contracts = path.join(dir, `${CORE}/tour-products`)
+      const wanted = new Set(slugs.map((slug) => path.basename(contractFile(slug))))
+      for (const f of await fsp.readdir(contracts)) if (f.endsWith('.product-contract.json') && !wanted.has(f)) await rm(path.join(contracts, f))
+      return dir
+    }
+    const ten = full.packages.slice(0, 10).map((p) => p.slug)
+    expect(ten).toHaveLength(10)
+    const snapshotFile = freshSnapshotFile()
+
+    resetEkoCache()
+    expect((await load(await keep('ten', ten), { snapshotFile })).packages).toHaveLength(10)
+
+    // 10 -> 5 (a renamed contract field or channel flag): the last good 10 are served, the file is not overwritten.
+    resetEkoCache()
+    const five = await keep('five', ten.slice(0, 5))
+    await load(await keep('ten-again', ten), { snapshotFile }) // seed the in-memory last good
+    const served = await load(five, { snapshotFile, now: Date.now() + 11 * 60_000 })
+    expect(served.source).toBe('last_good')
+    expect(served.packages).toHaveLength(10)
+    resetEkoCache() // after a restart only the disk copy is left: still 10, and the floor still applies
+    const afterRestart = await load(five, { snapshotFile })
+    expect(afterRestart.source).toBe('last_good')
+    expect(afterRestart.packages).toHaveLength(10)
+
+    // 10 -> 8 is within the floor (ceil(0.8 x 10) = 8) and accepted.
+    resetEkoCache()
+    const eight = await load(await keep('eight', ten.slice(0, 8)), { snapshotFile })
+    expect(eight.source).toBe('live')
+    expect(eight.packages).toHaveLength(8)
   })
 
   it('throws EkoUnavailableError when no live data and no snapshot exist', async () => {
