@@ -21,7 +21,7 @@ import { collectDay, type CollectedDay, type ConversationFacts, type TranscriptM
 import { reviewConversation } from './review'
 import { pruneChatReviews, saveChatReview } from '@/lib/chat-review/store'
 import { buildPayload, generateDailySummary, pruneDailySummaries, reusableReview } from './generate'
-import type { ConversationReview } from './payload-schema'
+import { dailySummaryPayloadSchema, type ConversationReview } from './payload-schema'
 import { jakartaDayRange } from './time'
 
 const mockPrisma = prisma as unknown as DeepMockProxy<PrismaClient>
@@ -142,6 +142,19 @@ describe('buildPayload', () => {
     expect(p.gaps.byReason).toEqual([{ key: 'reply_unsourced', count: 2 }, { key: 'no_facts_resolved', count: 1 }])
     expect(p.gaps.byTopic[0]).toEqual({ key: 'ijen', count: 2 })
     expect(p.gaps.openTotal).toBe(9)
+  })
+})
+
+describe('buildPayload — Uji bot', () => {
+  it('membawa bagian "Uji bot" dari hari yang dikumpulkan, dan tetap lolos skema; tanpa temuan tidak ada kuncinya', () => {
+    const botEval = { brain: 'verified', at: end.toISOString(), scoreAvg: 70, maxScore: 96, previousScoreAvg: 90, passed: false, fabricatedCount: 1, revertedToLegacy: true, reasons: ['Evaluasi tidak lulus.'] }
+    const withSection = buildPayload(DATE, day([], { botEval }), new Map(), end)
+    expect(withSection.botEval).toEqual(botEval)
+    expect(dailySummaryPayloadSchema.safeParse(withSection).success).toBe(true)
+
+    const without = buildPayload(DATE, day([], { botEval: null }), new Map(), end)
+    expect('botEval' in without).toBe(false)
+    expect(dailySummaryPayloadSchema.safeParse(without).success).toBe(true)
   })
 })
 

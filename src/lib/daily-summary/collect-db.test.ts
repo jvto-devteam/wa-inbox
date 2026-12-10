@@ -28,6 +28,7 @@ beforeEach(() => {
         ]) as never)
   ;(mockPrisma.message.groupBy as unknown as { mockResolvedValue: (v: unknown) => void }).mockResolvedValue([])
   mockPrisma.message.findMany.mockResolvedValue([])
+  mockPrisma.botEvalRun.findMany.mockResolvedValue([])
   mockPrisma.botDecisionRun.findMany.mockResolvedValue([
     { id: 'r1', conversationId: 'c-id', startedAt: start, inboundText: 'x' },
     { id: 'r2', conversationId: 'c-de', startedAt: start, inboundText: 'y' },

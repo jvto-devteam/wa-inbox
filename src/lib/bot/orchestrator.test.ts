@@ -5567,6 +5567,16 @@ describe('Task 11: Settings.botBrain wiring', () => {
     expect(runShadowTurn).not.toHaveBeenCalled()
   })
 
+  it.each([
+    ['an isTest conversation', { isTest: true, contact: { phone: '6281234567890' } }],
+    ["an eval- phone", { isTest: false, contact: { phone: 'eval-D01-solo-bali-3d' } }],
+  ])('a shadow turn is not started for %s (test and eval traffic stay out of the shadow comparison)', async (_label, extra) => {
+    brain('shadow')
+    mockPrisma.conversation.findUniqueOrThrow.mockResolvedValue({ id: 'conv_1', tripBrief: {}, ...extra } as never)
+    await decideAndRespond('conv_1', 'i want to go to ijen')
+    expect(runShadowTurn).not.toHaveBeenCalled()
+  })
+
   it("options.brainOverride 'verified' wins over settings.botBrain 'legacy'", async () => {
     brain('legacy')
     const result = await decideAndRespond('conv_1', 'how much is ijen?', undefined, { brainOverride: 'verified' })

@@ -1861,6 +1861,8 @@ export async function decideAndRespond(
     // this turn falls through to the legacy path (gate included) and the gap is recorded.
     // 'shadow' answers with legacy and runs the verified path afterwards, only to record it (never
     // for a draft: generating a draft has no side effects).
+    // Test conversations (Test Lab) and eval conversations (phones starting 'eval-') never feed the shadow comparison.
+    const isTestTraffic = (c: { isTest: boolean; contact: { phone: string | null } }) => c.isTest || (c.contact.phone?.startsWith('eval-') ?? false)
     const brain = options.brainOverride ?? settings.botBrain
     if (brain === 'verified') {
       try {
@@ -1877,7 +1879,7 @@ export async function decideAndRespond(
         trace.push('Data ekosistem tidak terbaca', 'Jalur verified tidak bisa berjalan tanpa data ekosistem -- giliran ini dijawab jalur legacy.')
         recordOrQueueKnowledgeGap(conversationId, 'general', 'eko_unavailable', inboundText, options.draft?.knowledgeGaps)
       }
-    } else if (brain === 'shadow' && !options.draft) {
+    } else if (brain === 'shadow' && !options.draft && !isTestTraffic(conversation)) {
       shadowTurn.pending = { tripBrief: (conversation.tripBrief as TripBrief | null) ?? {}, model: settings.ollamaModel }
     }
 

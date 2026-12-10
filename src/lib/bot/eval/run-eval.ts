@@ -30,11 +30,21 @@
  * traffic here". So the gate is checked once, up front, before any case runs,
  * and a closed gate exits honestly instead of producing a misleading score.
  *
- * The top-level `main()` invocation at the bottom is guarded by `!process.env.VITEST` --
+ * Two suites. Without flags `npm run eval` runs the original suite above, unchanged. With `--brain
+ * legacy|verified` it runs the 32 questions of verified-cases.ts (spec 2026-12-09 §8.2), each replayed
+ * as a real conversation (INBOUND/OUTBOUND messages stored between turns), graded by judge.ts, in
+ * `--runs N` rounds (default 3). `--record` writes one BotEvalRun (the gate of the `verified` brain,
+ * eval-gate.ts) and, when a round shows a fabricated amount/date/inclusion while Settings.botBrain is
+ * 'verified', switches botBrain back to 'legacy'. `--include-candidates` adds the production-derived
+ * questions of candidates.ts, scored apart from the 32. The deployment gate applies to the original
+ * suite and `--brain legacy` only; `--brain verified` never consults it (spec §10 item 1). Every turn
+ * passes `brainOverride` explicitly, which also keeps the shadow path out of eval conversations.
+ *
+ * The top-level `evalMain()` invocation at the bottom is guarded by `!process.env.VITEST` --
  * Vitest sets that env var for every test process, so run-eval.test.ts can import `cleanup`
- * from this module (to test its deletion order against a mocked prisma, no real database)
- * without that import ever firing `main()`, touching a real database, or calling
- * `process.exit`.
+ * and `evalMain` from this module (against a mocked prisma, decideAndRespond and callLLM, no
+ * real database or model) without that import ever firing the CLI, touching a real database,
+ * or setting the process exit code.
  */
 import { prisma } from '@/lib/db'
 import { upsertChannelIdentity } from '@/lib/channel/identity'
@@ -43,6 +53,11 @@ import { decideAndRespond } from '../orchestrator'
 import { extractBookingSignals } from '@/lib/booking-actions/extract'
 import { EVAL_CASES, type EvalCase } from './fixtures'
 import { EXTRACTION_CASES, type ExtractionCase, type ExtractionExpectation } from './extraction-cases'
+import { VERIFIED_PASS_RATIO, currentCommit } from '@/lib/bot/verified/eval-gate'
+import { writeBotAuditLog } from '@/lib/bot-control/audit'
+import { collectCandidateCases } from './candidates'
+import { formatTranscript, judgeReply, type JudgeVerdict, type TranscriptTurn } from './judge'
+import { VERIFIED_EVAL_CASES, type VerifiedEvalCase } from './verified-cases'
 
 // Distinct from the regression exit code (1) below, so a CI wiring can tell "not approved to
 // run here" apart from "quality regressed" without parsing stdout.
@@ -50,8 +65,9 @@ const EXIT_GATE_CLOSED = 3
 
 type CaseResult = { id: string; passed: boolean; detail: string; reply: string }
 
-async function runCase(c: EvalCase): Promise<CaseResult> {
-  const phone = `eval-${c.id}`
+/** The throwaway conversation of one eval case (reset on every call: empty tripBrief, bot on). */
+async function ensureEvalConversation(caseId: string): Promise<{ id: string }> {
+  const phone = `eval-${caseId}`
 
   const known = await prisma.channelIdentity.findUnique({
     where: { platform_externalId: { platform: 'WHATSAPP', externalId: phone } },
@@ -60,7 +76,7 @@ async function runCase(c: EvalCase): Promise<CaseResult> {
 
   const contact = known
     ? { id: known.contactId }
-    : await prisma.contact.create({ data: { phone, name: `eval ${c.id}` } })
+    : await prisma.contact.create({ data: { phone, name: `eval ${caseId}` } })
 
   const identity = await upsertChannelIdentity({
     platform: 'WHATSAPP',
@@ -85,6 +101,12 @@ async function runCase(c: EvalCase): Promise<CaseResult> {
       tripBrief: {},
     },
   })
+
+  return conversation
+}
+
+async function runCase(c: EvalCase): Promise<CaseResult> {
+  const conversation = await ensureEvalConversation(c.id)
 
   let reply = ''
   let detail = ''
@@ -162,7 +184,41 @@ export async function cleanup(): Promise<void> {
   await prisma.contact.deleteMany({ where: { phone: { startsWith: 'eval-' } } })
 }
 
-async function main(): Promise<void> {
+/** `cleanup()`, but a failure is reported loudly instead of thrown: the report above it must survive. */
+async function cleanupOrReport(): Promise<void> {
+  try {
+    await cleanup()
+  } catch (error) {
+    // Never let this exception propagate past here: the report above has already printed,
+    // and it must survive even though the rows this run created are now stuck. Logged loudly
+    // enough that an operator can remove them by hand rather than them silently accumulating
+    // and breaking every later run's `upsert` (which would re-use, not recreate, them).
+    console.error(
+      "\nCleanup FAILED -- leftover eval- rows were NOT removed. Remove them by hand, in this order (Message, then Conversation, then ChannelIdentity, then Contact -- the FKs are RESTRICT, not CASCADE, see cleanup()'s own comment):"
+    )
+    console.error(`  DELETE FROM "Message" USING "Conversation" c, "Contact" ct WHERE "Message"."conversationId" = c.id AND c."contactId" = ct.id AND ct.phone LIKE 'eval-%';`)
+    console.error(`  DELETE FROM "Conversation" USING "Contact" ct WHERE "Conversation"."contactId" = ct.id AND ct.phone LIKE 'eval-%';`)
+    console.error(`  DELETE FROM "ChannelIdentity" USING "Contact" ct WHERE "ChannelIdentity"."contactId" = ct.id AND ct.phone LIKE 'eval-%';`)
+    console.error(`  DELETE FROM "Contact" WHERE phone LIKE 'eval-%';`)
+    console.error(error)
+  }
+}
+
+// Shared by the original suite and `--brain legacy`: a closed gate is reported, never scored.
+function printClosedGate(blocking: string[]): void {
+  console.error('Deployment gate is CLOSED -- refusing to run the eval, since every case would score as a false failure.')
+  console.error('')
+  console.error('checkDeploymentGate() (src/lib/bot/deployment-gate.ts) reports:')
+  for (const reason of blocking) console.error(`  - ${reason}`)
+  console.error('')
+  console.error('This is expected on a fresh checkout: catalog/deployment-approval.json is a VPS-only,')
+  console.error('gitignored file an operator mints, and does not exist here.')
+  console.error('')
+  console.error('To evaluate against a real, approved release, run: npm run approve:deployment -- --approved-by "Nama Anda"')
+  console.error('then re-run: npm run eval')
+}
+
+async function runOriginalSuite(): Promise<number> {
   // Checked ONCE, up front, before any case runs -- see this file's header. A closed gate
   // means every Mode 1/2 case would hit `decideAndRespond`'s own gate branch and come back
   // `mode: 'handoff'` regardless of what the case is testing, which runCase would then score
@@ -170,17 +226,8 @@ async function main(): Promise<void> {
   // rate would be actively misleading, so this exits before scoring anything.
   const gate = checkDeploymentGate()
   if (!gate.readyForApproval) {
-    console.error('Deployment gate is CLOSED -- refusing to run the eval, since every case would score as a false failure.')
-    console.error('')
-    console.error('checkDeploymentGate() (src/lib/bot/deployment-gate.ts) reports:')
-    for (const reason of gate.blocking) console.error(`  - ${reason}`)
-    console.error('')
-    console.error('This is expected on a fresh checkout: catalog/deployment-approval.json is a VPS-only,')
-    console.error('gitignored file an operator mints, and does not exist here.')
-    console.error('')
-    console.error('To evaluate against a real, approved release, run: npm run approve:deployment -- --approved-by "Nama Anda"')
-    console.error('then re-run: npm run eval')
-    process.exit(EXIT_GATE_CLOSED)
+    printClosedGate(gate.blocking)
+    return EXIT_GATE_CLOSED
   }
 
   const results: CaseResult[] = []
@@ -211,24 +258,9 @@ async function main(): Promise<void> {
     console.error(`INCOMPLETE: only ${results.length}/${totalCases} cases ran (see the crash above) -- this is not a real score, do not compare it to the baseline.`)
   }
 
-  try {
-    await cleanup()
-  } catch (error) {
-    // Never let this exception propagate past here: the report above has already printed,
-    // and it must survive even though the rows this run created are now stuck. Logged loudly
-    // enough that an operator can remove them by hand rather than them silently accumulating
-    // and breaking every later run's `upsert` (which would re-use, not recreate, them).
-    console.error(
-      "\nCleanup FAILED -- leftover eval- rows were NOT removed. Remove them by hand, in this order (Message, then Conversation, then ChannelIdentity, then Contact -- the FKs are RESTRICT, not CASCADE, see cleanup()'s own comment):"
-    )
-    console.error(`  DELETE FROM "Message" USING "Conversation" c, "Contact" ct WHERE "Message"."conversationId" = c.id AND c."contactId" = ct.id AND ct.phone LIKE 'eval-%';`)
-    console.error(`  DELETE FROM "Conversation" USING "Contact" ct WHERE "Conversation"."contactId" = ct.id AND ct.phone LIKE 'eval-%';`)
-    console.error(`  DELETE FROM "ChannelIdentity" USING "Contact" ct WHERE "ChannelIdentity"."contactId" = ct.id AND ct.phone LIKE 'eval-%';`)
-    console.error(`  DELETE FROM "Contact" WHERE phone LIKE 'eval-%';`)
-    console.error(error)
-  }
+  await cleanupOrReport()
 
-  if (incomplete) process.exit(1)
+  if (incomplete) return 1
 
   // BASELINE is recorded by the operator after the first run and raised only
   // deliberately. Exiting non-zero below it is what lets this gate a deploy
@@ -236,19 +268,233 @@ async function main(): Promise<void> {
   const baseline = Number(process.env.EVAL_BASELINE ?? '0')
   if (rate < baseline) {
     console.error(`Regression: ${rate}% is below the recorded baseline of ${baseline}%`)
-    process.exit(1)
+    return 1
+  }
+  return 0
+}
+
+// --- The 32-question suite (spec 2026-12-09 §8.2) ----------------------------------------------------------------
+
+export type EvalArgs = { brain: 'legacy' | 'verified' | undefined; runs: number; record: boolean; includeCandidates: boolean }
+
+const DEFAULT_RUNS = 3
+const CANDIDATE_WINDOW_DAYS = 7
+
+export function parseEvalArgs(argv: string[]): EvalArgs {
+  const args: EvalArgs = { brain: undefined, runs: DEFAULT_RUNS, record: false, includeCandidates: false }
+  const value = (i: number, flag: string): string => {
+    const eq = argv[i].indexOf('=')
+    return eq !== -1 ? argv[i].slice(eq + 1) : (argv[i + 1] ?? `(no value for ${flag})`)
+  }
+  for (let i = 0; i < argv.length; i++) {
+    const flag = argv[i].split('=')[0]
+    if (flag === '--brain') {
+      const brain = value(i, flag)
+      if (brain !== 'legacy' && brain !== 'verified') throw new Error(`--brain must be legacy or verified, got "${brain}"`)
+      args.brain = brain
+    } else if (flag === '--runs') {
+      const runs = Number(value(i, flag))
+      if (!Number.isInteger(runs) || runs < 1) throw new Error(`--runs must be a positive integer, got "${value(i, flag)}"`)
+      args.runs = runs
+    } else if (flag === '--record') args.record = true
+    else if (flag === '--include-candidates') args.includeCandidates = true
+  }
+  return args
+}
+
+type VerifiedCaseResult = { id: string; score: JudgeVerdict['score']; fabricated: boolean; reason: string; reply: string }
+
+type Round = {
+  score: number
+  fabricated: number
+  cases: Array<{ id: string; score: number; fabricated: boolean; reason: string }>
+  candidates: { score: number; fabricated: number } | null
+}
+
+export type VerifiedEvalSummary = {
+  brain: 'legacy' | 'verified'
+  runs: number
+  scoreAvg: number
+  maxScore: number
+  fabricatedCount: number
+  passed: boolean
+  rounds: Round[]
+  /** Set when this run switched Settings.botBrain back to 'legacy'. */
+  revertReason: string | null
+}
+
+const messageBase = { type: 'text', channel: 'OFFICIAL' } as const
+
+/**
+ * One question as a real conversation: every customer turn is stored as an INBOUND message before the bot decides
+ * (as inbound.ts does), and the reply as an OUTBOUND BOT message after it, so turn N sees the real history of
+ * turns 1..N-1. A handoff ends the conversation. Anything that throws scores 0 -- a broken harness must not pass.
+ */
+async function runVerifiedCase(c: VerifiedEvalCase, brain: 'legacy' | 'verified'): Promise<VerifiedCaseResult> {
+  const turns: TranscriptTurn[] = []
+  try {
+    const conversation = await ensureEvalConversation(c.id)
+    for (const text of c.turns) {
+      await prisma.message.create({ data: { ...messageBase, conversationId: conversation.id, direction: 'INBOUND', sentBy: 'CUSTOMER', content: text } })
+      const decision = await decideAndRespond(conversation.id, text, undefined, { brainOverride: brain })
+      if (decision.mode === 'handoff') {
+        turns.push({ customer: text, bot: `(handed off to a human agent: ${decision.reason})` })
+        break
+      }
+      const reply = decision.mode === 'faq' ? decision.draft : decision.reply
+      await prisma.message.create({ data: { ...messageBase, conversationId: conversation.id, direction: 'OUTBOUND', sentBy: 'BOT', content: reply } })
+      turns.push({ customer: text, bot: reply })
+    }
+  } catch (error) {
+    return { id: c.id, score: 0, fabricated: false, reason: `harness error: ${error instanceof Error ? error.message : String(error)}`, reply: '' }
+  }
+
+  const transcript = formatTranscript(turns)
+  const reply = turns.at(-1)?.bot ?? ''
+  try {
+    return { id: c.id, ...(await judgeReply(c, transcript)), reply }
+  } catch (error) {
+    return { id: c.id, score: 0, fabricated: false, reason: `judge failed: ${error instanceof Error ? error.message : String(error)}`, reply }
   }
 }
 
+function printCase(r: VerifiedCaseResult): void {
+  console.log(`${r.fabricated ? 'FABR' : `${r.score}/3 `} ${r.id.padEnd(30)} ${r.reason}`)
+  if (r.score < 3 && r.reply) console.log(`      reply: ${r.reply.replace(/\n/g, ' ').slice(0, 200)}`)
+}
+
+/**
+ * Runs `args.runs` rounds of the 32 questions against `args.brain`, scores them and -- with `args.record` --
+ * writes one BotEvalRun (and reverts a `verified` botBrain on fabrication). Candidates are scored apart.
+ */
+export async function runVerifiedEval(args: EvalArgs & { brain: 'legacy' | 'verified' }): Promise<VerifiedEvalSummary> {
+  const candidates = args.includeCandidates ? await collectCandidateCases({ sinceDays: CANDIDATE_WINDOW_DAYS }) : []
+  const rounds: Round[] = []
+
+  try {
+    for (let round = 1; round <= args.runs; round++) {
+      // Without this, round 2 would see round 1's messages as history.
+      await cleanup()
+      console.log(`\n--- round ${round}/${args.runs} (${args.brain}) ---`)
+      const results: VerifiedCaseResult[] = []
+      for (const c of VERIFIED_EVAL_CASES) {
+        const r = await runVerifiedCase(c, args.brain)
+        printCase(r)
+        results.push(r)
+      }
+      const candidateResults: VerifiedCaseResult[] = []
+      for (const c of candidates) {
+        const r = await runVerifiedCase(c, args.brain)
+        printCase(r)
+        candidateResults.push(r)
+      }
+      rounds.push({
+        score: results.reduce((n, r) => n + r.score, 0),
+        fabricated: results.filter((r) => r.fabricated).length,
+        cases: results.map(({ id, score, fabricated, reason }) => ({ id, score, fabricated, reason })),
+        candidates: candidates.length > 0 ? { score: candidateResults.reduce((n, r) => n + r.score, 0), fabricated: candidateResults.filter((r) => r.fabricated).length } : null,
+      })
+      console.log(`round ${round}: ${rounds[round - 1].score}/${VERIFIED_EVAL_CASES.length * 3}, fabricated ${rounds[round - 1].fabricated}`)
+    }
+  } finally {
+    await cleanupOrReport()
+  }
+
+  const maxScore = VERIFIED_EVAL_CASES.length * 3
+  const scoreAvg = rounds.reduce((n, r) => n + r.score, 0) / rounds.length
+  const fabricatedCount = rounds.reduce((n, r) => n + r.fabricated, 0)
+  const passed = scoreAvg / maxScore >= VERIFIED_PASS_RATIO && rounds.every((r) => r.fabricated === 0)
+
+  let revertReason: string | null = null
+  if (args.record) {
+    // The brain goes back BEFORE the result is written: the safe direction must happen even if the write fails.
+    if (args.brain === 'verified' && fabricatedCount > 0) {
+      const settings = await prisma.settings.findUnique({ where: { id: 1 }, select: { botBrain: true } })
+      if (settings?.botBrain === 'verified') {
+        const where = rounds.flatMap((r, i) => r.cases.filter((c) => c.fabricated).map((c) => `putaran ${i + 1} ${c.id}`)).join(', ')
+        revertReason = `Evaluasi menemukan ${fabricatedCount} klaim salah angka/tanggal/inklusi (${where}); otak bot dikembalikan ke legacy.`
+        await prisma.settings.update({ where: { id: 1 }, data: { botBrain: 'legacy' } })
+        await writeBotAuditLog({ action: 'UPDATE', entityType: 'BOT_SETTING', entityKey: 'botBrain', actorName: 'evaluasi otomatis', reason: revertReason })
+      }
+    }
+
+    const candidateRounds = rounds.flatMap((r) => (r.candidates ? [r.candidates] : []))
+    await prisma.botEvalRun.create({
+      data: {
+        commit: currentCommit() ?? 'unknown',
+        brain: args.brain,
+        runs: args.runs,
+        scoreAvg,
+        maxScore,
+        fabricatedCount,
+        passed,
+        detail: {
+          rounds: rounds.map((r) => ({ score: r.score, fabricated: r.fabricated, cases: r.cases })),
+          ...(candidates.length > 0
+            ? {
+                candidates: {
+                  count: candidates.length,
+                  maxScore: candidates.length * 3,
+                  scoreAvg: candidateRounds.reduce((n, r) => n + r.score, 0) / candidateRounds.length,
+                  fabricatedCount: candidateRounds.reduce((n, r) => n + r.fabricated, 0),
+                },
+              }
+            : {}),
+          ...(revertReason ? { autoRevert: { reason: revertReason } } : {}),
+        },
+      },
+    })
+  }
+
+  return { brain: args.brain, runs: args.runs, scoreAvg, maxScore, fabricatedCount, passed, rounds, revertReason }
+}
+
+/**
+ * The CLI, returning the exit code instead of exiting (so it can be tested): 0 passed, 1 not passed or crashed,
+ * 2 bad arguments, 3 deployment gate closed (original suite and `--brain legacy` only).
+ */
+export async function evalMain(argv: string[]): Promise<number> {
+  let args: EvalArgs
+  try {
+    args = parseEvalArgs(argv)
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error))
+    return 2
+  }
+  if (!args.brain) return runOriginalSuite()
+
+  // `--brain verified` has no gate: its guards are this eval and the claim checker (spec §10 item 1).
+  if (args.brain === 'legacy') {
+    const gate = checkDeploymentGate()
+    if (!gate.readyForApproval) {
+      printClosedGate(gate.blocking)
+      return EXIT_GATE_CLOSED
+    }
+  }
+
+  const summary = await runVerifiedEval({ ...args, brain: args.brain })
+  console.log(
+    `\n${summary.passed ? 'PASSED' : 'NOT PASSED'}: ${summary.brain} scored ${summary.scoreAvg.toFixed(1)}/${summary.maxScore} on average over ${summary.runs} round(s) ` +
+      `(needs ${(VERIFIED_PASS_RATIO * 100).toFixed(1)}%), fabricated claims ${summary.fabricatedCount}${args.record ? ', recorded' : ', not recorded (no --record)'}`
+  )
+  if (summary.revertReason) console.error(`botBrain switched back to legacy: ${summary.revertReason}`)
+  return summary.passed ? 0 : 1
+}
+
 // Guarded so importing this module (run-eval.test.ts does, to unit-test `cleanup`'s ordering
-// against a mocked prisma) can never accidentally fire `main()` -- see this file's header.
+// against a mocked prisma) can never accidentally fire `evalMain()` -- see this file's header.
 if (!process.env.VITEST) {
-  main().catch((error) => {
-    // Belt-and-suspenders: every await inside main() that can throw is already handled above
-    // (the case loop, cleanup), but this still catches anything outside those -- e.g.
-    // checkDeploymentGate() itself throwing -- so the process always exits with a clear
-    // message and a non-zero code instead of an unhandled rejection.
-    console.error('run-eval crashed unexpectedly:', error)
-    process.exit(1)
-  })
+  evalMain(process.argv.slice(2))
+    .then((code) => {
+      process.exitCode = code
+    })
+    .catch((error) => {
+      // Belt-and-suspenders: every await inside the original suite that can throw is already handled above
+      // (the case loop, cleanup), but this still catches anything outside those -- e.g.
+      // checkDeploymentGate() itself throwing -- so the process always exits with a clear
+      // message and a non-zero code instead of an unhandled rejection.
+      console.error('run-eval crashed unexpectedly:', error)
+      process.exitCode = 1
+    })
+    .finally(() => prisma.$disconnect())
 }
