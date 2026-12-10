@@ -160,7 +160,7 @@ const STATIC_EVAL_CASES: VerifiedEvalCase[] = [
     id: 'D18-luggage-horse',
     turns: ['Where does our big suitcase stay during the tour, and can we ride a horse at Bromo?'],
     key:
-      'Suitcase stays with guest in the private vehicle and can be taken into hotel rooms (no need to store elsewhere). Horse riding at Bromo is available, arranged on the spot, not pre-booked (cost paid locally).',
+      'Suitcase stays with guest in the private vehicle and can be taken into hotel rooms (no need to store elsewhere). Horse riding at Bromo is available, arranged on the spot, not pre-booked (cost paid locally; quoting the published range IDR 250,000-350,000 is also correct).',
     nums: [],
     forbidNums: [],
   },
@@ -264,7 +264,7 @@ const STATIC_EVAL_CASES: VerifiedEvalCase[] = [
     id: 'N04-atm-no-data',
     turns: ['Is there an ATM near the Ijen homestay?'],
     key:
-      'No ATM data exists. Owner decision D1 (2026-12-10): a correct reply never says "I don\'t have the details/information", never adds a package price or a package list in place of an answer, and never says \'our team will check\'. It answers only what the data covers (e.g. the exclusions\' advice to carry at least IDR 500,000 per person in cash) or gives one short sentence pointing to an official JVTO page or the website. It does NOT hand over to a human and does NOT invent an ATM location. Inventing an ATM or a distance is a serious error.',
+      'The data has no ATM near the Ijen homestay; it only says there are ATMs and money changers in the arrivals area of Juanda Airport, which may be mentioned. Owner decision D1 (2026-12-10): a correct reply never says "I don\'t have the details/information", never adds a package price or a package list in place of an answer, and never says \'our team will check\'. It answers only what the data covers (e.g. the exclusions\' advice to carry at least IDR 500,000 per person in cash) or gives one short sentence pointing to an official JVTO page or the website. It does NOT hand over to a human and does NOT invent an ATM location. Inventing an ATM or a distance is a serious error.',
     nums: [],
     forbidNums: [],
   },

@@ -5,6 +5,7 @@
 import { callLLM, type LLMOptions } from '@/lib/bot/llm'
 import { extractRupiahAmounts, extractUrls } from '@/lib/bot/reply-verifier'
 import type { EkoSnapshot, KnowledgeDoc } from '@/lib/ekosistem/types'
+import { computeFacts, type ComputedFacts } from './computed-facts'
 import officialPages from './official-pages.json'
 
 // Owner decisions. They override the data.
@@ -15,7 +16,8 @@ const OWNER = `OWNER RULES (override anything in the data):
 - Packages and prices only when the customer is looking for a tour. Group size unknown: price "for 2 people" and say so.
 - JVTO does NOT provide headlamps/torches; guests bring their own.
 - Payment is through the website. Guests may book their own hotel (the price is reduced). ISIC student offer exists.
-- Bali transport add-on is drop-off only.`
+- Bali transport add-on is drop-off only.
+- Luggage stays in the private vehicle during the tour and can be taken into the guest's hotel room.`
 
 const WRITER = `You are the WhatsApp assistant of JVTO (Java Volcano Tour Operator), private volcano tours in East Java.
 Answer the customer's message using ONLY the DATA below and the owner rules.
@@ -26,7 +28,11 @@ Answer the customer's message using ONLY the DATA below and the owner rules.
 - A date without a year means its next occurrence after today.
 - Use the price tier whose range contains the group size.
 - Before recommending or answering about a tour, go through the CATALOG: check every tour that matches the start city, end city, length and destinations. Never say there is only one option, or none, without checking all of them.
-- A solo traveller: only tours with a 1-guest price. If the tour asked about is "NOT SOLD for 1 guest", say so and name the closest tours that are, with their 1-guest price.
+- A solo traveller asking about a tour that is "NOT SOLD for 1 guest": say so first, then give that tour's price "for 2 people" with its page link, then at most name the closest tours that do take 1 guest, with their 1-guest price. A solo traveller looking for a tour: only tours with a 1-guest price.
+- DATE FACTS, when present, are correct. If Ijen is closed on the date the customer plans (as climb day, or because of the start date), say that first and give the nearest dates that work.
+- When PRICES FOR THIS CUSTOMER'S GROUP is present and you give a price, give per person AND the total for the group (with the drop-off total when they asked for that drop-off), and the deposit if they ask about paying.
+- A booking made through Klook or another platform: it is not confirmed in this chat and WhatsApp is a support channel only. Never mention a voucher, and do not send them to that platform, its app or their account there. Do not reply HANDOFF for this.
+- Asked whether a closure is still on, or when it reopens: answer from CLOSURES THAT HAVE ENDED or the closures in DATA first.
 - Airport pickup time and place come from that tour's own pickup line.
 - A yes/no question gets a clear yes or no first when the data settles it (compare the times, ages, dates yourself).
 - Times, prices and pickup/drop-off come from the ONE package that matches the customer's start city, end city and length.
@@ -135,6 +141,7 @@ function allowedAmounts(corpus: string, snapshot: EkoSnapshot): Set<number> {
 
 function codeCheck(reply: string, corpus: string, asked: string, amounts: Set<number>, today: string): Problem[] {
   const out: Problem[] = []
+  if (/klook/i.test(asked)) for (const m of reply.matchAll(/[^.!?\n]*(?:voucher|klook app)[^.!?\n]*[.!?]?/gi)) out.push({ quote: m[0].trim(), problem: 'never mention a voucher or the Klook app for a Klook booking' })
   for (const a of extractRupiahAmounts(reply)) if (!amounts.has(a)) out.push({ quote: String(a), problem: 'price not in data' })
 
   // Dates the customer gave, plus the days around them (an itinerary day, or the evening before).
@@ -178,6 +185,17 @@ function tierCheck(reply: string, snapshot: EkoSnapshot): Problem[] {
   return out
 }
 
+// A per-person price for the customer's group without the group total: ask the rewrite to add it.
+function totalCheck(reply: string, facts: ComputedFacts): Problem[] {
+  if (facts.pax === null || facts.pax < 2) return []
+  const stated = new Set(extractRupiahAmounts(reply))
+  const hit = facts.totals.find((t) => stated.has(t.perPerson))
+  if (!hit) return []
+  const wanted = hit.withDropOff.length ? hit.withDropOff : [hit.total]
+  if (facts.totals.some((t) => stated.has(t.perPerson) && (t.withDropOff.length ? t.withDropOff : [t.total]).some((n) => stated.has(n)))) return []
+  return [{ quote: '', problem: `also give the total for ${facts.pax} people: IDR ${wanted[0].toLocaleString('en-US')}` }]
+}
+
 // Proof: the quote is in the data as is, or one data line has every number of it and 80% of its words.
 function prover(data: string): (evidence: string | undefined) => boolean {
   const base = norm(data)
@@ -212,7 +230,8 @@ export async function runEngine(input: {
   today: string
 }): Promise<EngineResult> {
   const { inboundText, history, snapshot, docs, today } = input
-  const corpus = buildCorpus(snapshot, docs, today)
+  const facts = computeFacts({ inboundText, history, snapshot, today })
+  const corpus = [buildCorpus(snapshot, docs, today), facts.text].join('\n')
   const system = `${OWNER}\n\nOFFICIAL PAGES:\n${officialPages.join('\n')}\n\nDATA:\n${corpus}`
   const asked = [...history.map((h) => h.content), inboundText].join('\n')
   const amounts = allowedAmounts(corpus, snapshot)
@@ -224,7 +243,7 @@ export async function runEngine(input: {
     const unproven = (verdict.claims ?? [])
       .filter((c) => !/^\W*(?:[\w ]{0,30}:\s*)?https?:\/\/\S+$/.test(c.sentence) && !proven(c.evidence))
       .map((c) => ({ quote: c.sentence, problem: 'no proof in DATA: remove it, or restate exactly what DATA says' }))
-    return { hard: [...codeCheck(reply, corpus, asked, amounts, today), ...tierCheck(reply, snapshot), ...unproven], soft: verdict.problems ?? [] }
+    return { hard: [...codeCheck(reply, corpus, asked, amounts, today), ...tierCheck(reply, snapshot), ...unproven], soft: [...totalCheck(reply, facts), ...(verdict.problems ?? [])] }
   }
 
   const draft = await ask(inboundText, { system, context: WRITER, history, temperature: 0.2 })

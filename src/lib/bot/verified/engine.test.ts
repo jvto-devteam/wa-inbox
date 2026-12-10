@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { callLLM } from '@/lib/bot/llm'
 import type { EkoSnapshot } from '@/lib/ekosistem/types'
+import { computeFacts } from './computed-facts'
 import { runEngine } from './engine'
 
 vi.mock('@/lib/bot/llm', () => ({ callLLM: vi.fn() }))
@@ -50,5 +51,22 @@ describe('runEngine', () => {
     vi.mocked(callLLM).mockResolvedValueOnce('HANDOFF')
     expect(await run()).toMatchObject({ kind: 'handoff', why: 'writer' })
     expect(callLLM).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('computeFacts', () => {
+  it('computes the group total and the first-Friday closure from the customer words', () => {
+    const snapshot = {
+      ...SNAPSHOT,
+      closures: [],
+      deposit: { depositPercent: 20 },
+      packages: [{ ...SNAPSHOT.packages[0], ijenDayNumber: 3, minLeadTimeHours: 24 }],
+    } as unknown as EkoSnapshot
+    const facts = computeFacts({ inboundText: 'We are 3, can we start 30 December 2026? And climb on 1 January 2027?', history: [], snapshot, today: '2026-12-11' })
+    expect(facts.pax).toBe(3)
+    expect(facts.totals[0]).toMatchObject({ total: 6_000_000 })
+    expect(facts.text).toContain('total IDR 6,000,000, deposit IDR 1,200,000')
+    expect(facts.text).toContain('1 January 2027 is a Friday; Ijen is CLOSED')
+    expect(facts.text).toMatch(/STARTS on 30 December 2026 .* CLOSED/)
   })
 })
