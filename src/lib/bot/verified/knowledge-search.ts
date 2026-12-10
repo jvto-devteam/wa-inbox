@@ -40,8 +40,25 @@ export function buildKnowledgeIndex(docs: KnowledgeDoc[]): KnowledgeIndex {
   return { chunks, df, avgLength }
 }
 
+// Typical customer words for topics the documents name differently (T4): "where are you located" is the contact page,
+// "hire a coat" is the jacket rental, "by boat" is the ferry crossing. The words are added to the query, never replace it.
+const QUERY_SYNONYMS: ReadonlyArray<[RegExp, string]> = [
+  [/\b(?:address|located|location|office|where are you|phone|telephone|call|e-?mail|whats\s?app|contact|reach you)\b/i, 'contact office'],
+  [/\b(?:rent|rental|hire|borrow)\b/i, 'rental rent'],
+  [/\b(?:coats?|jackets?|warm clothes)\b/i, 'jacket'],
+  [/\b(?:head\s?lamps?|head\s?lights?|flash\s?lights?|torch(?:es)?)\b/i, 'headlamp'],
+  [/\b(?:student|isic)\b/i, 'isic student'],
+  [/\b(?:ferry|boat|crossing|across)\b/i, 'ferry crossing'],
+  [/\b(?:pick[\s-]?up|meeting)\s+(?:point|place|spot|location)\b|\bmeet\s+(?:you|us)\b/i, 'pick-up point'],
+  [/\bdrones?\b/i, 'drone drones'],
+]
+
+function expandQuery(query: string): string {
+  return [query, ...QUERY_SYNONYMS.flatMap(([re, words]) => (re.test(query) ? [words] : []))].join(' ')
+}
+
 export function searchKnowledge(index: KnowledgeIndex, query: string, k: number = DEFAULT_K): KnowledgeDoc[] {
-  const terms = [...new Set(tokenize(query))]
+  const terms = [...new Set(tokenize(expandQuery(query)))]
   const n = index.chunks.length
   const scored: Array<{ doc: KnowledgeDoc; score: number }> = []
   for (const chunk of index.chunks) {

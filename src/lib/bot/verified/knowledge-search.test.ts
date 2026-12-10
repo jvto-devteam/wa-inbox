@@ -159,3 +159,33 @@ describe('loadVerifiedKnowledgeDocs', () => {
     expect(new Set(catalog.map((d) => d.id)).size).toBe(catalog.length)
   })
 })
+
+describe('T4: typical phrasings find the document that answers them', () => {
+  const CONTACT = doc(
+    'eko_feed:/contact',
+    'eko_feed',
+    2,
+    'Contact Us',
+    'JVTO has its office at Jalan Khairil Anwar, Bondowoso, East Java, open 08:00-22:00 WIB. Reach the team on WhatsApp or email.',
+  )
+  const ISIC = doc('eko_feed:faq:isic', 'eko_feed', 2, 'Do you offer student discounts through ISIC?', 'Valid ISIC cardholders receive a student rate.')
+  const JACKET = doc('catalog_module:service_jacket_rental', 'catalog_module', 1, 'Jacket Rental', 'Warm jackets can be rented at Bromo.')
+  const DRONE = doc('catalog_module:service_drone_usage', 'catalog_module', 1, 'Drone Usage', 'Drones need a permit in the national park.')
+  const FERRY = doc('catalog_module:ferry', 'catalog_module', 1, 'East Java – Bali Ferry Crossing', 'The Gilimanuk–Ketapang ferry crossing is included.')
+  const PICKUP = doc('eko_contract_faq:sby:0', 'eko_contract_faq', 2, 'Where does the tour start?', 'Pick-up point: your hotel or Juanda Airport in Surabaya.')
+  const index = () => buildKnowledgeIndex([...snap.knowledge, CONTACT, ISIC, JACKET, DRONE, FERRY, PICKUP])
+
+  it.each([
+    ['What is your office address?', 'eko_feed:/contact'],
+    ['Where are you located?', 'eko_feed:/contact'],
+    ['Can I have your phone number?', 'eko_feed:/contact'],
+    ['How can I contact you?', 'eko_feed:/contact'],
+    ['Do you have a student discount?', 'eko_feed:faq:isic'],
+    ['Can we hire a warm coat at Bromo?', 'catalog_module:service_jacket_rental'],
+    ['Can I fly my drone?', 'catalog_module:service_drone_usage'],
+    ['How do we get across to Java by boat?', 'catalog_module:ferry'],
+    ['Where is the meeting point in Surabaya?', 'eko_contract_faq:sby:0'],
+  ])('"%s" finds %s in the top 3', (query, id) => {
+    expect(searchKnowledge(index(), query, 3).map((d) => d.id)).toContain(id)
+  })
+})
