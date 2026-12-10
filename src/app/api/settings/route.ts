@@ -5,6 +5,7 @@ import { requireAdmin } from '@/lib/auth/require-admin'
 import { parseJsonBody } from '@/lib/parse-json'
 import { writeBotAuditLog } from '@/lib/bot-control/audit'
 import { SAFETY_BOUNDS } from '@/lib/outbound/safety-bounds'
+import { canSwitchToVerified } from '@/lib/bot/verified/eval-gate'
 
 // GET stays open to every authenticated user: the inbox and settings pages
 // both read defaultChannel/working hours, and agents need them.
@@ -91,6 +92,8 @@ const patchSchema = z.object({
   ollamaModel: z.string().min(1).optional(),
   // Penyedia LLM global (see the Settings.llmProvider schema comment). Saved and live.
   llmProvider: z.enum(['ollama', 'deepseek']).optional(),
+  // Otak bot (see the Settings.botBrain schema comment). 'verified' is gated below by canSwitchToVerified.
+  botBrain: z.enum(['legacy', 'shadow', 'verified']).optional(),
   // The outbound safety thresholds (see the Settings schema comment and SAFETY_BOUNDS).
   campaignRatePerMinute: bounded('campaignRatePerMinute'),
   duplicateWindowMs: bounded('duplicateWindowMs'),
@@ -114,6 +117,11 @@ export async function PATCH(req: Request) {
 
   const parsed = await parseJsonBody(req, patchSchema, 'Data pengaturan tidak valid')
   if (!parsed.success) return NextResponse.json({ error: parsed.error }, { status: 400 })
+  // Moving to the verified brain needs a passing eval for the running commit; legacy and shadow never do.
+  if (parsed.data.botBrain === 'verified') {
+    const gate = await canSwitchToVerified()
+    if (!gate.ok) return NextResponse.json({ error: gate.reason }, { status: 409 })
+  }
   const settings = await prisma.settings.update({ where: { id: 1 }, data: parsed.data })
 
   // Everything this endpoint writes changes what a customer gets: the sentences the bot says,

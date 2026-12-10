@@ -193,6 +193,45 @@ describe('ChatbotPage', () => {
     )
   })
 
+  it('memilih otak bot dan menyimpannya sendiri', async () => {
+    mockFetch()
+    render(<ChatbotPage />)
+
+    await openSection('Model LLM')
+    const select = screen.getByLabelText('Otak bot')
+    expect(select).toHaveValue('legacy')
+
+    fireEvent.change(select, { target: { value: 'shadow' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan otak bot' }))
+
+    await waitFor(() =>
+      expect(fetch).toHaveBeenCalledWith(
+        '/api/settings',
+        expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ botBrain: 'shadow' }) })
+      )
+    )
+  })
+
+  it('menampilkan alasan penolakan 409 dari penjaga eval saat memilih Terverifikasi', async () => {
+    mockFetch()
+    const base = vi.mocked(fetch).getMockImplementation()!
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string, init?: RequestInit) =>
+        url === '/api/settings' && init?.method === 'PATCH'
+          ? Promise.resolve({ ok: false, status: 409, json: async () => ({ error: 'Belum ada hasil evaluasi untuk otak terverifikasi.' }) })
+          : base(url, init)
+      )
+    )
+    render(<ChatbotPage />)
+
+    await openSection('Model LLM')
+    fireEvent.change(screen.getByLabelText('Otak bot'), { target: { value: 'verified' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Simpan otak bot' }))
+
+    expect(await screen.findByText('Belum ada hasil evaluasi untuk otak terverifikasi.')).toBeInTheDocument()
+  })
+
   it('saves the two operator-editable bot sentences', async () => {
     mockFetch()
     render(<ChatbotPage />)

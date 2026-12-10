@@ -15,7 +15,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@
 import { SectionNav, SectionNavLayout, SectionNavPane } from '@/components/ui/section-nav'
 import { FormSection } from '@/components/settings/section'
 import { hasAdminPowers } from '@/lib/bot-control/permissions'
-import { fetchJson } from '@/lib/fetch-json'
+import { fetchJson, FetchJsonError } from '@/lib/fetch-json'
 
 type Settings = {
   workingHoursStart: string | null
@@ -32,7 +32,9 @@ type Settings = {
   handoffReply: string | null
   ollamaModel: string
   llmProvider: 'ollama' | 'deepseek'
+  botBrain: BotBrain
 }
+type BotBrain = 'legacy' | 'shadow' | 'verified'
 type GateStatus = { readyForApproval: boolean; blocking: string[] }
 type CatalogPackageSummary = { packageKey: string; title: string; destinationTokens: string[]; priceIdr: number | null }
 type CatalogSummary = { syncedAt: string | null; packageCount: number; packages: CatalogPackageSummary[] }
@@ -114,6 +116,9 @@ export default function ChatbotPage() {
   const [llmProvider, setLlmProvider] = useState<Settings['llmProvider']>('ollama')
   const [savingProvider, setSavingProvider] = useState(false)
   const [providerError, setProviderError] = useState<string | null>(null)
+  const [botBrain, setBotBrain] = useState<BotBrain>('legacy')
+  const [savingBrain, setSavingBrain] = useState(false)
+  const [brainError, setBrainError] = useState<string | null>(null)
 
   useEffect(() => {
     fetchJson<Settings>('/api/settings').then(setSettings).catch(() => {})
@@ -141,6 +146,7 @@ export default function ChatbotPage() {
     setHandoffReply(settings.handoffReply ?? '')
     setOllamaModel(settings.ollamaModel)
     setLlmProvider(settings.llmProvider === 'deepseek' ? 'deepseek' : 'ollama')
+    setBotBrain(settings.botBrain === 'shadow' || settings.botBrain === 'verified' ? settings.botBrain : 'legacy')
   }
 
   async function toggleBotMode() {
@@ -268,6 +274,24 @@ export default function ChatbotPage() {
       setProviderError('Gagal menyimpan penyedia LLM')
     } finally {
       setSavingProvider(false)
+    }
+  }
+
+  async function saveBrain() {
+    setBrainError(null)
+    setSavingBrain(true)
+    try {
+      setSettings(
+        await fetchJson<Settings>('/api/settings', {
+          method: 'PATCH',
+          body: JSON.stringify({ botBrain }),
+        })
+      )
+    } catch (err) {
+      // 409 membawa alasan penjaga eval (belum lulus / commit berbeda) dalam bahasa Indonesia.
+      setBrainError(err instanceof FetchJsonError && err.status === 409 ? err.message : 'Gagal menyimpan otak bot')
+    } finally {
+      setSavingBrain(false)
     }
   }
 
@@ -557,6 +581,33 @@ export default function ChatbotPage() {
                   </div>
                 )}
                 {providerError && <FieldError>{providerError}</FieldError>}
+                <Field label="Otak bot" htmlFor="bot-brain" className="max-w-sm">
+                  <Select
+                    id="bot-brain"
+                    value={botBrain}
+                    onChange={(e) =>
+                      setBotBrain(e.target.value === 'verified' ? 'verified' : e.target.value === 'shadow' ? 'shadow' : 'legacy')
+                    }
+                    disabled={!admin}
+                  >
+                    <option value="legacy">Lama</option>
+                    <option value="shadow">Bayangan (jalur baru hanya dicatat)</option>
+                    <option value="verified">Terverifikasi</option>
+                  </Select>
+                </Field>
+                <p className="max-w-xl text-sm text-ink-muted">
+                  Lama: jalur bot yang sekarang. Bayangan: jalur lama tetap membalas, jalur terverifikasi hanya dicatat
+                  untuk dibandingkan. Terverifikasi hanya bisa dipilih bila evaluasi terakhir lulus untuk versi yang
+                  sedang berjalan.
+                </p>
+                {admin && (
+                  <div>
+                    <Button onClick={saveBrain} size="sm" disabled={savingBrain || botBrain === settings.botBrain}>
+                      {savingBrain ? 'Menyimpan...' : 'Simpan otak bot'}
+                    </Button>
+                  </div>
+                )}
+                {brainError && <FieldError>{brainError}</FieldError>}
                 <Field label="Model Ollama" htmlFor="ollama-model" className="max-w-sm">
                   <Input
                     id="ollama-model"
