@@ -1,7 +1,9 @@
-// LLM provider shim. Talks only to the VPS's own Ollama daemon, matching chatbot-web's setup --
-// no other hosted-API fallback. Whether customer text leaves the VPS depends on the MODEL TAG,
-// not on this file: a `-cloud` tag (the production default, gemma4:31b-cloud) makes the daemon
-// forward inference to ollama.com; only a local tag keeps it on the machine. Two
+// LLM provider shim. Talks to the VPS's own Ollama daemon by default, matching chatbot-web's setup;
+// DeepSeek's hosted API is the only other provider, picked by the operator (Settings.llmProvider, see
+// the DeepSeek block below). With Ollama, whether customer text leaves
+// the VPS depends on the MODEL TAG, not on this file: a `-cloud` tag (the production default,
+// gemma4:31b-cloud) makes the daemon forward inference to ollama.com; only a local tag keeps it on the
+// machine. With DeepSeek selected, customer text always leaves the VPS. Two
 // hard rules live here, both fail-safe rules for the bot brain that calls this file:
 //
 //   1. Every request is bounded by a timeout. `decideAndRespond` is awaited inline

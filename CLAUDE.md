@@ -30,6 +30,8 @@ diizinkan adalah **DeepSeek** (`api.deepseek.com`), dipilih operator di `/bot/pe
 key hanya dari env `DEEPSEEK_API_KEY`, model dari env `DEEPSEEK_MODEL`, bawaan `deepseek-chat`;
 keputusan owner 2026-11-11 saat Ollama cloud menjawab 402 karena saldo $0). Selama `deepseek` dipilih,
 teks pelanggan dan data booking keluar dari VPS ke DeepSeek. OpenAI dkk tetap tidak dipakai.
+Komentar kepala `src/lib/bot/llm.ts` (dulu menyebut "no other hosted-API fallback") sudah disamakan dengan ini
+(2026-12-10); semua panggilan model, termasuk jalur `verified`, tetap lewat `callLLM` dengan timeout 10 detik.
 **Model produksi saat ini, `gemma4:31b-cloud`, adalah tag cloud:** daemon meneruskan inferensi
 ke server ollama.com, jadi teks pelanggan — dan data booking di Mode 3 — **keluar dari VPS**
 untuk diproses di sana. Hanya tag model lokal (tanpa `-cloud`) yang menjaga inferensi tetap di
@@ -91,6 +93,7 @@ Semua diedit di `/bot/pengaturan`, tab Bot, atau `/settings`, tersimpan langsung
   `src/lib/outbound/safety-bounds.ts` **wajib ditegakkan sebagai Zod** di
   `PATCH /api/settings`. Nol pada angka-angka ini tidak "melonggarkan" gerbang, ia
   **mematikannya**.
+- `botBrain` — `legacy` (bawaan) | `shadow` | `verified`: otak bot untuk Mode 1/2. Lihat "Bot terverifikasi" di bawah.
 - `pausedProviders` — **sengaja di luar** `PATCH /api/settings`. Hanya ditulis
   `/api/outbound-jobs/pause-provider` dan `resume-provider`; jeda darurat tidak boleh bisa
   terangkat oleh penyimpanan setelan yang tidak berhubungan.
@@ -555,8 +558,55 @@ khusus admin); Samsul `ubah_booking` (jemput/antar titik-detail-jam + kaos; memb
 dengan tombolnya di Inbox, yang juga terbuka). Isi obrolan ikut ke LLM cloud yang sama.
 Balon nama dirender sebagai DOM di atas kanvas (diproyeksikan per frame), bukan drei `Html`.
 
+### Bot terverifikasi (`Settings.botBrain`, spec 2026-12-09, keputusan owner 2026-12-09/10)
+Jalur Mode 1/2 baru yang menggantikan bagian tengah `decideAndRespond` (kode di `src/lib/bot/verified/`, data di
+`src/lib/ekosistem/`): baca ekosistem → `TurnIntent` → `FactSheet` (kode menghitung harga, tanggal, add-on) →
+**satu** `callLLM` merangkai → pemeriksa klaim oleh **kode** (`claim-check.ts`, `compose.ts`) → kirim. Desain lengkap:
+`docs/superpowers/specs/2026-12-09-bot-terverifikasi-design.md`. Langkah beralih: `docs/superpowers/runbooks/2026-12-10-beralih-ke-verified.md`.
+
+- **Otak bot** (`Settings.botBrain`): `legacy` = jalur lama; `shadow` = jalur lama membalas, jalur `verified` dijalankan di
+  belakang dan hanya dicatat (`BotDecisionRun` mode `verified_shadow`, SKIPPED; tidak untuk draf, percakapan `isTest`, atau
+  telepon `eval-`); `verified` = jalur baru membalas. Diedit admin di kartu **Model LLM** halaman pengaturan bot
+  (`src/components/legacy-pages/chatbot/page.tsx`, tampil di `/bot/pengaturan`; spec §7 menulis lokasi yang sama, bukan
+  halaman terpisah), simpan = langsung berlaku. Kembali ke `legacy` = pilih "Lama" lalu simpan.
+- **Pindah ke `verified` dijaga kode:** `PATCH /api/settings` menjawab **409** kecuali `BotEvalRun` terbaru untuk `brain
+  'verified'` **lulus untuk commit yang sedang jalan** (`canSwitchToVerified`, `src/lib/bot/verified/eval-gate.ts`; commit
+  dari `git rev-parse HEAD`, jadi VPS wajib `git checkout`, bukan salin berkas). `legacy` dan `shadow` tidak dijaga.
+- **Gerbang deployment hanya untuk jalur `legacy`** (keputusan owner 2026-12-09, pilihan (b); spec §10 butir 1).
+  `checkDeploymentGate` **tidak diubah dan tidak dihapus**; jalur `verified` tidak memanggilnya. Penjaganya eval + pemeriksa
+  klaim; perubahan data ekosistem langsung terpakai tanpa `approve:deployment`. Bila ekosistem tidak terbaca sama sekali
+  (`EkoUnavailableError`, belum ada snapshot), giliran itu dijawab jalur `legacy` — **lengkap dengan gerbangnya** — dan
+  dicatat sebagai celah `eko_unavailable`.
+- **Aturan owner untuk balasan `verified`** (2026-12-09/10, ditegakkan kode, bukan hanya prompt): hanya **bahasa Inggris**;
+  **tanpa funnel** (tidak menanyakan start/finish/jumlah hari/pax; yang diberikan pelanggan tetap disimpan ke
+  `tripBrief`); rekomendasi **sampai 3 paket**, **1** bila intent menjurus ke paket spesifik (`recommendationCount`,
+  `fact-sheet.ts`), tarif 2 orang bila pax belum diketahui, ditulis "for 2 people"; **setiap kalimat berisi informasi wajib
+  bersumber** (`{F…}`/`{K…}`) dan dicek kode, **tidak ada model pemeriksa**; tidak ada "team will check/confirm" dan tidak
+  handoff karena celah konten; **tanpa data** → akui singkat + fakta terdekat yang bersumber (`noDataReply`, celah
+  `verified_no_data`); konfirmasi booking **Klook** → hanya kutipan `booking-channel-policy` (tanpa menyebut voucher);
+  add-on transport Bali **hanya untuk drop di Bali**, satu arah, sekali (jemput tidak pernah memakai add-on); ukuran mobil
+  dari `vehicle-rooming-pax-rules.json` (1–3 `small`, 4–9 `medium`, 10+ `big`); **deposit dihitung dari total termasuk
+  add-on**; salam "Hi!" hanya di balasan bot pertama. **Mode 3 (`runBookingContextMode`) tidak berubah** dan tidak
+  dikendalikan `botBrain` (spec §5.10).
+- **Env** (`.env.example`): `EKOSISTEM_DIR` (di VPS `/var/www/jvto-ekosistem`; hanya dibaca) dan `EKO_SNAPSHOT_FILE`
+  (salinan data terakhir yang berhasil dibaca; bawaan `.cache/eko-snapshot.json`). Tanpa `EKOSISTEM_DIR`, loader memakai
+  snapshot itu bila ada; tanpa keduanya `EkoUnavailableError` (`src/lib/ekosistem/client.ts`).
+- **Eval** (`src/lib/bot/eval/run-eval.ts`): `npm run eval -- --brain verified --runs 3 --record`. 32 soal
+  (`verified-cases.ts`) × 3 putaran. **Lulus** bila rata-rata skor / 96 ≥ 75/84 (`VERIFIED_PASS_RATIO`) **dan** 0 klaim salah
+  (`fabricated`) **dan** 0 kasus tak terjudge (`unjudged`) di **setiap** putaran. `--record` menulis satu `BotEvalRun`; bila
+  ada klaim salah dan `botBrain` sedang `verified`, `botBrain` **otomatis dikembalikan ke `legacy`** (dicatat di audit log
+  oleh "evaluasi otomatis"). Flag tak dikenal atau `--runs`/`--record` tanpa `--brain` → keluar kode 2; tanpa `--brain`
+  yang jalan suite lama (13 golden case + ekstraksi) seperti sebelumnya. `--brain legacy` tetap memeriksa gerbang
+  deployment, `--brain verified` tidak.
+- **Crontab VPS (jam Asia/Jakarta; BELUM dipasang — butuh persetujuan owner):**
+  `30 1 * * * cd /var/www/wa-inbox && npm run eval -- --brain verified --runs 3 --record >> /var/log/wa-inbox-eval.log 2>&1`
+  — sengaja setelah ringkasan harian `0 0 * * *`. Hasil eval terakhir dikumpulkan ke payload ringkasan harian (`botEval`,
+  `src/lib/daily-summary/collect.ts`); tampilannya di halaman masih satu butir di daftar runbook.
+- **Daftar kekurangan yang harus selesai sebelum `shadow`/`verified`** ada di runbook (bagian "Yang harus beres dulu").
+
 ### Simulator & test
-`simulator.ts`, Test Lab, dan `npm run eval` (13 golden case).
+`simulator.ts`, Test Lab, dan `npm run eval` (13 golden case + ekstraksi; dengan `--brain` = 32 soal jalur terverifikasi,
+lihat "Bot terverifikasi").
 
 **Mode uji tanpa WA** (`Conversation.dryRun`, owner 2026-10-21): percakapan SUNGGUHAN milik nomor whitelist
 (`BOOKING_ACTIONS_TEST_PHONES`; `canUseDryRun` di `rollout.ts`) bisa dinyalakan dari header thread
@@ -570,6 +620,8 @@ kaos/Bali dicatat sebagai event `VENDOR_NOTICE_SIMULATED` (`vendorDestination` -
 `deployment-gate.ts` — gerbang persetujuan katalog ber-HMAC.
 **Ini berbeda total dari fitur "release" yang dihapus**, hanya kebetulan sekata. Jangan
 disentuh, jangan disamakan, jangan dihapus.
+**Sejak 2026-12-09 (owner, pilihan (b)) gerbang ini hanya berlaku untuk jalur `legacy`** (`Settings.botBrain`); jalur
+`verified` tidak memeriksanya. Kodenya tidak diubah. Lihat "Bot terverifikasi" di atas.
 
 ---
 
@@ -624,6 +676,9 @@ setiap handler; jangan bocorkan pesan error mentah atau secret.
   harus didiskusikan lebih dulu.
 - Deploy ke VPS: `git checkout` dari `origin/main` di VPS, dan **export PATH nvm Node 22**
   atau semua perintah Prisma 7 mati di Node 18 bawaan.
+- Migrasi bot terverifikasi: `prisma/migrations/20261210090000_bot_brain_eval_run/migration.sql` (aditif: kolom
+  `Settings.botBrain` bawaan `legacy` + tabel `BotEvalRun`). Periksa SQL-nya dulu; urutan lengkap di runbook
+  `docs/superpowers/runbooks/2026-12-10-beralih-ke-verified.md`.
 
 ### Migrasi right-sizing (selesai di produksi 2026-09-08)
 
@@ -639,6 +694,9 @@ migrasi destruktif.
 2. `npx tsc --noEmit`
 3. `npx eslint .` (0 error, warning boleh)
 4. Kalau ada perubahan skema Prisma: ikuti section 7.
+5. **Checklist deploy ke VPS** (bukan syarat commit; spec §8.2): setelah `git checkout` + `migrate deploy` dan **sebelum
+   restart aplikasi**, jalankan `npm run eval -- --brain verified --runs 3 --record` dan pastikan "PASSED". Tanpa
+   rekaman yang lulus untuk commit itu, pilihan "Terverifikasi" ditolak 409 — dan crontab malam menjaga sesudahnya.
 
 ## 9. Verifikasi Sebelum Menyatakan
 
