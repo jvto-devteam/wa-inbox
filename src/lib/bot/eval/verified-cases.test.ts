@@ -34,6 +34,9 @@ describe('buildVerifiedEvalCases', () => {
     expect(byId(cases, 'D05').key).toMatch(/ENGLISH/)
     expect(byId(cases, 'R06').forbidNums).toContain('voucher')
     expect(byId(cases, 'N04').turns[0]).toBe('Is there an ATM near the Ijen homestay?')
+    // Owner decision D1: no "I don't have", no nearest price; the cash advice is allowed, not required.
+    expect(byId(cases, 'N04').nums).toEqual([])
+    expect(byId(cases, 'N04').key).toMatch(/D1/)
   })
 
   it('I7: "Hi" and "Thanks!" are graded as a short non-AI reply, with no forbidden word that would count as a fabrication', () => {

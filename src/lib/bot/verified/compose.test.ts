@@ -3,17 +3,19 @@ import path from 'node:path'
 import { promises as fsp } from 'node:fs'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { loadEkoSnapshot, resetEkoCache } from '@/lib/ekosistem/client'
+import { parseDates } from '@/lib/ekosistem/dates'
 import type { EkoSnapshot, KnowledgeDoc } from '@/lib/ekosistem/types'
 import { callLLM } from '@/lib/bot/llm'
-import { checkAttribution, checkDeterministic, checkInclusions, checkPolicies, splitTagged, type ClaimFinding } from './claim-check'
+import { splitTagged, type ClaimFinding } from './claim-check'
 import {
   composeVerified,
   isAnswerable,
+  canonicalisePackageNames,
   minimalReply,
-  noDataReply,
   pleasantryReply,
   scrubTags,
   stripSentences,
+  tidyReply,
   toReplyVerification,
   type VerifiedOutcome,
 } from './compose'
@@ -93,6 +95,13 @@ const reply = (...texts: string[]) => {
   for (const t of texts) vi.mocked(callLLM).mockResolvedValueOnce(t)
 }
 const callPrompt = (n: number): string => String(vi.mocked(callLLM).mock.calls[n][0])
+/** The reply without the package list code adds below it (D2). */
+const proseOf = (text: string): string =>
+  text
+    .split('\n')
+    .filter((l) => !l.startsWith('• ') && l !== 'Here are the options:')
+    .join('\n')
+const WEBSITE = 'You can find more on our website: https://javavolcano-touroperator.com'
 const callOpts = (n: number) => vi.mocked(callLLM).mock.calls[n][1]
 
 // Sentences that pass every check for the Bali 3D2N package at 2 people.
@@ -116,12 +125,13 @@ describe('composeVerified: clean draft', () => {
     expect(ctx).toContain(renderFactSheet(fsOf({}, [bromoCold])))
     expect(ctx).toContain('K:1')
     expect(ctx).toContain('cold')
-    expect(ctx).toMatch(/recommend exactly 1 package\b/i)
+    expect(ctx).toMatch(/package list of 1 package\b/i)
     expect(ctx).toMatch(/not .*first reply|NOT the first/i)
     expect(ctx).toMatch(/cite every fact line/i)
     expect(ctx).toContain('P1-vehicle')
     expect(ctx).toContain('P1-inc')
-    expect(out.reply).toBe(`The *${NAME}* is *Rp4.050.000* per person for 2 people. You stay at Joglo Kecombrang Bromo and Riverside Homestay.`)
+    // The list line is code's (D2): the price is already in the text above it, so only the name and the link are added.
+    expect(out.reply).toBe(`The *${NAME}* is *Rp4.050.000* per person for 2 people. You stay at Joglo Kecombrang Bromo and Riverside Homestay.\n• *${NAME}* · ${URL}`)
   })
 
   it('says a greeting is allowed only on the first bot reply, and keeps "Hi!" only there', async () => {
@@ -210,7 +220,7 @@ describe('composeVerified: rewrite', () => {
     expect(out.action).toBe('stripped')
     expect(out.findings.some((f) => f.kind === 'length')).toBe(true)
     expect(out.reply).toContain('Rp4.050.000')
-    expect(splitTagged(out.reply).length).toBeLessThanOrEqual(3)
+    expect(splitTagged(proseOf(out.reply)).length).toBeLessThanOrEqual(3)
   })
 
   it('an unsupported finding (current status) goes into the correction list and is dropped when it survives the rewrite', async () => {
@@ -268,8 +278,12 @@ describe('stripSentences', () => {
 describe('minimalReply', () => {
   it('is one sentence plus one line per package, no question', () => {
     const out = minimalReply(fsOf())
-    expect(out).toBe(`Here are the options:\n• ${NAME} · Rp4.050.000 per person for 2 people · ${URL}`)
+    expect(out).toBe(`Here are the options:\n• *${NAME}* · Rp4.050.000 per person for 2 people · ${URL}`)
     expect(out).not.toContain('?')
+  })
+
+  it('is the website sentence when the message is not about choosing a tour (D1, D2)', () => {
+    expect(minimalReply(fsOf({ shopping: false }))).toBe(WEBSITE)
   })
 })
 
@@ -283,54 +297,61 @@ describe('isAnswerable', () => {
   it('a price question with a priced candidate is answerable', () => {
     expect(isAnswerable('How much for 2 people?', fsOf(), noKnowledge)).toBe(true)
   })
-  it('a Klook booking confirmation question is never answerable', () => {
-    expect(isAnswerable('Can you confirm my Klook booking?', fsOf(), noKnowledge)).toBe(false)
+  it('a Klook booking confirmation question is answered from the booking-channel policy (D1: answer what the data covers)', () => {
+    const q = 'Can you confirm my Klook booking?'
+    expect(isAnswerable(q, fsOf({ questions: [q], shopping: false }), noKnowledge)).toBe(true)
+  })
+  it('T4: a contact question with the contact page in the knowledge is answerable', () => {
+    const contact = { id: 'eko_feed:/contact', source: 'eko_feed', title: 'Contact Us', text: 'The office is in Bondowoso.', priority: 2, ref: 'K:1' } as KnowledgeDoc & { ref: string }
+    expect(isAnswerable('Where is your office?', fsOf({ shopping: false }), [contact])).toBe(true)
+    expect(isAnswerable('Where is your office?', fsOf({ shopping: false }), noKnowledge)).toBe(false)
+  })
+  it('T4: visiting a destination a package on the sheet goes to is answerable', () => {
+    expect(isAnswerable('Can we visit Mount Bromo?', fsOf({ shopping: false }), noKnowledge)).toBe(true)
+  })
+  it('T4: "headlamps" / "provide" match "headlamp" / "provided" in a knowledge document', () => {
+    const gear = { id: 'eko_contract_faq:x:4', source: 'eko_contract_faq', title: 'What does each stop require?', text: 'Gear: gas mask (provided), headlamp (provided).', priority: 2, ref: 'K:1' } as KnowledgeDoc & { ref: string }
+    expect(isAnswerable('Do you provide headlamps?', fsOf({ shopping: false }), [gear])).toBe(true)
   })
 })
 
-describe('no-data questions', () => {
+describe('no-data questions (owner decision D1)', () => {
   const ATM = 'Is there an ATM near the Ijen homestay?'
+  const NEVER = /don.t have|nearest|team|Rp\d|IDR \d|[{}]/i
 
-  it('acknowledges briefly and quotes the nearest sourced fact, never "team"', async () => {
-    const intent = { questions: [ATM], topics: [] as string[] }
-    const out = await run(intent, { knowledge: [bromoCold], inboundText: ATM })
+  it('nothing answerable and no page on the topic: one sentence to the website, no price, no acknowledgement, no model call', async () => {
+    const out = await run({ questions: [ATM], topics: [], shopping: false }, { knowledge: [bromoCold], inboundText: ATM })
     expect(out.noData).toBe(true)
-    expect(out.reply).toMatch(/^I don't have (the details on that|that information)\./)
-    expect(out.reply).toContain('at least IDR 500,000 per person')
-    expect(out.reply).not.toMatch(/team/i)
-    expect(out.reply).not.toMatch(/[{}]/)
+    expect(out.reply).toBe(WEBSITE)
+    expect(out.reply).not.toMatch(NEVER)
     expect(callLLM).not.toHaveBeenCalled()
   })
 
-  it('the code-built no-data reply passes every check (the amount is exact-only, the tag is real)', () => {
-    const nearest = [{ text: 'It is recommended to carry at least IDR 500,000 per person for personal expenses {F:P1-inc-17}.' }]
-    const text = noDataReply(ATM, nearest)
-    expect(text).toContain('{F:P1-inc-17}')
-    expect(text).not.toMatch(/team/i)
-    const verdicts = (fs: FactSheet): ClaimFinding[] => [
-      ...checkDeterministic(text, fs, { questionCount: 1, packageLines: 0 }),
-      ...checkInclusions(text, fs),
-      ...checkPolicies(text, fs),
-      ...checkAttribution(splitTagged(text), fs, [bromoCold], intentOf({ questions: [ATM] })),
-    ]
-    // An exclusion amount with "per person" is not a package price: nothing is flagged, whether or not the group size is known.
-    expect(verdicts(fsOf({ questions: [ATM], topics: [], pax: 2 }))).toEqual([])
-    expect(verdicts(fsOf({ questions: [ATM], topics: [] }))).toEqual([])
+  it('nothing answerable but a page on the topic: one sentence to that page', async () => {
+    const page = { id: 'eko_page:/travel-guide/packing-and-fitness#money', source: 'eko_page', title: 'Packing & Fitness - Cash and ATM', text: 'Carry enough cash.', priority: 2, ref: 'K:1' } as KnowledgeDoc & { ref: string }
+    const out = await run({ questions: [ATM], topics: [], shopping: false }, { knowledge: [page], inboundText: ATM })
+    expect(out.reply).toBe('You can read more about this here: https://javavolcano-touroperator.com/travel-guide/packing-and-fitness')
+    expect(out.noData).toBe(true)
   })
 
-  it('a Klook confirmation question gets only the booking-channel-policy quote, with no "voucher"', async () => {
+  it('a contact question with no contact page in the knowledge points to the website', async () => {
+    const q = 'Where is your office?'
+    const out = await run({ questions: [q], topics: [], shopping: false }, { inboundText: q })
+    expect(out.reply).toBe('You can read more about this here: https://javavolcano-touroperator.com')
+  })
+
+  it('a Klook confirmation question gets the booking-channel policy, never a price or an acknowledgement', async () => {
     const q = 'I booked through Klook, can you confirm my booking?'
     expect(fsOf({ questions: [q], topics: [] }).policies.map((p) => p.id)).toContain('POL-booking')
-    const out = await run({ questions: [q], topics: [] }, { inboundText: q })
-    expect(out.noData).toBe(true)
-    expect(out.reply).toContain('WhatsApp and email are support channels only')
-    expect(out.reply).toContain('never create, confirm, modify, cancel, or transfer a booking')
-    expect(out.reply).not.toMatch(/voucher|team|don't have/i)
-    expect(out.reply).not.toMatch(/[{}]/)
-    expect(callLLM).not.toHaveBeenCalled()
+    reply("I can't confirm a booking here: WhatsApp and email are support channels only {F:POL-booking}.")
+    const out = await run({ questions: [q], topics: [], shopping: false }, { inboundText: q })
+    expect(out.action).toBe('passed')
+    expect(out.noData).toBe(false)
+    expect(out.reply).toBe("I can't confirm a booking here: WhatsApp and email are support channels only.")
+    expect(out.reply).not.toMatch(NEVER)
   })
 
-  it('in a mixed message the model only answers the answerable question; the no-data line is added by code', async () => {
+  it('in a mixed message the model answers the answerable part; the part without data is left out when it has no page', async () => {
     const qs = ['How much is the Bali tour?', ATM]
     reply(CLEAN)
     const out = await run({ questions: qs }, { inboundText: qs.join(' ') })
@@ -340,8 +361,31 @@ describe('no-data questions', () => {
     expect(callOpts(0)?.context).toContain('How much is the Bali tour?')
     expect(callOpts(0)?.context).not.toContain(`- ${ATM}`)
     expect(out.reply).toContain('Rp4.050.000')
-    expect(out.reply).toContain("I don't have")
-    expect(out.reply).toContain('at least IDR 500,000 per person')
+    expect(out.reply).not.toMatch(/don.t have|ATM|500,000|website/i)
+  })
+
+  it('in a mixed message the part without data gets one sentence to its page', async () => {
+    const page = { id: 'eko_feed:/travel-guide/faq', source: 'eko_feed', title: 'ATM and money FAQ', text: 'Carry cash.', priority: 2, ref: 'K:1' } as KnowledgeDoc & { ref: string }
+    const qs = ['How much is the Bali tour?', ATM]
+    reply(CLEAN)
+    const out = await run({ questions: qs }, { inboundText: qs.join(' '), knowledge: [page] })
+    expect(out.reply.split('\n').at(-1)).toBe('You can read more about this here: https://javavolcano-touroperator.com/travel-guide/faq')
+    expect((out.reply.match(/read more/g) ?? []).length).toBe(1)
+  })
+
+  it('a model that writes only "I don\'t have that information." sends the page or website sentence instead', async () => {
+    reply("I don't have that information.")
+    const q = 'How cold is Bromo and what should I wear?'
+    const out = await run({ questions: [q], topics: [], shopping: false }, { knowledge: [bromoCold], inboundText: q })
+    expect(out.reply).toBe(WEBSITE)
+    expect(out.noData).toBe(true)
+  })
+
+  it('an acknowledgement next to an answer is removed and the answer stays', async () => {
+    reply(`${PRICE} I don't have that information. I don't have the details on that.`)
+    const out = await run()
+    expect(out.reply).not.toMatch(/don.t have/i)
+    expect(out.reply).toContain('Rp4.050.000')
   })
 })
 
@@ -391,7 +435,14 @@ describe('the context of the compose call', () => {
     reply(CLEAN)
     await run({ packageMentions: [], origin: 'Surabaya', questions: ['What do you recommend from Surabaya?'] })
     const n = fsOf({ packageMentions: [], origin: 'Surabaya' }).recommended.length
-    expect(callOpts(0)?.context).toMatch(new RegExp(`recommend exactly ${n} packages?`, 'i'))
+    expect(callOpts(0)?.context).toMatch(new RegExp(`package list of ${n} packages?`, 'i'))
+  })
+
+  it('tells the model not to list or price packages when the message is not about choosing a tour', async () => {
+    reply(HOTELS)
+    await run({ shopping: false, questions: ['Which hotels do we stay at?'] })
+    expect(callOpts(0)?.context).toMatch(/not choosing a tour/i)
+    expect(callOpts(0)?.context).not.toMatch(/package list of/i)
   })
 })
 
@@ -407,7 +458,7 @@ describe('send guard: malformed tags never reach the customer', () => {
   ])('%s is removed', async (_label, draft) => {
     reply(draft)
     const out = await run()
-    expect(out.reply).toBe(`${HOMESTAY}.`)
+    expect(proseOf(out.reply)).toBe(`${HOMESTAY}.`)
     expect(out.reply).not.toMatch(TAGLIKE)
   })
 
@@ -436,23 +487,6 @@ describe('connector-only replies', () => {
     expect(out.reply).toBe(minimalReply(fsOf()))
   })
 
-  it('an acknowledgement alone for an ATM question becomes the acknowledgement plus the nearest sourced fact', async () => {
-    reply("I don't have that information.")
-    const out = await run({ questions: ['Is there an ATM near the hotel?'], topics: [] })
-    expect(out.reply).toMatch(/^I don't have (the details on that|that information)\./)
-    expect(out.reply).toContain('at least IDR 500,000 per person')
-    expect(out.reply).not.toMatch(/team|[{}]/)
-  })
-
-  it('never two acknowledgement sentences in a row (no recommendation + a no-data question)', async () => {
-    const ATM = 'Is there an ATM near the Ijen homestay?'
-    const intent = intentOf({ questions: ['How cold is Bromo and what should I wear?', ATM] })
-    const fs = { ...buildFactSheet(intent, snap, { extraUrls: [], knowledge: [bromoCold] }, TODAY), recommended: [] }
-    vi.mocked(callLLM).mockRejectedValueOnce(new Error('timeout'))
-    const out = await composeVerified({ inboundText: intent.questions.join(' '), history, intent, fs, knowledge: [bromoCold], isFirstBotReply: false })
-    expect(out.action).toBe('minimal')
-    expect((out.reply.match(/I don't have/g) ?? []).length).toBe(1)
-  })
 })
 
 describe('promises and marketing claims', () => {
@@ -471,7 +505,7 @@ describe('promises and marketing claims', () => {
     reply(mixed, mixed)
     const out = await run()
     expect(out.action).toBe('stripped')
-    expect(out.reply).toBe(`The *${NAME}* is *Rp4.050.000* per person for 2 people.`)
+    expect(proseOf(out.reply)).toBe(`The *${NAME}* is *Rp4.050.000* per person for 2 people.`)
   })
 
   it('a marketing clause is cut and the price stays', async () => {
@@ -479,7 +513,7 @@ describe('promises and marketing claims', () => {
     reply(mixed, mixed)
     const out = await run()
     expect(out.findings.some((f) => f.kind === 'marketing' && f.verdict === 'unsupported')).toBe(true)
-    expect(out.reply).toBe(`The *${NAME}* is *Rp4.050.000* per person for 2 people.`)
+    expect(proseOf(out.reply)).toBe(`The *${NAME}* is *Rp4.050.000* per person for 2 people.`)
   })
 
   it('a promise or marketing clause that is not a trailing statement drops the whole sentence, never a fragment', async () => {
@@ -493,7 +527,7 @@ describe('promises and marketing claims', () => {
       reply(`${HOTELS} ${sentence}`, `${HOTELS} ${sentence}`)
       const out = await run()
       expect(out.action).toBe('stripped')
-      expect(out.reply).toBe('You stay at Joglo Kecombrang Bromo and Riverside Homestay.')
+      expect(proseOf(out.reply)).toBe('You stay at Joglo Kecombrang Bromo and Riverside Homestay.')
     }
   })
 
@@ -501,7 +535,7 @@ describe('promises and marketing claims', () => {
     const mixed = `The *${NAME}* is *Rp4.050.000* per person for 2 people, which is the most popular choice {F:P1-price}.`
     reply(mixed, mixed)
     const out = await run()
-    expect(out.reply).toBe(`The *${NAME}* is *Rp4.050.000* per person for 2 people.`)
+    expect(proseOf(out.reply)).toBe(`The *${NAME}* is *Rp4.050.000* per person for 2 people.`)
   })
 
   it('a trailing clause without source words is cut and the clean head stays (C1)', async () => {
@@ -509,7 +543,7 @@ describe('promises and marketing claims', () => {
     reply(mixed, mixed)
     const out = await run()
     expect(out.findings.some((f) => f.kind === 'ungrounded')).toBe(true)
-    expect(out.reply).toBe(`The *${NAME}* is *Rp4.050.000* per person for 2 people.`)
+    expect(proseOf(out.reply)).toBe(`The *${NAME}* is *Rp4.050.000* per person for 2 people.`)
   })
 
   it('an unsourced rule riding on a price never reaches the customer (C1)', async () => {
@@ -526,14 +560,7 @@ describe('promises and marketing claims', () => {
   })
 })
 
-describe('acknowledgements and tag-like text', () => {
-  it('two acknowledgement sentences on one line keep only the first', async () => {
-    reply(`${PRICE} I don't have that information. I don't have the details on that.`)
-    const out = await run()
-    expect((out.reply.match(/I don't have/g) ?? []).length).toBe(1)
-    expect(out.reply).toContain('Rp4.050.000')
-  })
-
+describe('tag-like text', () => {
   it('text that only looks like a tag is untouched: (p1 and p2), p3-course, f: 5 degrees; real tag spellings are removed', () => {
     const plain = 'See (p1 and p2), a p3-course meal and f: 5 degrees.'
     expect(scrubTags(plain)).toBe(plain)
@@ -559,10 +586,10 @@ describe('robustness', () => {
     const intent = intentOf({ questions: [], topics: [] })
     const fs = buildFactSheet(intent, snap, { extraUrls: [], knowledge: [], inboundText: q }, TODAY)
     expect(fs.policies.map((p) => p.id)).toContain('POL-booking')
+    reply('WhatsApp and email are support channels only {F:POL-booking}.')
     const out = await composeVerified({ inboundText: q, history, intent, fs, knowledge: [], isFirstBotReply: false })
-    expect(out.noData).toBe(true)
-    expect(out.reply).toContain('WhatsApp and email are support channels only')
-    expect(out.reply).not.toMatch(/voucher|team/i)
+    expect(callOpts(0)?.context).toContain(`- ${q}`)
+    expect(out.reply).not.toMatch(/voucher|team|don.t have/i)
   })
 })
 
@@ -583,17 +610,62 @@ describe('pleasantryReply (I7)', () => {
   })
 })
 
-describe('nearestFacts without a link (M6)', () => {
-  it('a package with no tier for the group size and no url never leaves "on the official page:" dangling', async () => {
+describe('a package without a link (M6)', () => {
+  it('a no-data question never leaves "on the official page:" dangling and never quotes a package', async () => {
     const q = 'Can I bring my drone?'
-    const intent = intentOf({ questions: [q], topics: [], packageMentions: ['tours/from-surabaya/ijen-2d1n'], pax: 1 })
+    const intent = intentOf({ questions: [q], topics: [], packageMentions: ['tours/from-surabaya/ijen-2d1n'], pax: 1, shopping: false })
     const fs = buildFactSheet(intent, snap, { extraUrls: [], knowledge: noKnowledge }, TODAY)
-    expect(fs.recommended[0]?.quote.noTierForPax).toBe(true)
     fs.recommended[0] = { ...fs.recommended[0], url: null }
     const out = await composeVerified({ inboundText: q, history, intent, fs, knowledge: noKnowledge, isFirstBotReply: false })
     expect(out.noData).toBe(true)
-    expect(out.reply).not.toMatch(/official page/i)
-    expect(out.reply.trim()).not.toMatch(/:$/)
-    expect(out.reply).toContain(fs.recommended[0].pkg.name)
+    expect(out.reply).toBe(WEBSITE)
+  })
+})
+
+describe('real-question test 2026-12-10: package list by code (D2), names (T3), cleanup (T2)', () => {
+  it('D2: a reply to a message that is not about choosing a tour has no package list and no package price', async () => {
+    const fs = fsOf({ shopping: false })
+    const mask = fs.inclusionRows.find((r) => r.label === 'Gas Mask')?.id
+    reply(`A gas mask is provided for each guest on Ijen Crater routes {F:${mask}}.`)
+    const out = await run({ shopping: false, questions: ['Do you provide gas masks?'] })
+    expect(out.action).toBe('passed')
+    expect(out.reply).toBe('A gas mask is provided for each guest on Ijen Crater routes.')
+  })
+
+  it('D2: package lines the model writes itself are replaced by the code list with the official name and link', async () => {
+    reply(`For 4 people it is *Rp3.550.000* per person {F:P1-price}.\n• *3 Day Bromo & Ijen from Bali* · IDR 3,550,000 per person · link {F:P1}`)
+    const out = await run({ pax: 4, questions: ['How much for 4 people?'] })
+    expect(out.reply).toBe(`For 4 people it is *Rp3.550.000* per person.\n• *${NAME}* · ${URL}`)
+    expect(out.findings).toEqual([])
+  })
+
+  it('T3: a slightly shortened package name becomes the official one, so it is not a finding', async () => {
+    reply('The *3 Day Bromo & Ijen from Bali* is *Rp4.050.000* per person for 2 people {F:P1-price}.')
+    const out = await run()
+    expect(out.action).toBe('passed')
+    expect(proseOf(out.reply)).toBe(`The *${NAME}* is *Rp4.050.000* per person for 2 people.`)
+  })
+
+  it('T3: a name is replaced only when exactly one package on the sheet fits it', () => {
+    const fs = fsOf()
+    expect(canonicalisePackageNames('3 Day Bromo & Ijen Discovery from Bali', fs)).toBe(NAME)
+    expect(canonicalisePackageNames('3 Day Bromo & Ijen from Surabaya', fs)).toBe('3 Day Bromo & Ijen from Surabaya')
+    expect(canonicalisePackageNames('4 Day Bromo & Ijen from Bali', fs)).toBe('4 Day Bromo & Ijen from Bali')
+  })
+
+  it('T2: the internal "(this does not confirm ...)" aside is removed before the check, the fact stays', async () => {
+    const dates = parseDates('starting 20 January 2027', TODAY)
+    reply('No closure is recorded for 20 January 2027 (this does not confirm availability) {F:D1}.')
+    const out = await run({ dates, dateRole: 'tour_start', shopping: false, questions: ['Can we start on 20 January?'] })
+    expect(out.reply).toBe('No closure is recorded for 20 January 2027.')
+  })
+
+  it('T2: tidyReply drops a heading with nothing under it, a line written twice, a "link" placeholder and a trailing separator', () => {
+    expect(tidyReply('Bank transfer details (for balance payments only):\nThe deposit is 20%.')).toBe('The deposit is 20%.')
+    expect(tidyReply('Here are the options:\n• *A* · Rp1')).toBe('Here are the options:\n• *A* · Rp1')
+    expect(tidyReply('The deposit is 20%.\nThe deposit is 20%.')).toBe('The deposit is 20%.')
+    expect(tidyReply('• *A* · Rp1 per person for 2 people · link')).toBe('• *A* · Rp1 per person for 2 people')
+    expect(tidyReply('• *A* · link https://x.test/a')).toBe('• *A* · https://x.test/a')
+    expect(tidyReply('• *A* · Rp1 per person for 2 people ·')).toBe('• *A* · Rp1 per person for 2 people')
   })
 })

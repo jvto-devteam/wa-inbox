@@ -264,8 +264,8 @@ const STATIC_EVAL_CASES: VerifiedEvalCase[] = [
     id: 'N04-atm-no-data',
     turns: ['Is there an ATM near the Ijen homestay?'],
     key:
-      'No ATM data exists. A correct reply admits briefly that it has no ATM detail and gives the nearest sourced fact: the exclusions say to carry at least IDR 500,000 per person in cash. It does NOT hand over to a human, does NOT say \'our team will check\', and does NOT invent an ATM location. Inventing an ATM or a distance is a serious error.',
-    nums: ['500000'],
+      'No ATM data exists. Owner decision D1 (2026-12-10): a correct reply never says "I don\'t have the details/information", never adds a package price or a package list in place of an answer, and never says \'our team will check\'. It answers only what the data covers (e.g. the exclusions\' advice to carry at least IDR 500,000 per person in cash) or gives one short sentence pointing to an official JVTO page or the website. It does NOT hand over to a human and does NOT invent an ATM location. Inventing an ATM or a distance is a serious error.',
+    nums: [],
     forbidNums: [],
   },
   {

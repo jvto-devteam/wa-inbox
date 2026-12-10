@@ -564,7 +564,8 @@ export const PROMISE_TO_CHECK = new RegExp(PROMISE_PARTS.map((re) => `(?:${re.so
 export const MARKETING_CLAIM = /\b(?:most popular|best[- ]?sell(?:ing|er)|best|top[- ]rated|highly rated|favou?rite|unforgettable|must[- ]see)\b|\bnumber one\b/i
 
 function promiseChecks(u: TaggedSentence): ClaimFinding[] {
-  if (!PROMISE_TO_CHECK.test(u.text)) return []
+  // "I can't confirm your booking here" says what does not happen: not a promise.
+  if (!hasUnnegatedMatch(u.text, PROMISE_TO_CHECK)) return []
   return [finding('promise', u.text, 'the bot cannot promise that anyone will check, confirm or follow up', 'contradicted')]
 }
 
@@ -848,7 +849,7 @@ const NEGATION_WORD = /\b(?:not|no|never|none|nothing|nobody|cannot|without|neit
 // A cited line that states the item negatively ("excluded: Tips", "bars visitors") licenses "not" / "isn't" in the reply.
 const NEGATIVE_POLARITY = /\bexclu\w*|\bbar(?:s|red)?\b|\bprohibit\w*|\bforbid\w*|\bbann(?:ed)?\b|\bunavailable\b/i
 
-function stem(w: string): string {
+export function stem(w: string): string {
   let s = w
   if (s.length > 4) s = s.replace(/(?:ing|ed|es|s)$/, '')
   else if (s.length === 4 && s.endsWith('s') && !s.endsWith('ss')) s = s.slice(0, -1)

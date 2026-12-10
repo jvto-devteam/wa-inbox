@@ -765,6 +765,7 @@ describe('real-question test 2026-12-10 (T2, T3, T5)', () => {
     }
     for (const reply of [
       `Hotel accommodation including daily breakfast is included {F:${hotel}}.`,
+      "I can't confirm your booking here {F:POL-booking}.",
       'Our guide meets you at the trailhead {F:P1}.',
       `${BALI_3D_NAME} starts in Bali and ends in Bali {F:P1}.`,
     ]) {

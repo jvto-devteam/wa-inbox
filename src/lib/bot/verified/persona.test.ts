@@ -118,8 +118,9 @@ describe('CONNECTOR_PHRASES', () => {
     expect(matches('Happy to help with your booking.')).toBe(true)
     expect(matches('You can book here:')).toBe(true)
     expect(matches('Hi!')).toBe(true)
-    expect(matches("I don't have the details on that.")).toBe(true)
-    expect(matches('I don’t have that information.')).toBe(true)
+    // D1: "I don't have the details" is never a connector, it is never said at all.
+    expect(matches("I don't have the details on that.")).toBe(false)
+    expect(matches('I don’t have that information.')).toBe(false)
     expect(matches('Here are the options from Rp4.050.000:')).toBe(false)
     expect(matches('Bromo is open on Friday.')).toBe(false)
   })
@@ -141,7 +142,31 @@ describe('VERIFIED_PERSONA', () => {
   it('every connector named in the persona matches CONNECTOR_PHRASES', () => {
     const line = VERIFIED_PERSONA.split('\n').find((l) => l.includes('exact connector sentences'))!
     const named = [...line.matchAll(/"([^"]+)"/g)].map((m) => m[1])
-    expect(named.length).toBeGreaterThanOrEqual(7)
+    expect(named.length).toBeGreaterThanOrEqual(5)
     for (const n of named) expect(CONNECTOR_PHRASES.some((re) => re.test(n))).toBe(true)
+  })
+})
+
+describe('owner decision D1: never "I don\'t have the details", never "the nearest fact"', () => {
+  it('cleanStyle removes every no-data variant and the meta phrase, and keeps the facts', () => {
+    for (const s of [
+      "I don't have the details on that.",
+      "I don't have that information.",
+      'I do not have details about the ATM.',
+      "We don't have any information on that.",
+      'There is no information about the ATM.',
+      'The nearest fact is the deposit.',
+    ]) {
+      expect(cleanStyle(`${s} It starts at 01:00 {F:P1}.`, later), s).toBe('It starts at 01:00 {F:P1}.')
+    }
+    expect(cleanStyle("I don't have the details on that, but the tour starts at 01:00 {F:P1}.", later)).toBe('The tour starts at 01:00 {F:P1}.')
+  })
+
+  it('the persona never offers the acknowledgement, says what to do instead, and leaves the package list to code', () => {
+    expect(VERIFIED_PERSONA).not.toMatch(/use exactly one of the two connector sentences/i)
+    expect(VERIFIED_PERSONA).toMatch(/leave that part out/i)
+    expect(VERIFIED_PERSONA).toMatch(/never say you don.t have/i)
+    expect(VERIFIED_PERSONA).toMatch(/package list.*added by code|code adds/i)
+    expect(VERIFIED_PERSONA).not.toMatch(/• \*Short name\* · price/)
   })
 })
