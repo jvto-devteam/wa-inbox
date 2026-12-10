@@ -4,6 +4,8 @@ import { getSession } from '@/lib/auth/get-session'
 import { prisma } from '@/lib/db'
 import { hasValidCronSecret } from '@/lib/outbound/cron-auth'
 import { bearerApiKey } from '@/lib/api-clients/auth'
+import { isChatAllowedPath, isChatPublicPath } from '@/lib/chat-auth/allowlist'
+import { CHAT_UNLOCK_COOKIE, verifyUnlockToken } from '@/lib/chat-auth/cookies'
 
 // Next.js middleware runs on the Edge runtime by default, which cannot run
 // Prisma. The session check below has to reach the database, so this file
@@ -71,6 +73,7 @@ const API_KEY_PATHS = new Set([
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl
   if (PUBLIC_PATHS.some((p) => pathname.startsWith(p))) return NextResponse.next()
+  if (isChatPublicPath(pathname, req.method)) return NextResponse.next()
 
   // Checked before the session lookup so a cron never needs an account row, and skipped
   // entirely (hasValidCronSecret returns false) when no secret is configured.
@@ -104,6 +107,18 @@ export async function middleware(req: NextRequest) {
     if (pathname.startsWith('/api/')) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     // Jalur asal ikut dititipkan supaya sesudah masuk operator kembali ke halaman yang tadi dibuka.
     return NextResponse.redirect(new URL(loginPathFor(pathname, req.nextUrl.search), req.url))
+  }
+
+  if (session.chatOnly) {
+    if (!isChatAllowedPath(pathname, req.method)) {
+      if (pathname.startsWith('/api/')) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+      return NextResponse.redirect(new URL(loginPathFor(pathname, req.nextUrl.search), req.url))
+    }
+    const token = req.cookies.get(CHAT_UNLOCK_COOKIE)?.value
+    const unlock = token ? await verifyUnlockToken(token) : null
+    if (unlock?.accountId !== session.accountId || unlock.tokenVersion !== session.tokenVersion) {
+      return NextResponse.json({ error: 'Terkunci' }, { status: 401 })
+    }
   }
   return NextResponse.next()
 }

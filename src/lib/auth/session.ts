@@ -13,7 +13,8 @@ import { SignJWT, jwtVerify } from 'jose'
  */
 export type AccountRoleName = 'OWNER' | 'ADMIN' | 'BOT_MANAGER' | 'AGENT'
 
-export type SessionPayload = { accountId: string; role: AccountRoleName; tokenVersion: number }
+/** `chatOnly`: sesi dari sidik jari di /chat -- dibatasi src/lib/chat-auth/allowlist.ts. */
+export type SessionPayload = { accountId: string; role: AccountRoleName; tokenVersion: number; chatOnly?: true }
 
 function secretKey() {
   const secret = process.env.SESSION_SECRET
@@ -40,10 +41,13 @@ export async function verifySessionToken(token: string): Promise<SessionPayload 
     // let a pre-upgrade token slip past the revocation check on any account
     // that has never had its tokenVersion bumped. The holder just logs in again.
     if (typeof payload.tokenVersion !== 'number') return null
+    // Token buka kunci / challenge /chat ditandatangani rahasia yang sama; audience-nya yang membedakan.
+    if (payload.aud !== undefined) return null
     return {
       accountId: payload.accountId as string,
       role: payload.role as AccountRoleName,
       tokenVersion: payload.tokenVersion,
+      ...(payload.chatOnly === true ? { chatOnly: true as const } : {}),
     }
   } catch {
     return null

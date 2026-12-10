@@ -7,6 +7,7 @@ import type { PrismaClient } from '@prisma/client'
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/db'
 import { verifySessionToken } from '@/lib/auth/session'
+import { verifyUnlockToken } from '@/lib/chat-auth/cookies'
 import { middleware } from './middleware'
 
 // `vi.mock` factories are hoisted above regular imports and `let`/`const`
@@ -16,6 +17,7 @@ import { middleware } from './middleware'
 // factory throws "Cannot access ... before initialization".
 vi.mock('@/lib/db', () => ({ prisma: mockDeep<PrismaClient>() }))
 vi.mock('@/lib/auth/session', () => ({ verifySessionToken: vi.fn() }))
+vi.mock('@/lib/chat-auth/cookies', () => ({ CHAT_UNLOCK_COOKIE: 'wa_chat_unlock', verifyUnlockToken: vi.fn() }))
 
 const mockPrisma = prisma as unknown as DeepMockProxy<PrismaClient>
 
@@ -221,5 +223,39 @@ describe('middleware — API key paths', () => {
     expect((await middleware(keyRequest('/api/v1/system-messages/other', 'Bearer wai_abc'))).status).toBe(401)
     expect((await middleware(keyRequest('/api/system-templates', 'Bearer wai_abc'))).status).toBe(401)
     expect((await middleware(keyRequest('/api/send', 'Bearer wai_abc'))).status).toBe(401)
+  })
+})
+
+describe('middleware — /chat dan sesi chatOnly', () => {
+  const both = 'wa_inbox_session=tok; wa_chat_unlock=u'
+  const call = (path: string, cookie?: string, method = 'GET') =>
+    middleware(new NextRequest(`http://localhost${path}`, { method, headers: cookie ? { cookie } : {} }))
+  beforeEach(() => {
+    vi.mocked(verifySessionToken).mockResolvedValue({ accountId: 'acc_1', role: 'AGENT', tokenVersion: 3, chatOnly: true })
+    vi.mocked(verifyUnlockToken).mockReset().mockResolvedValue({ accountId: 'acc_1', tokenVersion: 3 })
+  })
+
+  it.each(['/chat', '/chat/manifest.webmanifest', '/chat-icon-192.png', '/api/chat-auth/slots'])('%s terbuka tanpa sesi', async (path) => {
+    expect((await call(path)).status).toBe(200)
+  })
+  it('/chatbot tidak ikut publik', async () => {
+    expect((await call('/chatbot')).status).toBe(307)
+  })
+  it.each(['/api/conversations', '/api/conversations/c1/reply-mode', '/api/send', '/api/sse', '/api/settings'])('chatOnly + buka kunci: %s lolos', async (path) => {
+    expect((await call(path, both)).status).toBe(200)
+  })
+  it('halaman lain diarahkan ke login', async () => {
+    const res = await call('/inbox', both)
+    expect(res.headers.get('location')).toContain('/login')
+  })
+  it.each([['/api/bot/mode', 'POST'], ['/api/settings', 'PATCH'], ['/api/templates', 'POST'], ['/api/chat-auth/slots/david', 'DELETE'], ['/api/accounts', 'GET']])('%s %s ditolak 403', async (path, method) => {
+    expect((await call(path, both, method)).status).toBe(403)
+  })
+  it('tanpa cookie buka kunci, milik akun lain, atau tokenVersion lama: 401', async () => {
+    expect((await call('/api/conversations', 'wa_inbox_session=tok')).status).toBe(401)
+    vi.mocked(verifyUnlockToken).mockResolvedValue({ accountId: 'acc_2', tokenVersion: 3 })
+    expect((await call('/api/conversations', both)).status).toBe(401)
+    vi.mocked(verifyUnlockToken).mockResolvedValue({ accountId: 'acc_1', tokenVersion: 2 })
+    expect((await call('/api/conversations', both)).status).toBe(401)
   })
 })
