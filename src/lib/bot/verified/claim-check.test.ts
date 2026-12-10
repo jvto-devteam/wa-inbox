@@ -1,0 +1,468 @@
+import os from 'node:os'
+import path from 'node:path'
+import { promises as fsp } from 'node:fs'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { loadEkoSnapshot, resetEkoCache } from '@/lib/ekosistem/client'
+import { parseDates } from '@/lib/ekosistem/dates'
+import type { EkoSnapshot, KnowledgeDoc } from '@/lib/ekosistem/types'
+import { callLLM } from '@/lib/bot/llm'
+import {
+  checkAttribution,
+  checkDeterministic,
+  checkInclusions,
+  checkPolicies,
+  sourceSentenceFor,
+  splitTagged,
+  type ClaimFinding,
+  type ClaimKind,
+} from './claim-check'
+import { buildFactSheet, type FactSheet } from './fact-sheet'
+import type { TurnIntent } from './intent'
+
+// The checker is code only: no model checks a reply (spec 5.7, owner decision 2026-12-10).
+vi.mock('@/lib/bot/llm', () => ({ callLLM: vi.fn() }))
+
+const FIXTURES = path.join(__dirname, '../../ekosistem/__fixtures__')
+const SNAPSHOT_FILE = path.join(os.tmpdir(), `claim-check-snap-${process.pid}.json`)
+const TODAY = '2026-12-10'
+
+const BALI_3D = 'tours/from-bali/bromo-ijen-3d2n'
+const IJEN_2D = 'tours/from-surabaya/ijen-2d1n'
+const BALI_3D_NAME = '3 Day Bromo & Ijen Volcano Discovery from Bali'
+const BALI_URL = 'https://javavolcano-touroperator.com/tours/from-bali/bromo-ijen-3d2n'
+
+let snap: EkoSnapshot
+let bromoCold: KnowledgeDoc & { ref: string }
+
+beforeAll(async () => {
+  resetEkoCache()
+  snap = await loadEkoSnapshot({ dir: FIXTURES, snapshotFile: SNAPSHOT_FILE })
+  const doc = snap.knowledge.find((d) => d.id.startsWith('eko_destination:mount-bromo:') && d.id.endsWith(':how-cold-what-to-bring'))
+  if (!doc) throw new Error('fixture lacks the Bromo how-cold answer block')
+  // numberKnowledge puts the question in front of the answer for destination docs.
+  bromoCold = { ...doc, text: `${doc.title}\n${doc.text}`, ref: 'K:1' }
+})
+afterAll(async () => {
+  await fsp.rm(SNAPSHOT_FILE, { force: true })
+})
+
+const baseIntent: TurnIntent = {
+  questions: ['question'],
+  origin: null,
+  unsupportedOrigin: null,
+  finish: null,
+  days: null,
+  destinations: [],
+  excludedDestinations: [],
+  onlyListedDestinations: false,
+  outOfScope: [],
+  packageMentions: [],
+  followUpSlugs: [],
+  pax: null,
+  dates: [],
+  dateRole: 'unknown',
+  addOnMentions: [],
+  topics: [],
+}
+const intent = (over: Partial<TurnIntent> = {}): TurnIntent => ({ ...baseIntent, ...over })
+const noKnowledge: Array<KnowledgeDoc & { ref: string }> = []
+const factSheet = (over: Partial<TurnIntent> = {}, knowledge = noKnowledge): FactSheet =>
+  buildFactSheet(intent(over), snap, { extraUrls: [], knowledge }, TODAY)
+
+const OPTS = { questionCount: 1, packageLines: 0 }
+const det = (reply: string, fs: FactSheet): ClaimFinding[] => checkDeterministic(reply, fs, OPTS)
+const kindsOf = (findings: ClaimFinding[]): ClaimKind[] => findings.map((f) => f.kind)
+
+const baliFs = () => factSheet({ packageMentions: [BALI_3D] }) // 2 people assumed
+const baliPax4 = () => factSheet({ packageMentions: [BALI_3D], pax: 4 })
+const baliUluwatu = () => factSheet({ packageMentions: [BALI_3D], pax: 4, addOnMentions: [{ area: 'uluwatu', direction: 'dropoff' }] })
+const ijenFs = () => factSheet({ packageMentions: [IJEN_2D], origin: 'Surabaya' })
+
+describe('checkDeterministic: dates', () => {
+  const climbFs = () => factSheet({ dates: parseDates('1 January 2027', TODAY), dateRole: 'ijen_climb', destinations: ['ijen'] })
+
+  it('a climb date that is closed (first Friday) called fine, with a wrong weekday, is a date finding', () => {
+    const findings = det('Friday 1 January 2027 is fine — that day is a Saturday.', climbFs())
+    expect(findings.filter((f) => f.kind === 'date').map((f) => f.verdict)).toContain('contradicted')
+  })
+
+  it('the weekday alone is checked', () => {
+    expect(kindsOf(det('Saturday 1 January 2027 works for the climb.', climbFs()))).toContain('date')
+  })
+
+  it('a Bali 3D2N tour STARTING 1 January 2027 is fine (the Ijen climb is 3 January)', () => {
+    const fs = factSheet({ packageMentions: [BALI_3D], dates: parseDates('1 January 2027', TODAY), dateRole: 'tour_start' })
+    expect(det(`Starting 1 January 2027 is fine for the ${BALI_3D_NAME}.`, fs)).toEqual([])
+    expect(det('Starting 1 January 2027 is fine.', fs)).toEqual([])
+  })
+
+  it('a tour start whose Ijen climb day is closed cannot be called fine', () => {
+    // Day 3 of the Bali 3D2N tour is the climb: start 30 Dec 2026 climbs on Friday 1 Jan 2027 (first Friday, Rijik).
+    const fs = factSheet({ packageMentions: [BALI_3D], dates: parseDates('30 December 2026', TODAY), dateRole: 'tour_start' })
+    expect(det(`Starting 30 December 2026 is fine for the ${BALI_3D_NAME}.`, fs).map((f) => f.kind)).toContain('date')
+  })
+
+  it('an open claim for a date the sheet does not know is unsupported, a weaker "fine" is not flagged', () => {
+    const fs = factSheet({ packageMentions: [BALI_3D] })
+    const open = det('Ijen is open on 12 February 2027.', fs).find((f) => f.kind === 'date')
+    expect(open?.verdict).toBe('unsupported')
+  })
+})
+
+describe('checkDeterministic: amounts', () => {
+  it('an amount that is no fact and no derivation is an amount finding', () => {
+    const findings = det("It's Rp5.123.000 per person for 2 people.", baliFs())
+    expect(findings).toContainEqual(expect.objectContaining({ kind: 'amount', amount: 5123000, verdict: 'contradicted' }))
+  })
+
+  it('6.000.000 is a legitimate derivation (4 x 1.500.000), so it is not flagged', () => {
+    const fs = factSheet({ packageMentions: [BALI_3D] })
+    fs.allowedAmounts = [...fs.allowedAmounts, 1500000]
+    expect(kindsOf(det('The total is Rp6.000.000.', fs))).not.toContain('amount')
+  })
+
+  it('another tier price said for 2 people (referencePax 2) is wrong_tier', () => {
+    const findings = det('It is from Rp2.850.000 per person.', baliFs())
+    expect(findings).toContainEqual(expect.objectContaining({ kind: 'wrong_tier', amount: 2850000 }))
+    expect(kindsOf(det('It is from Rp2.850.000 per person for 2 people.', baliFs()))).toContain('wrong_tier')
+  })
+
+  it('the same tier price with its own group size is fine', () => {
+    expect(det("For 11 or more people it's Rp2.850.000.", baliFs())).toEqual([])
+    expect(det('For 12 people it is Rp2.850.000 per person.', baliFs())).toEqual([])
+  })
+
+  it('the quoted tier price for the quoted pax is not wrong_tier', () => {
+    expect(det('For 2 people it is Rp4.050.000 per person.', baliFs())).toEqual([])
+  })
+
+  it('deposit, add-on, subtotal and total of a 4-person quote are never wrong_tier', () => {
+    const fs = baliPax4()
+    // 20% deposit of the 14.200.000 subtotal, the 4-5 people tier, the total
+    expect(det('For 4 people it is Rp3.550.000 per person, Rp14.200.000 in total, with a Rp2.840.000 deposit.', fs)).toEqual([])
+    const withAddOn = baliUluwatu()
+    expect(
+      det('The Uluwatu drop-off is Rp1.300.000, so the total is Rp15.500.000 and the deposit Rp3.100.000.', withAddOn),
+    ).toEqual([])
+  })
+
+  it('a price range quoted from knowledge is fine when both ends are stated exactly; a derived multiple is not', () => {
+    const fs = baliFs()
+    fs.exactOnlyAmounts = [250000, 350000]
+    expect(det('Horse riding is Rp250.000–350.000.', fs)).toEqual([])
+    expect(det('Horse riding is Rp250.000.', fs)).toEqual([])
+    const derived = det('For 16 riders it is Rp4.000.000.', fs)
+    expect(derived).toContainEqual(expect.objectContaining({ kind: 'amount', amount: 4000000 }))
+  })
+
+  it('an assumed pax needs "for 2 people" next to a per-person price', () => {
+    expect(kindsOf(det('The tour is Rp4.050.000 per person.', baliFs()))).toContain('pax_assumption')
+    expect(kindsOf(det('The tour is Rp4.050.000 per person for 2 people.', baliFs()))).not.toContain('pax_assumption')
+    expect(kindsOf(det('The tour is Rp4.050.000 per person for two people.', baliFs()))).not.toContain('pax_assumption')
+    expect(kindsOf(det('For 2 people the tour is Rp4.050.000 per person.', baliFs()))).not.toContain('pax_assumption')
+    // a known pax needs no such words
+    expect(kindsOf(det('The tour is Rp3.550.000 per person for 4 people.', baliPax4()))).not.toContain('pax_assumption')
+  })
+})
+
+describe('checkDeterministic: language, questions, urls, prohibited, discount, guarantee', () => {
+  it('an Indonesian reply is a language finding; an English one is not', () => {
+    expect(kindsOf(det('Harga untuk orang yang bisa ikut tidak berubah.', baliFs()))).toContain('language')
+    expect(kindsOf(det('The price does not change.', baliFs()))).not.toContain('language')
+  })
+
+  it('data-collecting questions are findings', () => {
+    expect(kindsOf(det('How many people are travelling?', baliFs()))).toContain('data_question')
+    expect(kindsOf(det('What dates are you planning?', baliFs()))).toContain('data_question')
+    expect(kindsOf(det('Berapa orang yang ikut?', baliFs()))).toContain('data_question')
+    expect(kindsOf(det('Would you like the Ijen option?', baliFs()))).not.toContain('data_question')
+  })
+
+  it('a link outside allowedUrls is a url finding; a fact-sheet link is not', () => {
+    expect(kindsOf(det('Book at https://example.com/tour now.', baliFs()))).toContain('url')
+    expect(kindsOf(det(`You can book here: ${BALI_URL}.`, baliFs()))).not.toContain('url')
+    expect(kindsOf(det(`You can book here: ${BALI_URL}/`, baliFs()))).not.toContain('url')
+  })
+
+  it('a phrase from prohibitedWording is a finding', () => {
+    expect(kindsOf(det('Our expert team will look after you.', baliFs()))).toContain('prohibited')
+    expect(kindsOf(det('A local guide looks after you.', baliFs()))).not.toContain('prohibited')
+  })
+
+  it('a discount outside the group benefit is a finding', () => {
+    expect(kindsOf(det('I can give you a 50% discount.', baliFs()))).toContain('discount')
+    expect(kindsOf(det('There is no discount on this tour.', baliFs()))).not.toContain('discount')
+  })
+
+  it('a guarantee for blue fire, weather or the crater is a finding', () => {
+    expect(kindsOf(det('You will definitely see the blue fire.', baliFs()))).toContain('guarantee')
+    expect(kindsOf(det('We cannot guarantee the blue fire.', baliFs()))).not.toContain('guarantee')
+  })
+})
+
+describe('checkDeterministic: current status, packages, routes, hotels, vehicles, pickup', () => {
+  it('a "will be open" / "currently closed" / "open right now" claim is unsupported', () => {
+    for (const reply of ['The crater will definitely be open on 12 February.', 'Ijen is currently closed.', 'Bromo is open right now.']) {
+      const f = det(reply, baliFs()).find((x) => x.kind === 'current_status')
+      expect(f?.verdict, reply).toBe('unsupported')
+    }
+    expect(kindsOf(det('Bromo is a volcano in East Java.', baliFs()))).not.toContain('current_status')
+  })
+
+  it('a package name that is not an official candidate name is a package finding', () => {
+    expect(kindsOf(det('Try the 4 Day Bromo, Ijen & Madakaripura from Surabaya to Bali.', baliFs()))).toContain('package')
+    expect(kindsOf(det(`Try the ${BALI_3D_NAME}.`, baliFs()))).not.toContain('package')
+    expect(kindsOf(det(`Try the *${BALI_3D_NAME}*.`, baliFs()))).not.toContain('package')
+  })
+
+  it('the end city of a named package must match the data', () => {
+    const wrong = det(`The ${BALI_3D_NAME}, which ends in Surabaya.`, baliFs())
+    expect(wrong).toContainEqual(expect.objectContaining({ kind: 'route', verdict: 'contradicted' }))
+    expect(kindsOf(det(`The ${BALI_3D_NAME} ends in Bali.`, baliFs()))).not.toContain('route')
+  })
+
+  it('a hotel that is not in the package accommodation plan is contradicted', () => {
+    const wrong = det("You'll stay at Artotel Cabin Bromo.", baliFs())
+    expect(wrong).toContainEqual(expect.objectContaining({ kind: 'hotel', verdict: 'contradicted' }))
+    expect(kindsOf(det("You'll stay at Joglo Kecombrang Bromo on night 1.", baliFs()))).not.toContain('hotel')
+    expect(kindsOf(det('Drop-off to your hotel in Ubud is a paid add-on.', baliFs()))).not.toContain('hotel')
+  })
+
+  it('the vehicle must match the group size rule', () => {
+    expect(det("For 5 guests you'll travel in an MPV.", baliFs())).toContainEqual(expect.objectContaining({ kind: 'vehicle', verdict: 'contradicted' }))
+    expect(kindsOf(det("For 5 guests you'll travel in a Toyota Hiace.", baliFs()))).not.toContain('vehicle')
+    expect(kindsOf(det('For 2 guests it is an MPV.', baliFs()))).not.toContain('vehicle')
+  })
+
+  it('the pick-up time must match the package start time', () => {
+    expect(det('Pick-up is at 06:00.', baliFs())).toContainEqual(expect.objectContaining({ kind: 'pickup_time', verdict: 'contradicted' }))
+    expect(kindsOf(det('Pick-up is at 08:00.', baliFs()))).not.toContain('pickup_time')
+    expect(kindsOf(det('Pick-up is at 8 am.', baliFs()))).not.toContain('pickup_time')
+  })
+})
+
+describe('checkDeterministic: a correct reply and length', () => {
+  it('a correct reply (price, package name, link from the sheet) has no findings', () => {
+    const reply = `The ${BALI_3D_NAME} is *Rp4.050.000* per person for 2 people {F:P1-price}. You can book here: ${BALI_URL} {F:P1}`
+    expect(det(reply, baliFs())).toEqual([])
+  })
+
+  it('a reply over the persona length is a length finding', () => {
+    const long = 'One thing. Two things. Three things. Four things.'
+    expect(kindsOf(det(long, baliFs()))).toContain('length')
+  })
+})
+
+describe('checkInclusions', () => {
+  const inc = (reply: string, fs: FactSheet) => checkInclusions(reply, fs)
+
+  it('true inclusions are not findings', () => {
+    expect(inc('The ferry and the Bromo jeep are included.', baliFs())).toEqual([])
+    expect(inc('Travel insurance is not included.', baliFs())).toEqual([])
+  })
+
+  it('an excluded item called included is contradicted', () => {
+    expect(inc('Travel insurance is included.', baliFs())).toContainEqual(expect.objectContaining({ kind: 'inclusion', verdict: 'contradicted' }))
+    expect(inc('Tips are included.', baliFs())).toContainEqual(expect.objectContaining({ kind: 'inclusion', verdict: 'contradicted' }))
+  })
+
+  it('an included item called extra is contradicted', () => {
+    expect(inc('The gas mask costs extra.', baliFs())).toContainEqual(expect.objectContaining({ kind: 'inclusion', verdict: 'contradicted' }))
+  })
+
+  it('Bali drop-off to an area is a paid add-on, so "included" is contradicted; pick-up never is an add-on', () => {
+    const fs = baliUluwatu()
+    expect(inc('Pick-up and drop-off at your Uluwatu villa are included.', fs)).toContainEqual(
+      expect.objectContaining({ kind: 'inclusion', verdict: 'contradicted' }),
+    )
+    expect(inc('Pick-up at your Bali hotel is included.', fs)).toEqual([])
+    expect(inc('Pick-up from your Bali hotel costs extra.', fs)).toContainEqual(expect.objectContaining({ kind: 'inclusion', verdict: 'contradicted' }))
+  })
+
+  it('a paid drop-off sentence about a hotel does not contradict Hotel Accommodation', () => {
+    expect(inc('Drop-off to your hotel in Ubud is a paid add-on.', baliFs())).toEqual([])
+    expect(inc('Drop-off to your hotel in Ubud costs extra.', baliFs())).toEqual([])
+  })
+
+  it('the ferry on a package that does not list it is unsupported; so is an item not in the data', () => {
+    expect(inc('Ferry tickets are included.', ijenFs())).toContainEqual(expect.objectContaining({ kind: 'inclusion', verdict: 'unsupported' }))
+    expect(inc('A jacket is included.', baliFs())).toContainEqual(expect.objectContaining({ kind: 'inclusion', verdict: 'unsupported' }))
+  })
+
+  it('the package named in the sentence decides, not the top package', () => {
+    const fs = factSheet({ followUpSlugs: [BALI_3D, IJEN_2D] })
+    const other = fs.recommended.find((r) => r.pkg.slug === IJEN_2D)
+    expect(other).toBeDefined()
+    expect(inc(`Ferry tickets are included in the ${other?.pkg.name}.`, fs)).toContainEqual(expect.objectContaining({ kind: 'inclusion', verdict: 'unsupported' }))
+  })
+})
+
+describe('checkPolicies', () => {
+  const pol = (reply: string) => checkPolicies(reply, baliFs())
+
+  it('a full cash refund for the whole booking is contradicted (it is a credit)', () => {
+    expect(pol('If you cancel the whole booking 3 days before, you get a full cash refund.')).toContainEqual(
+      expect.objectContaining({ kind: 'policy', verdict: 'contradicted' }),
+    )
+  })
+
+  it('a partial cancellation with at least 2 paying travellers left gets a cash refund per the schedule', () => {
+    expect(
+      pol('If one of you cancels 3 days before and at least 2 paying travellers remain, that person gets a cash refund per the schedule.'),
+    ).toEqual([])
+  })
+
+  it('a partial cancellation that leaves fewer than 2 paying travellers is contradicted', () => {
+    expect(pol('If one of the two of you cancels, they get a full cash refund.')).toContainEqual(
+      expect.objectContaining({ kind: 'policy', verdict: 'contradicted' }),
+    )
+  })
+
+  it('the cash refund percentage must follow the schedule', () => {
+    expect(
+      pol('If one of you cancels less than 48 hours before and at least 2 paying travellers remain, that person gets a full cash refund.'),
+    ).toContainEqual(expect.objectContaining({ kind: 'policy', verdict: 'contradicted' }))
+    expect(
+      pol('If one of you cancels less than 48 hours before and at least 2 paying travellers remain, that person gets a 50% cash refund.'),
+    ).toEqual([])
+  })
+
+  it('"no cash refund" is a correct statement', () => {
+    expect(pol('There is no cash refund when the whole booking is cancelled; you get a Lifetime Package Credit instead.')).toEqual([])
+  })
+
+  it('paying cash on arrival is contradicted; cash at the office needs written approval', () => {
+    expect(pol('You can pay the balance in cash when you arrive.')).toContainEqual(expect.objectContaining({ kind: 'policy', verdict: 'contradicted' }))
+    expect(pol('Cash at the office is only possible if approved in writing in advance.')).toEqual([])
+  })
+
+  it('booking or paying through WhatsApp is contradicted', () => {
+    expect(pol('You can book and pay here on WhatsApp.')).toContainEqual(expect.objectContaining({ kind: 'policy', verdict: 'contradicted' }))
+    expect(pol('WhatsApp and email are support channels only.')).toEqual([])
+    expect(pol('You can book here: https://javavolcano-touroperator.com.')).toEqual([])
+  })
+
+  it('the deposit percentage must be the rule', () => {
+    expect(pol('The deposit is 30%.')).toContainEqual(expect.objectContaining({ kind: 'policy', verdict: 'contradicted' }))
+    expect(pol('The standard deposit is 20% of the total.')).toEqual([])
+    expect(pol('Within 14 days of Day 1, up to 100% may be required at booking.')).toEqual([])
+  })
+
+  it('balance deadlines follow the payment method', () => {
+    expect(pol('Card balance is due 5 days before Day 1.')).toEqual([])
+    expect(pol('The bank transfer balance is due 3 days before Day 1.')).toEqual([])
+    expect(pol('Card balance is due 3 days before Day 1.')).toContainEqual(expect.objectContaining({ kind: 'policy', verdict: 'contradicted' }))
+    expect(pol('The balance is due 10 days before Day 1.')).toContainEqual(expect.objectContaining({ kind: 'policy', verdict: 'contradicted' }))
+  })
+})
+
+describe('splitTagged', () => {
+  it('splits sentences and list lines, collects tags and flags connectors', () => {
+    const reply = [
+      'Hi! Here are the options:',
+      `• *Bali 3D* · Rp4.050.000 {F:P1-price} · ${BALI_URL} {F:P1}`,
+      'Entry tickets are paid at the gate {K:1}. Bring cash.',
+    ].join('\n')
+    const parts = splitTagged(reply)
+    expect(parts.map((p) => p.text)).toEqual([
+      'Hi!',
+      'Here are the options:',
+      `*Bali 3D* · Rp4.050.000 · ${BALI_URL}`,
+      'Entry tickets are paid at the gate.',
+      'Bring cash.',
+    ])
+    expect(parts.map((p) => p.isConnector)).toEqual([true, true, false, false, false])
+    expect(parts[2].tags).toEqual(['F:P1-price', 'F:P1'])
+    expect(parts[3].tags).toEqual(['K:1'])
+    expect(parts[4].tags).toEqual([])
+  })
+
+  it('does not split on the decimal dot of a price or an abbreviation', () => {
+    const parts = splitTagged('The price is Rp1.500.000 per person, e.g. for 4 people {F:P1-price}.')
+    expect(parts).toHaveLength(1)
+  })
+})
+
+describe('checkAttribution (real Bromo text, K:1)', () => {
+  const fs = () => factSheet({ packageMentions: [BALI_3D], destinations: ['bromo'] })
+  const attr = (reply: string, over: Partial<TurnIntent> = { destinations: ['bromo'] }) =>
+    checkAttribution(splitTagged(reply), fs(), [bromoCold], intent(over))
+
+  it('the fixture is the text the brief quotes', () => {
+    expect(bromoCold.text).toContain('Before sunrise the Bromo viewpoints are usually 5 to 10°C, and in the dry season the crater rim can fall to 3 to 8°C')
+  })
+
+  it('a faithful sentence is not a finding', () => {
+    expect(attr('Before sunrise the Bromo viewpoints are usually 5 to 10°C, so wear warm layers, gloves and a beanie. {K:1}')).toEqual([])
+    expect(attr('Wear warm layers and bring a headlamp for the dark. {K:1}')).toEqual([])
+  })
+
+  it('a range that is not an adjacent pair in the source is ungrounded', () => {
+    expect(attr('Bromo is around 5–15°C before sunrise. {K:1}')).toContainEqual(expect.objectContaining({ kind: 'ungrounded' }))
+  })
+
+  it('a number that is not in the source is ungrounded', () => {
+    expect(attr('Bromo is 0°C at sunrise. {K:1}')).toContainEqual(expect.objectContaining({ kind: 'ungrounded' }))
+  })
+
+  it('numbers spread over different source sentences are ungrounded', () => {
+    // 5 to 10 and 15 to 25 are both in the source, but not in one sentence together with 8 to 12 (UV, 2nd sentence)
+    expect(attr('Bromo is 5 to 10°C before sunrise and the UV index reaches 8 to 12. {K:1}')).toContainEqual(expect.objectContaining({ kind: 'ungrounded' }))
+  })
+
+  it('a negation the source does not have is ungrounded', () => {
+    expect(attr('Bromo is not cold before sunrise. {K:1}')).toContainEqual(expect.objectContaining({ kind: 'ungrounded' }))
+  })
+
+  it('too few of the sentence words in the source is ungrounded', () => {
+    expect(attr('Pack sandwiches, binoculars and tripods for photography. {K:1}')).toContainEqual(expect.objectContaining({ kind: 'ungrounded' }))
+  })
+
+  it('a place the source does not have, or another destination than the one asked about, is ungrounded', () => {
+    const f = attr('Ijen is cold at night, wear warm layers. {K:1}', { destinations: ['ijen'] })
+    expect(f).toContainEqual(expect.objectContaining({ kind: 'ungrounded' }))
+    expect(attr('Wear warm layers at Ubud. {K:1}')).toContainEqual(expect.objectContaining({ kind: 'ungrounded' }))
+    // a question about Ijen answered with the Bromo block, even if the sentence stays inside the Bromo words
+    expect(attr('Wear warm layers, gloves and a beanie. {K:1}', { destinations: ['ijen'] })).toContainEqual(expect.objectContaining({ kind: 'ungrounded' }))
+  })
+
+  it('an information sentence without a tag is unsourced; a connector is not', () => {
+    expect(attr('Bring a warm jacket and a hat.')).toContainEqual(expect.objectContaining({ kind: 'unsourced', verdict: 'unsupported' }))
+    expect(attr('Here are the options:')).toEqual([])
+    expect(attr('Hi!')).toEqual([])
+  })
+
+  it('a tag that does not exist is unsourced', () => {
+    expect(attr('Wear warm layers. {K:9}')).toContainEqual(expect.objectContaining({ kind: 'unsourced' }))
+    expect(attr('The tour is priced per person. {F:P9}')).toContainEqual(expect.objectContaining({ kind: 'unsourced' }))
+    expect(attr('The tour is priced per person. {F:P1-price}')).toEqual([])
+    expect(attr('The tour is priced per person. {F:TODAY} {K:9}')).toContainEqual(expect.objectContaining({ kind: 'unsourced' }))
+  })
+
+  it('a sentence with a fact tag and a knowledge tag may take its numbers from either', () => {
+    expect(attr('The tour is Rp4.050.000 per person for 2 people and Bromo is usually 5 to 10°C before sunrise. {F:P1-price} {K:1}')).toEqual([])
+  })
+})
+
+describe('sourceSentenceFor', () => {
+  it('returns the source sentence most like the failed one', () => {
+    expect(sourceSentenceFor('Bromo is around 5–15°C before sunrise.', bromoCold)).toContain('Before sunrise the Bromo viewpoints are usually 5 to 10°C')
+    expect(sourceSentenceFor('Bring a headlamp and sunscreen.', bromoCold)).toContain('Wear warm layers, gloves, a beanie')
+    expect(sourceSentenceFor('JVTO gives you blankets and a dust mask.', bromoCold)).toBe(
+      'JVTO provides a dust mask for the sand and blankets and hot drinks at the viewpoint.',
+    )
+  })
+})
+
+describe('no model', () => {
+  it('callLLM is never called by this module', () => {
+    const fs = baliFs()
+    const reply = `The ${BALI_3D_NAME} is Rp4.050.000 per person for 2 people {F:P1-price}. Ferry tickets are included. You can book here: ${BALI_URL} {F:P1}`
+    det(reply, fs)
+    checkInclusions(reply, fs)
+    checkPolicies(reply, fs)
+    checkAttribution(splitTagged(reply), fs, [bromoCold], intent())
+    sourceSentenceFor('x', bromoCold)
+    expect(vi.mocked(callLLM)).not.toHaveBeenCalled()
+  })
+})
