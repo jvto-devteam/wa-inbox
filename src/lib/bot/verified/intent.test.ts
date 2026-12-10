@@ -127,6 +127,28 @@ describe('buildTurnIntent: trip basics', () => {
   })
 })
 
+describe('buildTurnIntent: finish', () => {
+  it.each([
+    ['3 days from Bali, finish in Surabaya', 'Bali', 'Surabaya'],
+    ['start Surabaya end Bali', 'Surabaya', 'Bali'],
+    ['drop off at Ubud after the tour', null, 'Bali'],
+    ['selesai di Surabaya', null, 'Surabaya'],
+    ['start in Surabaya, ending at Surabaya airport', 'Surabaya', 'Surabaya'],
+  ])('%s', async (text, origin, finish) => {
+    const intent = await intentOf(text)
+    expect(intent.origin).toBe(origin)
+    expect(intent.finish).toBe(finish)
+  })
+
+  it('an explicit finish beats the extractor and the brief', async () => {
+    vi.mocked(extractTripPreferences).mockResolvedValue({
+      preferences: { origin: null, dayCount: null, finishCity: 'bali', pax: null },
+      source: 'llm',
+    })
+    expect((await intentOf('we will finish in Surabaya', { finishCity: 'Bali' })).finish).toBe('Surabaya')
+  })
+})
+
 describe('buildTurnIntent: origin position vs destination position', () => {
   it('Jember is an unsupported origin, not an origin, and the finish is Bali', async () => {
     const intent = await intentOf('from Jember with drop off at the harbour to Bali')
@@ -277,6 +299,10 @@ describe('buildTurnIntent: questions', () => {
   it('splits on question marks and ignores plain statements', async () => {
     const intent = await intentOf('Hi! We are 4 people from Surabaya. How much is Bromo 2D1N? Is pickup included? Thanks')
     expect(intent.questions).toEqual(['How much is Bromo 2D1N?', 'Is pickup included?'])
+  })
+
+  it('when no question is detected the whole message is the question', async () => {
+    expect((await intentOf('  We want Bromo for 4 people  ')).questions).toEqual(['We want Bromo for 4 people'])
   })
 
   it('keeps a decimal as part of one question', async () => {

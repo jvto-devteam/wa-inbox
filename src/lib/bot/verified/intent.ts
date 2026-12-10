@@ -94,6 +94,17 @@ const ORIGIN_CUE = new RegExp(
     '\\s*(?:(?:in|at|from|di|dari|on)\\s+)?:?\\s*(?:the\\s+)?$'
 )
 
+// "finish in X", "end Bali", "drop off at X", "back to X", "selesai di X": X is where the trip ends. The package-match
+// parser takes the first city word in the text, so "from Bali, finish in Surabaya" came out as finish Bali.
+const FINISH_CUE = new RegExp(
+  '(?:\\bfinish(?:ing|es|ed)?|\\bend(?:ing|s)?|\\bdrop(?:ped)?[\\s-]?(?:off|(?:us|me|them)(?:\\s+off)?)?|\\bback\\s+to|' +
+    '\\breturn(?:ing)?\\s+to|\\bselesai|\\bturun|\\bberakhir)\\s*(?:(?:in|at|to|di|off|the)\\s+)*:?\\s*$'
+)
+
+function inFinishPosition(low: string, index: number): boolean {
+  return FINISH_CUE.test(low.slice(Math.max(0, index - 40), index))
+}
+
 function inOriginPosition(low: string, index: number): boolean {
   return ORIGIN_CUE.test(low.slice(Math.max(0, index - 50), index))
 }
@@ -287,6 +298,13 @@ function splitQuestions(text: string): string[] {
   return out
 }
 
+/** The questions in the message; when none is detected the whole message is the question, so the caller always has one. */
+function questionsOf(text: string): string[] {
+  const found = splitQuestions(text)
+  const whole = text.trim()
+  return found.length > 0 || !whole ? found : [whole]
+}
+
 // --- Packages, dates, add-ons -----------------------------------------------------------------------------------
 
 const normalizePhrase = (s: string) => ` ${s.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim()} `
@@ -371,8 +389,15 @@ export async function buildTurnIntent(input: {
   const explicitServed = findMentions(low, servedOrigins).find((m) => inOriginPosition(low, m.index))
   const unsupportedMention = findMentions(low, unsupported).find((m) => inOriginPosition(low, m.index))
   const unsupportedOrigin = explicitServed || !unsupportedMention ? null : titleWords(unsupportedMention.term)
-  const statedOrigin = explicitServed?.canonical ?? (prefs.origin ? titleCaseCity(prefs.origin.toLowerCase()) : null)
+  // The extractor's bare-city fallback reads "selesai di Surabaya" as an origin; a city named only as the finish is not one.
+  const servedMentions = findMentions(low, servedOrigins)
+  const prefsOrigin = prefs.origin ? titleCaseCity(prefs.origin.toLowerCase()) : null
+  const prefsMentions = servedMentions.filter((m) => m.canonical === prefsOrigin)
+  const onlyAsFinish = prefsMentions.length > 0 && prefsMentions.every((m) => inFinishPosition(low, m.index))
+  const statedOrigin = explicitServed?.canonical ?? (onlyAsFinish ? null : prefsOrigin)
   const origin = unsupportedOrigin ? null : statedOrigin ?? tripBrief.origin ?? null
+
+  const explicitFinish = servedMentions.find((m) => inFinishPosition(low, m.index))
 
   const outOfScopeFound: string[] = []
   for (const m of findMentions(low, outOfScope)) {
@@ -399,10 +424,10 @@ export async function buildTurnIntent(input: {
 
   const dates = parseDates(inboundText, today)
   return {
-    questions: splitQuestions(inboundText),
+    questions: questionsOf(inboundText),
     origin,
     unsupportedOrigin,
-    finish: prefs.finishCity ? titleCaseCity(prefs.finishCity.toLowerCase()) : tripBrief.finishCity ?? null,
+    finish: explicitFinish?.canonical ?? (prefs.finishCity ? titleCaseCity(prefs.finishCity.toLowerCase()) : tripBrief.finishCity ?? null),
     days: prefs.dayCount ?? tripBrief.dayCount ?? null,
     destinations,
     excludedDestinations,
