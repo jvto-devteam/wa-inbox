@@ -33,8 +33,13 @@ export function pickTier(tiers: PriceTier[], pax: number): PriceTier | null {
   return tiers.find((t) => pax >= t.paxMin && (t.paxMax === null || pax <= t.paxMax)) ?? null
 }
 
+function assertPax(pax: number): void {
+  if (!Number.isInteger(pax) || pax < 1) throw new Error(`Invalid pax: ${pax} (must be an integer >= 1)`)
+}
+
 /** 1-3 small (MPV), 4-9 medium (Hiace), 10+ big (vehicle-rooming-pax-rules.json). */
 export function vehicleSizeForPax(pax: number): VehicleSize {
+  assertPax(pax)
   if (pax <= 3) return 'small'
   if (pax <= 9) return 'medium'
   return 'big'
@@ -54,6 +59,7 @@ export function quote(
   pax: number,
   opts: { today: string; dayOneIso?: string; addOns?: AddOnLine[] },
 ): Quote {
+  assertPax(pax)
   const pkg = snapshot.packages.find((p) => p.slug === slug)
   if (!pkg) throw new Error(`Unknown package: ${slug}`)
 

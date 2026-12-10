@@ -1,6 +1,7 @@
 import path from 'node:path'
 import os from 'node:os'
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { promises as fsp } from 'node:fs'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { loadEkoSnapshot, resetEkoCache } from './client'
 import type { EkoPackage, EkoSnapshot } from './types'
 import { baliDropoffAddOn, findAddOnsByText, pickTier, quote, vehicleLabelForPax, vehicleSizeForPax } from './pricing'
@@ -12,14 +13,17 @@ const IJEN = 'tours/from-surabaya/ijen-2d1n'
 let snap: EkoSnapshot
 let bali: EkoPackage
 let ijen: EkoPackage
+const SNAPSHOT_FILE = path.join(os.tmpdir(), `pricing-snap-${process.pid}.json`)
 
 beforeAll(async () => {
   resetEkoCache()
-  snap = await loadEkoSnapshot({ dir: FIXTURES, snapshotFile: path.join(os.tmpdir(), `pricing-snap-${process.pid}.json`) })
+  snap = await loadEkoSnapshot({ dir: FIXTURES, snapshotFile: SNAPSHOT_FILE })
   bali = snap.packages.find((p) => p.slug === BALI)!
   ijen = snap.packages.find((p) => p.slug === IJEN)!
 })
-beforeEach(() => resetEkoCache())
+afterAll(async () => {
+  await fsp.rm(SNAPSHOT_FILE, { force: true })
+})
 
 const TODAY = '2026-12-10'
 
@@ -36,6 +40,10 @@ describe('pickTier', () => {
 })
 
 describe('vehicle size', () => {
+  it.each([0, -3, 1.5, Number.NaN])('rejects invalid pax %s', (pax) => {
+    expect(() => vehicleSizeForPax(pax)).toThrow(/pax/i)
+  })
+
   it.each([
     [1, 'small'],
     [3, 'small'],
@@ -101,12 +109,46 @@ describe('quote', () => {
     expect(q.total).toBe(34200000)
   })
 
-  it('adds add-on lines to the total (and the deposit) but not to the group discount', () => {
+  it('adds add-on lines to the total (and the deposit) when there is no group benefit', () => {
     const dropoff = baliDropoffAddOn(snap, bali, 'Uluwatu', 3)!
     const q = quote(snap, BALI, 3, { today: TODAY, addOns: [dropoff] })
     expect(q.addOns).toEqual([dropoff])
     expect(q.total).toBe(11400000 + 1000000)
     expect(q.deposit.amount).toBe(2480000)
+  })
+
+  it('does not discount the add-on subtotal when a group benefit applies', () => {
+    const dropoff = baliDropoffAddOn(snap, bali, 'Uluwatu', 19)!
+    expect(dropoff.subtotal).toBe(1500000) // 19 pax -> big vehicle
+    const q = quote(snap, BALI, 19, { today: TODAY, addOns: [dropoff] })
+    expect(q.packageSubtotal).toBe(54150000)
+    expect(q.groupBenefit?.discount).toBe(2850000)
+    expect(q.total).toBe(54150000 - 2850000 + 1500000)
+    expect(q.deposit.amount).toBe(Math.round((52800000 * 20) / 100))
+  })
+
+  // Bali 3D2N, tier 11+ = 2,850,000 per person. FOC = focSeats x price; the 5% (3rd rule only) applies to
+  // (pax - focSeats) x price, rounded. Rules: 18 -> 1 FOC, 35 -> 2 FOC, 50 -> 3 FOC + 5%, minPayingGuests after FOC.
+  it.each([
+    // pax, subtotal, focSeats, discountPercent, discount, total, deposit (20%)
+    [18, 51300000, 0, 0, 0, 51300000, 10260000],
+    [19, 54150000, 1, 0, 2850000, 51300000, 10260000],
+    [36, 102600000, 1, 0, 2850000, 99750000, 19950000],
+    [37, 105450000, 2, 0, 5700000, 99750000, 19950000],
+    [52, 148200000, 2, 0, 5700000, 142500000, 28500000],
+    // 3 x 2,850,000 = 8,550,000 FOC + 5% of (50 x 2,850,000 = 142,500,000) = 7,125,000
+    [53, 151050000, 3, 5, 15675000, 135375000, 27075000],
+  ])('group benefit at %i pax', (pax, subtotal, focSeats, discountPercent, discount, total, deposit) => {
+    const q = quote(snap, BALI, pax, { today: TODAY })
+    expect(q.pricePerPerson).toBe(2850000)
+    expect(q.packageSubtotal).toBe(subtotal)
+    expect(q.groupBenefit).toEqual(focSeats === 0 ? null : { focSeats, discountPercent, discount })
+    expect(q.total).toBe(total)
+    expect(q.deposit.amount).toBe(deposit)
+  })
+
+  it.each([0, -1, 2.5, Number.NaN])('rejects invalid pax %s', (pax) => {
+    expect(() => quote(snap, BALI, pax, { today: TODAY })).toThrow(/pax/i)
   })
 
   it('flags possible full payment within the close-departure window', () => {
