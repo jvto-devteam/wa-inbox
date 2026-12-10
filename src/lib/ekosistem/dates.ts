@@ -78,13 +78,13 @@ const RANGE_SEP = '(?:-|–|—|to|until|till|sampai|hingga|s\\/d|sd)'
 const DATE_PATTERN = new RegExp(
   [
     '(\\d{4})-(\\d{2})-(\\d{2})(?!\\d)', // 1-3   ISO
-    '(\\d{1,2})[/.](\\d{1,2})[/.](\\d{4}|\\d{2})(?!\\d)', // 4-6   d/m/y (Indonesian/British order)
-    `(\\d{1,2})${ORD}\\s*${RANGE_SEP}\\s*(\\d{1,2})${ORD}\\s+(?:of\\s+)?(${MONTH})\\b${YEAR}`, // 7-10  14-16 Januari [2027]
-    `(\\d{1,2})${ORD}\\s+(?:of\\s+)?(${MONTH})\\b${YEAR}`, // 11-13 1 January [2027]
-    `(${MONTH})\\s+(\\d{1,2})${ORD}(?!\\d)${YEAR}`, // 14-16 January 1[, 2027]
-    `next\\s+(${EN_WEEKDAYS.join('|')})\\b`, // 17
-    `(${Object.keys(ID_WEEKDAYS).join('|')})\\s+depan\\b`, // 18
-    '(tomorrow|besok|today|hari\\s+ini)\\b', // 19
+    '(\\d{1,2})([/.])(\\d{1,2})(?:\\5(\\d{4}|\\d{2}))?(?!\\d)', // 4-7   numeric a/b[/y]; year-less only with "/"
+    `(\\d{1,2})${ORD}\\s*${RANGE_SEP}\\s*(\\d{1,2})${ORD}\\s+(?:of\\s+)?(${MONTH})\\b${YEAR}`, // 8-11  14-16 Januari [2027]
+    `(\\d{1,2})${ORD}\\s+(?:of\\s+)?(${MONTH})\\b${YEAR}`, // 12-14 1 January [2027]
+    `(${MONTH})\\s+(\\d{1,2})${ORD}(?!\\d)${YEAR}`, // 15-17 January 1[, 2027]
+    `next\\s+(${EN_WEEKDAYS.join('|')})\\b`, // 18
+    `(${Object.keys(ID_WEEKDAYS).join('|')})\\s+depan\\b`, // 19
+    '(tomorrow|besok|today|hari\\s+ini)\\b', // 20
   ]
     .map((p) => `\\b(?:${p})`)
     .join('|'),
@@ -105,6 +105,16 @@ function resolveDayMonth(day: number, month: number, year: string | undefined, t
   return year ? makeIso(Number(year), month, day) : nextOccurrence(day, month, today)
 }
 
+/**
+ * "a/b[/y]": day/month, unless that is impossible and month/day works ("1/14/2027"). Two different parts
+ * both <= 12 ("3/4/2027") are ambiguous, so no date is guessed.
+ */
+function resolveNumeric(a: number, b: number, year: string | undefined, today: string): string | null {
+  if (a === b || (a > 12 && b <= 12)) return resolveDayMonth(a, b, year, today)
+  if (b > 12 && a <= 12) return resolveDayMonth(b, a, year, today)
+  return null
+}
+
 function nextWeekday(name: string, today: string): string {
   const target = EN_WEEKDAYS.indexOf(name.toLowerCase())
   for (let ahead = 1; ahead <= 7; ahead++) {
@@ -116,35 +126,41 @@ function nextWeekday(name: string, today: string): string {
 
 /**
  * Dates found in free text, in reading order. English and Indonesian. A range "14-16 Januari" yields two
- * dates. Without a year the next occurrence on or after `today` is used. "1/1/2027" is day/month/year.
+ * dates. Without a year the next occurrence on or after `today` is used. Numeric "d/m/y" is day-first; an ambiguous one ("3/4/2027") gets a null iso.
  */
 export function parseDates(text: string, today: string): ParsedDate[] {
   const out: ParsedDate[] = []
   for (const m of text.matchAll(DATE_PATTERN)) {
     const raw = m[0].trim()
     const month = (name: string) => MONTHS[name.toLowerCase()]
+    // a lowercase "may" is the verb unless a year follows ("10 may 2027")
+    const notMay = (word: string, year: string | undefined) => word !== 'may' || year !== undefined
     if (m[1]) {
       out.push({ raw, iso: makeIso(Number(m[1]), Number(m[2]), Number(m[3])) })
     } else if (m[4]) {
-      const year = m[6].length === 2 ? 2000 + Number(m[6]) : Number(m[6])
-      out.push({ raw, iso: makeIso(year, Number(m[5]), Number(m[4])) })
-    } else if (m[7]) {
-      const mo = month(m[9])
-      const first = resolveDayMonth(Number(m[7]), mo, m[10], today)
+      if (m[5] === '.' && m[7] === undefined) continue // "3.5" is a number, not a date
+      const year = m[7] && (m[7].length === 2 ? String(2000 + Number(m[7])) : m[7])
+      out.push({ raw, iso: resolveNumeric(Number(m[4]), Number(m[6]), year || undefined, today) })
+    } else if (m[8]) {
+      if (!notMay(m[10], m[11])) continue
+      const mo = month(m[10])
+      const first = resolveDayMonth(Number(m[8]), mo, m[11], today)
       // the end of a range shares the month and, when none was typed, the year the start resolved to
-      const year = m[10] ?? first?.slice(0, 4)
-      const second = year ? makeIso(Number(year), mo, Number(m[8])) : null
+      const year = m[11] ?? first?.slice(0, 4)
+      const second = year ? makeIso(Number(year), mo, Number(m[9])) : null
       out.push({ raw, iso: first }, { raw, iso: second })
-    } else if (m[11]) {
-      out.push({ raw, iso: resolveDayMonth(Number(m[11]), month(m[12]), m[13], today) })
-    } else if (m[14]) {
-      out.push({ raw, iso: resolveDayMonth(Number(m[15]), month(m[14]), m[16], today) })
-    } else if (m[17]) {
-      out.push({ raw, iso: nextWeekday(m[17], today) })
+    } else if (m[12]) {
+      if (!notMay(m[13], m[14])) continue
+      out.push({ raw, iso: resolveDayMonth(Number(m[12]), month(m[13]), m[14], today) })
+    } else if (m[15]) {
+      if (!notMay(m[15], m[17])) continue
+      out.push({ raw, iso: resolveDayMonth(Number(m[16]), month(m[15]), m[17], today) })
     } else if (m[18]) {
-      out.push({ raw, iso: nextWeekday(ID_WEEKDAYS[m[18].toLowerCase()], today) })
+      out.push({ raw, iso: nextWeekday(m[18], today) })
     } else if (m[19]) {
-      const tomorrow = /^(tomorrow|besok)$/i.test(m[19])
+      out.push({ raw, iso: nextWeekday(ID_WEEKDAYS[m[19].toLowerCase()], today) })
+    } else if (m[20]) {
+      const tomorrow = /^(tomorrow|besok)$/i.test(m[20])
       out.push({ raw, iso: tomorrow ? addDays(today, 1) : today })
     }
   }

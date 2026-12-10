@@ -49,6 +49,27 @@ describe('parseDates', () => {
     expect(isos('2027-01-01')).toEqual(['2027-01-01'])
   })
 
+  it('numeric dates: day-first when unambiguous, month-first when only that works, null when ambiguous', () => {
+    expect(parseDates('3/4/2027', TODAY)).toEqual([{ raw: '3/4/2027', iso: null }])
+    expect(parseDates('03/04', TODAY)).toEqual([{ raw: '03/04', iso: null }])
+    expect(isos('14/1/2027')).toEqual(['2027-01-14']) // day part > 12
+    expect(isos('1/1/2027')).toEqual(['2027-01-01']) // equal parts
+    expect(isos('1/14/2027')).toEqual(['2027-01-14']) // second part > 12 -> M/D
+    expect(isos('14/1')).toEqual(['2027-01-14']) // year-less resolves to the next occurrence
+    expect(parseDates('31/13/2027', TODAY)).toEqual([{ raw: '31/13/2027', iso: null }])
+    expect(parseDates('it costs 3.5 million', TODAY)).toEqual([])
+  })
+
+  it('"may" is a month only as "May" or with a year', () => {
+    expect(isos('we are 10, may we join?')).toEqual([])
+    expect(isos('we are 10 may join')).toEqual([])
+    expect(isos('10 May')).toEqual(['2027-05-10'])
+    expect(isos('10 may 2027')).toEqual(['2027-05-10'])
+    expect(isos('May 10')).toEqual(['2027-05-10'])
+    expect(isos('may 10')).toEqual([])
+    expect(isos('10 Mei')).toEqual(['2027-05-10'])
+  })
+
   it('splits a range into two dates and resolves a year-less range to the next occurrence', () => {
     expect(isos('14-16 Januari')).toEqual(['2027-01-14', '2027-01-16'])
     expect(isos('14–16 Januari 2027')).toEqual(['2027-01-14', '2027-01-16'])
