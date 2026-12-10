@@ -46,6 +46,7 @@ const baseIntent: TurnIntent = {
   dateRole: 'unknown',
   addOnMentions: [],
   topics: [],
+  shopping: true,
 }
 const intent = (over: Partial<TurnIntent> = {}): TurnIntent => ({ ...baseIntent, ...over })
 const noExtras: { extraUrls: string[]; knowledge: Array<KnowledgeDoc & { ref: string }>; inboundText?: string } = { extraUrls: [], knowledge: [] }

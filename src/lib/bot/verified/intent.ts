@@ -29,7 +29,12 @@ export type TurnIntent = {
   dateRole: 'tour_start' | 'ijen_climb' | 'unknown'
   addOnMentions: Array<{ area: string; direction: AddOnDirection }>
   topics: string[]
+  /** The message is about choosing or buying a tour (D2): only then does a reply carry a package list or a package price. */
+  shopping: boolean
 }
+
+/** A message of the recent conversation, as compose receives it. */
+export type HistoryTurn = { role: 'user' | 'assistant'; content: string }
 
 // --- Place lists ---------------------------------------------------------------------------------------------
 
@@ -419,6 +424,8 @@ export async function buildTurnIntent(input: {
   snapshot: EkoSnapshot
   today: string
   model?: string
+  /** The recent conversation (what compose receives). Trip facts: this message > the history > tripBrief (T1). */
+  history?: HistoryTurn[]
 }): Promise<TurnIntent> {
   const { inboundText, tripBrief, snapshot, today, model } = input
   const [extraction, topics] = await Promise.all([
@@ -433,6 +440,7 @@ export async function buildTurnIntent(input: {
   // unsupportedOrigin (and never also outOfScope); an explicit served origin beats an unserved one in the same message.
   const servedOrigins = new Map<string, string>([['surabaya', 'Surabaya'], ['juanda', 'Surabaya'], ['bali', 'Bali'], ['denpasar', 'Bali']])
   for (const area of baliAreas.keys()) servedOrigins.set(area, 'Bali')
+  const history = historyFacts(input.history ?? [], snapshot, today, { baliAreas, unsupported, outOfScope, served: servedOrigins })
   const explicitServed = findMentions(low, servedOrigins).find((m) => inOriginPosition(low, m.index))
   const unsupportedMention = findMentions(low, unsupported).find((m) => inOriginPosition(low, m.index))
   const unsupportedOrigin = explicitServed || !unsupportedMention ? null : titleWords(unsupportedMention.term)
@@ -442,7 +450,7 @@ export async function buildTurnIntent(input: {
   const prefsMentions = servedMentions.filter((m) => m.canonical === prefsOrigin)
   const onlyAsFinish = prefsMentions.length > 0 && prefsMentions.every((m) => inFinishPosition(low, m.index))
   const statedOrigin = explicitServed?.canonical ?? (onlyAsFinish ? null : prefsOrigin)
-  const origin = unsupportedOrigin ? null : statedOrigin ?? tripBrief.origin ?? null
+  const origin = unsupportedOrigin ? null : statedOrigin ?? history.origin ?? tripBrief.origin ?? null
 
   const explicitFinish = servedMentions.find((m) => inFinishPosition(low, m.index))
 
@@ -451,15 +459,46 @@ export async function buildTurnIntent(input: {
     if (!inOriginPosition(low, m.index) && !outOfScopeFound.includes(m.canonical)) outOfScopeFound.push(m.canonical)
   }
 
-  // Destinations, exclusions and "only".
+  // Destinations, exclusions and "only": the message's own, else the newest earlier customer message that names some.
   const vocabulary = destinationVocabulary(snapshot)
-  const mentions = destinationMentions(low, vocabulary, unsupported)
+  const own = destinationsIn(low, vocabulary, unsupported)
+  const earlier = own.destinations.length + own.excludedDestinations.length > 0 ? null : history.destinations
+
+  const ownDates = parseDates(inboundText, today)
+  const dates = ownDates.length > 0 ? ownDates : history.dates
+  const dateRole = ownDates.length > 0 ? dateRoleOf(inboundText, today) : history.dates.length > 0 ? history.dateRole : 'unknown'
+  const ownPackages = packageMentions(low, snapshot)
+  const ownPax = parsePaxVerified(inboundText) ?? prefs.pax
+  const tripFacts = statedOrigin !== null || prefs.dayCount !== null || ownPax !== null || ownDates.length > 0
+  return {
+    questions: questionsOf(inboundText),
+    origin,
+    unsupportedOrigin,
+    finish:
+      explicitFinish?.canonical ?? (prefs.finishCity ? titleCaseCity(prefs.finishCity.toLowerCase()) : history.finish ?? tripBrief.finishCity ?? null),
+    days: prefs.dayCount ?? history.days ?? tripBrief.dayCount ?? null,
+    ...(earlier ?? own),
+    outOfScope: outOfScopeFound,
+    packageMentions: ownPackages.length > 0 ? ownPackages : history.packageMentions,
+    followUpSlugs: tripBrief.lastRecommendedSlugs ?? [],
+    pax: ownPax ?? history.pax ?? tripBrief.pax ?? null,
+    dates,
+    dateRole,
+    addOnMentions: addOnMentions(low, baliAreas),
+    topics,
+    shopping: isTourShopping(inboundText, { tripFacts, destinations: own.destinations.length > 0 }),
+  }
+}
+
+type Destinations = Pick<TurnIntent, 'destinations' | 'excludedDestinations' | 'onlyListedDestinations'>
+
+function destinationsIn(low: string, vocabulary: string[], unsupported: Map<string, string>): Destinations {
   const wordPatterns = [...vocabulary, ...WATERFALL_TERMS].map(phraseRe).concat(['waterfalls?', 'air\\s+terjun', 'blue\\s*fire'])
   const allWords = new RegExp(`\\b(?:${wordPatterns.join('|')})\\b`, 'g')
   const destinations: string[] = []
   const excludedDestinations: string[] = []
   let onlyListedDestinations = false
-  for (const mention of mentions) {
+  for (const mention of destinationMentions(low, vocabulary, unsupported)) {
     const bucket = isExcluded(low, mention, allWords) ? excludedDestinations : destinations
     for (const value of mention.values) if (!bucket.includes(value)) bucket.push(value)
     if (bucket === destinations) {
@@ -468,26 +507,87 @@ export async function buildTurnIntent(input: {
       if (ONLY_BEFORE.test(before) || ONLY_AFTER.test(after)) onlyListedDestinations = true
     }
   }
+  return { destinations, excludedDestinations, onlyListedDestinations }
+}
 
-  const dates = parseDates(inboundText, today)
-  return {
-    questions: questionsOf(inboundText),
-    origin,
-    unsupportedOrigin,
-    finish: explicitFinish?.canonical ?? (prefs.finishCity ? titleCaseCity(prefs.finishCity.toLowerCase()) : tripBrief.finishCity ?? null),
-    days: prefs.dayCount ?? tripBrief.dayCount ?? null,
-    destinations,
-    excludedDestinations,
-    onlyListedDestinations,
-    outOfScope: outOfScopeFound,
-    packageMentions: packageMentions(low, snapshot),
-    followUpSlugs: tripBrief.lastRecommendedSlugs ?? [],
-    pax: parsePaxVerified(inboundText) ?? prefs.pax ?? tripBrief.pax ?? null,
-    dates,
-    dateRole: dates.length > 0 ? dateRoleOf(inboundText, today) : 'unknown',
-    addOnMentions: addOnMentions(low, baliAreas),
-    topics,
+// --- Conversation history (T1) ------------------------------------------------------------------------------------
+
+/** "4 days", "3-day", "4D3N", "2 hari": a trip length in days. Deterministic; used for earlier messages only. */
+export function parseDaysVerified(text: string): number | null {
+  const low = text.toLowerCase()
+  const short = low.match(/\b(\d{1,2})\s*d\s*\d{1,2}\s*n\b/)
+  const long = short ?? low.match(/\b(\d{1,2})[\s-]*(?:days?|hari)\b(?!\s+(?:before|after|prior|ago|later|sebelum|sesudah))/)
+  const n = long ? Number(long[1]) : 0
+  return n >= 1 && n <= 30 ? n : null
+}
+
+type HistoryFacts = {
+  origin: string | null
+  finish: string | null
+  days: number | null
+  pax: number | null
+  dates: ParsedDate[]
+  dateRole: TurnIntent['dateRole']
+  destinations: Destinations | null
+  packageMentions: string[]
+}
+
+/**
+ * Trip facts the customer stated earlier in the conversation, newest message first; each field comes from the newest
+ * message that states it. Only the customer's own messages count: a JVTO reply lists packages "from Bali" whatever the
+ * customer asked, so reading it back would turn the bot's own guess into a fact.
+ */
+function historyFacts(history: HistoryTurn[], snapshot: EkoSnapshot, today: string, places: PlaceSets & { served: Map<string, string> }): HistoryFacts {
+  const out: HistoryFacts = { origin: null, finish: null, days: null, pax: null, dates: [], dateRole: 'unknown', destinations: null, packageMentions: [] }
+  const vocabulary = destinationVocabulary(snapshot)
+  const userTexts = history.filter((h) => h.role === 'user').map((h) => h.content).reverse()
+  for (const text of userTexts) {
+    const low = text.toLowerCase()
+    const served = findMentions(low, places.served)
+    out.origin ??= served.find((m) => inOriginPosition(low, m.index))?.canonical ?? null
+    out.finish ??= served.find((m) => inFinishPosition(low, m.index))?.canonical ?? null
+    out.days ??= parseDaysVerified(text)
+    out.pax ??= parsePaxVerified(text)
+    if (out.dates.length === 0) {
+      const dates = parseDates(text, today)
+      if (dates.length > 0) {
+        out.dates = dates
+        out.dateRole = dateRoleOf(text, today)
+      }
+    }
+    if (out.destinations === null) {
+      const found = destinationsIn(low, vocabulary, places.unsupported)
+      if (found.destinations.length + found.excludedDestinations.length > 0) out.destinations = found
+    }
+    if (out.packageMentions.length === 0) out.packageMentions = packageMentions(low, snapshot)
   }
+  return out
+}
+
+// --- Tour shopping (D2) -------------------------------------------------------------------------------------------
+
+// "how much is / for / per ...", never "how much luggage" or "how much walking".
+const PRICE_ASK =
+  /\b(?:prices?|pricing|priced|costs?|quot(?:e|es|ation)|budget|cheap\w*|expensive|per person|tariffs?)\b|\bhow much(?=\s+(?:is|are|for|would|will|per|money|does it)\b|\s*[?.!]|\s*$)/i
+// "does the jeep cost extra?", "is the ferry included in the price?": the cost of one item, not the choice of a tour.
+const ITEM_COST = /\b(?:includ\w*|extra|additional|separately|add-?ons?)\b/i
+const TOUR_CHOICE =
+  /\b(?:which|what|any|other|your|best|recommended)\s+(?:tours?|packages?|trips?)\b|\b(?:tours?|packages?)\s+(?:from|to|for|that|with|starting|available|options?)\b|\brecommend\w*|\bsuggest\w*|\bcompar(?:e|ing|ison)\b|\bdifference between\b|(?<!\b(?:our|my)\s)\bitinerar(?:y|ies)\b/i
+const AVAILABILITY = /\b(?:availab\w*|any (?:spots?|seats?|space|slots?)|fully booked)\b/i
+const TRIP_WORD = /\b(?:tours?|trips?|packages?|travel\w*|visit\w*|holiday|vacation)\b/i
+const WANT = /\b(?:want|wants|wanna|would like|['’]d like|looking for|interested|plan(?:s|ning)?|thinking (?:of|about)|consider\w*|hoping|keen)\b/i
+
+/**
+ * True when the message is about choosing or buying a tour (owner decision D2): it asks a price, for packages, options, an
+ * itinerary comparison, availability for a trip or a recommendation, or it describes a trip the customer wants. Any other
+ * topic (weather, payment, refund, luggage, clothing, contact, pick-up logistics ...) gets no package list and no price.
+ * `tripFacts`: the message itself states an origin, a length, a group size or a date.
+ */
+export function isTourShopping(text: string, signals: { tripFacts: boolean; destinations: boolean }): boolean {
+  if (PRICE_ASK.test(text) && !ITEM_COST.test(text)) return true
+  if (TOUR_CHOICE.test(text)) return true
+  if (AVAILABILITY.test(text) && (signals.tripFacts || TRIP_WORD.test(text))) return true
+  return WANT.test(text) && (signals.tripFacts || TRIP_WORD.test(text)) && (signals.tripFacts || signals.destinations)
 }
 
 /** What the customer's message established, for Conversation.tripBrief. Nulls and empty lists never overwrite memory. */

@@ -70,6 +70,7 @@ const baseIntent: TurnIntent = {
   dateRole: 'unknown',
   addOnMentions: [],
   topics: ['price', 'booking'],
+  shopping: true,
 }
 const intentOf = (over: Partial<TurnIntent> = {}): TurnIntent => ({ ...baseIntent, ...over })
 const noKnowledge: Array<KnowledgeDoc & { ref: string }> = []

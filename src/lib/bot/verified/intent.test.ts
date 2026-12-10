@@ -417,3 +417,73 @@ describe('isPleasantryOnly (I7)', () => {
     }
   })
 })
+
+describe('buildTurnIntent: conversation history (T1)', () => {
+  type Turn = { role: 'user' | 'assistant'; content: string }
+  const withHistory = (inboundText: string, history: Turn[], tripBrief: TripBrief = {}) =>
+    buildTurnIntent({ inboundText, tripBrief, snapshot: snap, today: TODAY, history })
+
+  it('fills origin, days, pax, dates and destinations from what the customer said earlier', async () => {
+    const intent = await withHistory('Is breakfast included?', [
+      { role: 'user', content: 'Hello, we are 3 friends, starting from Surabaya on 5 November, 4 days, Bromo and Ijen.' },
+      { role: 'assistant', content: 'Thanks, noted.' },
+    ])
+    expect(intent).toMatchObject({ origin: 'Surabaya', pax: 3, days: 4, destinations: ['bromo', 'ijen'] })
+    expect(intent.dates.map((d) => d.iso)).toEqual(['2027-11-05'])
+  })
+
+  it('the current message beats the history, the history beats the trip brief', async () => {
+    const history: Turn[] = [{ role: 'user', content: 'Can you pick us up in Surabaya? We are 4 people.' }]
+    expect((await withHistory('What about from Bali instead?', history)).origin).toBe('Bali')
+    expect(await withHistory('Is the hotel nice?', history, { origin: 'Bali', pax: 2 })).toMatchObject({ origin: 'Surabaya', pax: 4 })
+  })
+
+  it('the newest message that says something wins', async () => {
+    const intent = await withHistory('ok and the hotel?', [
+      { role: 'user', content: 'We start from Bali.' },
+      { role: 'user', content: 'Sorry, change of plan: we start from Surabaya.' },
+    ])
+    expect(intent.origin).toBe('Surabaya')
+  })
+
+  it('never reads trip facts or packages from the replies of JVTO (bot or staff)', async () => {
+    const intent = await withHistory('Is breakfast included?', [
+      { role: 'assistant', content: '• *3 Day Bromo & Ijen Volcano Discovery from Bali* · Rp4.050.000 per person for 2 people' },
+    ])
+    expect(intent).toMatchObject({ origin: null, pax: null, packageMentions: [] })
+  })
+
+  it('a package the customer named earlier is still the package', async () => {
+    const intent = await withHistory('how much for 4?', [{ role: 'user', content: 'We like the 2 Day Kawah Ijen Expedition from Surabaya.' }])
+    expect(intent.packageMentions).toEqual(['tours/from-surabaya/ijen-2d1n'])
+  })
+})
+
+describe('buildTurnIntent: tour shopping (D2)', () => {
+  it.each([
+    'How much is the Bromo tour?',
+    'Which tours do you have from Surabaya?',
+    'Can you recommend a 3 day trip?',
+    'We are 4 people from Surabaya and want to visit Bromo and Ijen in May.',
+    'Is the 3 day tour available on 12 March?',
+    'Can you share options and pricing?',
+    'What is the difference between the 3 day and the 4 day tour?',
+  ])('"%s" is shopping for a tour', async (text) => {
+    expect((await intentOf(text)).shopping).toBe(true)
+  })
+
+  it.each([
+    'What is the weather like at Bromo in July?',
+    'Can we pay by credit card?',
+    'Can I get a refund if Ijen is closed?',
+    'How much luggage can we bring?',
+    'Do you provide headlamps?',
+    'What should we wear for Ijen?',
+    'Where is the pickup point in Surabaya?',
+    'Does the jeep cost extra?',
+    'What payment options do you have?',
+    'We want to see the blue fire, what time do we start?',
+  ])('"%s" is not shopping', async (text) => {
+    expect((await intentOf(text)).shopping).toBe(false)
+  })
+})

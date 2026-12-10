@@ -67,6 +67,7 @@ const INTENT: TurnIntent = {
   dateRole: 'unknown',
   addOnMentions: [],
   topics: ['general', 'price'],
+  shopping: true,
 }
 
 function factSheet(overrides: Partial<FactSheet> = {}): FactSheet {
