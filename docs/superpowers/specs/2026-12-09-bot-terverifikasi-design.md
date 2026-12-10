@@ -169,8 +169,7 @@ di `docs/laporan/2026-12-10-inventaris-ekosistem.md`):
 | Kapasitas bagasi per mobil | `4-operations-core/vehicle-assignment/vehicle-plans.json` (MPV 3 tas sedang, Hiace 11 tas) |
 | Syarat & proses kesehatan Ijen | `health-requirements/ijen-health-requirements-by-product.json`, `4-operations-core/health-certificate-status/ijen-health-screening-workflow.json` (ready) |
 | Penutupan tanggal (otoritas & JVTO), Plan-B | `4-operations-core/closure-and-plan-b/departure-closures.json` (**needs_owner_review**, lihat di bawah), `closure-plan-b-rules.json` (hanya `alternatives` dengan `ownerApproved: true`) |
-| Kalimat per level status gunung | `4-operations-core/volcanic-status/advisory-notes.json` (hanya teks per level — **bukan** status hari ini) |
-| Pengetahuan destinasi (dingin, pakaian, anak, usia minimum, jeep, blue fire, akses) | `1-knowledge-and-evidence-core/destination-knowledge/*.content.json` (`answerBlocks`, 5 destinasi), `safety-permit-matrix.json`, `ijen-route-profiles.json`, `credentials-and-public-evidence/ijen-crater-tour-requirements.json` |
+| Pengetahuan destinasi (dingin, pakaian, anak, usia minimum, jeep, blue fire, akses) | `1-knowledge-and-evidence-core/destination-knowledge/*.content.json` (`answerBlocks`, 5 destinasi), `safety-permit-matrix.json`, `ijen-route-profiles.json`, `credentials-and-public-evidence/ijen-crater-tour-requirements.json`, `ijen-screening-sop.json` (hanya `public_points`) |
 | Halaman travel guide & kebijakan (teks penuh) | `1-knowledge-and-evidence-core/**/*.source.json` (50 halaman: travel-guide, policies) |
 | Ringkasan halaman web & FAQ tur | `5-experience-engine/knowledge-feed/public-web-content.feed-output.json`, `tour-spine-faq.feed-output.json` |
 | FAQ & daftar packing portal pelanggan | `5-experience-engine/knowledge-feed/customer-portal-faq-packing-feed.json` (tanpa status, **bertentangan** dengan sumber lain di beberapa angka — prioritas terendah, hanya untuk topik yang tidak dicakup sumber lain, mis. harga kuda Bromo) |
@@ -252,8 +251,8 @@ Semua angka dan status yang mungkin disebut di balasan dihitung di sini, diberi 
    kandidat: nama resmi, rute, durasi, kota awal & akhir, link resmi, hotel per malam, kendaraan
    untuk pax (+ kapasitas bagasinya), inklusi/eksklusi ringkas, **seluruh tabel tier**, jam &
    tempat jemput, tingkat kesulitan, dan tanggal Ijen bila tanggal mulai diketahui.
-   Kandidat **diperingkat oleh kode** (cocok kota awal/akhir > destinasi yang disebut > durasi >
-   paket yang disebut namanya; seri dipecah dengan urutan `package-catalog-index.json`) supaya model selalu punya satu
+   Kandidat **diperingkat oleh kode** (cocok kota awal/akhir > destinasi yang disebut > durasi;
+   paket yang **disebut namanya** selalu ditaruh pertama dan membuat rekomendasi cukup 1; seri dipecah dengan urutan `package-catalog-index.json`) supaya model selalu punya satu
    rekomendasi teratas walau pelanggan tidak memberi parameter apa pun.
 2. **Harga** — bila `pax` diketahui: `priceQuote` per kandidat (harga/pax, subtotal, add-on,
    benefit grup, total, deposit 20 %, tenggat pelunasan, aturan ≤14 hari). Bila tier untuk pax itu
@@ -269,6 +268,9 @@ Semua angka dan status yang mungkin disebut di balasan dihitung di sini, diberi 
    `transportType: null`, salah satunya berharga 0) **tidak dipakai**. Berlaku
    untuk paket yang **berakhir di Bali** dan mencantumkan add-on itu di `packageSlugs`. Contoh:
    antar ke Uluwatu = Rp 1.000.000 (mobil kecil), Rp 1.300.000 (sedang), Rp 1.500.000 (besar).
+   Arah disebut dari teks pelanggan: kata antar/drop/back to/after the tour/finish → **antar**;
+   jemput/pick up/pickup from/start from → **jemput**; keduanya atau tidak jelas → dihitung sebagai
+   antar saja (jemput tetap tanpa add-on).
    **Jemput tidak pernah memakai add-on transport Bali** (koreksi owner 2026-12-10): add-on itu
    **hanya** untuk paket yang **drop di Bali**. Jemput awal paket mengikuti product contract; bot
    tidak pernah menghitung add-on untuk jemput.
@@ -284,12 +286,19 @@ Semua angka dan status yang mungkin disebut di balasan dihitung di sini, diberi 
    `tanggal Ijen = Day 1 + (dayNumber hari yang memuat dest:ijen di difficulty.days[] − 1)`
    (mis. Bali 3D2N: hari ke-3; pendakian mulai ±00:00 di tanggal itu), lalu dicek Jumat pertama.
    Bila pelanggan langsung menyebut tanggal mendaki Ijen ("climb Ijen on Friday 1 Jan"), tanggal
-   itu yang dicek.
+   itu yang dicek. Bila tanggal pendakian Ijen jatuh pada penutupan, **kode** menghitung tanggal
+   mulai alternatif terdekat (maju dan mundur, maksimal ±7 hari) yang tanggal Ijen-nya tidak tutup
+   dan masih memenuhi lead time; hanya tanggal hasil hitungan ini yang boleh disarankan. Tanggal
+   mulai tur sendiri tidak dicek Rijik kecuali paket itu mendaki Ijen di hari pertama.
 5. **Kebijakan relevan** — potongan aturan deposit, pembatalan/credit, booking hanya lewat website,
    sesuai topik.
 6. **Ketiadaan** — bila pelanggan meminta paket/rute/destinasi yang tidak ada (Komodo, Ijen-only
    dari Bali, 4 hari Madakaripura berakhir di Bali), FactSheet mencatat `notOffered` beserta
-   **alternatif nyata terdekat** (kandidat dengan skor kecocokan tertinggi).
+   **alternatif nyata terdekat** (kandidat dengan skor kecocokan tertinggi). Dua pemicu:
+   (a) destinasi di luar cakupan JVTO yang disebut pelanggan (daftar di kode, mis. Komodo, Lombok,
+   Rinjani, Gili, Nusa Penida, Borobudur/Yogyakarta, Raja Ampat, Labuan Bajo); (b) tidak ada satu
+   paket pun yang memenuhi **semua** batasan yang disebut (kota awal, kota akhir, durasi,
+   destinasi wajib, "only"/"tanpa X") — dicatat batasan mana yang tidak terpenuhi.
 
 Lima kasus yang gagal di uji wajib tertutup di sini: tanggal → (4), Uluwatu → (3), formulir
 bertanya ulang → (1)+(2) karena kandidat & harga tetap dihitung walau `finish`/`days` kosong.
@@ -330,8 +339,14 @@ Metode pencarian: **panggilan pembangun** — titik awal yang disarankan adalah 
 **Deterministik (kode):**
 - Setiap nominal Rupiah/IDR harus ada di FactSheet atau turunan sederhananya (jumlah, kali pax) —
   aturan `isDerivableAmount` yang ada, tetapi dengan FactSheet sebagai sumber.
-- Setiap URL harus ada di `allowedUrls` FactSheet (link resmi paket dari ekosistem + halaman yang
-  dikutip pengetahuan) atau registri shortlink yang sudah ada.
+- Setiap URL harus ada di `allowedUrls` FactSheet (link resmi paket dari ekosistem + URL yang ada di
+  teks pengetahuan yang dikutip giliran ini) atau registri shortlink yang sudah ada. Nominal yang
+  muncul di teks pengetahuan yang dikutip (mis. harga kuda Bromo) juga termasuk `allowedAmounts`.
+- Harga tier yang tidak sesuai pax yang dipakai (mis. tier 11+ disebut sebagai harga "from" untuk
+  2 orang) salah — aturan `wrongPaxTierPrices` yang ada tetap dipakai.
+- Balasan **bukan bahasa Inggris** atau memuat **pertanyaan pengumpul data** (menanyakan tanggal,
+  jumlah orang, kota awal/akhir, jumlah hari) salah dan ditulis ulang.
+- Klaim sebuah tanggal "pasti buka/available" hanya karena tidak ada di penutupan tercatat → unsupported.
 - Setiap **nama hari/tanggal** + klaim buka/tutup dicocokkan dengan bagian Tanggal FactSheet.
 - Setiap **nama paket** harus nama resmi kandidat; klaim kota akhir/rute dicocokkan dengan
   kandidat yang disebut.
@@ -431,7 +446,7 @@ membuat Meta mengirim ulang; bila perlu, akui webhook dulu lalu proses — lihat
 
 1. **Mode bayangan.** `Settings.botBrain` baru: `legacy` (bawaan) | `shadow` | `verified`.
    `shadow`: jalur lama tetap mengirim; jalur baru dijalankan di belakang, hasilnya hanya
-   dicatat (trace + perbandingan). Diedit di `/bot/pengaturan`, simpan = langsung berlaku.
+   dicatat (trace + perbandingan: balasan legacy dan verified disimpan berdampingan). Diedit di `/bot/pengaturan`, simpan = langsung berlaku.
 2. **Beralih** ke `verified` setelah uji §8 lulus dan beberapa hari bayangan tanpa klaim salah.
    Kembali ke `legacy` = satu klik.
 3. **Pensiun** `catalog/`, funnel 6b, `runNoDestinationBranch`, route gate/match tier lama:
@@ -501,6 +516,12 @@ beralih ke `verified` selama kriteria §8.2 terpenuhi):
 3. *Batas karangan → setuju.* Harga, status tanggal (buka/tutup), dan aturan (refund, deposit,
    diskon) tidak pernah dikarang; kalimat lain boleh dirangkai bebas.
 4. *Tanpa funnel tanya-jawab* (§2 butir 4, §5.6) dan *balasan pendek, tidak terdengar AI* (§5.8).
+5. *MENUNGGU OWNER — permintaan yang butuh tindakan manusia di sistem lain* (mis. "Bisakah saya
+   confirm booking Klook kami dengan nomor …?"). Bot tidak bisa memeriksa sistem Klook. Aturan
+   "tanpa 'our team will confirm'" dan "tanpa handoff karena celah konten" bertabrakan di sini.
+   Owner memilih: (a) bot menjawab tanpa menjanjikan cek, mis. menjelaskan bahwa booking Klook
+   dikonfirmasi lewat voucher Klook, dan WhatsApp hanya kanal bantuan; atau (b) diperlakukan
+   seperti eskalasi: bot membalas singkat dan chat diserahkan ke admin.
 
 **Panggilan saya (pembangun boleh menantang):** link dari `package-catalog-index.json` +
 `websiteUrl` (§5.2), pengetahuan `catalog/` sebagai prioritas terendah sementara (§5.2), tidak menyatakan status gunung hari ini (§5.2), Mode 3 tidak diubah
