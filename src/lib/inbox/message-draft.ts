@@ -67,7 +67,7 @@ function asBotDecision(value: unknown): BotDecision | null {
   return typeof record.mode === 'string' ? (value as BotDecision) : null
 }
 
-// Task 11: termasuk lima alasan jalur verified, supaya gap dari draf `verified` tidak hilang saat draf dikirim.
+// Task 11: termasuk alasan jalur verified (juga verified_booked_ops, D3), supaya gap dari draf `verified` tidak hilang saat draf dikirim.
 const PENDING_GAP_REASONS: readonly PendingKnowledgeGap['reason'][] = [
   'no_facts_resolved',
   'verification_failed',
@@ -75,6 +75,7 @@ const PENDING_GAP_REASONS: readonly PendingKnowledgeGap['reason'][] = [
   'verified_claim_removed',
   'verified_minimal_reply',
   'verified_no_data',
+  'verified_booked_ops',
   'eko_unavailable',
   'verified_error',
 ]

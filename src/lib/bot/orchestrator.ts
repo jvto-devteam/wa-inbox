@@ -1672,8 +1672,9 @@ export type PendingKnowledgeGap = {
 }
 
 /**
- * Every reason this module (and the verified path, Task 11) writes to KnowledgeGapLog. The six
- * `verified_*`/`eko_unavailable` reasons come only from Settings.botBrain 'verified' (spec §5.9);
+ * Every reason this module (and the verified path, Task 11) writes to KnowledgeGapLog. The seven
+ * `verified_*`/`eko_unavailable` reasons come only from Settings.botBrain 'verified' (spec §5.9;
+ * verified_booked_ops is owner decision D3, 2026-12-10);
  * their labels live in src/lib/inbox/gap-labels.ts.
  */
 export type KnowledgeGapReason =
@@ -1683,6 +1684,7 @@ export type KnowledgeGapReason =
   | 'verified_claim_removed'
   | 'verified_minimal_reply'
   | 'verified_no_data'
+  | 'verified_booked_ops'
   | 'eko_unavailable'
   | 'verified_error'
 

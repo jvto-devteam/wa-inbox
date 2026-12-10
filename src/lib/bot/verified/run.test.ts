@@ -159,7 +159,7 @@ describe('runVerifiedTurn', () => {
     const trip = { origin: 'Surabaya' }
     await runVerifiedTurn(ctx({ tripBrief: trip }))
 
-    expect(buildTurnIntent).toHaveBeenCalledWith({ inboundText: 'How cold is Bromo?', tripBrief: trip, snapshot: SNAPSHOT, today: expect.any(String), model: 'm' })
+    expect(buildTurnIntent).toHaveBeenCalledWith({ inboundText: 'How cold is Bromo?', tripBrief: trip, snapshot: SNAPSHOT, today: expect.any(String), model: 'm', history: [] })
     const [intentArg, snapArg, extras, today] = vi.mocked(buildFactSheet).mock.calls[0]
     expect(intentArg).toBe(INTENT)
     expect(snapArg).toBe(SNAPSHOT)
@@ -394,5 +394,46 @@ describe('runShadowTurn', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
     await expect(runShadowTurn({ ...ctx(), legacyReply: 'Legacy.' })).resolves.toBeUndefined()
     spy.mockRestore()
+  })
+})
+
+describe('real-question test 2026-12-10: history (T1) and booked guests (D3)', () => {
+  it('T1: the recent history is fetched once and given to the intent as well as to compose', async () => {
+    const history = [{ role: 'user' as const, content: 'We start from Surabaya, 3 people.' }]
+    vi.mocked(fetchRecentHistory).mockResolvedValue(history)
+    await runVerifiedTurn(ctx())
+    expect(fetchRecentHistory).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(buildTurnIntent).mock.calls[0][0].history).toBe(history)
+    expect(vi.mocked(composeVerified).mock.calls[0][0].history).toBe(history)
+  })
+
+  it('D3: an operational message of a booked guest is handed to staff, with the verified_booked_ops gap and no reply', async () => {
+    const trace = tracer()
+    const decision = await runVerifiedTurn(ctx({ inboundText: 'Hi, good morning. Is the driver on the way?', trace }))
+    expect(decision).toMatchObject({ mode: 'handoff', brain: 'verified', job: 'J1' })
+    expect(decision.mode === 'handoff' ? decision.reason : '').toMatch(/sudah booking/i)
+    expect(gapReasons()).toEqual(['verified_booked_ops'])
+    expect(buildTurnIntent).not.toHaveBeenCalled()
+    expect(composeVerified).not.toHaveBeenCalled()
+    expect(mockPrisma.$executeRaw).not.toHaveBeenCalled()
+    expect(trace.steps.map((s) => s.label)).toContain('Tamu sudah booking')
+  })
+
+  it('D3: a booking stated earlier in the conversation makes a driver question operational', async () => {
+    vi.mocked(fetchRecentHistory).mockResolvedValue([{ role: 'user', content: 'Hello, about our booking for 5 people next week.' }])
+    const decision = await runVerifiedTurn(ctx({ inboundText: 'What time will the driver come?' }))
+    expect(decision.mode).toBe('handoff')
+  })
+
+  it('D3: the same question before booking is answered by the bot', async () => {
+    const decision = await runVerifiedTurn(ctx({ inboundText: 'Can the driver pick us up from the airport?' }))
+    expect(decision.mode).toBe('faq')
+    expect(gapReasons()).not.toContain('verified_booked_ops')
+  })
+
+  it('D3: in draft mode the gap is queued on the draft, not written', async () => {
+    const knowledgeGaps: PendingKnowledgeGap[] = []
+    await runVerifiedTurn(ctx({ inboundText: 'We paid the deposit yesterday.', options: { draft: { historyBefore: new Date(), knowledgeGaps } } }))
+    expect(recordOrQueueKnowledgeGap).toHaveBeenCalledWith('conv_1', 'general', 'verified_booked_ops', 'We paid the deposit yesterday.', knowledgeGaps)
   })
 })

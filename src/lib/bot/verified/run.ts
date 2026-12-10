@@ -1,7 +1,8 @@
 // The verified path's entry points (spec §5.1, §5.9, §7), called by orchestrator.ts's decideAndRespond after the
 // escalation checks and Mode 3, in place of the legacy Mode 1/2 path:
-//   runVerifiedTurn  Settings.botBrain 'verified': ekosistem snapshot -> TurnIntent -> J5 -> knowledge -> FactSheet ->
-//                    compose + check -> tripBrief + gaps -> a `faq` decision (handoff only for J5).
+//   runVerifiedTurn  Settings.botBrain 'verified': ekosistem snapshot -> J5 -> pleasantry -> history -> booked guest's
+//                    operational message (D3) -> TurnIntent -> knowledge -> FactSheet -> compose + check -> tripBrief +
+//                    gaps -> a `faq` decision (handoff only for J5 and D3).
 //   runShadowTurn    Settings.botBrain 'shadow': the same turn run after the legacy decision, without writing tripBrief or
 //                    gaps, recorded as a SKIPPED `verified_shadow` BotDecisionRun next to the legacy reply.
 // EkoUnavailableError is not caught here: the orchestrator answers that turn with the legacy path instead. Any other
@@ -17,6 +18,7 @@ import type { BotDecision, SalesClassification, TraceStep, TripBrief } from '@/l
 import { EkoUnavailableError, loadEkoSnapshot } from '@/lib/ekosistem/client'
 import { todayJakarta } from '@/lib/ekosistem/dates'
 import type { EkoSnapshot } from '@/lib/ekosistem/types'
+import { bookedOpsFamily } from './booked-ops'
 import { composeVerified, pleasantryReply, toReplyVerification, type VerifiedOutcome } from './compose'
 import { buildFactSheet, legacyShortlinks, renderFactSheet, type FactSheet } from './fact-sheet'
 import { buildTurnIntent, isPleasantryOnly, tripBriefPatchFromIntent, type TurnIntent } from './intent'
@@ -71,6 +73,7 @@ function intentSummary(intent: TurnIntent): string {
     dateRole: intent.dateRole,
     addOns: intent.addOnMentions,
     topics: intent.topics,
+    shopping: intent.shopping,
   })
 }
 
@@ -153,7 +156,27 @@ async function prepareTurn(ctx: VerifiedTurnContext): Promise<Prepared> {
     }
   }
 
-  const intent = await buildTurnIntent({ inboundText, tripBrief, snapshot, today, model })
+  // The recent conversation: trip facts the customer gave earlier (T1), a booking they already have (D3), and compose.
+  const [history, earlierBotReply] = await Promise.all([fetchRecentHistory(conversationId, inboundText, historyBefore), earlierBotReplyOf()])
+
+  // D3: an operational message about a booking that already exists goes to staff, before any model call.
+  const opsFamily = bookedOpsFamily(inboundText, history ?? [])
+  if (opsFamily !== null) {
+    trace.push('Tamu sudah booking', `Pesan operasional untuk booking yang sudah ada (${opsFamily}) -- diserahkan ke staf.`)
+    recordOrQueueKnowledgeGap(conversationId, 'general', 'verified_booked_ops', inboundText, options.draft?.knowledgeGaps)
+    return {
+      kind: 'decision',
+      decision: {
+        mode: 'handoff',
+        reason: 'Pesan operasional dari tamu yang sudah booking (driver, jemput, pembayaran, barang, kaus, foto)',
+        steps: trace.steps,
+        job: classification.job,
+        brain: 'verified',
+      },
+    }
+  }
+
+  const intent = await buildTurnIntent({ inboundText, tripBrief, snapshot, today, model, history: history ?? [] })
   trace.push('Intent', intentSummary(intent))
 
   const knowledge = numberKnowledge(searchKnowledge(await knowledgeIndexFor(snapshot), intent.questions.join(' ') || inboundText))
@@ -162,7 +185,6 @@ async function prepareTurn(ctx: VerifiedTurnContext): Promise<Prepared> {
   trace.push('Pengetahuan', knowledge.length > 0 ? knowledge.map((k) => `[${k.ref}] ${k.title}`).join('\n') : 'Tidak ada potongan pengetahuan yang cocok.')
 
   // isFirstBotReply: no earlier bot reply in this conversation (in draft mode: none before the drafted message).
-  const [history, earlierBotReply] = await Promise.all([fetchRecentHistory(conversationId, inboundText, historyBefore), earlierBotReplyOf()])
   const outcome = await composeVerified({ inboundText, history, intent, fs, knowledge, isFirstBotReply: earlierBotReply === null, model })
   const findings = outcome.findings.map((f) => `${f.kind}: ${f.detail}`)
   trace.push(

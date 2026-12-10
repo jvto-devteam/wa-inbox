@@ -14,6 +14,7 @@ export const KNOWLEDGE_GAP_LABEL: Record<string, string> = {
   verified_claim_removed: 'Kalimat dibuang pemeriksa',
   verified_minimal_reply: 'Jawaban minimal terkirim',
   verified_no_data: 'Belum ada datanya',
+  verified_booked_ops: 'Tamu sudah booking: pesan operasional diserahkan ke staf',
   eko_unavailable: 'Data ekosistem tidak terbaca',
   verified_error: 'Jalur verified gagal, dijawab jalur lama',
 }
@@ -28,6 +29,7 @@ export const KNOWLEDGE_GAP_SHORT_LABEL: Record<string, string> = {
   verified_claim_removed: 'Kalimat dibuang',
   verified_minimal_reply: 'Jawaban minimal',
   verified_no_data: 'Tanpa data',
+  verified_booked_ops: 'Operasional booking',
   eko_unavailable: 'Ekosistem gagal',
   verified_error: 'Verified gagal',
 }
