@@ -1,0 +1,70 @@
+{
+  "_comment": "Flat content blob (no route/page) for the shared TourRequirements component, rendered inline on tour package detail pages (/tours/from-bali/[slug], /tours/from-surabaya/[slug]) whenever pkg.route includes \"Ijen Crater\". Read directly via src/lib/ecosystemContent/ijenCraterRequirements.ts — same local-read + HTTP-fallback convention as review-platforms.json / trust-claims.json in this directory. This was the last 100%-hardcoded editorial fragment in jvto-web with no prior live source; content below was copied verbatim from src/components/website/TourRequirements.tsx during migration (2026-08-19) and has no separate historical source-of-truth to cross-check against. | 2026-08-21: added pageContent.authoritySource — the Ministry of Forestry portal that actually states the health-certificate rule, including the 3-day validity window the site had never published, and the current ticket URL. The previously cited tiket.bbksdajatim.org is dead.",
+  "sourceComponent": "src/components/website/TourRequirements.tsx",
+  "lastReviewed": "2026-08-21",
+  "owner": "operations",
+  "reviewStatus": "migrated-from-jvto-web-inline-hardcode",
+  "pageContent": {
+    "heading": "Mandatory Requirements: Ijen Crater Tour",
+    "intro": "To ensure safety and compliance with the access rules published by the Ministry of Forestry for TWA Kawah Ijen, please review the requirements below.",
+    "tableHeaders": {
+      "attribute": "Attribute (Category)",
+      "value": "Value (Requirement)"
+    },
+    "requirementsTable": [
+      {
+        "category": "Entry Document",
+        "valueStrong": "Health Certificate (Surat Sehat)",
+        "note": "Must state \"Fit for hiking/physical activity\". Included in your JVTO package, done at your hotel the evening before the climb."
+      },
+      {
+        "category": "Safety Gear",
+        "valueStrong": "Professional Gas Mask",
+        "note": "Provided by JVTO. Mandatory for sulfur fume protection."
+      },
+      {
+        "category": "Age Limit",
+        "valueStrong": "Minimum 10 years old",
+        "note": "Strict regulation. ID card required for verification."
+      },
+      {
+        "category": "Start Time",
+        "valueStrong": "Hotel departure 00:00 · trail opens 02:00 WIB",
+        "note": "To reach the summit before sunrise. Blue Fire visibility is subject to authority access policies and natural conditions, including sulfur gas levels and weather, and cannot be guaranteed."
+      }
+    ],
+    "faqHeading": "Frequently Asked Questions about Ijen Requirements",
+    "faqItems": [
+      {
+        "question": "Can children hike Ijen Crater?",
+        "answerSegments": [
+          {
+            "text": "No. Children under "
+          },
+          {
+            "text": "10 years old",
+            "strong": true
+          },
+          {
+            "text": " are strictly prohibited by BKSDA regulations due to safety concerns, especially related to sulfur gas exposure."
+          }
+        ]
+      }
+    ],
+    "authoritySource": {
+      "name": "Ayo ke Taman Nasional — TWA Kawah Ijen (Ministry of Forestry)",
+      "url": "https://ayoketamannasional.kehutanan.go.id/en/taman-wisata-alam/kawah-ijen",
+      "ticketUrl": "https://ayoketamannasional.kehutanan.go.id/en/pesan-tiket/kawah-ijen",
+      "verifiedOn": "2026-08-21",
+      "statedRequirements": [
+        "Visitors must be in good physical and mental condition.",
+        "Visitors are required to bring and show a valid health certificate.",
+        "Visitors with a history of heart disease, asthma, respiratory infections, or breathing disorders are not recommended to hike.",
+        "Please ensure booking data matches official identification documents (ID Card/Passport).",
+        "Visitors are required to use personal safety equipment such as anti-slip shoes, warm jackets, and masks."
+      ],
+      "ticketPolicy": "Purchased tickets are non-cancelable, non-reschedulable, and non-refundable under any circumstances.",
+      "note": "Quoted from the official portal's Hiking Requirements and Ticket Policy panels; the portal's validity-window clause is not republished here (owner decision 2026-10-02). This is the crater-reopening authority, not the health-certificate authority: SE.1658/K2/BIDTEK.1/KSA/9/2024 reopens the crater and names 'protokol kesehatan yang berlaku' but does not state the certificate rule itself — that rests on SE.35/K2/BIDTEK.1/KSA/1/2024. Supersedes tiket.bbksdajatim.org, which no longer resolves."
+    }
+  }
+}

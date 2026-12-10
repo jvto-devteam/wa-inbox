@@ -1,0 +1,25 @@
+{
+  "id": "ijen-health-screening-workflow",
+  "requirement": "A health certificate is mandatory for every guest before Kawah Ijen crater entry, per BBKSDA SE.35/K2/BIDTEK.1/KSA/1/2024.",
+  "workflow": [
+    "The screening doctor visits the guest hotel before the Ijen hike; guests on custom accommodation outside the package hotels are screened at the JVTO office instead.",
+    "Vitals are checked at the accommodation.",
+    "BSrE-signed digital certificate is issued for cleared guests.",
+    "Certificate is checked at Paltuding trailhead before crater-zone access."
+  ],
+  "vitalsMentioned": [
+    "SpO2",
+    "blood pressure",
+    "heart rate",
+    "respiratory history"
+  ],
+  "screeningLocations": [
+    "The guest's own hotel, the evening before the Ijen climb",
+    "Partner properties Baratha Hotel and Riverside Homestay, Bondowoso",
+    "mobile session by the screening doctor at the hotel (no clinic visit)"
+  ],
+  "notClearedOutcome": "The climb is cancelled for that individual, not the group; alternatives include base camp or safe viewpoint waiting.",
+  "riskBoundary": "Screening is a pre-hike assessment, not a guarantee of safe hike conditions.",
+  "dataStatus": "extracted",
+  "reviewStatus": "ready"
+}

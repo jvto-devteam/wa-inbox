@@ -1,0 +1,28 @@
+{
+  "id": "group-discount-foc",
+  "rules": [
+    {
+      "minPayingGuests": 18,
+      "focSeats": 1
+    },
+    {
+      "minPayingGuests": 35,
+      "focSeats": 2
+    },
+    {
+      "minPayingGuests": 50,
+      "focSeats": 3,
+      "additionalDiscountPercent": 5
+    }
+  ],
+  "computation": "For a booking of N guests the FOC seats are the largest focSeats whose rule still leaves at least minPayingGuests paying guests (N - focSeats >= minPayingGuests): 19 guests = 18 paying + 1 FOC, 37 = 35 + 2, 53 = 50 + 3. The FOC amount is focSeats x the per-person tier price for N guests. additionalDiscountPercent applies to the total package price of the paying guests ((N - focSeats) x per-person price), rounded to the nearest rupiah. jvto-web src/lib/checkout/pricing.ts reads this file; it holds no copy of the thresholds.",
+  "conditions": [
+    "Applies to JVTO direct website bookings.",
+    "FOC benefits apply to paying guests only.",
+    "Applied automatically at website checkout.",
+    "Not available through third-party platforms."
+  ],
+  "dataStatus": "extracted",
+  "reviewStatus": "owner_confirmed",
+  "ownerDecision": "foc-policy-is-canonical (state/goals.json, 2026-11-30)"
+}

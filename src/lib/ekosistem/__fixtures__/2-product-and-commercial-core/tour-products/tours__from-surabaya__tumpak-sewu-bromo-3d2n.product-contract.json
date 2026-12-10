@@ -1,0 +1,1359 @@
+{
+  "id": "86",
+  "packageId": "SUB-3D2N-005",
+  "slug": "tours/from-surabaya/tumpak-sewu-bromo-3d2n",
+  "name": "3 Day Tumpak Sewu Waterfall & Bromo Explorer from Surabaya",
+  "shortLabel": "",
+  "seoDescription": "Private 3D2N Tumpak Sewu Waterfall and Bromo sunrise, round trip from Surabaya, hotels included. Tourist Police-led. From IDR 3.57M/pax (2 travelers).",
+  "status": "active",
+  "version": "1.0.0",
+  "category": {
+    "id": "reluger",
+    "name": "Reguler Package"
+  },
+  "originCity": "Surabaya",
+  "endCity": "Surabaya",
+  "duration": {
+    "days": 3,
+    "nights": 2,
+    "label": "3D2N",
+    "durationId": "2"
+  },
+  "route": [
+    "Mount Bromo",
+    "Tumpak Sewu Waterfall"
+  ],
+  "keyExperiences": [
+    {
+      "name": "Mount Bromo",
+      "highlight": "Sunrise over Tengger Caldera and sacred Hindu ceremonies"
+    },
+    {
+      "name": "Tumpak Sewu Waterfall",
+      "highlight": "Java's Niagara — ~120m multi-tiered waterfall curtain. Thousand-stream waterfall curtain with Mount Semeru backdrop"
+    }
+  ],
+  "physicalDifficulty": "strenuous",
+  "description": "Private 3-day tour from Surabaya: Surabaya → Tumpak Sewu Waterfall → Bromo sunrise  → Surabaya. Tourist Police-led operator.",
+  "answerFirst": "Private tour of 3 days and 2 nights from Surabaya, covering Tumpak Sewu Waterfall (about 120 m high) and Mount Bromo (2,329 m), and ending in Surabaya. Included are a private vehicle with a dedicated driver, a private 4WD jeep for the Bromo sunrise, entrance fees, permits and hotel accommodation with breakfast. The Bromo sunrise is viewed from Penanjakan at 2,770 m, and a full Bromo visit takes 5–6 hours.",
+  "inclusions": [
+    "Private Transport: Air-conditioned private vehicles (MPV for 1-3 guests, Toyota Hiace for 4-9 guests, Toyota Hiace plus MPV for 10-11 guests, and one Toyota Hiace for every 9 guests above that) with a dedicated driver. This includes fuel, tolls, and parking fees.",
+    "Tour Guides: English-speaking guides. For 1-3 guests, a driver-guide. For 4+ guests, a separate local guide will be provided at each main destination (Bromo, Tumpak Sewu).",
+    "Mineral Water: Daily supply.",
+    "JVTO Travel T-Shirt: One complimentary JVTO branded T-shirt per person on every confirmed booking. Available in sizes XXS–XXL. Groups of 10+ pax receive a custom-designed group T-shirt.",
+    "Full Assistance: From your arrival to your final drop-off.",
+    "Hotel Accommodation: including daily breakfast.",
+    "All Entrance Fees & Permits: to attractions",
+    "Meals: As mentioned in the itinerary",
+    "Private 4WD Jeep: For the Mount Bromo sunrise tour."
+  ],
+  "exclusions": [
+    "International/Domestic Air Tickets: To and from your tour's starting and ending points.",
+    "Indonesian VISA: (If applicable).",
+    "Travel Insurance: JVTO recommends a policy covering trip interruptions, medical emergencies, and lost luggage.",
+    "Meals Not Stated in Itinerary: Specific lunches and additional dinners are at your own expense.",
+    "Personal Expenses: Such as snacks, souvenirs, beverages, laundry, etc. It is recommended to carry at least IDR 500,000 per person for these.",
+    "Tips: For drivers and guides (at your discretion)."
+  ],
+  "travelerRequirements": [],
+  "accommodationPlan": [
+    {
+      "night": 1,
+      "name": "Artha Cottage",
+      "area": "Tumpak Sewu Waterfall",
+      "status": "confirmed",
+      "image": "https://legacy.jvto.me/assets/img/hotels/artha-cottages.webp"
+    },
+    {
+      "night": 2,
+      "name": "Joglo Kecombrang Bromo",
+      "area": "Mount Bromo",
+      "status": "confirmed",
+      "image": "https://legacy.jvto.me/assets/img/hotels/kecombrang.jpg"
+    }
+  ],
+  "gear": {
+    "provided": [],
+    "recommended": [
+      "Warm layers (5–15°C)",
+      "Sturdy hiking shoes & water shoes",
+      "Waterproof bag",
+      "Rain jacket",
+      "Sunscreen",
+      "Personal medications"
+    ]
+  },
+  "marketing": {
+    "perfectFor": [
+      "Travelers starting in Surabaya",
+      "Travelers who prefer a focused private multi-day route",
+      "Travelers combining waterfall terrain and volcano landscapes",
+      "Private groups wanting one accountable operator from pickup to handover"
+    ],
+    "highlightsBullets": [
+      "Tumpak Sewu multi-tiered waterfall",
+      "4WD to panoramic Bromo sunrise viewpoint then crater walk"
+    ],
+    "uniqueSellingPoints": [
+      "Tumpak Sewu multi-tiered waterfall",
+      "4WD to panoramic Bromo sunrise viewpoint then crater walk"
+    ],
+    "safetyPositioning": "JVTO coordinates the private vehicle, destination timing and local access required by this itinerary, and applies the documented Plan B process when official access or operating conditions change."
+  },
+  "provider": {
+    "brand": "Java Volcano Tour Operator (JVTO)",
+    "legalEntity": "PT Java Volcano Rendezvous",
+    "nib": "1102230032918",
+    "tdup": "1102230032918",
+    "official": {
+      "website": "https://javavolcano-touroperator.com",
+      "whatsapp": "+62 822-4478-8833",
+      "email": "hello@javavolcano-touroperator.com",
+      "googleBusinessProfileId": "2182713168697300120"
+    },
+    "policyRef": {
+      "booking": "/policy/booking.json",
+      "inclusions": "/policy/inclusions_exclusions.json"
+    },
+    "policyVersion": "2025-11-09"
+  },
+  "compliance": {
+    "destinationsWhitelist": true,
+    "itineraryTablesGenerated": true,
+    "healthScreeningIncluded": false,
+    "touristPoliceSupport": true
+  },
+  "operationalComplexityNote": "",
+  "canonical_id": "SUB-3D2N-005",
+  "effectiveFrom": "2026-08-07",
+  "effective_date": "2026-08-07",
+  "effective_date_basis": "data_extraction_date; replace when JVTO defines formal commercial effective dates",
+  "lastReviewed": "2026-12-07",
+  "pickup_coverage": {
+    "origin_city": "Surabaya",
+    "end_city": "Surabaya",
+    "supported_pickup_cities": [
+      "Surabaya"
+    ],
+    "supported_dropoff_cities": [
+      "Surabaya"
+    ],
+    "min_lead_time_hours": 24,
+    "requires_availability_check": false,
+    "source_ref": "2-product-and-commercial-core/channel-availability/tours__from-surabaya__tumpak-sewu-bromo-3d2n.channel-availability.json"
+  },
+  "pricing": {
+    "pricing_rule_ref": "archive/orphan-copies-2026-11-22/pricing-rules/tours__from-surabaya__tumpak-sewu-bromo-3d2n.pricing.json",
+    "currency": "IDR",
+    "low_price": 2450000,
+    "high_price": 6300000,
+    "tiers_count": 7
+  },
+  "deposit": {
+    "deposit_rule_ref": "2-product-and-commercial-core/deposit-rules/deposit-and-balance-rules.json",
+    "standard_deposit_rule_id": "standard-deposit",
+    "standard_deposit_value": 20,
+    "standard_deposit_unit": "percent_of_total_booking_value"
+  },
+  "add_ons": {
+    "add_on_index_ref": "2-product-and-commercial-core/add-ons/add-ons-index.json",
+    "product_add_ons_count": 1
+  },
+  "luggage_constraints": {
+    "rule_ref": "2-product-and-commercial-core/luggage-and-pax-rules/vehicle-rooming-pax-rules.json",
+    "max_pax_recommended": 100,
+    "min_pax_operational": 1
+  },
+  "health_requirements": {
+    "requirement_ref": "2-product-and-commercial-core/health-requirements/ijen-health-requirements-by-product.json",
+    "includes_ijen": false,
+    "health_screening_included": false,
+    "requirement_summary": "No Ijen health screening requirement identified for this route"
+  },
+  "closure_plan_b": {
+    "rule_ref": "4-operations-core/closure-and-plan-b/closure-plan-b-rules.json",
+    "road_situation_ref": "4-operations-core/closure-and-plan-b/road-situation-profiles.json",
+    "affected_destination_names": [
+      "Mount Bromo",
+      "Tumpak Sewu Waterfall"
+    ]
+  },
+  "cancellation_policy": {
+    "commercial_rule_ref": "2-product-and-commercial-core/cancellation-and-credit-rules/package-credit-rules.json",
+    "public_policy_ref": "1-knowledge-and-evidence-core/policies/booking-payment-cancellation.source.json"
+  },
+  "channel_availability": {
+    "channel_availability_ref": "2-product-and-commercial-core/channel-availability/tours__from-surabaya__tumpak-sewu-bromo-3d2n.channel-availability.json",
+    "order_channel_enabled": {
+      "JVTO": false,
+      "KLOOK": false,
+      "TRAVELOKA": false,
+      "TIKETCOM": false,
+      "OTHERS": false
+    },
+    "is_freesale": false,
+    "status": "active"
+  },
+  "contract_refs": {
+    "itinerary_ref": "archive/orphan-copies-2026-11-22/routes-and-itineraries/tours__from-surabaya__tumpak-sewu-bromo-3d2n.itinerary.json",
+    "website_output_ref": "5-experience-engine/public-website/tours__from-surabaya__tumpak-sewu-bromo-3d2n.website-output.json",
+    "json_ld_ref": "5-experience-engine/json-ld/schema-types-index.json"
+  },
+  "tags": [
+    "Surabaya"
+  ],
+  "gallery": [
+    "/uploads/4-day-tumpak-sewu-bromo-ijen-adventure-from-surabaya-to-bali_4.webp",
+    "/uploads/4-day-tumpak-sewu-bromo-ijen-adventure-from-surabaya-to-bali_5.webp",
+    "/uploads/4-day-tumpak-sewu-bromo-ijen-adventure-from-surabaya-to-bali_1.webp",
+    "/uploads/2-day-bromo-sunrise-adventure-from-surabaya_0.jpg",
+    "/uploads/1-day-bromo-midnight-experience-from-surabaya_4.webp",
+    "/uploads/3-day-bromo-madakaripura-waterfall-ijen-overland-from-surabaya-to-bali_6.webp"
+  ],
+  "imageUrl": "/uploads/4-day-tumpak-sewu-bromo-ijen-adventure-from-surabaya-to-bali_4.webp",
+  "heroImageRights": {
+    "holder": "jvto",
+    "decision": "pdp-hero-image-rights"
+  },
+  "itineraryDays": [
+    {
+      "day": 1,
+      "title": "Arrival in Surabaya and Transfer to Tumpak Sewu Hotel",
+      "summary": "Arrival in Surabaya and Transfer to Lumajang\nThe first day positions the route in Lumajang so the Tumpak Sewu exploration can begin comfortably the next morning. Pickup time in Surabaya is flexible and can be adjusted to match your flight or train arrival schedule—it does not have to be at 12:00. After pickup, the journey continues to Lumajang with a lunch stop along the way.",
+      "activities": [
+        {
+          "type": "TravelAction",
+          "name": "Pickup and Transfer to Tumpak Sewu",
+          "description": "Pickup at your location in Surabaya and begin the transfer to the Tumpak Sewu area (Lumajang). This segment is the overland journey from the city to the waterfall area accommodation zone.",
+          "fromLocation": "Surabaya City",
+          "toLocation": "Tumpak Sewu Area",
+          "timeWindow": "12:00",
+          "durationMinutes": 210,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_tumpak_sewu_area.webp",
+          "locationGeo": {
+            "lat": -8.230531,
+            "lng": 112.92016
+          }
+        },
+        {
+          "type": "CheckInAction",
+          "name": "Check-in at Tumpak Sewu Homestay",
+          "description": "Arrive at the Tumpak Sewu area and check in at the homestay/cottage. This is the scheduled arrival and check-in process so you can settle at the accommodation near the Tumpak Sewu area.",
+          "location": "Tumpak Sewu Hotel",
+          "timeWindow": "15:30",
+          "durationMinutes": 30,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/1764650032945-926940542-tumpak-sewu1.jpg",
+          "locationGeo": {
+            "lat": -8.227,
+            "lng": 112.915
+          }
+        }
+      ],
+      "mealsPlan": {
+        "breakfast": "own expense",
+        "lunch": "own expense",
+        "dinner": "own expense"
+      },
+      "mealsNotes": "",
+      "overnight": "Tumpak Sewu Hotel"
+    },
+    {
+      "day": 2,
+      "title": "Tumpak Sewu Exploration and Transfer Toward the Bromo Side",
+      "summary": "Tumpak Sewu Exploration and Transfer Toward the Bromo Side\nThe day begins with a guided descent into the Tumpak Sewu valley to explore the main waterfall and surrounding river area. After completing the waterfall sequence, the route continues toward the Bromo side for the next morning’s early volcanic exploration.",
+      "activities": [
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Tumpak Sewu Trekking",
+          "description": "Starting the Tumpak Sewu trekking. Begin the scheduled trekking session at Tumpak Sewu Waterfall, following the planned route on-site to experience the waterfall area during the allocated activity block.",
+          "location": "Tumpak Sewu Waterfall",
+          "timeWindow": "07:30",
+          "durationMinutes": 240,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/1764650032945-926940542-tumpak-sewu1.jpg",
+          "locationGeo": {
+            "lat": -8.227,
+            "lng": 112.915
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Lunch",
+          "description": "Lunch at a local restaurant (included). Take the planned lunch break after the trekking session, with time to sit down and eat before the long afternoon transfer.",
+          "location": "Local Restaurant",
+          "timeWindow": "11:30",
+          "durationMinutes": 60
+        },
+        {
+          "type": "TravelAction",
+          "name": "Transfer to Mount Bromo Area",
+          "description": "Starting the journey to the Mount Bromo area. Depart from the Tumpak Sewu area and begin the overland transfer to the Mount Bromo accommodation zone as scheduled.",
+          "fromLocation": "Tumpak Sewu Area",
+          "toLocation": "Bromo Area",
+          "timeWindow": "12:30",
+          "durationMinutes": 270,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_bromo_area.webp",
+          "locationGeo": {
+            "lat": -7.918183,
+            "lng": 113.02834
+          }
+        },
+        {
+          "type": "CheckInAction",
+          "name": "Check-in at Bromo Hotel",
+          "description": "Arrive at Bromo area and check-in hotel. Reach the Bromo area and complete hotel check-in, concluding the day’s relocation and preparing for the next morning’s Bromo program.",
+          "location": "Bromo Hotel",
+          "timeWindow": "16:30",
+          "durationMinutes": 10,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_joglo_kecombrang.webp",
+          "locationGeo": {
+            "lat": -7.918183,
+            "lng": 113.02834
+          }
+        }
+      ],
+      "mealsPlan": {
+        "breakfast": "included",
+        "lunch": "included",
+        "dinner": "own expense"
+      },
+      "mealsNotes": "",
+      "overnight": "Bromo Area"
+    },
+    {
+      "day": 3,
+      "title": "Bromo Sunrise Exploration and Return to Surabaya",
+      "summary": "Bromo Sunrise Exploration and Return to Surabaya\nAn early departure leads into the Bromo caldera for sunrise, the Sea of Sand, and the walk to the crater rim. After completing the Bromo sequence, return to the hotel for breakfast and check-out before continuing to Surabaya Airport or your Surabaya hotel, marking the end of the program.",
+      "activities": [
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Bromo Jeep Tour Experience",
+          "description": "Starting the Bromo Jeep tour. Begin the sunrise tour sequence by Jeep in the Mount Bromo area, following the planned route flow for the morning program.",
+          "location": "Sea of Sand & Bromo Crater",
+          "timeWindow": "02:00",
+          "durationMinutes": 420,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/1764649856442-820608003-bromo-new.jpg",
+          "locationGeo": {
+            "lat": -7.942,
+            "lng": 112.953
+          }
+        },
+        {
+          "type": "TouristAttractionVisit",
+          "name": "Hotel Breakfast",
+          "description": "Back to the hotel for breakfast. Return from the Bromo morning program to the hotel and take a short breakfast break before check-out and departure.",
+          "location": "Bromo Hotel",
+          "timeWindow": "09:00",
+          "durationMinutes": 30,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_joglo_kecombrang.webp",
+          "locationGeo": {
+            "lat": -7.918183,
+            "lng": 113.02834
+          }
+        },
+        {
+          "type": "CheckOutAction",
+          "name": "Bromo Hotel Check-out",
+          "description": "Check-out from the hotel. Complete the hotel check-out process and prepare for the overland transfer to Surabaya.",
+          "location": "Bromo Hotel",
+          "timeWindow": "12:00",
+          "durationMinutes": 10,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_joglo_kecombrang.webp",
+          "locationGeo": {
+            "lat": -7.918183,
+            "lng": 113.02834
+          }
+        },
+        {
+          "type": "TravelAction",
+          "name": "Transfer to Surabaya",
+          "description": "Journey to Surabaya. Start the road transfer from the Bromo area to Surabaya as scheduled, concluding the Bromo segment for the day.",
+          "fromLocation": "Bromo Area",
+          "toLocation": "Surabaya City",
+          "timeWindow": "12:00",
+          "durationMinutes": 180,
+          "locationImage": "https://javavolcano-touroperator.com/uploads/location_surabaya_city.webp",
+          "locationGeo": {
+            "lat": -7.262669,
+            "lng": 112.740746
+          }
+        },
+        {
+          "type": "TravelAction",
+          "name": "Finish at Surabaya City",
+          "description": "Arrive in Surabaya and proceed with the final transfer to your requested drop-off (hotel/airport). Tour ends after drop-off completion.",
+          "fromLocation": "Surabaya City",
+          "toLocation": "Accommodation",
+          "timeWindow": "15:00",
+          "durationMinutes": 30
+        }
+      ],
+      "mealsPlan": {
+        "breakfast": "included",
+        "lunch": "own expense",
+        "dinner": "own expense"
+      },
+      "mealsNotes": "",
+      "overnight": null
+    }
+  ],
+  "source_trace": {
+    "migration_note": "Editorial fields (name, description, marketing, keyExperiences, physicalDifficulty, inclusions/exclusions, travelerRequirements, accommodationPlan, gear, itineraryDays, provider, compliance, tags, gallery, imageUrl, category, duration, route) synced 1:1 from the live Prisma `packages` row as part of the single-content-source (ekosistem-only) consolidation, 2026-08-18. itineraryDays added — previously absent from this file. Operational/transactional fields (pricing, deposit, add_ons pricing, channel_availability, aggregateRating) intentionally left untouched — they remain Prisma-sourced at read time per the standing editorial-vs-operational split. Phase 2 (2026-08-18): pricing (offers), add-on prices, compliance, and channelMetadata also snapshotted from Prisma into ekosistem per owner decision to use ekosistem as the sole source for pricing/availability too, not just editorial content. No live sync exists going forward -- price changes must be edited directly in this file and deployed. Phase 3 (2026-08-18): faqs[] added (published package_faqs snapshot from Prisma, 19 items) -- replaces the live Prisma FAQ join that previously backed the tour-page FAQPage schema.",
+    "generated_at": "2026-08-18T00:00:00.000Z"
+  },
+  "offers": {
+    "currency": "IDR",
+    "aggregateOffer": {
+      "lowPrice": 2450000,
+      "highPrice": 6300000
+    },
+    "tiers": [
+      {
+        "sku": "SUB-3D2N-005-1",
+        "paxMin": 11,
+        "paxMax": 0,
+        "pricePerPerson": 2450000
+      },
+      {
+        "sku": "SUB-3D2N-005-2",
+        "paxMin": 8,
+        "paxMax": 10,
+        "pricePerPerson": 2550000
+      },
+      {
+        "sku": "SUB-3D2N-005-3",
+        "paxMin": 6,
+        "paxMax": 7,
+        "pricePerPerson": 2850000
+      },
+      {
+        "sku": "SUB-3D2N-005-4",
+        "paxMin": 4,
+        "paxMax": 5,
+        "pricePerPerson": 3050000
+      },
+      {
+        "sku": "SUB-3D2N-005-5",
+        "paxMin": 3,
+        "paxMax": 3,
+        "pricePerPerson": 3275000
+      },
+      {
+        "sku": "SUB-3D2N-005-6",
+        "paxMin": 2,
+        "paxMax": 2,
+        "pricePerPerson": 3570000
+      },
+      {
+        "sku": "SUB-3D2N-005-7",
+        "paxMin": 1,
+        "paxMax": 1,
+        "pricePerPerson": 6300000
+      }
+    ]
+  },
+  "addOns": [
+    {
+      "id": "2",
+      "name": "Madakaripura Waterfall",
+      "type": "madakaripura",
+      "description": "",
+      "transportType": null,
+      "transportDestination": "Madakaripura Waterfall",
+      "price": 200000
+    }
+  ],
+  "channelMetadata": {
+    "internalPackageId": "SUB-3D2N-005",
+    "orderChannelEnabled": {
+      "JVTO": true,
+      "KLOOK": false,
+      "TRAVELOKA": false,
+      "TIKETCOM": false,
+      "OTHERS": false
+    },
+    "externalPackageIds": {
+      "klook": "",
+      "traveloka": "",
+      "tiketcom": "",
+      "googleThingsToDo": "SUB-3D2N-005"
+    },
+    "isFreesale": true,
+    "requiresAvailabilityCheck": false,
+    "supportedPickupCities": [
+      "Surabaya"
+    ],
+    "supportedDropoffCities": [
+      "Surabaya"
+    ],
+    "languageOffered": [
+      "en"
+    ],
+    "status": "active",
+    "minLeadTimeHours": 24,
+    "maxPaxRecommended": 100,
+    "minPaxOperational": 1
+  },
+  "faqs": [
+    {
+      "id": "derived-pickup",
+      "derived": true,
+      "question": "Where does the 3 Day Tumpak Sewu Waterfall & Bromo Explorer from Surabaya pick me up?",
+      "answer": "Pickup is in Surabaya. Day 1 begins at 12:00 with \"Pickup and Transfer to Tumpak Sewu\" from Surabaya City. Book at least 24 hours before Day 1."
+    },
+    {
+      "id": "derived-route",
+      "derived": true,
+      "question": "In what order does the 3 Day Tumpak Sewu Waterfall & Bromo Explorer from Surabaya run, and where does it end?",
+      "answer": "Day 1: transfer to Tumpak Sewu Area. Day 2: Tumpak Sewu. Day 3: Mount Bromo. The tour starts in Surabaya and ends in Surabaya. The last step, on Day 3 at 15:00, is \"Finish at Surabaya City\"."
+    },
+    {
+      "id": "derived-group-size",
+      "derived": true,
+      "question": "Can I book the 3 Day Tumpak Sewu Waterfall & Bromo Explorer from Surabaya as a solo traveller?",
+      "answer": "Yes. This tour has a 1-guest price tier: its tiers are 1, 2, 3, 4-5, 6-7, 8-10 and 11 or more guests. The per-person price falls as the group grows."
+    },
+    {
+      "id": "derived-vehicle-luggage",
+      "derived": true,
+      "question": "Which vehicle carries my group and luggage on the 3 Day Tumpak Sewu Waterfall & Bromo Explorer from Surabaya?",
+      "answer": "MPV (Toyota Avanza/Innova): up to 3 guests, with space for 3 medium bags; Toyota Hiace: up to 9 guests, with space for 11 medium bags. Larger groups add vehicles by group size. On Day 3 at Mount Bromo: Private jeep(s) for sunrise and crater viewpoints; max about 4 guests per jeep for comfort and safety."
+    },
+    {
+      "id": "derived-stop-requirements",
+      "derived": true,
+      "question": "What does each stop on the 3 Day Tumpak Sewu Waterfall & Bromo Explorer from Surabaya require?",
+      "answer": "Tumpak Sewu (Day 2): effort strenuous; gear: wet-grip footwear and quick-dry clothing. Mount Bromo (Day 3): effort moderate; gear: warm layers and closed shoes."
+    },
+    {
+      "id": "derived-closure-plan-b",
+      "derived": true,
+      "question": "What happens if a stop on the 3 Day Tumpak Sewu Waterfall & Bromo Explorer from Surabaya is closed or restricted?",
+      "answer": "If a stop is closed or restricted, JVTO contacts you in advance where possible, explains what changed and why, and proposes alternatives such as different viewpoints, adjusted timing, replacement destinations, or route reorder. On this route JVTO watches Bromo volcanic alert levels and national park restrictions; the Yadnya Kasada ceremony window at Bromo, with its access restrictions and crowds; Tumpak Sewu rainfall and canyon descent safety. JVTO does not bypass official restrictions from BBKSDA, BBTNBTS, BNPB, park management, or safety authorities."
+    },
+    {
+      "id": "derived-deposit",
+      "derived": true,
+      "question": "How much is the deposit on the 3 Day Tumpak Sewu Waterfall & Bromo Explorer from Surabaya, and when is the balance due?",
+      "answer": "For 2 guests at IDR 3,570,000 per person (IDR 7,140,000 in all), the deposit is IDR 1,428,000 when you book well ahead; a booking close to Day 1 can require a larger payment, as the deposit answer above explains. The balance is due no later than 5 days before Day 1 by card or QRIS, and 3 days before Day 1 by bank wire or Wise."
+    },
+    {
+      "id": "derived-hotel",
+      "derived": true,
+      "question": "Which hotels are booked on the 3 Day Tumpak Sewu Waterfall & Bromo Explorer from Surabaya, and how are rooms shared?",
+      "answer": "Night 1: Artha Cottage (Tumpak Sewu Waterfall); Night 2: Joglo Kecombrang Bromo (Mount Bromo). Each hotel named here is confirmed when you book. Rooms: Even-numbered groups: 1 room per 2 guests, king or twin. Odd-numbered groups: 1 room per 2 guests plus 1 extra bed in one room. A standard room holds 2 guests, plus the designated extra bed where one is added. Separate rooms or extra rooms can be requested subject to confirmation and supplement."
+    }
+  ],
+  "destinationModules": [
+    "dest:tumpak-sewu",
+    "dest:bromo"
+  ],
+  "gearItems": [
+    {
+      "item": "wet-grip footwear",
+      "kind": "required",
+      "dayNumbers": [
+        2
+      ],
+      "destination": "dest:tumpak-sewu"
+    },
+    {
+      "item": "quick-dry clothing",
+      "kind": "required",
+      "dayNumbers": [
+        2
+      ],
+      "destination": "dest:tumpak-sewu"
+    },
+    {
+      "item": "warm layers",
+      "kind": "required",
+      "dayNumbers": [
+        3
+      ],
+      "destination": "dest:bromo"
+    },
+    {
+      "item": "closed shoes",
+      "kind": "required",
+      "dayNumbers": [
+        3
+      ],
+      "destination": "dest:bromo"
+    },
+    {
+      "item": "Warm layers (5–15°C)",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Sturdy hiking shoes & water shoes",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Waterproof bag",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Rain jacket",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Sunscreen",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    },
+    {
+      "item": "Personal medications",
+      "kind": "recommended",
+      "dayNumbers": [],
+      "destination": null
+    }
+  ],
+  "difficulty": {
+    "overall": "strenuous",
+    "scale": [
+      "easy",
+      "moderate",
+      "moderate_to_strenuous",
+      "strenuous"
+    ],
+    "source": "destination pdpModule.fitness",
+    "days": [
+      {
+        "dayNumber": 1,
+        "effort": null,
+        "destinations": []
+      },
+      {
+        "dayNumber": 2,
+        "effort": "strenuous",
+        "destinations": [
+          "dest:tumpak-sewu"
+        ]
+      },
+      {
+        "dayNumber": 3,
+        "effort": "moderate",
+        "destinations": [
+          "dest:bromo"
+        ]
+      }
+    ]
+  },
+  "ratings": {
+    "route": {
+      "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/reviews.json",
+      "select": "reviews where packageSlug == contract.slug (hub-eligible)",
+      "checkedAt": "lastSynced"
+    },
+    "operator": {
+      "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/review-platforms.json",
+      "platform": "Google Maps",
+      "checkedAt": "verifiedAt"
+    },
+    "channel": [
+      {
+        "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/review-platforms.json",
+        "platform": "Trustpilot",
+        "checkedAt": "verifiedAt"
+      },
+      {
+        "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/review-platforms.json",
+        "platform": "TripAdvisor",
+        "checkedAt": "verifiedAt"
+      }
+    ]
+  },
+  "availability": {
+    "source": "ops_closure_calendar",
+    "status": "calendar",
+    "leadTimeHours": 24,
+    "instantConfirmationEligible": true,
+    "availabilityResponseSla": "instant",
+    "closuresRef": "4-operations-core/closure-and-plan-b/departure-closures.json"
+  },
+  "publicationBlockers": [],
+  "beforeYouGo": {
+    "destinations": [
+      {
+        "destination": "dest:tumpak-sewu",
+        "fitness": "strenuous",
+        "requiredGear": [
+          "wet-grip footwear",
+          "quick-dry clothing"
+        ],
+        "operationalFlags": [
+          "steep_wet_terrain",
+          "fixed_ropes",
+          "river_crossing",
+          "rain_dependent"
+        ],
+        "source": "1-knowledge-and-evidence-core/destination-knowledge/tumpak-sewu-waterfall.content.json"
+      },
+      {
+        "destination": "dest:bromo",
+        "fitness": "moderate",
+        "requiredGear": [
+          "warm layers",
+          "closed shoes"
+        ],
+        "operationalFlags": [
+          "pre_dawn_start",
+          "jeep_handoff",
+          "weather_dependent_sunrise"
+        ],
+        "source": "1-knowledge-and-evidence-core/destination-knowledge/mount-bromo.content.json"
+      }
+    ],
+    "health": {
+      "summary": "No Ijen health screening requirement identified for this route",
+      "includesIjen": false,
+      "source": "health_requirements.requirement_summary"
+    }
+  },
+  "pdpLayout": "v2",
+  "pdpLayoutEnabled": true,
+  "dayImages": [
+    {
+      "dayNumber": 1,
+      "image": "https://javavolcano-touroperator.com/uploads/location_tumpak_sewu_area.webp",
+      "source": "itineraryDays[0].activities[0].locationImage"
+    },
+    {
+      "dayNumber": 2,
+      "image": "https://javavolcano-touroperator.com/uploads/1764650032945-926940542-tumpak-sewu1.jpg",
+      "source": "itineraryDays[1].activities[0].locationImage"
+    },
+    {
+      "dayNumber": 3,
+      "image": "https://javavolcano-touroperator.com/uploads/1764649856442-820608003-bromo-new.jpg",
+      "source": "itineraryDays[2].activities[0].locationImage"
+    }
+  ],
+  "pickup": {
+    "startTime": "12:00",
+    "startTimeRef": "itineraryDays[0].activities[0].timeWindow",
+    "origin": {
+      "ref": "itineraryDays[0].activities[0].fromLocation",
+      "node": "surabaya",
+      "name": "Surabaya",
+      "lat": -7.2575,
+      "lng": 112.7521
+    },
+    "waypoints": [
+      {
+        "ref": "destinationModules[0]",
+        "node": "tumpak-sewu",
+        "name": "Tumpak Sewu Waterfall",
+        "lat": -8.2306,
+        "lng": 112.917
+      },
+      {
+        "ref": "destinationModules[1]",
+        "node": "bromo",
+        "name": "Bromo",
+        "lat": -7.9046,
+        "lng": 112.9525
+      }
+    ],
+    "destination": {
+      "ref": "endCity",
+      "node": "surabaya",
+      "name": "Surabaya",
+      "lat": -7.2575,
+      "lng": 112.7521
+    },
+    "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=-7.2575,112.7521&destination=-7.2575,112.7521&waypoints=-8.2306,112.917%7C-7.9046,112.9525&travelmode=driving"
+  },
+  "vehicleImages": {
+    "plansSource": "4-operations-core/vehicle-assignment/vehicle-plans.json",
+    "rulesSource": "2-product-and-commercial-core/luggage-and-pax-rules/vehicle-rooming-pax-rules.json",
+    "rows": [
+      {
+        "ruleIndex": 0,
+        "groupSize": "1-3 guests",
+        "images": [
+          {
+            "type": "MPV",
+            "src": "https://legacy.jvto.me/assets/img/cars/avanza.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[0].banner"
+          }
+        ]
+      },
+      {
+        "ruleIndex": 1,
+        "groupSize": "4-9 guests",
+        "images": [
+          {
+            "type": "Hiace",
+            "src": "https://legacy.jvto.me/assets/img/cars/hiace.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[1].banner"
+          }
+        ]
+      },
+      {
+        "ruleIndex": 2,
+        "groupSize": "10-11 guests",
+        "images": [
+          {
+            "type": "Hiace",
+            "src": "https://legacy.jvto.me/assets/img/cars/hiace.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[1].banner"
+          },
+          {
+            "type": "MPV",
+            "src": "https://legacy.jvto.me/assets/img/cars/avanza.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[0].banner"
+          }
+        ]
+      },
+      {
+        "ruleIndex": 3,
+        "groupSize": "12-18 guests",
+        "images": [
+          {
+            "type": "Hiace",
+            "src": "https://legacy.jvto.me/assets/img/cars/hiace.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[1].banner"
+          }
+        ]
+      },
+      {
+        "ruleIndex": 4,
+        "groupSize": "19 guests and above",
+        "images": [
+          {
+            "type": "Hiace",
+            "src": "https://legacy.jvto.me/assets/img/cars/hiace.png",
+            "ref": "vehiclePlans[0].vehiclePlan.primary[1].banner"
+          }
+        ]
+      }
+    ],
+    "jeep": {
+      "src": "/assets/img/cars/jeep.webp",
+      "source": "jvto-web public/assets/img/cars/jeep.webp (v1 TourDetail.tsx jeep slide)",
+      "specsRef": "vehiclePlans[0].vehiclePlan.jeepSpecs"
+    }
+  },
+  "goodToKnow": [
+    {
+      "id": "effort",
+      "kind": "effort",
+      "ref": "difficulty.overall",
+      "value": "strenuous"
+    },
+    {
+      "id": "flag-tumpak-sewu-steep_wet_terrain",
+      "kind": "operationalFlag",
+      "destination": "dest:tumpak-sewu",
+      "ref": "beforeYouGo.destinations[0].operationalFlags[0]",
+      "value": "steep_wet_terrain"
+    },
+    {
+      "id": "flag-tumpak-sewu-fixed_ropes",
+      "kind": "operationalFlag",
+      "destination": "dest:tumpak-sewu",
+      "ref": "beforeYouGo.destinations[0].operationalFlags[1]",
+      "value": "fixed_ropes"
+    },
+    {
+      "id": "flag-tumpak-sewu-river_crossing",
+      "kind": "operationalFlag",
+      "destination": "dest:tumpak-sewu",
+      "ref": "beforeYouGo.destinations[0].operationalFlags[2]",
+      "value": "river_crossing"
+    },
+    {
+      "id": "flag-tumpak-sewu-rain_dependent",
+      "kind": "operationalFlag",
+      "destination": "dest:tumpak-sewu",
+      "ref": "beforeYouGo.destinations[0].operationalFlags[3]",
+      "value": "rain_dependent"
+    },
+    {
+      "id": "flag-bromo-pre_dawn_start",
+      "kind": "operationalFlag",
+      "destination": "dest:bromo",
+      "ref": "beforeYouGo.destinations[1].operationalFlags[0]",
+      "value": "pre_dawn_start"
+    },
+    {
+      "id": "flag-bromo-jeep_handoff",
+      "kind": "operationalFlag",
+      "destination": "dest:bromo",
+      "ref": "beforeYouGo.destinations[1].operationalFlags[1]",
+      "value": "jeep_handoff"
+    },
+    {
+      "id": "flag-bromo-weather_dependent_sunrise",
+      "kind": "operationalFlag",
+      "destination": "dest:bromo",
+      "ref": "beforeYouGo.destinations[1].operationalFlags[2]",
+      "value": "weather_dependent_sunrise"
+    }
+  ],
+  "reviewDistribution": {
+    "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/reviews.json",
+    "select": "hub-eligible reviews where packageSlug == contract.slug",
+    "minReviews": 5,
+    "scale": [
+      5,
+      4,
+      3,
+      2,
+      1
+    ]
+  },
+  "packageCode": "SUB-3D2N-005",
+  "featuredReviews": {
+    "source": "1-knowledge-and-evidence-core/credentials-and-public-evidence/reviews.json",
+    "rule": "hub-eligible reviews of this tour; star desc, crewCodes first, text >= 200 chars first, date desc, length desc",
+    "ids": []
+  },
+  "audienceFit": [
+    {
+      "audienceId": "origin-surabaya",
+      "label": "Travelers starting in Surabaya",
+      "dimension": "origin",
+      "fitReason": "The private itinerary begins in Surabaya and manages the route through to Surabaya.",
+      "tripEvidence": [
+        "Start: Surabaya",
+        "Final handover: Surabaya"
+      ],
+      "preparationNeeded": [
+        "Confirm the exact pickup and final drop-off details before travel."
+      ],
+      "evidenceRefs": [
+        "2-product-and-commercial-core/tour-products/tours__from-surabaya__tumpak-sewu-bromo-3d2n.product-contract.json"
+      ]
+    },
+    {
+      "audienceId": "focused-multiday-route",
+      "label": "Travelers who prefer a focused private multi-day route",
+      "dimension": "pace",
+      "fitReason": "The 3-day sequence keeps transport, accommodation and destination timing under one operating plan.",
+      "tripEvidence": [
+        "Route: Mount Bromo · Tumpak Sewu Waterfall"
+      ],
+      "preparationNeeded": [
+        "Effort level: strenuous.",
+        "Pre-dawn starts: Day 3 at 02:00.",
+        "Review the daily departure times and recovery windows before booking."
+      ],
+      "evidenceRefs": [
+        "2-product-and-commercial-core/tour-products/tours__from-surabaya__tumpak-sewu-bromo-3d2n.product-contract.json"
+      ]
+    },
+    {
+      "audienceId": "waterfall-volcano-route",
+      "label": "Travelers combining waterfall terrain and volcano landscapes",
+      "dimension": "interest",
+      "fitReason": "The itinerary includes both mountain and wet-terrain stages, each with different timing and footwear needs.",
+      "tripEvidence": [
+        "Route: Mount Bromo · Tumpak Sewu Waterfall"
+      ],
+      "preparationNeeded": [
+        "Bring footwear and clothing suitable for both mountain temperatures and wet waterfall access."
+      ],
+      "evidenceRefs": [
+        "2-product-and-commercial-core/tour-products/tours__from-surabaya__tumpak-sewu-bromo-3d2n.product-contract.json"
+      ]
+    },
+    {
+      "audienceId": "private-accountable-operator",
+      "label": "Private groups wanting one accountable operator from pickup to handover",
+      "dimension": "group",
+      "fitReason": "A dedicated private vehicle and operating team coordinate the booked journey rather than combining unrelated guests.",
+      "tripEvidence": [
+        "Private Transport: Air-conditioned private vehicles (MPV for 1-3 guests, Toyota Hiace for 4-9 guests, Toyota Hiace plus MPV for 10-11 guests, and one Toyota Hiace for every 9 guests above that) with a dedicated driver. This includes fuel, tolls, and parking fees.",
+        "Final handover: Surabaya"
+      ],
+      "preparationNeeded": [
+        "Provide complete pickup, luggage and onward-connection details before the tour."
+      ],
+      "evidenceRefs": [
+        "2-product-and-commercial-core/tour-products/tours__from-surabaya__tumpak-sewu-bromo-3d2n.product-contract.json",
+        "1-knowledge-and-evidence-core/policies/inclusions-exclusions.source.json",
+        "1-knowledge-and-evidence-core/people-and-crew/people.json"
+      ]
+    }
+  ],
+  "journeyResponsibility": {
+    "summary": "JVTO manages the booked journey as one operating sequence—people, timing, transport, destination coordination, required preparation, changed conditions and final handover.",
+    "responsibleTeam": "JVTO operations team with the assigned drivers and guides, who run the private vehicle, destination timing, accommodation handovers and the documented Plan B for this itinerary through the final handover.",
+    "stages": [
+      {
+        "stage": "Pickup and trip start",
+        "commitment": "JVTO confirms the pickup details in Surabaya and assigns the private transport stated in this product contract.",
+        "sourceRefs": [
+          "2-product-and-commercial-core/tour-products/tours__from-surabaya__tumpak-sewu-bromo-3d2n.product-contract.json"
+        ]
+      },
+      {
+        "stage": "Daily execution",
+        "commitment": "The JVTO operations team coordinates the booked vehicle, destination sequence, accommodation handovers and the inclusions stated for each day.",
+        "sourceRefs": [
+          "2-product-and-commercial-core/tour-products/tours__from-surabaya__tumpak-sewu-bromo-3d2n.product-contract.json",
+          "1-knowledge-and-evidence-core/people-and-crew/people.json"
+        ]
+      },
+      {
+        "stage": "Changed conditions and Plan B",
+        "commitment": "When official access or operating conditions change, JVTO applies the documented closure and Plan B process and explains the available route or commercial options.",
+        "sourceRefs": [
+          "2-product-and-commercial-core/tour-products/tours__from-surabaya__tumpak-sewu-bromo-3d2n.product-contract.json",
+          "4-operations-core/closure-and-plan-b/closure-plan-b-rules.json"
+        ]
+      },
+      {
+        "stage": "Final handover",
+        "commitment": "The operating responsibility continues through the confirmed final handover in Surabaya.",
+        "sourceRefs": [
+          "2-product-and-commercial-core/tour-products/tours__from-surabaya__tumpak-sewu-bromo-3d2n.product-contract.json"
+        ]
+      }
+    ],
+    "proofLinks": [
+      {
+        "label": "Verify JVTO",
+        "href": "/verify-jvto"
+      },
+      {
+        "label": "Meet the operating team",
+        "href": "/why-jvto/our-team"
+      },
+      {
+        "label": "Booking, payment and cancellation policy",
+        "href": "/policy/booking-payment-cancellation"
+      }
+    ]
+  },
+  "fieldGallery": [
+    {
+      "src": "/images/trips/tp-aed4e7873605.webp",
+      "thumbnail": "/images/trips/tp-aed4e7873605-480.webp",
+      "caption": "Guests at Tumpak Sewu Waterfall on the 3 Day Tumpak Sewu Waterfall & Bromo Explorer from Surabaya (trip e01bb0, photo 1 of 3).",
+      "credit": "Photo: JVTO crew",
+      "width": 1080,
+      "height": 810,
+      "sha256": "b1f25396e08279b22164b0f65afa9342bb22b2f67224717cddc79c806de04d4c",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-b16e5af9e016.webp",
+      "thumbnail": "/images/trips/tp-b16e5af9e016-480.webp",
+      "caption": "Pickup at the start of the 3 Day Tumpak Sewu Waterfall & Bromo Explorer from Surabaya (trip 89eed0, photo 1 of 2).",
+      "credit": "Photo: JVTO crew",
+      "width": 1080,
+      "height": 810,
+      "sha256": "a1809468c1a807f40259104f12975380ce3aee1f8c973da9c9287a62127e11ff",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-3cedfd4b2edc.webp",
+      "thumbnail": "/images/trips/tp-3cedfd4b2edc-480.webp",
+      "caption": "Pickup at the start of the 3 Day Tumpak Sewu Waterfall & Bromo Explorer from Surabaya (trip 89eed0, photo 2 of 2).",
+      "credit": "Photo: JVTO crew",
+      "width": 1080,
+      "height": 810,
+      "sha256": "31a00a9180d87469fe5a1be1de37fd3ebdd33af830a968ca723d08d1dd6df0a1",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-4c69a690d57f.webp",
+      "thumbnail": "/images/trips/tp-4c69a690d57f-480.webp",
+      "caption": "Guests at Mount Bromo on the 3 Day Tumpak Sewu Waterfall & Bromo Explorer from Surabaya (trip e01bb0, photo 1 of 3).",
+      "credit": "Photo: JVTO crew",
+      "width": 1080,
+      "height": 810,
+      "sha256": "53c244b26b76540fb0a1dcc3b1a0bf0725adb1886d32cc7c1daf0594fdcca34e",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-16f747c33544.webp",
+      "thumbnail": "/images/trips/tp-16f747c33544-480.webp",
+      "caption": "Pickup at the start of the 3 Day Tumpak Sewu Waterfall & Bromo Explorer from Surabaya (trip e01bb0).",
+      "credit": "Photo: JVTO crew",
+      "width": 1080,
+      "height": 810,
+      "sha256": "d1b99151219d7327919c6d0281f3a25f25965d669a84b6e517817e70458af441",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-8f792c4222ee.webp",
+      "thumbnail": "/images/trips/tp-8f792c4222ee-480.webp",
+      "caption": "Guests at Tumpak Sewu Waterfall on the 3 Day Tumpak Sewu Waterfall & Bromo Explorer from Surabaya (trip 89eed0).",
+      "credit": "Photo: JVTO crew",
+      "width": 960,
+      "height": 720,
+      "sha256": "6cf420e81608c8b073f09afca7e3a4576bfaa921ce1e95fc3ab40cafae49e698",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-76bcf3969f3a.webp",
+      "thumbnail": "/images/trips/tp-76bcf3969f3a-480.webp",
+      "caption": "Guests at Mount Bromo on the 3 Day Tumpak Sewu Waterfall & Bromo Explorer from Surabaya (trip 89eed0).",
+      "credit": "Photo: JVTO crew",
+      "width": 1080,
+      "height": 810,
+      "sha256": "2d0368906a9e63bd924b267e5bde22d7e13dffaeaa21005f000e29c0edc5f0e7",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-e0d8af75786a.webp",
+      "thumbnail": "/images/trips/tp-e0d8af75786a-480.webp",
+      "caption": "Guests at Tumpak Sewu Waterfall on the 3 Day Tumpak Sewu Waterfall & Bromo Explorer from Surabaya (trip e01bb0, photo 2 of 3).",
+      "credit": "Photo: JVTO crew",
+      "width": 813,
+      "height": 610,
+      "sha256": "2687a24766bc31b1f6e79d3f77b587d83fc9c1348f710128b3aa8f4bb125020a",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-2010e433cf3c.webp",
+      "thumbnail": "/images/trips/tp-2010e433cf3c-480.webp",
+      "caption": "Drop-off at the end of the 3 Day Tumpak Sewu Waterfall & Bromo Explorer from Surabaya (trip 89eed0).",
+      "credit": "Photo: JVTO crew",
+      "width": 1080,
+      "height": 810,
+      "sha256": "14af0af8513eb86c94030870600caca7acf9a2cf22cf98b8dcdd6764891778da",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-59e001cf182e.webp",
+      "thumbnail": "/images/trips/tp-59e001cf182e-480.webp",
+      "caption": "Guests at Tumpak Sewu Waterfall on the 3 Day Tumpak Sewu Waterfall & Bromo Explorer from Surabaya (trip e01bb0, photo 3 of 3).",
+      "credit": "Photo: JVTO crew",
+      "width": 960,
+      "height": 720,
+      "sha256": "92433fd2bbcaa0559a3de5d1c94ba4447af8a0284aa5c618b1371f48b85bcd74",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-38b615e8db8b.webp",
+      "thumbnail": "/images/trips/tp-38b615e8db8b-480.webp",
+      "caption": "Guests at Mount Bromo on the 3 Day Tumpak Sewu Waterfall & Bromo Explorer from Surabaya (trip e01bb0, photo 2 of 3).",
+      "credit": "Photo: JVTO crew",
+      "width": 1080,
+      "height": 810,
+      "sha256": "df65baaaf80ffa800eea9167068df8966bdf63ac35d4f2fc52c6cd374a6acc9c",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-46df78c947c4.webp",
+      "thumbnail": "/images/trips/tp-46df78c947c4-480.webp",
+      "caption": "Guests at Mount Bromo on the 3 Day Tumpak Sewu Waterfall & Bromo Explorer from Surabaya (trip e01bb0, photo 3 of 3).",
+      "credit": "Photo: JVTO crew",
+      "width": 1080,
+      "height": 811,
+      "sha256": "e634f4e9fce753cdd60b6cd5a53bea776ae5cf5cd3ffba1017c64add1f7606e7",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-f9370c8e2330.webp",
+      "thumbnail": "/images/trips/tp-f9370c8e2330-480.webp",
+      "caption": "Drop-off at the end of the 3 Day Tumpak Sewu Waterfall & Bromo Explorer from Surabaya (trip e01bb0).",
+      "credit": "Photo: JVTO crew",
+      "width": 1080,
+      "height": 810,
+      "sha256": "a66a16d51fc704bc84e5a9ddef0230cf90c0941dca6d12be512f08aa5d84c0ac",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-a3868ea5d359.webp",
+      "thumbnail": "/images/trips/tp-a3868ea5d359-480.webp",
+      "caption": "A guest in sunglasses looks out from a Mount Bromo viewpoint with Batok and Semeru behind.",
+      "creator": "rendi",
+      "credit": "Photo: Rendi, JVTO guide",
+      "uploadDate": "2026-11-14",
+      "width": 812,
+      "height": 609,
+      "sha256": "3ce3bcce4b602d88eded75d2ed404da39e1de4ea7f50b9cee0480acacb322993",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-22f1521b067d.webp",
+      "thumbnail": "/images/trips/tp-22f1521b067d-480.webp",
+      "caption": "A guest and the driver give a thumbs up while another guest smiles from the back of the tour vehicle after pickup.",
+      "creator": "rendi",
+      "credit": "Photo: Rendi, JVTO guide",
+      "uploadDate": "2026-11-14",
+      "width": 1080,
+      "height": 811,
+      "sha256": "287a0f498a03535aab3fff64a90d242ee505bb539bb9827c0fc50575ad6e08d1",
+      "location": {
+        "id": "surabaya",
+        "name": "Surabaya",
+        "lat": -7.2575,
+        "lng": 112.7521
+      }
+    },
+    {
+      "src": "/images/trips/tp-598e54c479cd.webp",
+      "thumbnail": "/images/trips/tp-598e54c479cd-480.webp",
+      "caption": "Two guests wave from the railed upper viewpoint with Tumpak Sewu waterfall and surrounding jungle behind them.",
+      "creator": "rendi",
+      "credit": "Photo: Rendi, JVTO guide",
+      "uploadDate": "2026-11-14",
+      "width": 800,
+      "height": 600,
+      "sha256": "7633853604b3966a9145d8190b74328d682fefd523d815645112a2e30f5e9266",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-0ea9bb05c573.webp",
+      "thumbnail": "/images/trips/tp-0ea9bb05c573-480.webp",
+      "caption": "A guest sits on a large boulder at the base of Tumpak Sewu waterfall, with water streaming down the cliff behind.",
+      "creator": "rendi",
+      "credit": "Photo: Rendi, JVTO guide",
+      "uploadDate": "2026-11-14",
+      "width": 1080,
+      "height": 810,
+      "sha256": "5c70c2c537467fc8cb40f4e5930d6e743bb2891ce8be682ef0d05b3d1ddcac82",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-6112788f90cb.webp",
+      "thumbnail": "/images/trips/tp-6112788f90cb-480.webp",
+      "caption": "Two guests stand silhouetted on a rock ledge below the curtain of falls at Tumpak Sewu waterfall.",
+      "creator": "rendi",
+      "credit": "Photo: Rendi, JVTO guide",
+      "uploadDate": "2026-11-14",
+      "width": 800,
+      "height": 600,
+      "sha256": "ce28764c932b9d8d4fe648a072c3307f78f8cffd343ba934ffeb9f1ac9580f57",
+      "location": {
+        "ref": "/destinations/tumpak-sewu-waterfall#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-6e7fba3ee2bd.webp",
+      "thumbnail": "/images/trips/tp-6e7fba3ee2bd-480.webp",
+      "caption": "Guests at Mount Bromo on the 3 Day Tumpak Sewu Waterfall & Bromo Explorer from Surabaya (posted 14 November 2026, photo 2 of 5).",
+      "creator": "rendi",
+      "credit": "Photo: Rendi, JVTO guide",
+      "uploadDate": "2026-11-14",
+      "width": 1080,
+      "height": 810,
+      "sha256": "46ca8ff298bb46badd29e033e711e7be3c5ed7ac71e555971a18a7819fe91d0b",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-199f88ab5aca.webp",
+      "thumbnail": "/images/trips/tp-199f88ab5aca-480.webp",
+      "caption": "Two guests smile in front of the smoking Mount Bromo crater and the Batok cone in soft dawn light.",
+      "creator": "rendi",
+      "credit": "Photo: Rendi, JVTO guide",
+      "uploadDate": "2026-11-14",
+      "width": 1080,
+      "height": 810,
+      "sha256": "9aa6fead925ac7f2fcf66c70bfe071ea03bb8b65e43a2ebaaf44aadf4dd71029",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-97f50cc40a76.webp",
+      "thumbnail": "/images/trips/tp-97f50cc40a76-480.webp",
+      "caption": "A guest stands by a bamboo railing at a Mount Bromo viewpoint, with Batok and the smoking crater behind.",
+      "creator": "rendi",
+      "credit": "Photo: Rendi, JVTO guide",
+      "uploadDate": "2026-11-14",
+      "width": 1080,
+      "height": 810,
+      "sha256": "44b40336c510e661ff97c376e49d28b8c0365a9081bbfd1d50e4ebad6efc6235",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-10640e1e956a.webp",
+      "thumbnail": "/images/trips/tp-10640e1e956a-480.webp",
+      "caption": "A guest stands at a Mount Bromo viewpoint railing as sunrise light reaches the crater, Batok and Semeru.",
+      "creator": "rendi",
+      "credit": "Photo: Rendi, JVTO guide",
+      "uploadDate": "2026-11-14",
+      "width": 1080,
+      "height": 810,
+      "sha256": "20573d6603cb00fd63c7c5e3479d977dbccf68a57b8e8f60155ea3934dcc96db",
+      "location": {
+        "ref": "/destinations/mount-bromo#attraction"
+      }
+    },
+    {
+      "src": "/images/trips/tp-83dd1e8e91d0.webp",
+      "thumbnail": "/images/trips/tp-83dd1e8e91d0-480.webp",
+      "caption": "Guests and crew pose for a farewell selfie under the steel canopy of an airport drop-off area.",
+      "creator": "rendi",
+      "credit": "Photo: Rendi, JVTO guide",
+      "uploadDate": "2026-11-14",
+      "width": 1080,
+      "height": 810,
+      "sha256": "251ccbd9924e34624ea19fa846323fcca175982ad6a4f61014f6fad1353b5b64",
+      "location": {
+        "id": "surabaya-airport",
+        "name": "Juanda Intl Airport",
+        "lat": -7.3748,
+        "lng": 112.7949
+      }
+    }
+  ]
+}
