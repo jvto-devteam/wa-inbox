@@ -367,10 +367,33 @@ Metode pencarian: **panggilan pembangun** — titik awal yang disarankan adalah 
   bersandar pada penutupan tercatat (§5.2).
 - Frasa `prohibitedWording` (governance) selalu salah.
 
-**Semantik (model, 1× `callLLM`, hanya bila draf memuat klaim non-angka yang belum tercakup):**
-- Klaim inklusi ("included/free/termasuk"), klaim kebijakan (refund, bayar di tempat, booking via
-  chat), dan klaim jaminan (blue fire) dicocokkan dengan FactSheet + KnowledgeHits. Keluaran
-  terstruktur: daftar klaim → `supported | contradicted | unsupported` + kutipan bukti.
+**Inklusi dan kebijakan — juga deterministik (kode)**, karena datanya terstruktur:
+- **Inklusi/eksklusi:** 17 product contract memakai 12 label inklusi baku (Private Transport, Tour
+  Guides, Mineral Water, Health Screening, Full Assistance, Hotel Accommodation, All Entrance Fees &
+  Permits, Meals, Private 4WD Jeep, JVTO Travel T-Shirt, Gas Mask, Ferry Tickets) dan 6 label
+  eksklusi baku (Air Tickets, VISA, Travel Insurance, Meals Not Stated, Personal Expenses, Tips),
+  ditambah daftar add-on. Kode memetakan kata di balasan (mis. "ferry", "jeep", "gas mask",
+  "insurance", "tips", "flight", "breakfast", "pick-up/drop-off to <area Bali>") ke label itu dan
+  menentukan status per paket: **termasuk / tidak termasuk / add-on berbayar / tidak disebut data**.
+  Klaim "included/free/termasuk" atau "not included/extra" yang bertentangan → salah; klaim inklusi
+  untuk item yang tidak disebut data → unsupported (dibuang).
+- **Kebijakan:** aturan `rules` di `deposit-and-balance-rules.json` (20 %, ≤14 hari s.d. 100 %,
+  pelunasan kartu/QRIS H-5, bank/Wise H-3, tunai di kantor hanya dengan persetujuan tertulis),
+  `package-credit-rules.json` (batal **seluruh** booking ≥48 jam → 100 % Lifetime Package Credit,
+  bukan tunai; <48 jam/no-show → hangus; batal **sebagian** → refund tunai sesuai jadwal; gangguan
+  penerbangan → biaya pemulihan 50 %), dan `booking-channel-policy.json` (booking hanya lewat
+  website; WhatsApp/email hanya bantuan; pembayaran di luar checkout/rekening resmi tidak sah).
+  Kode mengenali klaim refund tunai, bayar di tempat/saat tiba, booking/bayar lewat chat, persen
+  deposit, dan tenggat pelunasan, lalu membandingkannya dengan aturan itu (membedakan pembatalan
+  seluruh vs sebagian).
+- **Jaminan:** "guaranteed/pasti/definitely" untuk blue fire, cuaca, sunrise, akses kawah, atau
+  keselamatan → selalu salah (ditambah `prohibitedWording`).
+
+**Semantik (model, 1× `callLLM`) — hanya sisa yang memang berupa kalimat bebas:** jawaban umum
+(cuaca, pakaian, anak-anak, tingkat kesulitan, apa yang dibawa) dicocokkan dengan KnowledgeHits yang
+dikutip. Keluaran terstruktur: daftar klaim → `supported | contradicted | unsupported` + kutipan
+bukti. Ini satu-satunya bagian yang bergantung pada model pemeriksa; kalimat yang tidak didukung
+kutipan dibuang.
 
 **Tindakan:**
 1. Ada `contradicted`/angka asing → tulis ulang 1× dengan daftar koreksi eksplisit
