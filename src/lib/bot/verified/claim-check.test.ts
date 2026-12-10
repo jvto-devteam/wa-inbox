@@ -560,16 +560,31 @@ describe('promise and marketing findings', () => {
   const fs = (): FactSheet => baliFs()
   const all = (reply: string): ClaimFinding[] => [...det(reply, fs()), ...checkAttribution(splitTagged(reply), fs(), noKnowledge, intent())]
 
-  it('a promise to check/confirm is a finding even when the tag is valid', () => {
+  it('a promise to check/confirm FOR the customer is a finding even when the tag is valid', () => {
     for (const text of [
+      'Our team will check availability for you {F:P1}.',
       'Our team will check the availability for you {F:P1}.',
-      'We can confirm that for you {F:P1}.',
-      "I'll get back to you on that {F:P1}.",
-      'Someone will let you know {F:P1}.',
+      "We'll confirm it shortly {F:P1}.",
+      'I can verify that for you {F:P1}.',
+      "I'll get back to you {F:P1}.",
+      'We will let you know {F:P1}.',
     ]) {
       expect(kindsOf(all(text))).toContain('promise')
     }
-    expect(kindsOf(all('You can book it on the official website {F:P1}.'))).not.toContain('promise')
+  })
+
+  it('operational statements are not promises', () => {
+    const real = fs().inclusionRows.find((r) => r.label === 'Health Screening')?.id ?? 'P1-inc-4'
+    for (const text of [
+      `At the Ijen gate, staff will check your health certificate {F:${real}}.`,
+      `We'll check your health at your hotel the evening before the climb {F:${real}}.`,
+      'If you book, we will send the voucher and you can verify it online {F:POL-booking}.',
+      'We will pick you up at 08:00 {F:P1-note-1}.',
+      'You can confirm your booking on the website {F:POL-booking}.',
+      'You can book it on the official website {F:P1}.',
+    ]) {
+      expect(kindsOf(all(text))).not.toContain('promise')
+    }
   })
 
   it('a superlative is unsupported unless the cited source line uses the word', () => {
@@ -577,5 +592,6 @@ describe('promise and marketing findings', () => {
     expect(marketing).toEqual([expect.objectContaining({ verdict: 'unsupported' })])
     expect(kindsOf(all(`The ${BALI_3D_NAME} is an unforgettable trip, number one {F:P1}.`)).filter((k) => k === 'marketing')).toHaveLength(2)
     expect(kindsOf(all(`The ${BALI_3D_NAME} is a 3 day trip {F:P1}.`))).not.toContain('marketing')
+    expect(kindsOf(all('Gate #1 is used for pick-up {F:P1-note-1}.'))).not.toContain('marketing')
   })
 })

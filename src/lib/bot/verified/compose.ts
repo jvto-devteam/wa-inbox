@@ -59,28 +59,32 @@ function removeTags(text: string): string {
 const normaliseTags = (text: string): string =>
   text.replace(/\{\s*([FK])\s*:?\s*([^}\s]+)\s*\}/g, '{$1:$2}').replace(/\[\s*([FK])\s*:\s*([^\]\s]+)\s*\]/g, '{$1:$2}')
 
-const LOOSE_TAGS: readonly RegExp[] = [/\s*\{[^}]*\}/g, /\s*\[[FK]:[^\]]*\]/g, /\s*\((?:[FK]:?\s*)?P\d+[^)]*\)/gi, /\s*\b[FK]:\s*[A-Z0-9][\w-]*/g, /\s*\bP\d+-[a-z][\w-]*/gi]
-const TAG_RESIDUE = /[{}]|\[[FK]:|\bP\d+-[a-z]|\b[FK]:\s*[A-Z0-9]/i
+// Case-sensitive on purpose: only the real tag spelling (uppercase F/K, P<digit>) is touched, never "(p1 and p2)" or "f: 5 degrees".
+const LOOSE_TAGS: readonly RegExp[] = [/\s*\{[^}]*\}/g, /\s*\[[FK]:[^\]]*\]/g, /\s*\((?:[FK]:\s*)?P\d+(?:-[a-z][\w-]*)?\)/g, /\s*\b[FK]:\s*[A-Z0-9][\w-]*/g, /\s*\bP\d+-[a-z][\w-]*/g]
+const TAG_RESIDUE = /[{}]|\[[FK]:|\bP\d+-[a-z]|\b[FK]:\s*[A-Z0-9]/
 
 /** The text with every tag-like token removed, or null when something tag-like is still left (the caller sends the minimal reply). */
-function scrubTags(text: string): string | null {
+export function scrubTags(text: string): string | null {
   const scrubbed = removeTags(LOOSE_TAGS.reduce((t, re) => t.replace(re, ''), text))
   return TAG_RESIDUE.test(scrubbed) ? null : scrubbed
 }
 
 const ACK_SENTENCE = /^i (?:don['’]?t|do not) have (?:the details on that|that information)\s*[.!]*$/i
-const ACK_AT_START = /^i (?:don['’]?t|do not) have (?:the details on that|that information)\s*[.!]*\s*/i
 
-/** An acknowledgement sentence is never followed directly by another one (also across lines). */
+/** One acknowledgement sentence per reply: the first stays, any later one (same line or not) goes. */
 function dedupeAcknowledgements(text: string): string {
-  const out: string[] = []
-  for (const line of text.split('\n')) {
-    const previous = out[out.length - 1]
-    const previousIsAck = previous !== undefined && ACK_SENTENCE.test(sentencesOf(previous).pop() ?? '')
-    const next = previousIsAck ? line.replace(ACK_AT_START, '') : line
-    if (next.trim() !== '') out.push(next)
-  }
-  return out.join('\n')
+  let seen = false
+  const lines = text.split('\n').map((line) =>
+    sentencesOf(line)
+      .filter((sentence) => {
+        if (!ACK_SENTENCE.test(sentence.trim())) return true
+        const keep = !seen
+        seen = true
+        return keep
+      })
+      .join(' '),
+  )
+  return lines.filter((l) => l.trim() !== '').join('\n')
 }
 
 // --- minimalReply ------------------------------------------------------------------------------------------------
@@ -196,25 +200,24 @@ const CLAUSE_SEPARATOR = /(\s*[,;—–]\s*|\s+(?:and|but|so|while)\s+)/i
 const CLAUSE_KINDS = new Set<ClaimFinding['kind']>(['promise', 'marketing'])
 const badClause = (clause: string): boolean => PROMISE_TO_CHECK.test(clause) || MARKETING_CLAIM.test(clause)
 
-/** The sentence without its promise / marketing clause(s), or null when nothing else is left (or the phrase spans clauses). */
+// A trailing clause that starts a new statement ("and it is ...", ", which is ..."): cutting it leaves a whole head.
+const NEW_STATEMENT = /^(?:it|this|that|these|those|which|who|the|our|we|i|they|there|you|all|a|an|making|being)\b/i
+
+/**
+ * The sentence without a TRAILING promise / marketing clause, or null (drop the sentence) in every other case: the bad part
+ * is not last, does not start a new statement, nothing is left, or the head no longer starts like the original sentence.
+ */
 function withoutBadClauses(text: string): string | null {
   const tail = /[.!?]+$/.exec(text)?.[0] ?? ''
   const body = text.slice(0, text.length - tail.length)
   const parts = body.split(CLAUSE_SEPARATOR)
-  let kept = ''
-  let count = 0
-  let separator = ''
-  parts.forEach((part, i) => {
-    if (i % 2 === 1) {
-      separator = part
-      return
-    }
-    if (badClause(part)) return
-    kept += (count > 0 ? separator : '') + part
-    count += 1
-  })
-  if (count === 0 || count === (parts.length + 1) / 2) return null
-  return `${kept.trim()}${tail || '.'}`
+  const clauses = parts.filter((_, i) => i % 2 === 0)
+  const firstBad = clauses.findIndex(badClause)
+  if (firstBad <= 0 || !clauses.slice(firstBad).every(badClause) || !NEW_STATEMENT.test(clauses[firstBad].trim())) return null
+  const head = parts.slice(0, firstBad * 2 - 1).join('').trim()
+  const startsLikeOriginal = head.split(/\s+/).slice(0, 2).join(' ') === body.trim().split(/\s+/).slice(0, 2).join(' ')
+  if (!/^[^\p{L}]*\p{Lu}/u.test(head) || !startsLikeOriginal) return null
+  return `${head}${tail || '.'}`
 }
 
 type Row = { bullet: boolean; text: string; tags: string[]; core: boolean; line: number }

@@ -11,6 +11,7 @@ import {
   isAnswerable,
   minimalReply,
   noDataReply,
+  scrubTags,
   stripSentences,
   toReplyVerification,
   type VerifiedOutcome,
@@ -478,10 +479,48 @@ describe('promises and marketing claims', () => {
     expect(out.reply).toBe(`The *${NAME}* is *Rp4.050.000* per person for 2 people.`)
   })
 
+  it('a promise or marketing clause that is not a trailing statement drops the whole sentence, never a fragment', async () => {
+    const cases: Array<[string, string]> = [
+      ['a list that shares the verb', 'Joglo Kecombrang Bromo and Riverside Homestay are highly rated {F:P1-hotels}.'],
+      ['a bad first clause', `Our most popular trip is the *${NAME}*, at *Rp4.050.000* per person for 2 people {F:P1-price}.`],
+      ['a bad first clause with "it"', 'It is our most popular trip, at *Rp4.050.000* per person for 2 people {F:P1-price}.'],
+    ]
+    for (const [, sentence] of cases) {
+      vi.mocked(callLLM).mockReset()
+      reply(`${HOTELS} ${sentence}`, `${HOTELS} ${sentence}`)
+      const out = await run()
+      expect(out.action).toBe('stripped')
+      expect(out.reply).toBe('You stay at Joglo Kecombrang Bromo and Riverside Homestay.')
+    }
+  })
+
+  it('a trailing statement clause is cut and the clean head stays', async () => {
+    const mixed = `The *${NAME}* is *Rp4.050.000* per person for 2 people, which is the most popular choice {F:P1-price}.`
+    reply(mixed, mixed)
+    const out = await run()
+    expect(out.reply).toBe(`The *${NAME}* is *Rp4.050.000* per person for 2 people.`)
+  })
+
   it('a correct price sentence is never touched', async () => {
     reply(CLEAN)
     const out = await run()
     expect(out.action).toBe('passed')
+  })
+})
+
+describe('acknowledgements and tag-like text', () => {
+  it('two acknowledgement sentences on one line keep only the first', async () => {
+    reply(`${PRICE} I don't have that information. I don't have the details on that.`)
+    const out = await run()
+    expect((out.reply.match(/I don't have/g) ?? []).length).toBe(1)
+    expect(out.reply).toContain('Rp4.050.000')
+  })
+
+  it('text that only looks like a tag is untouched: (p1 and p2), p3-course, f: 5 degrees; real tag spellings are removed', () => {
+    const plain = 'See (p1 and p2), a p3-course meal and f: 5 degrees.'
+    expect(scrubTags(plain)).toBe(plain)
+    expect(scrubTags('You stay here {F: P1-hotels} (P1-hotels) [F:x] P1-hotels.')).toBe('You stay here.')
+    expect(scrubTags('You stay here }')).toBeNull()
   })
 })
 

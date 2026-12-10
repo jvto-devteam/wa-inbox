@@ -536,9 +536,10 @@ function guaranteeChecks(u: TaggedSentence): ClaimFinding[] {
 }
 
 /** "our team will check / confirm / follow up": a promise the bot cannot keep, wrong even when the sentence carries a valid tag. */
-export const PROMISE_TO_CHECK = /\b(?:team|we|i|someone|staff)\b[^.!?]{0,40}\b(?:will|'ll|can|shall)\b[^.!?]{0,20}\b(?:check|confirm|verify|follow up|get back|update you|let you know)\b/i
+export const PROMISE_TO_CHECK =
+  /\b(?:team|we|i)\b[^.!?]{0,15}(?:\b(?:will|can|shall)\b|['’]ll)[^.!?]{0,15}\b(?:check (?:it|that|(?:the )?availability|for you|with)|confirm (?:it|that|(?:the )?availability|for you|shortly|later|with)|verify (?:it|that|for you)|get back to you|let you know|update you|follow up)\b/i
 /** Marketing superlatives: unsupported unless the cited source line itself uses the word. */
-export const MARKETING_CLAIM = /\b(?:most popular|best[- ]?sell(?:ing|er)|best|top[- ]rated|highly rated|favou?rite|unforgettable|must[- ]see)\b|#1\b|\bnumber one\b/i
+export const MARKETING_CLAIM = /\b(?:most popular|best[- ]?sell(?:ing|er)|best|top[- ]rated|highly rated|favou?rite|unforgettable|must[- ]see)\b|\bnumber one\b/i
 
 function promiseChecks(u: TaggedSentence): ClaimFinding[] {
   if (!PROMISE_TO_CHECK.test(u.text)) return []
