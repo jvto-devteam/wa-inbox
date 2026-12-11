@@ -8,7 +8,6 @@ import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 import { fetchJson } from '@/lib/fetch-json'
 import { formatWhatsAppText } from '@/lib/whatsapp-format'
-import { knowledgeGapLabel } from '@/lib/inbox/gap-labels'
 import { BotTracePopover } from './BotTracePopover'
 import type { MessageView } from './MessageBubble'
 import type { BotDecision } from '@/lib/bot/types'
@@ -52,7 +51,6 @@ export function MessageDraftCard({
   const [error, setError] = useState<string | null>(null)
 
   const isSent = Boolean(draft.sentAt)
-  const hasGaps = draft.knowledgeGaps.length > 0
   const draftUrl = `/api/conversations/${conversationId}/messages/${messageId}/draft`
 
   async function regenerate() {
@@ -62,8 +60,8 @@ export function MessageDraftCard({
     try {
       const updated = await fetchJson<MessageDraftView>(draftUrl, { method: 'POST' })
       onDraftChange?.(messageId, updated)
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Gagal membuat ulang draft')
+    } catch {
+      // Generate/regenerate Suggest sengaja tanpa alert. Agen dapat mencoba lagi dari tombol yang sama.
     } finally {
       setBusy(false)
     }
@@ -115,8 +113,8 @@ export function MessageDraftCard({
         body: JSON.stringify({ text }),
       })
       onDraftChange?.(messageId, updated)
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Gagal memilih usulan')
+    } catch {
+      // Memilih usulan tidak menampilkan alert pemeriksa atau alert teknis di kartu.
     } finally {
       setBusy(false)
     }
@@ -161,8 +159,7 @@ export function MessageDraftCard({
   return (
     <div
       className={cn(
-        'message-draft-card w-full max-w-md space-y-2 rounded-lg border bg-surface px-3.5 py-2.5 text-sm text-ink',
-        hasGaps && 'border-warning ring-1 ring-warning/30'
+        'message-draft-card w-full max-w-md space-y-2 rounded-lg border bg-surface px-3.5 py-2.5 text-sm text-ink'
       )}
     >
       <div className="flex items-start justify-between gap-2">
@@ -206,17 +203,6 @@ export function MessageDraftCard({
           <Badge variant="muted">Belum terkirim</Badge>
         )}
       </div>
-
-      {hasGaps && (
-        <ul className="space-y-1 text-xs text-warning">
-          {draft.knowledgeGaps.map((gap, i) => (
-            <li key={i}>
-              {knowledgeGapLabel(gap.reason)}
-              {gap.missingQuestion && ` "${gap.missingQuestion}"`}
-            </li>
-          ))}
-        </ul>
-      )}
 
       {editing ? (
         <Textarea

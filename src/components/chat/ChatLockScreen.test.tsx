@@ -33,18 +33,19 @@ describe('ChatLockScreen', () => {
     render(<ChatLockScreen mode="first" />)
     expect(await screen.findByRole('button', { name: 'Daftarkan sidik jari Inant' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Daftarkan sidik jari David' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Buka dengan sidik jari' })).toBeInTheDocument()
+    await waitFor(() => expect(startAuthentication).toHaveBeenCalledTimes(1))
+    expect(screen.queryByRole('button', { name: /Buka dengan sidik jari/ })).not.toBeInTheDocument()
   })
-  it('semua terisi: hanya tombol buka', async () => {
+  it('semua terisi: prompt sidik jari langsung dibuka', async () => {
     server({ inant: true })
     render(<ChatLockScreen mode="first" />)
-    await screen.findByRole('button', { name: 'Buka dengan sidik jari' })
+    await waitFor(() => expect(startAuthentication).toHaveBeenCalledTimes(1))
     expect(screen.queryByRole('button', { name: /Daftarkan/ })).not.toBeInTheDocument()
   })
   it('relock: tidak ada pendaftaran', async () => {
     server()
     render(<ChatLockScreen mode="relock" />)
-    await screen.findByRole('button', { name: 'Buka dengan sidik jari' })
+    await waitFor(() => expect(startAuthentication).toHaveBeenCalledTimes(1))
     expect(screen.queryByRole('button', { name: /Daftarkan/ })).not.toBeInTheDocument()
   })
   it('daftar sukses: ditandai terbuka dan halaman dimuat ulang', async () => {
@@ -65,7 +66,7 @@ describe('ChatLockScreen', () => {
     server()
     vi.mocked(startAuthentication).mockRejectedValue(Object.assign(new Error('x'), { name: 'NotAllowedError' }))
     render(<ChatLockScreen mode="relock" />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Buka dengan sidik jari' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Verifikasi dibatalkan')
+    expect(screen.getByRole('button', { name: 'Coba lagi dengan sidik jari' })).toBeInTheDocument()
   })
 })

@@ -290,7 +290,6 @@ export function MessageBubble({
   const [checkingTopic, setCheckingTopic] = useState(false)
   const [topicError, setTopicError] = useState<string | null>(null)
   const [generatingDraft, setGeneratingDraft] = useState(false)
-  const [draftError, setDraftError] = useState<string | null>(null)
   // Pemicu otomatis `&draft=1` hanya boleh berjalan sekali per gelembung: render ulang (SSE,
   // tanda terima, draft yang baru tiba) atau parameter lain yang berubah tidak boleh menyusun
   // draft kedua. Kalau gagal, tombol "Minta usulan" tetap ada untuk dicoba manual.
@@ -355,7 +354,6 @@ export function MessageBubble({
       return
     }
     setGeneratingDraft(true)
-    setDraftError(null)
     try {
       const draft = await fetchJson<MessageDraftView>(
         `/api/conversations/${conversationId}/messages/${message.id}/draft`,
@@ -364,8 +362,8 @@ export function MessageBubble({
           : { method: 'POST' }
       )
       onDraftChange?.(message.id, draft)
-    } catch (error: unknown) {
-      setDraftError(error instanceof Error ? error.message : 'Gagal membuat draft')
+    } catch {
+      // Suggest/generate draft sengaja gagal secara diam-diam; tombol tetap bisa dicoba lagi.
     } finally {
       setGeneratingDraft(false)
     }
@@ -509,9 +507,9 @@ export function MessageBubble({
           {canCheckTopic && menuItem(checkingTopic ? 'Memeriksa topik...' : 'Cek topik', () => void checkTopic(), { disabled: checkingTopic })}
         </MessageMenu>
       )}
-      {(generatingDraft || draftError || topicError) && (
-        <p role={draftError || topicError ? 'alert' : 'status'} className="mnote">
-          {draftError ?? topicError ?? 'Menyusun draft...'}
+      {(generatingDraft || topicError) && (
+        <p role={topicError ? 'alert' : 'status'} className="mnote">
+          {topicError ?? 'Menyusun draft...'}
         </p>
       )}
       {isFailed && (

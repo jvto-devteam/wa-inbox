@@ -1015,16 +1015,16 @@ describe('MessageBubble — draft jawaban bot', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
-  it('menampilkan galat generate sebagai alert di bawah gelembung', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => ({ ok: false, status: 500, json: async () => ({ error: 'Gagal membuat draft' }) }) as Response)
-    )
+  it('tidak menampilkan alert ketika generate draft gagal', async () => {
+    const fetchMock = vi.fn(async () => ({ ok: false, status: 500, json: async () => ({ error: 'Gagal membuat draft' }) }) as Response)
+    vi.stubGlobal('fetch', fetchMock)
 
     render(<MessageBubble message={inboundText} conversationId="conv_1" />)
     fireEvent.click(menuItem('Minta usulan'))
 
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Gagal membuat draft'))
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled())
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByText('Gagal membuat draft')).not.toBeInTheDocument()
   })
 
   it('pesan terkirim dari draft (fromDraft, sentBy AGENT) menampilkan badge "Dari draft bot" dan tombol alasan bot', () => {

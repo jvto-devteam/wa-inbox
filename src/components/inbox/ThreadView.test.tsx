@@ -804,7 +804,7 @@ describe('ThreadView header — toggle bot', () => {
     expect(await screen.findByText('Draft jawaban bot')).toBeInTheDocument()
   })
 
-  it('gagal mengganti mode: pesan error dan pilihan tetap', async () => {
+  it('gagal membuka Suggest: tanpa alert dan pilihan tetap', async () => {
     const fetchMock = vi.fn((url: RequestInfo | URL, init?: RequestInit) => {
       const s = String(url)
       if (s.endsWith('/messages')) return Promise.resolve({ ok: true, json: () => Promise.resolve([]) } as Response)
@@ -817,7 +817,9 @@ describe('ThreadView header — toggle bot', () => {
 
     await chooseMode('Suggest')
 
-    expect(await screen.findByText('Gagal mengganti mode balasan')).toBeInTheDocument()
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining('/reply-mode'), expect.objectContaining({ method: 'PUT' })))
+    expect(screen.queryByText('Gagal mengganti mode balasan')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(modeButton()).toHaveAccessibleName('Mode balasan: Manual')
   })
 })

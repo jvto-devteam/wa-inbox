@@ -272,7 +272,6 @@ export function ThreadView({
   async function changeMode(mode: ReplyMode, regenerate = false) {
     setBotToggleError(null)
     if (mode === 'SUGGEST') setSuggestionLoading(true)
-    let modeChanged = regenerate
     try {
       const result = regenerate
         ? { replyMode: 'SUGGEST' as const }
@@ -283,7 +282,6 @@ export function ThreadView({
           })
       if (!regenerate) {
         setReplyMode(result.replyMode)
-        modeChanged = true
       }
 
       if (result.replyMode !== 'SUGGEST') return
@@ -296,7 +294,6 @@ export function ThreadView({
         message.direction === 'INBOUND' && isDraftableText(message)
       )
       if (!source) {
-        setBotToggleError('Mode Suggest aktif, tetapi belum ada pesan teks pelanggan untuk dibalas')
         return
       }
 
@@ -323,16 +320,11 @@ export function ThreadView({
 
       const options = englishOptions(draft)
       if (options.length === 0) {
-        setBotToggleError('Mode Suggest aktif, tetapi bot belum menghasilkan usulan balasan')
         return
       }
       setSuggestionOptions(options)
     } catch {
-      setBotToggleError(
-        modeChanged && mode === 'SUGGEST'
-          ? 'Mode Suggest aktif, tetapi usulan balasan gagal dibuat'
-          : 'Gagal mengganti mode balasan'
-      )
+      if (mode !== 'SUGGEST') setBotToggleError('Gagal mengganti mode balasan')
     } finally {
       if (mode === 'SUGGEST') setSuggestionLoading(false)
     }

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { startAuthentication, startRegistration } from '@simplewebauthn/browser'
 import { markUnlocked } from './ChatGate'
@@ -23,6 +23,8 @@ export function ChatLockScreen({ mode }: { mode: 'first' | 'relock' }) {
   const [slots, setSlots] = useState<Slots | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const autoLoginStarted = useRef(false)
+  const openRef = useRef<() => void>(() => {})
 
   useEffect(() => {
     fetch('/api/chat-auth/slots')
@@ -61,14 +63,21 @@ export function ChatLockScreen({ mode }: { mode: 'first' | 'relock' }) {
       await post('/api/chat-auth/login/verify', { response: await startAuthentication({ optionsJSON }) })
     })
 
+  openRef.current = open
+  useEffect(() => {
+    if (!slots?.anyFilled || autoLoginStarted.current) return
+    autoLoginStarted.current = true
+    openRef.current()
+  }, [slots?.anyFilled])
+
   const empty = mode === 'first' ? (slots?.slots.filter((s) => !s.filled) ?? []) : []
 
   return (
     <main style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, textAlign: 'center' }}>
       <h1 style={{ fontSize: 22, fontWeight: 700 }}>JVTO Chat</h1>
-      {slots?.anyFilled && (
+      {slots?.anyFilled && error && (
         <button type="button" className="btn pri" disabled={busy} onClick={() => void open()}>
-          Buka dengan sidik jari
+          Coba lagi dengan sidik jari
         </button>
       )}
       {empty.length > 0 && <p className="mut sm">Belum punya? Pilih nama sendiri:</p>}

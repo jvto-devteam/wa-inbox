@@ -62,7 +62,7 @@ describe('MessageDraftCard', () => {
     expect(screen.getByText('Belum terkirim')).toBeInTheDocument()
   })
 
-  it('menampilkan peringatan gap untuk tiap knowledgeGaps, dengan pertanyaan dalam tanda kutip bila ada', () => {
+  it('tidak menampilkan alert pemeriksa atau knowledge gap pada draft', () => {
     const { container } = render(
       <MessageDraftCard
         draft={baseDraft({
@@ -76,10 +76,10 @@ describe('MessageDraftCard', () => {
       />
     )
 
-    expect(screen.getByText(/Ada bagian jawaban yang belum punya knowledge/)).toBeInTheDocument()
-    expect(screen.getByText(/"Apakah ada diskon rombongan\?"/)).toBeInTheDocument()
-    expect(screen.getByText('Tidak ada fakta knowledge untuk pertanyaan ini')).toBeInTheDocument()
-    expect(container.querySelector('.border-warning')).toBeInTheDocument()
+    expect(screen.queryByText(/Ada bagian jawaban yang belum punya knowledge/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Apakah ada diskon rombongan/)).not.toBeInTheDocument()
+    expect(screen.queryByText('Tidak ada fakta knowledge untuk pertanyaan ini')).not.toBeInTheDocument()
+    expect(container.querySelector('.border-warning')).not.toBeInTheDocument()
   })
 
   it('menampilkan kalimat handoff saat teks kosong dan mode handoff', () => {
@@ -187,13 +187,15 @@ describe('MessageDraftCard', () => {
     expect(screen.getByRole('button', { name: 'Kirim pesan' })).toBeDisabled()
   })
 
-  it('galat generate ulang tampil sebagai teks text-danger', async () => {
+  it('tidak menampilkan alert ketika generate ulang gagal', async () => {
     vi.mocked(fetch).mockResolvedValue({ ok: false, status: 500, json: async () => ({ error: 'Gagal membuat ulang draft' }) } as Response)
 
     render(<MessageDraftCard draft={baseDraft()} conversationId="conv_1" messageId="m_in" />)
     fireEvent.click(screen.getByRole('button', { name: 'Generate ulang' }))
 
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Gagal membuat ulang draft'))
+    await waitFor(() => expect(fetch).toHaveBeenCalled())
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByText('Gagal membuat ulang draft')).not.toBeInTheDocument()
   })
 
   it('terkirim: badge Terkirim ke pelanggan dengan nama dan jam, tanpa tombol aksi apa pun', () => {
