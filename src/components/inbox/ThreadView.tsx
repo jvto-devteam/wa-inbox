@@ -157,10 +157,8 @@ export function ThreadView({
   const [bookingData, setBookingData] = useState<BookingData | null>(null)
   const [botToggleError, setBotToggleError] = useState<string | null>(null)
   const [suggestionLoading, setSuggestionLoading] = useState(false)
+  const [suggestionOptions, setSuggestionOptions] = useState<string[]>([])
   const [dismissedDraftIds, setDismissedDraftIds] = useState<Set<string>>(() => new Set())
-  // Nilai ini hanya mengisi kotak tulis. Draft bot tetap belum terkirim sampai agen menekan
-  // tombol kirim, sehingga memilih Suggest tidak pernah menghubungi pelanggan sendiri.
-  const [suggestedReply, setSuggestedReply] = useState<{ key: number; text: string } | null>(null)
   const [clearingChat, setClearingChat] = useState(false)
   // Captured once, from the conversation's lastReadAt as of the moment the thread was opened --
   // this draws the "Pesan belum dibaca" divider. It must not track later markAsRead() calls
@@ -279,6 +277,7 @@ export function ThreadView({
       }
 
       if (result.replyMode !== 'SUGGEST') return
+      if (!regenerate && suggestionOptions.length > 0) return
 
       // Suggest menjawab pesan teks pelanggan terbaru. Pakai draft yang sudah ada agar pilihan
       // mode terasa seketika; kalau belum ada, buat satu lewat alur draft yang sama dengan kartu
@@ -307,12 +306,16 @@ export function ThreadView({
         handleDraftChange(source.id, draft)
       }
 
-      const text = (draft.text ?? draft.suggestions[0] ?? '').trim()
-      if (!text) {
+      const options = [...new Set(
+        (draft.suggestions.length > 0 ? draft.suggestions : [draft.text ?? ''])
+          .map((text) => text.trim())
+          .filter(Boolean)
+      )].slice(0, 3)
+      if (options.length === 0) {
         setBotToggleError('Mode Suggest aktif, tetapi bot belum menghasilkan usulan balasan')
         return
       }
-      setSuggestedReply((current) => ({ key: (current?.key ?? 0) + 1, text }))
+      setSuggestionOptions(options)
     } catch {
       setBotToggleError(
         modeChanged && mode === 'SUGGEST'
@@ -537,7 +540,7 @@ export function ThreadView({
         replyMode={isEmail ? undefined : replyMode}
         onReplyModeChange={isEmail ? undefined : (mode) => void changeMode(mode)}
         onRegenerateSuggestion={isEmail ? undefined : () => void changeMode('SUGGEST', true)}
-        suggestedReply={suggestedReply}
+        suggestionOptions={suggestionOptions}
         suggestionLoading={suggestionLoading}
         replyingTo={replyingTo}
         onCancelReply={() => setReplyingTo(null)}

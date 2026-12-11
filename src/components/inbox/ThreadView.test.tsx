@@ -719,7 +719,7 @@ describe('ThreadView header — toggle bot', () => {
     expect(modeButton().closest('.compose-line')).toContainElement(screen.getByRole('textbox', { name: 'Pesan' }))
   })
 
-  it('klik Suggest mengisi kolom pesan dengan usulan balasan bot', async () => {
+  it('klik Suggest menampilkan tiga pilihan, memakai cache, dan mengisi input setelah dipilih', async () => {
     const inbound = {
       id: 'm_customer',
       direction: 'INBOUND',
@@ -736,7 +736,11 @@ describe('ThreadView header — toggle bot', () => {
       sourceMessageId: inbound.id,
       text: 'Ya, besok masih tersedia.',
       generatedText: 'Ya, besok masih tersedia.',
-      suggestions: [],
+      suggestions: [
+        'Ya, besok masih tersedia.',
+        'Tentu, slot untuk besok masih tersedia 😊',
+        'Masih tersedia ya. Mau saya bantu proses bookingnya?',
+      ],
       mode: 'faq',
       handoffReason: null,
       decision: null,
@@ -767,7 +771,12 @@ describe('ThreadView header — toggle bot', () => {
 
     await chooseMode('Suggest')
 
-    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Pesan' })).toHaveValue(draft.text))
+    expect(await screen.findByRole('button', { name: 'Pilih usulan 1' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Pilih usulan 2' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Pilih usulan 3' })).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Pesan' })).toHaveValue('')
+    fireEvent.click(screen.getByRole('button', { name: 'Pilih usulan 2' }))
+    expect(screen.getByRole('textbox', { name: 'Pesan' })).toHaveValue(draft.suggestions[1])
     expect(await screen.findByText('Draft jawaban bot')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Tutup usulan' }))
     expect(screen.queryByText('Draft jawaban bot')).not.toBeInTheDocument()
@@ -776,7 +785,16 @@ describe('ThreadView header — toggle bot', () => {
       expect.objectContaining({ method: 'POST', body: JSON.stringify({ ifAbsent: true }) })
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Buat ulang saran' }))
+    const generatedBeforeReopen = fetchMock.mock.calls.filter(
+      ([url, init]) => String(url).endsWith(`/messages/${inbound.id}/draft`) && init?.method === 'POST'
+    ).length
+    fireEvent.click(modeButton())
+    expect(screen.getByRole('button', { name: 'Pilih usulan 1' })).toBeInTheDocument()
+    expect(fetchMock.mock.calls.filter(
+      ([url, init]) => String(url).endsWith(`/messages/${inbound.id}/draft`) && init?.method === 'POST'
+    )).toHaveLength(generatedBeforeReopen)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Generate ulang' }))
     await waitFor(() => {
       const regenerateCall = fetchMock.mock.calls.find(
         ([url, init]) => String(url).endsWith(`/messages/${inbound.id}/draft`) && init?.method === 'POST' && init.body === undefined

@@ -64,6 +64,20 @@ describe('GET /api/conversations', () => {
     expect(mockPrisma.conversation.findMany).toHaveBeenCalledWith(expect.objectContaining({ take: 50, skip: 50 }))
   })
 
+  it('membatasi isi pesan terakhir menjadi cuplikan pendek untuk list', async () => {
+    const longMessage = 'x'.repeat(500)
+    mockPrisma.conversation.findMany.mockResolvedValue([{
+      id: 'conv_long', replyMode: 'MANUAL', status: 'OPEN', pipelineStage: 'new',
+      lastMessageAt: new Date('2026-07-25T10:00:00Z'),
+      contact: { name: 'Tamu', phone: '6281' }, messages: [{ content: longMessage, sentBy: 'CUSTOMER' }], labels: [],
+    }] as never)
+
+    const res = await GET(new Request('http://localhost/api/conversations'))
+    const body = await res.json()
+
+    expect(body[0].lastMessage).toBe('x'.repeat(240))
+  })
+
   it('surfaces the messaging platform derived from channelIdentity, alongside orderChannel', async () => {
     mockPrisma.conversation.findMany.mockResolvedValue([{
       id: 'conv_1',

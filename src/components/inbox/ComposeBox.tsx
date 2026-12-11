@@ -113,7 +113,7 @@ export function ComposeBox({
   replyMode,
   onReplyModeChange,
   onRegenerateSuggestion,
-  suggestedReply,
+  suggestionOptions = [],
   suggestionLoading = false,
   onCancelReply,
   onSent,
@@ -152,8 +152,8 @@ export function ComposeBox({
   replyMode?: ReplyMode
   onReplyModeChange?: (mode: ReplyMode) => void
   onRegenerateSuggestion?: () => void
-  /** Usulan baru dari mode Suggest; `key` membuat teks yang sama bisa diterapkan ulang. */
-  suggestedReply?: { key: number; text: string } | null
+  /** Pilihan Suggest yang disimpan sampai operator meminta generate ulang. */
+  suggestionOptions?: string[]
   /** Menutup input dengan indikator singkat selama draft Suggest sedang dibuat. */
   suggestionLoading?: boolean
   onCancelReply?: () => void
@@ -161,13 +161,6 @@ export function ComposeBox({
 }) {
   const variableFields = bookingVariableFields(contactName, bookingData)
   const [text, setText] = useState('')
-  const [appliedSuggestionKey, setAppliedSuggestionKey] = useState<number | null>(null)
-  // Penyesuaian state saat render mengikuti pola React untuk prop yang membawa revisi baru.
-  // Memilih Suggest memang dimaksudkan mengganti isi composer dengan usulan terbaru.
-  if (suggestedReply && suggestedReply.key !== appliedSuggestionKey) {
-    setAppliedSuggestionKey(suggestedReply.key)
-    setText(suggestedReply.text)
-  }
   // Mode uji tanpa WA: bawaan mengetik sebagai tamu (David); bisa diganti ke JVTO.
   const [asGuest, setAsGuest] = useState(true)
   const typingAsGuest = isTest || (dryRun && asGuest)
@@ -830,26 +823,55 @@ export function ComposeBox({
                     role="menuitemradio"
                     aria-checked={replyMode === mode}
                     onClick={() => {
+                      if (mode === 'SUGGEST') {
+                        // Popup tetap terbuka: loading dan tiga hasil muncul di tempat yang sama.
+                        // Hasil lama dipakai kembali sampai operator secara eksplisit generate ulang.
+                        if (replyMode !== 'SUGGEST' || suggestionOptions.length === 0) onReplyModeChange(mode)
+                        return
+                      }
                       setModeMenuOpen(false)
-                      if (mode !== replyMode || mode === 'SUGGEST') onReplyModeChange(mode)
+                      if (mode !== replyMode) onReplyModeChange(mode)
                     }}
                   >
                     {label}
                   </button>
                 ))}
+                {replyMode === 'SUGGEST' && (
+                  <div className="suggestion-picker" aria-live="polite">
+                    {suggestionLoading ? (
+                      <div role="status" className="suggestion-picker-loading">
+                        <RefreshCw aria-hidden="true" />
+                        Membuat 3 usulan...
+                      </div>
+                    ) : (
+                      <>
+                        {suggestionOptions.map((option, index) => (
+                          <button
+                            key={`${index}:${option}`}
+                            type="button"
+                            className="suggestion-option"
+                            aria-label={`Pilih usulan ${index + 1}`}
+                            onClick={() => {
+                              setText(option)
+                              setModeMenuOpen(false)
+                              window.setTimeout(() => textareaRef.current?.focus(), 0)
+                            }}
+                          >
+                            <b>Usulan {index + 1}</b>
+                            <span>{formatWhatsAppText(option)}</span>
+                          </button>
+                        ))}
+                        {onRegenerateSuggestion && suggestionOptions.length > 0 && (
+                          <button type="button" className="suggestion-regenerate" onClick={onRegenerateSuggestion}>
+                            <RefreshCw aria-hidden="true" />
+                            Generate ulang
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )}
               </div>
-            )}
-            {replyMode === 'SUGGEST' && onRegenerateSuggestion && (
-              <button
-                type="button"
-                className={'regenerate-suggestion' + (suggestionLoading ? ' is-loading' : '')}
-                aria-label="Buat ulang saran"
-                title="Buat ulang saran"
-                disabled={suggestionLoading}
-                onClick={onRegenerateSuggestion}
-              >
-                <RefreshCw aria-hidden="true" />
-              </button>
             )}
           </div>
         )}

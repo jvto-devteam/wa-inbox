@@ -124,7 +124,10 @@ export async function GET(req: Request) {
     contactName: c.contact.name,
     contactPhone: c.contact.phone,
     avatarUrl: c.contact.avatarUrl,
-    lastMessage: c.messages[0]?.content ?? null,
+    // Daftar hanya membutuhkan cuplikan. Beberapa pesan produksi mencapai 20 ribu karakter;
+    // mengirim dan merender seluruhnya pada 50 baris membuat WebView Android kehabisan sumber
+    // daya. Pencarian tetap memakai isi lengkap langsung di query `where.messages.some` di atas.
+    lastMessage: c.messages[0]?.content?.slice(0, 240) ?? null,
     lastMessageSentBy: c.messages[0]?.sentBy ?? null,
     lastMessageAt: c.lastMessageAt.toISOString(),
     replyMode: c.replyMode,
