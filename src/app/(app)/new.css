@@ -1001,4 +1001,5 @@
 
 /* /chat: hanya inbox */
 .nwa.chat-only .app{grid-template-columns:minmax(0,1fr)}
-@media (max-width:860px){.nwa.chat-only .app{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);height:100dvh}}
+/* /chat di ponsel menempel pada viewport: halaman tidak bisa tergulung, tinggi ikut mengecil saat keyboard terbuka. */
+@media (max-width:860px){.nwa.chat-only{position:fixed;inset:0;min-height:0;overflow:hidden}.nwa.chat-only .app{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);height:100%}.nwa.chat-only .main{height:100%}}

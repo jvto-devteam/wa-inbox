@@ -119,3 +119,12 @@ describe('shell khusus chat', () => {
     expect(css).not.toContain('.nwa #v-inbox:not(.m-chat) .inbox .col:nth-child(1){padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}')
   })
 })
+
+describe('/chat di ponsel', () => {
+  it('menempel pada viewport dan mengikuti tinggi layar saat keyboard terbuka', () => {
+    const css = readFileSync(join(process.cwd(), 'src/app/(app)/new.css'), 'utf8')
+    expect(css).toContain('.nwa.chat-only{position:fixed;inset:0;min-height:0;overflow:hidden}')
+    const layout = readFileSync(join(process.cwd(), 'src/app/(chat)/chat/layout.tsx'), 'utf8')
+    expect(layout).toContain("interactiveWidget: 'resizes-content'")
+  })
+})
