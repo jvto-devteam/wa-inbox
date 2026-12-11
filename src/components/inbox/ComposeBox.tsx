@@ -112,6 +112,7 @@ export function ComposeBox({
   followUp = false,
   replyMode,
   onReplyModeChange,
+  suggestedReply,
   onCancelReply,
   onSent,
 }: {
@@ -148,11 +149,20 @@ export function ComposeBox({
   /** Mode balasan tampil menempel di kiri kotak tulis; email tidak mengirim prop ini. */
   replyMode?: ReplyMode
   onReplyModeChange?: (mode: ReplyMode) => void
+  /** Usulan baru dari mode Suggest; `key` membuat teks yang sama bisa diterapkan ulang. */
+  suggestedReply?: { key: number; text: string } | null
   onCancelReply?: () => void
   onSent: (m: MessageView) => void
 }) {
   const variableFields = bookingVariableFields(contactName, bookingData)
   const [text, setText] = useState('')
+  const [appliedSuggestionKey, setAppliedSuggestionKey] = useState<number | null>(null)
+  // Penyesuaian state saat render mengikuti pola React untuk prop yang membawa revisi baru.
+  // Memilih Suggest memang dimaksudkan mengganti isi composer dengan usulan terbaru.
+  if (suggestedReply && suggestedReply.key !== appliedSuggestionKey) {
+    setAppliedSuggestionKey(suggestedReply.key)
+    setText(suggestedReply.text)
+  }
   // Mode uji tanpa WA: bawaan mengetik sebagai tamu (David); bisa diganti ke JVTO.
   const [asGuest, setAsGuest] = useState(true)
   const typingAsGuest = isTest || (dryRun && asGuest)

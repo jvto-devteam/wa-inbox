@@ -11,7 +11,7 @@ import { bookingGuestName, contactDisplayName } from '@/lib/booking/display-name
 import type { MessageDraftView } from '@/lib/inbox/message-draft-view'
 import { threadMessageDomId } from '@/lib/inbox/message-anchor'
 import { lastInboundAt } from '@/lib/inbox/service-window'
-import { autoDraftTarget, type AutoDraftTarget } from '@/lib/inbox/draft-target'
+import { autoDraftTarget, isDraftableText, type AutoDraftTarget } from '@/lib/inbox/draft-target'
 
 type ConversationDetail = {
   replyMode: ReplyMode
@@ -156,6 +156,9 @@ export function ThreadView({
   const [contactName, setContactName] = useState<string | null>(null)
   const [bookingData, setBookingData] = useState<BookingData | null>(null)
   const [botToggleError, setBotToggleError] = useState<string | null>(null)
+  // Nilai ini hanya mengisi kotak tulis. Draft bot tetap belum terkirim sampai agen menekan
+  // tombol kirim, sehingga memilih Suggest tidak pernah menghubungi pelanggan sendiri.
+  const [suggestedReply, setSuggestedReply] = useState<{ key: number; text: string } | null>(null)
   const [clearingChat, setClearingChat] = useState(false)
   // Captured once, from the conversation's lastReadAt as of the moment the thread was opened --
   // this draws the "Pesan belum dibaca" divider. It must not track later markAsRead() calls
@@ -258,6 +261,7 @@ export function ThreadView({
 
   async function changeMode(mode: ReplyMode) {
     setBotToggleError(null)
+    let modeChanged = false
     try {
       const result = await fetchJson<{ replyMode: ReplyMode }>(`/api/conversations/${conversationId}/reply-mode`, {
         method: 'PUT',
@@ -265,8 +269,46 @@ export function ThreadView({
         body: JSON.stringify({ mode }),
       })
       setReplyMode(result.replyMode)
+      modeChanged = true
+
+      if (result.replyMode !== 'SUGGEST') return
+
+      // Suggest menjawab pesan teks pelanggan terbaru. Pakai draft yang sudah ada agar pilihan
+      // mode terasa seketika; kalau belum ada, buat satu lewat alur draft yang sama dengan kartu
+      // pesan. `ifAbsent` mencegah draft yang mungkin baru dibuat SSE/tab lain tertimpa.
+      const source = [...messages].reverse().find((message) =>
+        message.direction === 'INBOUND' && isDraftableText(message)
+      )
+      if (!source) {
+        setBotToggleError('Mode Suggest aktif, tetapi belum ada pesan teks pelanggan untuk dibalas')
+        return
+      }
+
+      let draft = source.draft
+      if (!draft) {
+        draft = await fetchJson<MessageDraftView>(
+          `/api/conversations/${conversationId}/messages/${source.id}/draft`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ifAbsent: true }),
+          }
+        )
+        handleDraftChange(source.id, draft)
+      }
+
+      const text = (draft.text ?? draft.suggestions[0] ?? '').trim()
+      if (!text) {
+        setBotToggleError('Mode Suggest aktif, tetapi bot belum menghasilkan usulan balasan')
+        return
+      }
+      setSuggestedReply((current) => ({ key: (current?.key ?? 0) + 1, text }))
     } catch {
-      setBotToggleError('Gagal mengganti mode balasan')
+      setBotToggleError(
+        modeChanged && mode === 'SUGGEST'
+          ? 'Mode Suggest aktif, tetapi usulan balasan gagal dibuat'
+          : 'Gagal mengganti mode balasan'
+      )
     }
   }
 
@@ -471,6 +513,7 @@ export function ThreadView({
         // Bot tidak pernah menjawab email (D1), jadi dropdown mode tidak ditampilkan di sana.
         replyMode={isEmail ? undefined : replyMode}
         onReplyModeChange={isEmail ? undefined : (mode) => void changeMode(mode)}
+        suggestedReply={suggestedReply}
         replyingTo={replyingTo}
         onCancelReply={() => setReplyingTo(null)}
         onSent={(m) => {

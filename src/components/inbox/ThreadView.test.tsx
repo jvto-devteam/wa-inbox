@@ -3,6 +3,7 @@ import { render, screen, waitFor, fireEvent, act } from '@testing-library/react'
 import { useState } from 'react'
 import { ThreadView } from './ThreadView'
 import { scrollToThreadMessage, threadMessageDomId } from '@/lib/inbox/message-anchor'
+import type { MessageDraftView } from '@/lib/inbox/message-draft-view'
 
 // Mirrors how `src/app/inbox/page.tsx` renders `ThreadView`: keyed by
 // `conversationId` so switching conversations fully remounts the component
@@ -712,6 +713,61 @@ describe('ThreadView header — toggle bot', () => {
     expect(fetchMock).toHaveBeenCalledWith('/api/conversations/conv_1/reply-mode', expect.objectContaining({ method: 'PUT', body: JSON.stringify({ mode: 'SUGGEST' }) }))
     await waitFor(() => expect(modeSelect()).toHaveValue('SUGGEST'))
     expect(modeSelect().closest('.compose-line')).toContainElement(screen.getByRole('textbox', { name: 'Pesan' }))
+  })
+
+  it('klik Suggest mengisi kolom pesan dengan usulan balasan bot', async () => {
+    const inbound = {
+      id: 'm_customer',
+      direction: 'INBOUND',
+      type: 'text',
+      content: 'Apakah besok masih tersedia?',
+      channel: 'OFFICIAL',
+      sentBy: 'CUSTOMER',
+      deliveryStatus: 'DELIVERED',
+      createdAt: new Date().toISOString(),
+      botTrace: null,
+    }
+    const draft: MessageDraftView = {
+      id: 'draft_1',
+      sourceMessageId: inbound.id,
+      text: 'Ya, besok masih tersedia.',
+      generatedText: 'Ya, besok masih tersedia.',
+      suggestions: [],
+      mode: 'faq',
+      handoffReason: null,
+      decision: null,
+      knowledgeGaps: [],
+      generatedAt: new Date().toISOString(),
+      generatedByName: 'Bot',
+      editedAt: null,
+      editedByName: null,
+      sentAt: null,
+      sentByName: null,
+      sentMessageId: null,
+    }
+    const fetchMock = vi.fn((url: RequestInfo | URL, init?: RequestInit) => {
+      const s = String(url)
+      if (s.endsWith('/messages')) return Promise.resolve({ ok: true, json: () => Promise.resolve([inbound]) } as Response)
+      if (s.endsWith('/reply-mode') && init?.method === 'PUT') {
+        return Promise.resolve({ ok: true, json: () => Promise.resolve({ replyMode: 'SUGGEST' }) } as Response)
+      }
+      if (s.endsWith(`/messages/${inbound.id}/draft`) && init?.method === 'POST') {
+        return Promise.resolve({ ok: true, json: () => Promise.resolve(draft) } as Response)
+      }
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ replyMode: 'MANUAL' }) } as Response)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    render(<ThreadView conversationId="conv_1" />)
+    await waitForDetail(fetchMock)
+    await screen.findByText(inbound.content)
+
+    fireEvent.change(await findModeSelect(), { target: { value: 'SUGGEST' } })
+
+    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Pesan' })).toHaveValue(draft.text))
+    expect(fetchMock).toHaveBeenCalledWith(
+      `/api/conversations/conv_1/messages/${inbound.id}/draft`,
+      expect.objectContaining({ method: 'POST', body: JSON.stringify({ ifAbsent: true }) })
+    )
   })
 
   it('gagal mengganti mode: pesan error dan pilihan tetap', async () => {
