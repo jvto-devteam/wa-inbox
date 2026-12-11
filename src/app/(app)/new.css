@@ -1005,3 +1005,6 @@
 .nwa.chat-only .app{grid-template-columns:minmax(0,1fr)}
 /* /chat di ponsel menempel pada viewport: halaman tidak bisa tergulung, tinggi ikut mengecil saat keyboard terbuka. */
 @media (max-width:860px){.nwa.chat-only{position:fixed;inset:0;min-height:0;overflow:hidden}.nwa.chat-only .app{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);height:100%}.nwa.chat-only .main{height:100%}}
+
+/* Blok teks di kotak isian harus terlihat: ::selection bawaan globals.css terlalu pucat di atas latar abu-abu. */
+.nwa input::selection,.nwa textarea::selection{background:color-mix(in srgb,var(--accent) 38%,transparent);color:var(--ink)}
