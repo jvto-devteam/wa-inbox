@@ -65,15 +65,13 @@ export function InboxScreen({ basePath = '/inbox', onSelectedChange, onInfo }: I
   const [lastUrlKey, setLastUrlKey] = useState(urlKey)
   if (urlKey !== lastUrlKey) {
     setLastUrlKey(urlKey)
-    // URL tanpa percakapan (mis. operator mengetik /inbox polos) tidak menutup apa pun yang
-    // sedang dibaca -- ia hanya bukan permintaan untuk membuka sesuatu.
-    if (urlConversation) {
-      setSelectedId(urlConversation)
-      setFocusMessageId(urlMessage)
-      setOpenFixOnFocus(!urlLihat)
-      setAutoDraft(urlDraft)
-      setFollowUp(urlFollowUp)
-    }
+    // URL tanpa ?conversation adalah layar daftar. Ini penting untuk tombol Back perangkat:
+    // setelah URL kembali ke /inbox atau /chat, thread harus ikut ditutup.
+    setSelectedId(urlConversation)
+    setFocusMessageId(urlConversation ? urlMessage : null)
+    setOpenFixOnFocus(!urlLihat)
+    setAutoDraft(urlConversation ? urlDraft : false)
+    setFollowUp(urlConversation ? urlFollowUp : false)
   }
   return (
     // Tiga kolom desain artifact (.inbox di new.css): daftar | chat | panel kanan. Urutannya load-bearing: CSS memilih
@@ -91,13 +89,14 @@ export function InboxScreen({ basePath = '/inbox', onSelectedChange, onInfo }: I
           // terlihat di layar" tidak pernah berpisah. Tanpa ini, menekan tautan yang SAMA setelah
           // operator berpindah percakapan sendiri tidak melakukan apa-apa: href-nya identik
           // dengan URL lama yang masih tertinggal, jadi tidak ada query yang berubah untuk
-          // disinkronkan. `replace`, bukan `push`: berpindah percakapan bukan langkah riwayat.
+          // disinkronkan. `push`, bukan `replace`: daftar harus tetap satu langkah di belakang
+          // thread supaya tombol Back Android/iOS tidak keluar dari Inbox/PWA.
           //
           // `lastUrlKey` sengaja TIDAK disetel di sini ke URL yang sebentar lagi berlaku.
           // Navigasi itu asinkron: menebaknya lebih dulu membuat URL yang masih tertinggal
           // terbaca sebagai "query berubah" pada render berikutnya, dan penyesuaian di atas
           // justru menarik balik percakapan yang baru saja diklik.
-          router.replace(`${basePath}?conversation=${encodeURIComponent(id)}`, { scroll: false })
+          router.push(`${basePath}?conversation=${encodeURIComponent(id)}`, { scroll: false })
         }}
       />
       {selectedId ? (
@@ -113,7 +112,13 @@ export function InboxScreen({ basePath = '/inbox', onSelectedChange, onInfo }: I
             openFixOnFocus={openFixOnFocus}
             autoDraft={autoDraft}
             followUp={followUp}
-            onBack={() => setSelectedId(null)}
+            onBack={() => {
+              setSelectedId(null)
+              setFocusMessageId(null)
+              setAutoDraft(false)
+              setFollowUp(false)
+              router.replace(basePath, { scroll: false })
+            }}
             onInfo={onInfo}
           />
           <ContactPanel key={`contact-${selectedId}`} conversationId={selectedId} />

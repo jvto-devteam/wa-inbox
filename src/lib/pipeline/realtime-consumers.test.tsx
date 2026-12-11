@@ -135,8 +135,8 @@ describe('konsumen SSE lama terhadap event pipeline.step', () => {
     })
 
     expect(screen.getByText('Halo dari pelanggan')).toBeInTheDocument()
-    // `handoff.alert` mematikan sakelar bot; sebuah event tak dikenal tidak boleh.
-    expect(screen.getByRole('radio', { name: 'Otomatis' })).toBeChecked()
+    // `handoff.alert` mematikan mode otomatis; sebuah event tak dikenal tidak boleh.
+    expect(screen.getByRole('combobox', { name: 'Mode balasan' })).toHaveValue('AUTO')
   })
 
   it('NotificationListener mengabaikannya: tidak ada bunyi dan tidak ada notifikasi desktop', () => {

@@ -12,6 +12,7 @@ import { bookingVariableFields, resolveVariableField, type VariableField } from 
 import { extractVariableNumbers, interpolateVariables } from '@/lib/template-variables'
 import type { BookingData } from '@/lib/booking/client'
 import { followUpNeedsTemplate, followUpWindowWarning } from '@/lib/inbox/service-window'
+import type { ReplyMode } from '@/lib/inbox/reply-mode'
 
 // Maps a variable's 1-indexed position (as a string key, e.g. "1" for {{1}}) to a
 // src/lib/booking/variable-fields.ts field key, chosen once at template-creation time --
@@ -41,6 +42,11 @@ type UploadedMedia = { url: string; type: MediaKind; mimeType: string; fileName:
 type PendingFile = { file: File; previewUrl: string; kind: MediaKind }
 
 const UNCATEGORIZED_LABEL = 'Lainnya'
+const REPLY_MODE_OPTIONS: ReadonlyArray<[ReplyMode, string]> = [
+  ['AUTO', 'Otomatis'],
+  ['SUGGEST', 'Suggest'],
+  ['MANUAL', 'Manual'],
+]
 const ATTACHMENT_ICON: Record<MediaKind, typeof ImageIcon> = {
   image: ImageIcon,
   video: Film,
@@ -104,6 +110,8 @@ export function ComposeBox({
   platform = null,
   lastInboundAt = null,
   followUp = false,
+  replyMode,
+  onReplyModeChange,
   onCancelReply,
   onSent,
 }: {
@@ -137,6 +145,9 @@ export function ComposeBox({
    * butuh klik, dan template bervariabel membuka form isian dulu.
    */
   followUp?: boolean
+  /** Mode balasan tampil menempel di kiri kotak tulis; email tidak mengirim prop ini. */
+  replyMode?: ReplyMode
+  onReplyModeChange?: (mode: ReplyMode) => void
   onCancelReply?: () => void
   onSent: (m: MessageView) => void
 }) {
@@ -750,30 +761,45 @@ export function ComposeBox({
           {sendError}
         </p>
       )}
-      <textarea
-        ref={textareaRef}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        onKeyDown={(e) => {
-          // Plain Enter sends. Shift/Ctrl/Cmd+Enter falls through to the textarea's own
-          // default behavior (insert a newline) -- nothing to handle for those explicitly.
-          if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
-            e.preventDefault()
-            send()
+      <div className="compose-line">
+        {replyMode && onReplyModeChange && (
+          <select
+            className="reply-mode-select"
+            aria-label="Mode balasan"
+            value={replyMode}
+            onChange={(e) => onReplyModeChange(e.target.value as ReplyMode)}
+          >
+            {REPLY_MODE_OPTIONS.map(([mode, label]) => <option key={mode} value={mode}>{label}</option>)}
+          </select>
+        )}
+        <textarea
+          ref={textareaRef}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            // Plain Enter sends. Shift/Ctrl/Cmd+Enter falls through to the textarea's own
+            // default behavior (insert a newline) -- nothing to handle for those explicitly.
+            if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
+              e.preventDefault()
+              send()
+            }
+          }}
+          placeholder={
+            isTest
+              ? 'Ketik sebagai customer untuk menguji bot...'
+              : dryRun
+                ? asGuest
+                  ? 'Ketik sebagai tamu (uji, tidak terkirim ke WhatsApp)...'
+                  : 'Ketik sebagai JVTO (uji, tidak terkirim ke WhatsApp)...'
+                : COMPOSER_PLACEHOLDER
           }
-        }}
-        placeholder={
-          isTest
-            ? 'Ketik sebagai customer untuk menguji bot...'
-            : dryRun
-              ? asGuest
-                ? 'Ketik sebagai tamu (uji, tidak terkirim ke WhatsApp)...'
-                : 'Ketik sebagai JVTO (uji, tidak terkirim ke WhatsApp)...'
-              : COMPOSER_PLACEHOLDER
-        }
-        aria-label="Pesan"
-        rows={1}
-      />
+          aria-label="Pesan"
+          rows={1}
+        />
+        <button type="button" className="btn pri sm" id="snd" onClick={send} disabled={sending || uploading}>
+          Kirim
+        </button>
+      </div>
       <div className="tools">
         <div className="tl2">
           {!typingAsGuest && (
@@ -807,9 +833,6 @@ export function ComposeBox({
             </>
           )}
         </div>
-        <button type="button" className="btn pri sm" id="snd" style={{ marginLeft: 'auto' }} onClick={send} disabled={sending || uploading}>
-          Kirim
-        </button>
       </div>
     </div>
   )

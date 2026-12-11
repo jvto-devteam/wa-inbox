@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { stubReportFetch } from './__fixtures__/report'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { NewShell } from './Shell'
 import { viewFromPath } from './store'
 import { AgentView } from './views/AgentView'
@@ -109,5 +111,11 @@ describe('shell khusus chat', () => {
     fireEvent.click(screen.getByText('buka chat'))
     expect(push).toHaveBeenCalledWith('/chat?conversation=c1')
     expect(viewFromPath('/chat')).toBe('inbox')
+  })
+
+  it('tidak menyisakan ruang tab bar bawah pada daftar /chat mobile', () => {
+    const css = readFileSync(join(process.cwd(), 'src/app/(app)/new.css'), 'utf8')
+    expect(css).toContain('.nwa:not(.chat-only) #v-inbox:not(.m-chat) .inbox .col:nth-child(1){padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}')
+    expect(css).not.toContain('.nwa #v-inbox:not(.m-chat) .inbox .col:nth-child(1){padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}')
   })
 })

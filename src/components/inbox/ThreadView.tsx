@@ -109,12 +109,6 @@ function ThreadDivider({
   )
 }
 
-const REPLY_MODES: ReadonlyArray<[ReplyMode, string]> = [
-  ['AUTO', 'Otomatis'],
-  ['SUGGEST', 'Suggest'],
-  ['MANUAL', 'Manual'],
-]
-
 export function ThreadView({
   conversationId,
   onBack,
@@ -247,10 +241,8 @@ export function ThreadView({
     focusRef.current?.scrollIntoView({ block: 'center' })
   }, [focusMessageId, messagesLoaded])
 
-  // Pindah dari ComposeBox: tombolnya sekarang di header (dekat nama kontak), bukan di dasar
-  // kolom pesan, jadi state replyMode yang sudah ada di ThreadView bisa diubah langsung tanpa
-  // lewat prop callback lagi. Baris error di bawah header (dulu punya "Belum ditugaskan") dipakai
-  // ulang untuk ini, bukan dihapus -- kegagalan tetap butuh tempat terlihat.
+  // State tetap dimiliki ThreadView karena SSE handoff dapat mengubah mode dari luar. Kontrolnya
+  // ditampilkan ComposeBox sebagai dropdown di kiri kotak tulis; callback ini menyimpan pilihan.
   async function toggleDryRun() {
     setBotToggleError(null)
     try {
@@ -415,17 +407,6 @@ export function ThreadView({
           </button>
         )}
       </div>
-      {/* Bot tidak pernah menjawab email (D1) -- mode balasan tidak berarti apa-apa di sana. */}
-      {!isEmail && (
-        <div role="radiogroup" aria-label="Mode balasan" style={{ display: 'flex', gap: 6, padding: '6px 12px', borderBottom: '1px solid var(--line)' }}>
-          {REPLY_MODES.map(([mode, label]) => (
-            <label key={mode} className={'btn sm' + (replyMode === mode ? ' pri' : '')}>
-              <input type="radio" className="sr-only" name={`mode-${conversationId}`} checked={replyMode === mode} onChange={() => void changeMode(mode)} />
-              {label}
-            </label>
-          ))}
-        </div>
-      )}
       {botToggleError && (
         <p role="alert" className="sm" style={{ margin: 0, padding: '6px 14px', background: 'var(--bad-bg)', color: 'var(--bad)' }}>
           {botToggleError}
@@ -487,6 +468,9 @@ export function ThreadView({
         // Baru diteruskan setelah kedua permintaan selesai: sebelum itu platform dan pesan masuk
         // terakhir belum diketahui, dan keputusan template-atau-tidak akan dibuat dari kekosongan.
         followUp={followUp && messagesLoaded && detailLoaded}
+        // Bot tidak pernah menjawab email (D1), jadi dropdown mode tidak ditampilkan di sana.
+        replyMode={isEmail ? undefined : replyMode}
+        onReplyModeChange={isEmail ? undefined : (mode) => void changeMode(mode)}
         replyingTo={replyingTo}
         onCancelReply={() => setReplyingTo(null)}
         onSent={(m) => {

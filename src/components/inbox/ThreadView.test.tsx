@@ -47,9 +47,9 @@ class FakeEventSource {
   }
 }
 
-// Sakelar bot di kepala thread (desain artifact): checkbox, bukan tombol teks lagi.
-const botSwitch = () => screen.getByRole('radio', { name: 'Otomatis' })
-const findBotSwitch = () => screen.findByRole('radio', { name: 'Otomatis' })
+// Mode balasan berada sebagai dropdown di kiri kotak tulis.
+const modeSelect = () => screen.getByRole('combobox', { name: 'Mode balasan' })
+const findModeSelect = () => screen.findByRole('combobox', { name: 'Mode balasan' })
 
 // Aksi per pesan (Balas, Minta usulan, Cek topik, ...) ada di menu panah gelembungnya.
 function openMessageMenu(index = 0) {
@@ -133,15 +133,14 @@ describe('ThreadView keyed by conversationId', () => {
     render(<Harness />)
 
     // conv_1 has the bot on: the bot switch is checked.
-    await waitFor(() => expect(botSwitch()).toBeChecked())
+    await waitFor(() => expect(modeSelect()).toHaveValue('AUTO'))
 
     fireEvent.click(screen.getByText('switch'))
 
     // conv_2 has the bot off. If ThreadView carried over conv_1's `true`
     // instead of resetting on remount and re-fetching conv_2's own value,
     // the switch would incorrectly stay checked.
-    await waitFor(() => expect(botSwitch()).not.toBeChecked())
-    expect(screen.getByRole('radio', { name: 'Manual' })).toBeChecked()
+    await waitFor(() => expect(modeSelect()).toHaveValue('MANUAL'))
   })
 
   it("does not carry over the previous conversation's botEnabled value after switching (false -> true)", async () => {
@@ -156,15 +155,14 @@ describe('ThreadView keyed by conversationId', () => {
 
     // conv_1 has the bot off: switch unchecked, and the remount default (false) agrees.
     await waitFor(() => expect(fetch).toHaveBeenCalledWith(expect.stringContaining('conv_1')))
-    expect(botSwitch()).not.toBeChecked()
+    expect(modeSelect()).toHaveValue('MANUAL')
 
     fireEvent.click(screen.getByText('switch'))
 
     // conv_2 has the bot on — the switch must turn checked once conv_2's own
     // detail fetch resolves, proving the value is freshly sourced per
     // conversation rather than stuck at whatever conv_1 had (or the default).
-    await waitFor(() => expect(botSwitch()).toBeChecked())
-    expect(screen.getByRole('radio', { name: 'Otomatis' })).toBeChecked()
+    await waitFor(() => expect(modeSelect()).toHaveValue('AUTO'))
   })
 })
 
@@ -219,7 +217,7 @@ describe('ThreadView header identity', () => {
     render(<ThreadView conversationId="conv_mail" />)
 
     await waitFor(() => expect(screen.getByText('Tur Bromo 3D2N')).toBeInTheDocument())
-    expect(screen.queryByRole('radiogroup', { name: 'Mode balasan' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: 'Mode balasan' })).not.toBeInTheDocument()
   })
 
   it('shows the "Room Tes" badge when isTest is true', async () => {
@@ -548,16 +546,14 @@ describe('ThreadView live handoff sync', () => {
 
     render(<ThreadView conversationId="conv_1" />)
 
-    await waitFor(() => expect(botSwitch()).toBeChecked())
+    await waitFor(() => expect(modeSelect()).toHaveValue('AUTO'))
 
     const es = FakeEventSource.instances[0]
     act(() => {
       es.emit({ type: 'handoff.alert', conversationId: 'conv_1', contactName: 'David Setya' })
     })
 
-    await waitFor(() => expect(botSwitch()).not.toBeChecked())
-    expect(screen.getByRole('radio', { name: 'Manual' })).toBeChecked()
-    expect(screen.getByRole('radio', { name: 'Manual' })).toBeChecked()
+    await waitFor(() => expect(modeSelect()).toHaveValue('MANUAL'))
   })
 
   it('ignores a handoff.alert event for a different conversation', async () => {
@@ -565,15 +561,14 @@ describe('ThreadView live handoff sync', () => {
 
     render(<ThreadView conversationId="conv_1" />)
 
-    await waitFor(() => expect(botSwitch()).toBeChecked())
+    await waitFor(() => expect(modeSelect()).toHaveValue('AUTO'))
 
     const es = FakeEventSource.instances[0]
     act(() => {
       es.emit({ type: 'handoff.alert', conversationId: 'conv_other', contactName: 'Someone Else' })
     })
 
-    await waitFor(() => expect(botSwitch()).toBeChecked())
-    expect(screen.getByRole('radio', { name: 'Otomatis' })).toBeChecked()
+    await waitFor(() => expect(modeSelect()).toHaveValue('AUTO'))
   })
 })
 
@@ -690,22 +685,20 @@ describe('ThreadView header — toggle bot', () => {
     )
   }
 
-  it('sakelar bot tidak tercentang dan berlabel "Manual" saat bot nonaktif', async () => {
+  it('dropdown mode menampilkan Manual saat bot nonaktif', async () => {
     const fetchMock = mockFetchWithBotEnabled(false)
     vi.stubGlobal('fetch', fetchMock)
     render(<ThreadView conversationId="conv_1" />)
 
     await waitForDetail(fetchMock)
-    expect(await findBotSwitch()).not.toBeChecked()
-    expect(screen.getByRole('radio', { name: 'Manual' })).toBeChecked()
+    expect(await findModeSelect()).toHaveValue('MANUAL')
   })
 
-  it('sakelar bot tercentang dan berlabel "Bot aktif" saat bot aktif', async () => {
+  it('dropdown mode menampilkan Otomatis saat bot aktif', async () => {
     vi.stubGlobal('fetch', mockFetchWithBotEnabled(true))
     render(<ThreadView conversationId="conv_1" />)
 
-    await waitFor(() => expect(botSwitch()).toBeChecked())
-    expect(screen.getByRole('radio', { name: 'Otomatis' })).toBeChecked()
+    await waitFor(() => expect(modeSelect()).toHaveValue('AUTO'))
   })
 
   it('klik Suggest mengirim PUT reply-mode dan memilihnya', async () => {
@@ -714,10 +707,11 @@ describe('ThreadView header — toggle bot', () => {
     render(<ThreadView conversationId="conv_1" />)
     await waitForDetail(fetchMock)
 
-    fireEvent.click(await screen.findByRole('radio', { name: 'Suggest' }))
+    fireEvent.change(await findModeSelect(), { target: { value: 'SUGGEST' } })
 
     expect(fetchMock).toHaveBeenCalledWith('/api/conversations/conv_1/reply-mode', expect.objectContaining({ method: 'PUT', body: JSON.stringify({ mode: 'SUGGEST' }) }))
-    await waitFor(() => expect(screen.getByRole('radio', { name: 'Suggest' })).toBeChecked())
+    await waitFor(() => expect(modeSelect()).toHaveValue('SUGGEST'))
+    expect(modeSelect().closest('.compose-line')).toContainElement(screen.getByRole('textbox', { name: 'Pesan' }))
   })
 
   it('gagal mengganti mode: pesan error dan pilihan tetap', async () => {
@@ -731,10 +725,10 @@ describe('ThreadView header — toggle bot', () => {
     render(<ThreadView conversationId="conv_1" />)
     await waitForDetail(fetchMock)
 
-    fireEvent.click(await screen.findByRole('radio', { name: 'Suggest' }))
+    fireEvent.change(await findModeSelect(), { target: { value: 'SUGGEST' } })
 
     expect(await screen.findByText('Gagal mengganti mode balasan')).toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: 'Manual' })).toBeChecked()
+    expect(modeSelect()).toHaveValue('MANUAL')
   })
 })
 

@@ -52,7 +52,7 @@ describe('Inbox = komponen Inbox dengan markup desain baru', () => {
     // Kulit lama mereset font/warna tombol di dalamnya -- di luar markup baru ia akan merusak .btn desain baru.
     expect(document.querySelector('#v-inbox .inbox-frame.legacy-skin')).toBeNull()
     fireEvent.click(screen.getByText('pilih c1'))
-    expect(replace).toHaveBeenCalledWith('/inbox?conversation=c1', { scroll: false })
+    expect(push).toHaveBeenCalledWith('/inbox?conversation=c1', { scroll: false })
     expect(screen.getByTestId('thread').textContent).toContain('c1')
   })
 
@@ -91,6 +91,15 @@ describe('Inbox = komponen Inbox dengan markup desain baru', () => {
     expect(screen.getByTestId('thread').textContent).toContain('c9')
   })
 
+  it('/chat menyimpan daftar /chat di riwayat sebelum membuka percakapan', () => {
+    render(<NewShell chatOnly><InboxView basePath="/chat" /></NewShell>)
+    fireEvent.click(screen.getByText('pilih c1'))
+    expect(push).toHaveBeenCalledWith('/chat?conversation=c1', { scroll: false })
+
+    fireEvent.click(screen.getByText('kembali'))
+    expect(replace).toHaveBeenCalledWith('/chat', { scroll: false })
+  })
+
   it('ponsel: chat terbuka menyembunyikan bar atas/bawah aplikasi, kembali memunculkannya', () => {
     mobile(true)
     render(<NewShell><InboxView /></NewShell>)
@@ -100,6 +109,20 @@ describe('Inbox = komponen Inbox dengan markup desain baru', () => {
     expect(root.classList.contains('m-inchat')).toBe(true)
     fireEvent.click(screen.getByText('kembali'))
     expect(root.classList.contains('m-inchat')).toBe(false)
+    expect(replace).toHaveBeenCalledWith('/inbox', { scroll: false })
+  })
+
+  it('tombol Back perangkat: URL tanpa conversation menutup thread dan kembali ke daftar', () => {
+    mobile(true)
+    search = new URLSearchParams('conversation=c1')
+    const view = render(<NewShell><InboxView /></NewShell>)
+    expect(screen.getByTestId('thread')).toHaveTextContent('c1')
+
+    search = new URLSearchParams()
+    view.rerender(<NewShell><InboxView /></NewShell>)
+
+    expect(screen.queryByTestId('thread')).toBeNull()
+    expect(document.querySelector('.nwa')!.classList.contains('m-inchat')).toBe(false)
   })
 
   it('ponsel: tombol info membuka panel kanan sebagai lembar bawah; ketuk latar menutupnya', () => {
