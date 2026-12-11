@@ -1,4 +1,5 @@
 import { callLLM } from '@/lib/bot/llm'
+import { enforceCustomerShortLinks } from '@/lib/bot/customer-short-links'
 
 const MAX_SUGGESTIONS = 3
 
@@ -23,5 +24,5 @@ export async function suggestionVariants(baseReply: string, inboundText: string)
   const extras = Array.isArray(variants)
     ? variants.filter((v): v is string => typeof v === 'string').map((v) => v.trim()).filter(Boolean)
     : []
-  return [...new Set([baseReply, ...extras])].slice(0, MAX_SUGGESTIONS)
+  return [...new Set([baseReply, ...extras].map(enforceCustomerShortLinks))].slice(0, MAX_SUGGESTIONS)
 }

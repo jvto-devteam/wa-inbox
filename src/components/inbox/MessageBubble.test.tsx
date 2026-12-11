@@ -878,6 +878,11 @@ describe('MessageBubble — draft jawaban bot', () => {
     expect(screen.getByText('Draft jawaban bot')).toBeInTheDocument()
   })
 
+  it('menyembunyikan kartu draft ketika usulannya sudah ditampilkan di composer Suggest', () => {
+    render(<MessageBubble message={{ ...inboundText, draft: draftView }} conversationId="conv_1" hideDraft />)
+    expect(screen.queryByText('Draft jawaban bot')).not.toBeInTheDocument()
+  })
+
   it('generate: POST ke endpoint draft, lalu memanggil onDraftChange dengan draft yang dikembalikan', async () => {
     const fetchMock = vi.fn(async () => ({ ok: true, status: 200, json: async () => draftView }) as Response)
     vi.stubGlobal('fetch', fetchMock)

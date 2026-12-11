@@ -16,6 +16,7 @@ import { openPipelineRun, traceStep, traceClose, traceSnapshot, traceRunId, type
 import { runBookingExtractionNow, scheduleBookingExtraction } from '@/lib/booking-actions/schedule'
 import { noteInboundForChatReview } from '@/lib/chat-review/auto-refresh'
 import type { BotDecision } from '@/lib/bot/types'
+import { enforceCustomerShortLinks } from '@/lib/bot/customer-short-links'
 import { ingestMessengerPayload } from '@/lib/inbound-messenger'
 import { isMessengerPayload, type MessengerWebhookPayload } from '@/lib/meta/messenger-types'
 
@@ -487,7 +488,7 @@ export async function runBotForConversation(
     // single-sentence handoff is exactly what still goes out.
     traceStep(tracer, 'serahkan-agen', 'mulai')
     const offHoursNotice = await offHoursHandoffNotice()
-    const handoffText = offHoursNotice ? `${handoffReply}\n\n${offHoursNotice}` : handoffReply
+    const handoffText = enforceCustomerShortLinks(offHoursNotice ? `${handoffReply}\n\n${offHoursNotice}` : handoffReply)
     const sent = await sendMessage({ conversationId: conversation.id, text: handoffText, sentBy: 'BOT', botTrace: decision })
     traceStep(tracer, 'kirim-balasan', 'selesai')
     await attachMessageToDecisionRun(decisionRunId, sent?.id, traceSnapshot(tracer))

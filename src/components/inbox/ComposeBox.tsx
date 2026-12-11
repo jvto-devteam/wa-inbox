@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef, useState, type ChangeEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent } from 'react'
 import { FileText, Film, Image as ImageIcon, Music, X } from 'lucide-react'
 import { SENDER_LABEL, type MessageView } from './MessageBubble'
 import { Input } from '@/components/ui/input'
@@ -113,6 +113,7 @@ export function ComposeBox({
   replyMode,
   onReplyModeChange,
   suggestedReply,
+  suggestionLoading = false,
   onCancelReply,
   onSent,
 }: {
@@ -151,6 +152,8 @@ export function ComposeBox({
   onReplyModeChange?: (mode: ReplyMode) => void
   /** Usulan baru dari mode Suggest; `key` membuat teks yang sama bisa diterapkan ulang. */
   suggestedReply?: { key: number; text: string } | null
+  /** Menutup input dengan indikator singkat selama draft Suggest sedang dibuat. */
+  suggestionLoading?: boolean
   onCancelReply?: () => void
   onSent: (m: MessageView) => void
 }) {
@@ -209,6 +212,18 @@ export function ComposeBox({
   // submission-time example/placeholder (see submitLtoTemplate/submitCouponTemplate).
   const [ltoExpiration, setLtoExpiration] = useState('')
   const [couponCode, setCouponCode] = useState('')
+
+  // Composer tumbuh bersama isi seperti WhatsApp, tetapi berhenti pada batas CSS lalu memakai
+  // scroll internal. Menyetel tinggi DOM langsung menghindari state/render tambahan per ketikan.
+  useLayoutEffect(() => {
+    const textarea = textareaRef.current
+    if (!textarea) return
+    textarea.style.height = 'auto'
+    const maxHeight = Number.parseFloat(getComputedStyle(textarea).maxHeight) || 160
+    const nextHeight = Math.min(textarea.scrollHeight, maxHeight)
+    textarea.style.height = `${nextHeight}px`
+    textarea.style.overflowY = textarea.scrollHeight > maxHeight ? 'auto' : 'hidden'
+  }, [text])
 
   useEffect(() => {
     let cancelled = false
@@ -777,36 +792,46 @@ export function ComposeBox({
             className="reply-mode-select"
             aria-label="Mode balasan"
             value={replyMode}
+            disabled={suggestionLoading}
             onChange={(e) => onReplyModeChange(e.target.value as ReplyMode)}
           >
             {REPLY_MODE_OPTIONS.map(([mode, label]) => <option key={mode} value={mode}>{label}</option>)}
           </select>
         )}
-        <textarea
-          ref={textareaRef}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => {
-            // Plain Enter sends. Shift/Ctrl/Cmd+Enter falls through to the textarea's own
-            // default behavior (insert a newline) -- nothing to handle for those explicitly.
-            if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
-              e.preventDefault()
-              send()
+        <div className="composer-input-wrap" aria-busy={suggestionLoading}>
+          <textarea
+            ref={textareaRef}
+            value={text}
+            disabled={suggestionLoading}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              // Plain Enter sends. Shift/Ctrl/Cmd+Enter falls through to the textarea's own
+              // default behavior (insert a newline) -- nothing to handle for those explicitly.
+              if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
+                e.preventDefault()
+                send()
+              }
+            }}
+            placeholder={
+              isTest
+                ? 'Ketik sebagai customer untuk menguji bot...'
+                : dryRun
+                  ? asGuest
+                    ? 'Ketik sebagai tamu (uji, tidak terkirim ke WhatsApp)...'
+                    : 'Ketik sebagai JVTO (uji, tidak terkirim ke WhatsApp)...'
+                  : COMPOSER_PLACEHOLDER
             }
-          }}
-          placeholder={
-            isTest
-              ? 'Ketik sebagai customer untuk menguji bot...'
-              : dryRun
-                ? asGuest
-                  ? 'Ketik sebagai tamu (uji, tidak terkirim ke WhatsApp)...'
-                  : 'Ketik sebagai JVTO (uji, tidak terkirim ke WhatsApp)...'
-                : COMPOSER_PLACEHOLDER
-          }
-          aria-label="Pesan"
-          rows={1}
-        />
-        <button type="button" className="btn pri sm" id="snd" onClick={send} disabled={sending || uploading}>
+            aria-label="Pesan"
+            rows={1}
+          />
+          {suggestionLoading && (
+            <div className="suggestion-loading" role="status">
+              <span aria-hidden="true" />
+              Membuat saran…
+            </div>
+          )}
+        </div>
+        <button type="button" className="btn pri sm" id="snd" onClick={send} disabled={sending || uploading || suggestionLoading}>
           Kirim
         </button>
       </div>

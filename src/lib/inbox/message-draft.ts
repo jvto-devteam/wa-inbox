@@ -23,6 +23,7 @@ import { recordUnsourcedReplyGap } from '@/lib/inbox/gap-log'
 import { sendMessage } from '@/lib/send'
 import { serializeMessage, type MessageView } from '@/lib/serialize-message'
 import type { BotDecision } from '@/lib/bot/types'
+import { enforceCustomerShortLinks } from '@/lib/bot/customer-short-links'
 import type { DraftKnowledgeGap, MessageDraftView } from './message-draft-view'
 
 const SOURCE_NOT_FOUND = 'Pesan tidak ditemukan di percakapan ini'
@@ -356,7 +357,7 @@ export async function reviseDraftWithPrompt(input: {
     model: settings?.ollamaModel,
     system: buildRevisionSystemPrompt({ contextMessages, sourceContent: source.content ?? '', currentDraft }),
   })
-  const revisedText = rawRevision.trim()
+  const revisedText = enforceCustomerShortLinks(rawRevision.trim())
   if (!revisedText) throw new DraftError(400, REVISION_EMPTY)
 
   const isEdited = revisedText !== draft.generatedText
@@ -378,7 +379,7 @@ export async function sendDraft(input: {
   const source = await loadSourceMessage(input.conversationId, input.messageId)
   const draft = await loadDraftOrThrow(source.id)
 
-  const text = (draft.text ?? '').trim()
+  const text = enforceCustomerShortLinks((draft.text ?? '').trim())
   if (!text) throw new DraftError(400, DRAFT_EMPTY)
 
   // Klaim DULU, sebelum memanggil sendMessage: dua tekan "kirim" yang bersamaan tidak boleh

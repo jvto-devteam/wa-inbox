@@ -210,6 +210,7 @@ import {
   type ReplyVerification,
 } from './reply-verifier'
 import { attributeReply } from './reply-attribution'
+import { enforceDecisionShortLinks } from './customer-short-links'
 import { loadCatalog } from './catalog'
 import { checkDeploymentGate } from './deployment-gate'
 import { createNoopPipelineTracer, traceStep, traceClose, type PipelineTracer } from '@/lib/pipeline/tracer'
@@ -2997,9 +2998,10 @@ function attachClassification(
   decision: BotDecision,
   ctx: { topic?: string; job?: string; knowledge?: DecisionKnowledge }
 ): BotDecision {
-  const knowledge = ctx.knowledge === undefined ? undefined : withAttributions(decision, ctx.knowledge)
+  const customerSafeDecision = enforceDecisionShortLinks(decision)
+  const knowledge = ctx.knowledge === undefined ? undefined : withAttributions(customerSafeDecision, ctx.knowledge)
   return {
-    ...decision,
+    ...customerSafeDecision,
     ...(ctx.topic !== undefined ? { topic: ctx.topic } : {}),
     ...(ctx.job !== undefined ? { job: ctx.job } : {}),
     ...(knowledge !== undefined ? { knowledge } : {}),

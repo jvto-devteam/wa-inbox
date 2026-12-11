@@ -2216,7 +2216,7 @@ describe('decideAndRespond', () => {
     })
 
     it('rewrites a package price reply that uses a grounded but non-package JVTO link', async () => {
-      groundedMainPath({ priceIdr: 6300000, priceTiers: [{ minPax: 1, maxPax: 1, priceIdr: 6300000 }], links: { details: 'https://javavolcano-touroperator.com/tours/from-surabaya/bromo-ijen-3d2n' } })
+      groundedMainPath({ priceIdr: 6300000, priceTiers: [{ minPax: 1, maxPax: 1, priceIdr: 6300000 }], links: { details: 'https://javavolcano-touroperator.com/tours/from-surabaya/bromo-madakaripura-ijen-3d2n' } })
       vi.mocked(extractTripPreferences).mockResolvedValue({
         preferences: { origin: null, dayCount: null, finishCity: null, pax: 1 },
         source: 'llm',
@@ -2231,13 +2231,13 @@ describe('decideAndRespond', () => {
       vi.mocked(detectsPackageLinkIntentViaLLM).mockResolvedValue({ wantsPackageLink: true, source: 'llm' })
       vi.mocked(callLLM)
         .mockResolvedValueOnce('Hi! The price is Rp6.300.000 per person: https://javavolcano-touroperator.com/why-jvto/the-jvto-difference')
-        .mockResolvedValueOnce('Hi! The price is Rp6.300.000 per person: https://javavolcano-touroperator.com/tours/from-surabaya/bromo-ijen-3d2n')
+        .mockResolvedValueOnce('Hi! The price is Rp6.300.000 per person: https://javavolcano-touroperator.com/tours/from-surabaya/bromo-madakaripura-ijen-3d2n')
 
       const result = await decideAndRespond('conv_1', 'How much is this Ijen package for solo traveler?')
 
       expect(result).toMatchObject({
         mode: 'faq',
-        draft: 'Hi! The price is Rp6.300.000 per person: https://javavolcano-touroperator.com/tours/from-surabaya/bromo-ijen-3d2n',
+        draft: 'Hi! The price is Rp6.300.000 per person: https://jvto.me/sub/bromo-ijen-3d2n',
       })
       expect(result.steps?.find((s) => s.label === 'Verifikasi gagal')?.detail).toContain('link paket salah arah')
     })

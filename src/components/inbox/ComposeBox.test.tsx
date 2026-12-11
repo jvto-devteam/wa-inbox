@@ -25,6 +25,44 @@ async function openTemplateMenu() {
 // test-nya ikut pindah ke ThreadView.test.tsx. ComposeBox tidak lagi menampilkan status bot
 // sama sekali (kalimatnya dianggap tidak perlu -- tombolnya di header sudah cukup jelas).
 
+describe('ComposeBox suggestion composer', () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve({ ok: true, json: async () => ({ defaultChannel: 'OFFICIAL' }) } as Response))
+    )
+  })
+
+  it('menampilkan loading di input dan menonaktifkan kirim selama Suggest diproses', () => {
+    render(
+      <ComposeBox
+        conversationId="conv_1"
+        onSent={() => {}}
+        replyMode="SUGGEST"
+        onReplyModeChange={() => {}}
+        suggestionLoading
+      />
+    )
+
+    expect(screen.getByRole('status')).toHaveTextContent('Membuat saran…')
+    expect(screen.getByRole('textbox', { name: 'Pesan' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Kirim' })).toBeDisabled()
+  })
+
+  it('membesarkan input mengikuti isi sampai tinggi maksimum', async () => {
+    render(<ComposeBox conversationId="conv_1" onSent={() => {}} />)
+    const input = screen.getByRole('textbox', { name: 'Pesan' })
+    Object.defineProperty(input, 'scrollHeight', { configurable: true, value: 120 })
+
+    fireEvent.change(input, { target: { value: 'Balasan panjang\nbaris kedua\nbaris ketiga' } })
+
+    await waitFor(() => expect(input).toHaveStyle({ height: '120px', overflowY: 'hidden' }))
+    Object.defineProperty(input, 'scrollHeight', { configurable: true, value: 220 })
+    fireEvent.change(input, { target: { value: 'Balasan panjang\nbaris kedua\nbaris ketiga\nbaris keempat' } })
+    await waitFor(() => expect(input).toHaveStyle({ height: '160px', overflowY: 'auto' }))
+  })
+})
+
 describe('ComposeBox quick replies', () => {
   beforeEach(() => {
     vi.stubGlobal(
