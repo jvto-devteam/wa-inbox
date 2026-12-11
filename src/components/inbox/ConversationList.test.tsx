@@ -79,6 +79,53 @@ describe('ConversationList initial load', () => {
 
     expect(fetch).toHaveBeenCalledWith('/api/conversations')
   })
+
+  it('mencari berdasarkan nama atau isi pesan setelah jeda ketik', async () => {
+    render(<ConversationList selectedId={null} onSelect={() => {}} />)
+    await advanceTimers(0)
+    vi.mocked(fetch).mockClear()
+
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Cari chat' }), { target: { value: 'bromo private' } })
+    await advanceTimers(299)
+    expect(fetch).not.toHaveBeenCalled()
+    await advanceTimers(1)
+
+    expect(fetch).toHaveBeenCalledWith('/api/conversations?q=bromo+private')
+  })
+
+  it('memuat halaman berikutnya ketika daftar digulir sampai bawah', async () => {
+    const makeConversation = (id: number) => ({
+      id: `c${id}`,
+      contactName: `Kontak ${id}`,
+      contactPhone: `62812${id}`,
+      lastMessage: `Pesan ${id}`,
+      lastMessageSentBy: 'CUSTOMER',
+      lastMessageAt: new Date(2026, 0, 1, 0, id).toISOString(),
+      replyMode: 'MANUAL',
+      status: 'OPEN',
+      pipelineStage: 'new',
+      unreadCount: 0,
+      labels: [],
+    })
+    vi.mocked(fetch).mockImplementation((input: RequestInfo | URL) => {
+      const url = String(input)
+      return Promise.resolve(jsonResponse(url.includes('offset=50') ? [makeConversation(51)] : Array.from({ length: 50 }, (_, i) => makeConversation(i + 1))))
+    })
+    render(<ConversationList selectedId={null} onSelect={() => {}} />)
+    await advanceTimers(0)
+
+    const rows = rowsEl()
+    Object.defineProperties(rows, {
+      scrollHeight: { configurable: true, value: 1000 },
+      clientHeight: { configurable: true, value: 400 },
+      scrollTop: { configurable: true, value: 590 },
+    })
+    fireEvent.scroll(rows)
+    await advanceTimers(0)
+
+    expect(fetch).toHaveBeenCalledWith('/api/conversations?offset=50')
+    expect(screen.getByText('Kontak 51')).toBeInTheDocument()
+  })
 })
 
 describe('ConversationList fixed group filters', () => {

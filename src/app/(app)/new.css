@@ -164,6 +164,10 @@
 .nwa .flt button{border:0;background:var(--neutral-bg);color:var(--muted);border-radius:99px;padding:4px 10px;font-size:12px;font-weight:550;flex:none;white-space:nowrap}
 .nwa .flt button.on{background:var(--ink);color:var(--bg)}
 .nwa .rows{overflow:auto;flex:1;min-height:0}
+.nwa .inbox-search{flex:none;padding:0 10px 8px}
+.nwa .inbox-search input{width:100%;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--neutral-bg);color:var(--ink);padding:0 12px;font:inherit;font-size:13px;outline:none}
+.nwa .inbox-search input:focus{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 16%,transparent)}
+.nwa .inbox-loading{padding:14px;text-align:center}
 .nwa .row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:9px;align-items:center;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left}
 .nwa .row:hover{background:var(--surface2)}.nwa .row.on{background:var(--accent-soft)}
 .nwa .av{width:30px;height:30px;border-radius:50%;background:var(--neutral-bg);display:grid;place-items:center;font-weight:600;font-size:12px;color:var(--muted)}

@@ -5,15 +5,18 @@ import { fetchJson } from '@/lib/fetch-json'
 
 type InboxGroup = 'JVTO' | 'KLOOK' | 'CREW' | 'VENDOR' | 'OTHER'
 type FilterOption = { kind: 'group'; value: InboxGroup }
+const PAGE_SIZE = 50
 
 function sameFilter(a: FilterOption | null, b: FilterOption | null) {
   return a === b || (a !== null && b !== null && a.kind === b.kind && a.value === b.value)
 }
 
 // Pencarian ada di kotak cari bar atas (Shell), yang membuka percakapan langsung; daftar ini hanya memakai filter.
-function conversationsUrl(filter: FilterOption | null) {
+function conversationsUrl(filter: FilterOption | null, query = '', offset = 0) {
   const params = new URLSearchParams()
   if (filter) params.set('group', filter.value)
+  if (query) params.set('q', query)
+  if (offset > 0) params.set('offset', String(offset))
   const qs = params.toString()
   return qs ? `/api/conversations?${qs}` : '/api/conversations'
 }
@@ -62,6 +65,10 @@ export function ConversationList({
 }) {
   const [conversations, setConversations] = useState<ConversationSummary[]>([])
   const [filter, setFilter] = useState<FilterOption | null>(null)
+  const [query, setQuery] = useState('')
+  const [debouncedQuery, setDebouncedQuery] = useState('')
+  const [hasMore, setHasMore] = useState(true)
+  const [loadingMore, setLoadingMore] = useState(false)
   // Hanya menandai permintaan PERTAMA. Menyalakan kerangka di setiap ganti filter akan membuat
   // daftar berkedip; hasil lama yang tinggal sebentar lebih tenang.
   const [firstLoadDone, setFirstLoadDone] = useState(false)
@@ -70,11 +77,16 @@ export function ConversationList({
   // directly would tear down and re-open the EventSource on every filter change and on every
   // single incoming message; the refs let that effect stay mounted for the tab's lifetime.
   const filterRef = useRef(filter)
+  const queryRef = useRef(debouncedQuery)
   const conversationsRef = useRef(conversations)
   const selectedIdRef = useRef(selectedId)
+  const loadingMoreRef = useRef(false)
   useEffect(() => {
     filterRef.current = filter
   }, [filter])
+  useEffect(() => {
+    queryRef.current = debouncedQuery
+  }, [debouncedQuery])
   useEffect(() => {
     conversationsRef.current = conversations
   }, [conversations])
@@ -103,28 +115,46 @@ export function ConversationList({
     }
   }
 
-  const loadConversations = useCallback((f: FilterOption | null) => {
+  const loadConversations = useCallback((f: FilterOption | null, search = '', offset = 0, append = false) => {
     // On a rejection the list simply keeps whatever it already had: a 401 has already sent
     // the browser to /login, and a 500 must not blank out the agent's inbox.
     //
     // The deep-link case (/inbox?conversation=<id>) is why the selected row is cleared here
     // too: there the id is already selected on mount, so the adjustment above has nothing to
     // react to by the time the list itself arrives.
-    fetchJson<ConversationSummary[]>(conversationsUrl(f))
-      .then((list) =>
-        setConversations(
-          selectedIdRef.current
-            ? list.map((c) => (c.id === selectedIdRef.current ? { ...c, unreadCount: 0 } : c))
-            : list
-        )
-      )
+    if (append) {
+      loadingMoreRef.current = true
+      setLoadingMore(true)
+    }
+    fetchJson<ConversationSummary[]>(conversationsUrl(f, search, offset))
+      .then((list) => {
+        const normalized = selectedIdRef.current
+          ? list.map((c) => (c.id === selectedIdRef.current ? { ...c, unreadCount: 0 } : c))
+          : list
+        setHasMore(list.length === PAGE_SIZE)
+        setConversations((prev) => {
+          if (!append) return normalized
+          const known = new Set(prev.map((c) => c.id))
+          return [...prev, ...normalized.filter((c) => !known.has(c.id))]
+        })
+      })
       .catch(() => {})
-      .finally(() => setFirstLoadDone(true))
+      .finally(() => {
+        loadingMoreRef.current = false
+        setLoadingMore(false)
+        setFirstLoadDone(true)
+      })
   }, [])
 
   useEffect(() => {
-    loadConversations(filter)
-  }, [filter, loadConversations])
+    const timer = window.setTimeout(() => setDebouncedQuery(query.trim()), 300)
+    return () => window.clearTimeout(timer)
+  }, [query])
+
+  useEffect(() => {
+    setHasMore(true)
+    loadConversations(filter, debouncedQuery)
+  }, [filter, debouncedQuery, loadConversations])
 
   // Live updates. Without this the sidebar was a one-shot snapshot: a new customer message
   // never appeared as a row, and a reply on an existing conversation never moved it to the
@@ -157,7 +187,7 @@ export function ConversationList({
       // "percakapan belum dikenal" di bawah.
       if (event.type === 'conversation.updated') {
         if (conversationsRef.current.some((c) => c.id === event.conversationId)) {
-          loadConversations(filterRef.current)
+          loadConversations(filterRef.current, queryRef.current)
         }
         return
       }
@@ -165,7 +195,7 @@ export function ConversationList({
       // Label "Permintaan perubahan" berubah di server tanpa pesan baru (ditutup, dibuat bot).
       if (event.type === 'booking-actions.changed') {
         if (conversationsRef.current.some((c) => c.id === event.conversationId)) {
-          loadConversations(filterRef.current)
+          loadConversations(filterRef.current, queryRef.current)
         }
         return
       }
@@ -178,7 +208,7 @@ export function ConversationList({
       // what must stay a pure function (React may invoke it twice).
       const known = conversationsRef.current.some((c) => c.id === event.conversationId)
       if (!known) {
-        loadConversations(filterRef.current)
+        loadConversations(filterRef.current, queryRef.current)
         return
       }
 
@@ -224,7 +254,27 @@ export function ConversationList({
         {filterButton('group:OTHER', sameFilter(filter, { kind: 'group', value: 'OTHER' }), () => setFilter({ kind: 'group', value: 'OTHER' }), 'Lainnya')}
       </div>
 
-      <div className="rows" id="i-rows">
+      <div className="inbox-search">
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Cari nama atau isi pesan..."
+          aria-label="Cari chat"
+        />
+      </div>
+
+      <div
+        className="rows"
+        id="i-rows"
+        onScroll={(event) => {
+          const el = event.currentTarget
+          const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 120
+          if (nearBottom && hasMore && !loadingMoreRef.current) {
+            loadConversations(filterRef.current, queryRef.current, conversationsRef.current.length, true)
+          }
+        }}
+      >
         {!firstLoadDone ? (
           <ConversationListSkeleton />
         ) : conversations.length === 0 ? (
@@ -241,6 +291,7 @@ export function ConversationList({
             />
           ))
         )}
+        {loadingMore && <div role="status" className="mut inbox-loading">Memuat...</div>}
       </div>
     </div>
   )

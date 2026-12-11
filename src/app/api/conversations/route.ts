@@ -13,6 +13,8 @@ export async function GET(req: Request) {
   const labelId = url.searchParams.get('labelId')?.trim() || null
   const platformParam = url.searchParams.get('platform')?.trim() || null
   const groupParam = url.searchParams.get('group')?.trim().toUpperCase() || null
+  const offsetParam = Number(url.searchParams.get('offset') ?? '0')
+  const offset = Number.isSafeInteger(offsetParam) && offsetParam >= 0 ? offsetParam : 0
   const groups = ['JVTO', 'KLOOK', 'CREW', 'VENDOR', 'OTHER'] as const
   if (groupParam !== null && !groups.includes(groupParam as (typeof groups)[number])) {
     return NextResponse.json({ error: 'group tidak valid' }, { status: 400 })
@@ -72,10 +74,11 @@ export async function GET(req: Request) {
   const conversations = await prisma.conversation.findMany({
     where: Object.keys(where).length ? where : undefined,
     orderBy: [{ isPinned: 'desc' }, { lastMessageAt: 'desc' }],
-    // Produksi memiliki lebih dari seribu percakapan. Mengirim semuanya menghasilkan respons
-    // sekitar 3 MB dan dapat membuat WebView Android gagal memuat halaman. Daftar utama cukup
-    // memuat percakapan terbaru; percakapan lama tetap dapat ditemukan lewat pencarian global.
-    take: 150,
+    // Produksi memiliki lebih dari seribu percakapan. Ambil per halaman agar WebView Android
+    // tidak menerima respons sekitar 3 MB sekaligus. Klien meminta halaman berikutnya saat
+    // pengguna mencapai bagian bawah daftar.
+    take: 50,
+    skip: offset,
     // JSONB ringkasan LLM besar dan tidak dipakai daftar; hanya tab Ringkasan chat yang membacanya.
     omit: { chatReview: true },
     include: {

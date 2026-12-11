@@ -53,7 +53,15 @@ describe('GET /api/conversations', () => {
       pipelineStage: 'nego',
       labels: [{ id: 'lbl_1', name: 'Confirmed Booking', color: '#3C6B42' }],
     }))
-    expect(mockPrisma.conversation.findMany).toHaveBeenCalledWith(expect.objectContaining({ take: 150 }))
+    expect(mockPrisma.conversation.findMany).toHaveBeenCalledWith(expect.objectContaining({ take: 50, skip: 0 }))
+  })
+
+  it('memuat halaman berikutnya berdasarkan offset', async () => {
+    mockPrisma.conversation.findMany.mockResolvedValue([] as never)
+
+    await GET(new Request('http://localhost/api/conversations?offset=50'))
+
+    expect(mockPrisma.conversation.findMany).toHaveBeenCalledWith(expect.objectContaining({ take: 50, skip: 50 }))
   })
 
   it('surfaces the messaging platform derived from channelIdentity, alongside orderChannel', async () => {
