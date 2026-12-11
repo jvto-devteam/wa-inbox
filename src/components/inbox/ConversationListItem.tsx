@@ -118,6 +118,8 @@ export function ConversationListItem({
   const isEmail = conversation.platform === 'EMAIL'
   const preview = isEmail && conversation.subject ? `${conversation.subject} — ${rawPreview ?? ''}` : rawPreview
   const name = contactDisplayName(conversation.contactName, conversation.bookingGuestName, conversation.contactPhone)
+  // Crew dan vendor bukan calon tamu: lencana "Baru" tidak berlaku untuk mereka (owner 2026-12-11).
+  const isCrewOrVendor = conversation.labels.some((l) => ['crew', 'vendor'].includes(l.name.toLowerCase()))
 
   return (
     <button
@@ -135,7 +137,7 @@ export function ConversationListItem({
           <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
           {conversation.orderChannel ? (
             <span className={'lb ' + (ORDER_CHANNEL_CLASS[conversation.orderChannel] ?? '')}>{conversation.orderChannel}</span>
-          ) : (
+          ) : isCrewOrVendor && conversation.pipelineStage === 'new' ? null : (
             <span className={'lb' + (conversation.pipelineStage === 'new' ? ' lb-new' : '')}>
               {STAGE_LABELS[conversation.pipelineStage] ?? conversation.pipelineStage}
             </span>

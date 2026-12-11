@@ -273,3 +273,11 @@ describe('ConversationListItem — mode balasan tidak ditampilkan', () => {
     expect(screen.queryByText('Manual')).not.toBeInTheDocument()
   })
 })
+
+describe('ConversationListItem — lencana Baru untuk crew dan vendor', () => {
+  it.each(['Crew', 'Vendor'])('tidak muncul pada percakapan berlabel %s', (name) => {
+    render(<ConversationListItem conversation={{ ...summary, labels: [{ id: 'l', name, color: '#000000' }] }} onClick={() => {}} />)
+    expect(screen.queryByText('Baru')).toBeNull()
+    expect(screen.getByText(name)).toBeTruthy()
+  })
+})
