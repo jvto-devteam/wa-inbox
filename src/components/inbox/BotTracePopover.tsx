@@ -124,7 +124,7 @@ export function BotTracePopover({
   }, [messageId])
 
   return (
-    <Modal onClose={onClose} className="max-w-sm space-y-2 text-xs">
+    <Modal onClose={onClose} className="max-w-sm space-y-2 text-sm leading-relaxed">
       <div className="flex items-start justify-between gap-2">
         <p className="font-mono text-ink-muted uppercase">{trace ? `Mode: ${trace.mode}` : 'Alasan bot'}</p>
         <IconButton size="sm" label="Tutup" icon={<X strokeWidth={2} />} onClick={onClose} className="-mt-1 -mr-1" />

@@ -161,7 +161,7 @@ export function MessageDraftCard({
   return (
     <div
       className={cn(
-        'w-full max-w-md space-y-2 rounded-lg border bg-surface px-3.5 py-2.5 text-sm text-ink',
+        'message-draft-card w-full max-w-md space-y-2 rounded-lg border bg-surface px-3.5 py-2.5 text-sm text-ink',
         hasGaps && 'border-warning ring-1 ring-warning/30'
       )}
     >
