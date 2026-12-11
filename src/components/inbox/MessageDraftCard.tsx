@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { Bot, Brain, ChevronDown } from 'lucide-react'
+import { Bot, Brain, ChevronDown, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { IconButton } from '@/components/ui/icon-button'
@@ -32,12 +32,15 @@ export function MessageDraftCard({
   messageId,
   onDraftChange,
   onDraftSent,
+  onDismiss,
 }: {
   draft: MessageDraftView
   conversationId: string
   messageId: string
   onDraftChange?: (messageId: string, draft: MessageDraftView) => void
   onDraftSent?: (messageId: string, draft: MessageDraftView, sent: MessageView) => void
+  /** Mode Suggest boleh menutup kartu tanpa menghapus draft yang tersimpan. */
+  onDismiss?: () => void
 }) {
   const [showTrace, setShowTrace] = useState(false)
   const [editing, setEditing] = useState(false)
@@ -167,14 +170,25 @@ export function MessageDraftCard({
           <Bot aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
           Draft jawaban bot
         </div>
-        <IconButton
-          size="sm"
-          label={showTrace ? 'Sembunyikan alasan bot' : 'Lihat alasan bot'}
-          icon={<Brain strokeWidth={1.75} />}
-          aria-pressed={showTrace}
-          onClick={() => setShowTrace((prev) => !prev)}
-          className="-my-1 -mr-1"
-        />
+        <div className="flex items-center gap-0.5">
+          <IconButton
+            size="sm"
+            label={showTrace ? 'Sembunyikan alasan bot' : 'Lihat alasan bot'}
+            icon={<Brain strokeWidth={1.75} />}
+            aria-pressed={showTrace}
+            onClick={() => setShowTrace((prev) => !prev)}
+            className="-my-1"
+          />
+          {onDismiss && (
+            <IconButton
+              size="sm"
+              label="Tutup usulan"
+              icon={<X strokeWidth={1.75} />}
+              onClick={onDismiss}
+              className="-my-1 -mr-1"
+            />
+          )}
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-ink-muted">

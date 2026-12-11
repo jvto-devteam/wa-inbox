@@ -45,6 +45,15 @@ afterEach(() => {
 })
 
 describe('MessageDraftCard', () => {
+  it('bisa ditutup tanpa mengubah atau menghapus draft', () => {
+    const onDismiss = vi.fn()
+    render(<MessageDraftCard draft={baseDraft()} conversationId="conv_1" messageId="m_in" onDismiss={onDismiss} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tutup usulan' }))
+
+    expect(onDismiss).toHaveBeenCalledOnce()
+  })
+
   it('menampilkan judul, teks draft, dan status belum terkirim', () => {
     render(<MessageDraftCard draft={baseDraft()} conversationId="conv_1" messageId="m_in" />)
 

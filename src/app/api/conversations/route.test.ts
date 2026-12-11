@@ -53,6 +53,7 @@ describe('GET /api/conversations', () => {
       pipelineStage: 'nego',
       labels: [{ id: 'lbl_1', name: 'Confirmed Booking', color: '#3C6B42' }],
     }))
+    expect(mockPrisma.conversation.findMany).toHaveBeenCalledWith(expect.objectContaining({ take: 150 }))
   })
 
   it('surfaces the messaging platform derived from channelIdentity, alongside orderChannel', async () => {

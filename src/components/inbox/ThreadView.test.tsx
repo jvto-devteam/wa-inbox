@@ -768,6 +768,9 @@ describe('ThreadView header — toggle bot', () => {
     await chooseMode('Suggest')
 
     await waitFor(() => expect(screen.getByRole('textbox', { name: 'Pesan' })).toHaveValue(draft.text))
+    expect(await screen.findByText('Draft jawaban bot')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Tutup usulan' }))
+    expect(screen.queryByText('Draft jawaban bot')).not.toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledWith(
       `/api/conversations/conv_1/messages/${inbound.id}/draft`,
       expect.objectContaining({ method: 'POST', body: JSON.stringify({ ifAbsent: true }) })
@@ -780,6 +783,7 @@ describe('ThreadView header — toggle bot', () => {
       )
       expect(regenerateCall).toBeDefined()
     })
+    expect(await screen.findByText('Draft jawaban bot')).toBeInTheDocument()
   })
 
   it('gagal mengganti mode: pesan error dan pilihan tetap', async () => {

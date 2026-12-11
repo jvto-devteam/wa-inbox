@@ -72,6 +72,10 @@ export async function GET(req: Request) {
   const conversations = await prisma.conversation.findMany({
     where: Object.keys(where).length ? where : undefined,
     orderBy: [{ isPinned: 'desc' }, { lastMessageAt: 'desc' }],
+    // Produksi memiliki lebih dari seribu percakapan. Mengirim semuanya menghasilkan respons
+    // sekitar 3 MB dan dapat membuat WebView Android gagal memuat halaman. Daftar utama cukup
+    // memuat percakapan terbaru; percakapan lama tetap dapat ditemukan lewat pencarian global.
+    take: 150,
     // JSONB ringkasan LLM besar dan tidak dipakai daftar; hanya tab Ringkasan chat yang membacanya.
     omit: { chatReview: true },
     include: {
