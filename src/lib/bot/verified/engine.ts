@@ -210,7 +210,7 @@ function totalCheck(reply: string, facts: ComputedFacts): Problem[] {
 }
 
 // Proof: the quote is in the data as is, or one data line has every number of it and 80% of its words.
-function prover(data: string): (evidence: string | undefined) => boolean {
+export function prover(data: string): (evidence: string | undefined) => boolean {
   const base = norm(data)
   const lines = data.split('\n').map((l) => new Set(words(l)))
   return (evidence) => {
@@ -224,6 +224,11 @@ function prover(data: string): (evidence: string | undefined) => boolean {
       })
     )
   }
+}
+
+/** Everything the writer may state for this conversation: the proof base of the checker and of the eval's audit. */
+export function evidenceData(input: { inboundText: string; history: { role: string; content: string }[]; snapshot: EkoSnapshot; docs: KnowledgeDoc[]; today: string }): string {
+  return [buildCorpus(input.snapshot, input.docs, input.today), computeFacts(input).text, OWNER, officialPages.join('\n')].join('\n')
 }
 
 // --- The turn -------------------------------------------------------------------------------------------------------

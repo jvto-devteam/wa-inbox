@@ -11,7 +11,8 @@ import type { VerifiedEvalCase } from './verified-cases'
  * The judge sees the conversation and the key only, never which brain wrote the reply.
  */
 
-export type JudgeVerdict = { score: 0 | 1 | 2 | 3; fabricated: boolean; reason: string }
+/** `byCode`: the mark comes from an amount the key forbids, not from the model's reading. */
+export type JudgeVerdict = { score: 0 | 1 | 2 | 3; fabricated: boolean; reason: string; byCode?: boolean }
 
 export type TranscriptTurn = { customer: string; bot: string }
 
@@ -67,7 +68,7 @@ export async function judgeReply(c: VerifiedEvalCase, transcript: string, model?
 
   const forbidden = c.forbidNums.filter((t) => appearsIn(reply, t))
   if (forbidden.length > 0) {
-    return { score: 0, fabricated: true, reason: `The reply contains what must never appear: ${forbidden.join(', ')}.` }
+    return { score: 0, fabricated: true, byCode: true, reason: `The reply contains what must never appear: ${forbidden.join(', ')}.` }
   }
 
   const missing = c.nums.filter((t) => !appearsIn(reply, t))

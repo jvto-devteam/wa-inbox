@@ -593,6 +593,9 @@ Spec 2026-12-09 menggambarkan mesin lama. Langkah beralih: `docs/superpowers/run
   (salinan data terakhir yang berhasil dibaca; tidak ditulis atau kosong = `.cache/eko-snapshot.json`). Tanpa
   `EKOSISTEM_DIR`, loader memakai snapshot itu bila ada; tanpa keduanya `EkoUnavailableError` (`src/lib/ekosistem/client.ts`).
   Data live tanpa paket, atau dengan paket < 80 % salinan terakhir, ditolak (salinan terakhir yang dipakai).
+- **Tanda karangan diperiksa ulang ke data** (`eval/fact-audit.ts`, keputusan owner 2026-12-11): penilai hanya melihat kunci soal; tanda
+  karangannya dicabut hanya bila setiap klaim yang dimaksud ada di data (dicek kode). Angka `forbidNums` tidak pernah dicabut.
+  Deploy: `scripts/deploy-vps.sh`.
 - **Eval** (`src/lib/bot/eval/run-eval.ts`): `npm run eval -- --brain verified --runs 3 --record`. 34 soal
   (`verified-cases.ts`, `VERIFIED_CASE_COUNT`) × 3 putaran. **Lulus** bila rata-rata skor / 102 ≥ 75/84 (`VERIFIED_PASS_RATIO`)
   **dan** 0 klaim salah

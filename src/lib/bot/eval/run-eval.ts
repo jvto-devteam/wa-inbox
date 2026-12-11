@@ -56,6 +56,7 @@ import { EXTRACTION_CASES, type ExtractionCase, type ExtractionExpectation } fro
 import { VERIFIED_PASS_RATIO, currentCommit } from '@/lib/bot/verified/eval-gate'
 import { writeBotAuditLog } from '@/lib/bot-control/audit'
 import { collectCandidateCases } from './candidates'
+import { clearsFabrication } from './fact-audit'
 import { formatTranscript, judgeReply, type JudgeVerdict, type TranscriptTurn } from './judge'
 import { loadEkoSnapshot } from '@/lib/ekosistem/client'
 import { todayJakarta } from '@/lib/ekosistem/dates'
@@ -376,7 +377,13 @@ async function runVerifiedCase(c: VerifiedEvalCase, brain: 'legacy' | 'verified'
   const transcript = formatTranscript(turns)
   const reply = turns.at(-1)?.bot ?? ''
   try {
-    return { id: c.id, unjudged: false, ...(await judgeReply(c, transcript)), reply }
+    const { byCode, ...verdict } = await judgeReply(c, transcript)
+    // The judge reads the key only; its fabrication mark on the verified brain is checked against the data itself.
+    if (brain === 'verified' && verdict.fabricated && !byCode && (await clearsFabrication(c.turns, transcript, verdict.reason))) {
+      verdict.fabricated = false
+      verdict.reason = `(mark cleared: the claims are in the data) ${verdict.reason}`
+    }
+    return { id: c.id, unjudged: false, ...verdict, reply }
   } catch (error) {
     return { id: c.id, score: 0, fabricated: false, unjudged: true, reason: `judge failed: ${error instanceof Error ? error.message : String(error)}`, reply }
   }
