@@ -516,7 +516,13 @@ describe('ThreadView live delivery-status updates', () => {
     mockBasicFetch([inboundMessage])
 
     render(<ThreadView conversationId="conv_1" />)
-    await waitFor(() => expect(screen.getByText('Draft jawaban bot')).toBeInTheDocument())
+    await screen.findByText('Berapa harga paket Ijen?')
+    // Draft tersimpan tidak tampil sendiri; "Minta usulan" membukanya tanpa menyusun ulang.
+    expect(screen.queryByText('Draft jawaban bot')).not.toBeInTheDocument()
+    openMessageMenu()
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Minta usulan' }))
+    expect(screen.getByText('Draft jawaban bot')).toBeInTheDocument()
+    expect(vi.mocked(fetch).mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false)
 
     const es = FakeEventSource.instances[0]
     act(() => {

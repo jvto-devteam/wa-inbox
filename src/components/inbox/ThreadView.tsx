@@ -195,7 +195,12 @@ export function ThreadView({
   // object into `messages` (which `messages.map` would then throw on).
   useEffect(() => {
     fetchMessages(conversationId)
-      .then(setMessages)
+      .then((loaded) => {
+        // Draft tersimpan yang belum terkirim tidak tampil sendiri saat chat dibuka: kartu yang sudah ditutup
+        // tetap tertutup. "Minta usulan" membukanya kembali (owner 2026-12-11).
+        setDismissedDraftIds(new Set(loaded.filter((m) => m.draft && !m.draft.sentAt).map((m) => m.id)))
+        setMessages(loaded)
+      })
       .catch(() => {})
       .finally(() => setMessagesLoaded(true))
   }, [conversationId])
