@@ -503,10 +503,10 @@
  .nwa .chead .mut.sm{font-size:15px;line-height:1.35}
  .nwa .mback,.nwa .minfo{display:grid;place-items:center;width:40px;height:40px;border:0;background:none;border-radius:10px;color:var(--accent);flex:none}
  .nwa .msgs{padding:12px}
- .nwa .m{max-width:84%;font-size:16px;line-height:1.45;border-radius:18px}
+ .nwa .m{max-width:84%;font-size:18px;line-height:1.5;border-radius:18px}
  .nwa .m small,.nwa .wa-meta{font-size:13px}
  .nwa .m.s,.nwa button.m.s{font-size:14px}
- .nwa .m .mq{font-size:14px;line-height:1.4}
+ .nwa .m .mq{font-size:16px;line-height:1.45}
  .nwa .mnote{font-size:14px;line-height:1.4}
  .nwa .mtopic,.nwa .mtopic .pill{font-size:13px}
  .nwa .message-draft-card{max-width:100%;font-size:16px;line-height:1.5;padding:14px;border-radius:14px}
