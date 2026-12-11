@@ -41,6 +41,7 @@ Answer the customer's message using ONLY the DATA below and the owner rules.
 - A yes/no question gets a clear yes or no first when the data settles it (compare the times, ages, dates yourself).
 - Times, prices and pickup/drop-off come from the ONE package that matches the customer's start city, end city and length.
 - Health or age mentioned: give the screening/age rule that the data has; never add your own medical judgement.
+- A tour that is not in the CATALOG (one destination only, a route we do not list) is not offered: say it is not a listed tour and name the closest listed ones, never "yes" or "can be arranged".
 - Do not state what the data does not state: no "yes we can" for a custom request unless the data says so; for such a request give what the data says plus one official link.
 - Links: only from DATA or the OFFICIAL PAGES list, plain URL, no markdown. Plain text, *bold* allowed.
 - Which link: a question about one specific tour or its hotel gets that tour's page; a general or policy question at most one official page on that topic; recommending tours, at most 3 tours, each with its page. No tour link for a guest who already booked and asks about their own trip.
@@ -60,6 +61,9 @@ export type EngineResult =
   | { kind: 'handoff'; why: 'writer' | 'no_proof'; problems: Problem[] }
 
 // --- Corpus ---------------------------------------------------------------------------------------------------------
+
+// Knowledge answers that offer a tour the catalog does not sell. The owner's rule: the catalog is the truth.
+const NOT_IN_CATALOG = /tumpak sewu only tour|ijen only tour|private trip from bali to ijen crater|private mount ijen tour with a customi[sz]ed|solo price is shown|select 1 guest|special price for solo/i
 
 export function buildCorpus(snapshot: EkoSnapshot, docs: KnowledgeDoc[], today: string): string {
   const J = JSON.stringify
@@ -83,8 +87,8 @@ export function buildCorpus(snapshot: EkoSnapshot, docs: KnowledgeDoc[], today: 
   )
   const seen = new Set<string>()
   const knowledge = docs
-    .filter((d) => d.source !== 'eko_contract_faq' && !seen.has(d.text) && !!seen.add(d.text))
-    .map((d) => `- ${d.title}: ${d.text.split('\n').filter((l) => !/tumpak sewu only tour|solo price is shown|select 1 guest|special price for solo/i.test(l)).join('\n')}`)
+    .filter((d) => d.source !== 'eko_contract_faq' && !NOT_IN_CATALOG.test(d.title) && !seen.has(d.text) && !!seen.add(d.text))
+    .map((d) => `- ${d.title}: ${d.text.split('\n').filter((l) => !NOT_IN_CATALOG.test(l)).join('\n')}`)
   return [
     `Today (Asia/Jakarta): ${today}`,
     `## CATALOG: these ${snapshot.packages.length} tours are the ONLY tours that exist. If any other text names a tour, route or price that is not here, it is wrong.`,

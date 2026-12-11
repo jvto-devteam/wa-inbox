@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { callLLM } from '@/lib/bot/llm'
 import type { EkoSnapshot } from '@/lib/ekosistem/types'
 import { computeFacts } from './computed-facts'
-import { runEngine } from './engine'
+import { buildCorpus, runEngine } from './engine'
 
 vi.mock('@/lib/bot/llm', () => ({ callLLM: vi.fn() }))
 
@@ -73,6 +73,14 @@ describe('computeFacts', () => {
 })
 
 describe('guards added after the 2026-12-11 eval', () => {
+  it('keeps knowledge that offers an unlisted tour out of the data', () => {
+    const docs = [{ id: 'k', source: 'managed' as const, title: 'FAQ', text: 'A private trip from Bali to Ijen Crater and back to Bali can be arranged.\nBring a jacket.', priority: 1 as const }, { id: 'q', source: 'managed' as const, title: 'Can I do an Ijen only tour from Bali?', text: '- Yes.', priority: 1 as const }]
+    const corpus = buildCorpus({ ...SNAPSHOT, closures: [] } as unknown as EkoSnapshot, docs, '2026-12-11')
+    expect(corpus).toContain('Bring a jacket.')
+    expect(corpus).not.toContain('can be arranged')
+    expect(corpus).not.toContain('Ijen only tour from Bali')
+  })
+
   const tour = (name: string, days: number, endCity: string) => ({ ...SNAPSHOT.packages[0], name, days, endCity })
 
   it('lists every tour between the two cities the customer named', () => {
