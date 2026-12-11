@@ -815,7 +815,9 @@ export function ComposeBox({
               <ChevronDown aria-hidden="true" />
             </button>
             {modeMenuOpen && (
-              <div className="reply-mode-popup" role="menu">
+              <>
+              <div className="reply-mode-backdrop" aria-hidden="true" onClick={() => setModeMenuOpen(false)} />
+              <div className="reply-mode-popup" role="menu" aria-label="Mode dan usulan balasan">
                 {REPLY_MODE_OPTIONS.map(([mode, label]) => (
                   <button
                     key={mode}
@@ -872,6 +874,7 @@ export function ComposeBox({
                   </div>
                 )}
               </div>
+              </>
             )}
           </div>
         )}

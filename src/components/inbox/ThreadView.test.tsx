@@ -737,9 +737,9 @@ describe('ThreadView header — toggle bot', () => {
       text: 'Ya, besok masih tersedia.',
       generatedText: 'Ya, besok masih tersedia.',
       suggestions: [
-        'Ya, besok masih tersedia.',
-        'Tentu, slot untuk besok masih tersedia 😊',
-        'Masih tersedia ya. Mau saya bantu proses bookingnya?',
+        'Yes, tomorrow is still available.',
+        'Sure, we still have availability for tomorrow 😊',
+        'Tomorrow is available. Would you like me to help with the booking?',
       ],
       mode: 'faq',
       handoffReason: null,

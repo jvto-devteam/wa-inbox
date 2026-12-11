@@ -44,7 +44,16 @@ describe('suggestionVariants', () => {
     vi.mocked(callLLM).mockResolvedValue('[]')
     await suggestionVariants('Harga Rp 1.500.000', 'berapa?')
     expect(vi.mocked(callLLM).mock.calls[0][0]).toContain('Harga Rp 1.500.000')
-    expect(vi.mocked(callLLM).mock.calls[0][1]?.system).toContain('jangan mengubah fakta, angka, harga, jam')
+    expect(vi.mocked(callLLM).mock.calls[0][1]?.system).toContain('Do not change facts, numbers, prices, times')
+    expect(vi.mocked(callLLM).mock.calls[0][1]?.system).toContain('ALL output strings MUST be in English')
+  })
+
+  it('membuang variasi Indonesia agar tidak pernah ditampilkan ke agen', async () => {
+    vi.mocked(callLLM).mockResolvedValue('["JVTO hanya menyediakan private tour untuk Anda.","This is a private tour for you."]')
+    expect(await suggestionVariants('JVTO only runs private tours.', 'ada group tour?')).toEqual([
+      'JVTO only runs private tours.',
+      'This is a private tour for you.',
+    ])
   })
 })
 

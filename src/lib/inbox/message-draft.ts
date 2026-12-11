@@ -194,7 +194,8 @@ function buildRevisionSystemPrompt(input: {
   return [
     'Anda membantu agen JVTO merevisi draft balasan WhatsApp.',
     'Ikuti instruksi revisi dari agen, tetapi jangan mengarang fakta baru di luar konteks percakapan dan draft saat ini.',
-    'Pertahankan bahasa yang natural untuk pelanggan, singkat bila instruksi agen meminta singkat.',
+    'Draft final wajib selalu dalam bahasa Inggris, walaupun pelanggan atau instruksi agen memakai bahasa lain.',
+    'Gunakan bahasa Inggris yang natural untuk pelanggan, singkat bila instruksi agen meminta singkat.',
     'Balas hanya dengan teks draft final yang sudah direvisi, tanpa penjelasan, tanpa markdown pembungkus.',
     '',
     'Konteks percakapan:',

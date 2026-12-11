@@ -4,10 +4,13 @@ import { enforceCustomerShortLinks } from '@/lib/bot/customer-short-links'
 const MAX_SUGGESTIONS = 3
 
 const SYSTEM =
-  'Kamu menulis ulang satu balasan customer service menjadi 2 versi lain: satu lebih singkat, satu lebih hangat. ' +
-  'Aturan: jangan mengubah fakta, angka, harga, jam, atau janji; jangan menambah informasi baru; pakai bahasa yang sama dengan balasan asli. ' +
-  'Tetap ramah dan natural untuk WhatsApp; boleh memakai *bold*, _italic_, emoji, dan list dengan tanda minus biasa; jangan memakai em dash atau en dash. ' +
-  'Balas hanya JSON array berisi 2 string.'
+  'Rewrite one customer-service reply into 2 alternative versions: one shorter and one warmer. ' +
+  'ALL output strings MUST be in English, even when the customer message is Indonesian or another language. Never output Indonesian or any non-English translation. ' +
+  'Do not change facts, numbers, prices, times, promises, or URLs, and do not add new information. ' +
+  'Keep it friendly and natural for WhatsApp; *bold*, _italic_, emoji, and normal hyphen lists are allowed; never use an em dash or en dash. ' +
+  'Return only a JSON array containing exactly 2 English strings.'
+
+const INDONESIAN_MARKERS = /\b(?:anda|hanya|menyediakan|jadi|tidak|ada|untuk|termasuk|tiket|masuk|dan|dengan|mohon|maaf|kalau|tetapi|belum|bisa|yang|dari|halaman|tamu|sendiri)\b/i
 
 function stripCodeFence(raw: string): string {
   return raw.trim().replace(/^```json\s*/i, '').replace(/^```\s*/, '').replace(/```\s*$/, '')
@@ -23,7 +26,10 @@ export async function suggestionVariants(baseReply: string, inboundText: string)
     console.warn('suggestionVariants gagal', { error })
   }
   const extras = Array.isArray(variants)
-    ? variants.filter((v): v is string => typeof v === 'string').map((v) => v.trim()).filter(Boolean)
+    ? variants
+        .filter((v): v is string => typeof v === 'string')
+        .map((v) => v.trim())
+        .filter((v) => Boolean(v) && !INDONESIAN_MARKERS.test(v))
     : []
   return [...new Set([baseReply, ...extras].map(enforceCustomerShortLinks))].slice(0, MAX_SUGGESTIONS)
 }

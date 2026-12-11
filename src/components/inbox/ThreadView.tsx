@@ -89,6 +89,16 @@ function upsertSentMessage(prev: MessageView[], sent: MessageView): MessageView[
   return next
 }
 
+const INDONESIAN_SUGGESTION = /\b(?:anda|hanya|menyediakan|jadi|tidak|ada|untuk|termasuk|tiket|masuk|dan|dengan|mohon|maaf|kalau|tetapi|belum|bisa|yang|dari|halaman|tamu|sendiri)\b/i
+
+function englishOptions(draft: MessageDraftView): string[] {
+  return [...new Set(
+    (draft.suggestions.length > 0 ? draft.suggestions : [draft.text ?? ''])
+      .map((text) => text.trim())
+      .filter((text) => Boolean(text) && !INDONESIAN_SUGGESTION.test(text))
+  )].slice(0, 3)
+}
+
 /**
  * Pembatas di dalam thread, bentuk pesan sistem artifact (.m.s, pil di tengah). Pembatas hari netral; "Pesan belum
  * dibaca" memakai aksen supaya bisa ditemukan mata saat menggulung.
@@ -293,12 +303,17 @@ export function ThreadView({
       // Regenerate selalu POST tanpa ifAbsent agar model benar-benar menyusun ulang. Pilihan
       // Suggest pertama tetap memakai draft yang sudah ada bila tersedia.
       let draft = regenerate ? null : source.draft
-      if (!draft) {
+      // Draft lama sebelum aturan English-only dapat berisi variasi Indonesia. Jangan tampilkan
+      // cache itu: generate sekali, lalu cache hasil Inggris yang baru seperti biasa.
+      const cachedOptions = draft ? englishOptions(draft) : []
+      const cachedCount = draft?.suggestions.map((text) => text.trim()).filter(Boolean).length ?? 0
+      const cachedHadNonEnglish = Boolean(draft && cachedOptions.length < cachedCount)
+      if (!draft || cachedHadNonEnglish) {
         draft = await fetchJson<MessageDraftView>(
           `/api/conversations/${conversationId}/messages/${source.id}/draft`,
           {
             method: 'POST',
-            ...(regenerate
+            ...(regenerate || cachedHadNonEnglish
               ? {}
               : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ifAbsent: true }) }),
           }
@@ -306,11 +321,7 @@ export function ThreadView({
         handleDraftChange(source.id, draft)
       }
 
-      const options = [...new Set(
-        (draft.suggestions.length > 0 ? draft.suggestions : [draft.text ?? ''])
-          .map((text) => text.trim())
-          .filter(Boolean)
-      )].slice(0, 3)
+      const options = englishOptions(draft)
       if (options.length === 0) {
         setBotToggleError('Mode Suggest aktif, tetapi bot belum menghasilkan usulan balasan')
         return

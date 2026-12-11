@@ -191,12 +191,13 @@
 .nwa .reply-mode-button,.nwa .regenerate-suggestion{height:34px;border:1px solid var(--line);background:var(--surface);border-radius:9px;color:var(--ink);display:flex;align-items:center;justify-content:center}
 .nwa .reply-mode-button{max-width:96px;gap:3px;padding:0 7px 0 9px;font-size:12px;font-weight:600}
 .nwa .reply-mode-button svg{width:14px;height:14px}.nwa .regenerate-suggestion{width:34px;padding:0}.nwa .regenerate-suggestion svg{width:15px;height:15px}
-.nwa .reply-mode-popup{position:absolute;left:0;bottom:calc(100% + 6px);z-index:80;width:min(320px,calc(100vw - 28px));min-width:150px;max-height:min(70vh,520px);overflow:auto;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.16)}
+.nwa .reply-mode-backdrop{position:fixed;inset:0;z-index:89;background:rgba(10,20,35,.34)}
+.nwa .reply-mode-popup{position:fixed;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);z-index:90;width:min(680px,calc(100vw - 24px));min-width:0;max-height:calc(100dvh - 32px);overflow:auto;padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 60px rgba(0,0,0,.28)}
 .nwa .reply-mode-popup button{display:block;width:100%;padding:7px 9px;border:0;border-radius:7px;background:none;color:var(--ink);text-align:left;font-size:13px}.nwa .reply-mode-popup button[aria-checked="true"]{background:var(--neutral-bg);font-weight:700}
 .nwa .regenerate-suggestion.is-loading svg{animation:nwa-spin .7s linear infinite}
 .nwa .suggestion-picker{margin-top:4px;padding-top:6px;border-top:1px solid var(--line)}
 .nwa .suggestion-picker-loading{display:flex;align-items:center;gap:7px;padding:12px 9px;color:var(--muted);font-size:12px}.nwa .suggestion-picker-loading svg{width:14px;height:14px;animation:nwa-spin .7s linear infinite}
-.nwa .reply-mode-popup .suggestion-option{margin-top:4px;padding:9px;background:var(--neutral-bg);white-space:normal}.nwa .suggestion-option b{display:block;margin-bottom:4px;font-size:11px;color:var(--accent)}.nwa .suggestion-option span{display:block;max-height:90px;overflow:hidden;white-space:pre-wrap;line-height:1.35}
+.nwa .reply-mode-popup .suggestion-option{margin-top:7px;padding:12px;background:var(--neutral-bg);white-space:normal}.nwa .suggestion-option b{display:block;margin-bottom:6px;font-size:12px;color:var(--accent)}.nwa .suggestion-option span{display:block;max-height:none;overflow:visible;white-space:pre-wrap;line-height:1.45}
 .nwa .reply-mode-popup .suggestion-regenerate{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;color:var(--accent);text-align:center;font-weight:650}.nwa .suggestion-regenerate svg{width:14px;height:14px}
 .nwa .composer-input-wrap{position:relative;min-width:0;width:100%}
 .nwa .comp textarea{display:block;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 11px;resize:none;min-height:52px;max-height:160px;width:100%;overflow-y:hidden}
