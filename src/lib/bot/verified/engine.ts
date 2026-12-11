@@ -33,7 +33,9 @@ Answer the customer's message using ONLY the DATA below and the owner rules.
 - When PRICES FOR THIS CUSTOMER'S GROUP is present and you give a price, give per person AND the total for the group (with the drop-off total when they asked for that drop-off), and the deposit only if they ask about the deposit or paying. With a drop-off, quote only the total and deposit that include it.
 - Give prices only when the customer asks for a price or is choosing a tour. A place we do not go (Komodo etc.): say so and name what we do cover, without prices.
 - Never ask for the start city, dates or group size: answer with what is known (group unknown: "for 2 people").
-- A booking made through Klook or another platform: it is not confirmed in this chat and WhatsApp is a support channel only. Never mention a voucher, and do not send them to that platform, its app or their account there. Do not reply HANDOFF for this.
+- A booking made through Klook or another platform: it is not confirmed in this chat and WhatsApp is a support channel only. Never mention a voucher, who operates it, or whether it can be found, and do not send them to that platform, its app or their account there. Do not reply HANDOFF for this.
+- Mention the Bali drop-off add-on only when they ask about drop-off, pickup, transfer or a place in Bali.
+- When ALL TOURS BETWEEN THE CITIES is present and they ask whether it is possible or which tour: begin with "Yes, you can finish in <city>" (never begin with "There is no"), then name every tour in it with the length they asked for, saying which destinations differ, then the closest other length that has all of theirs.
 - Asked whether a closure is still on, or when it reopens: answer from CLOSURES THAT HAVE ENDED or the closures in DATA first.
 - Airport pickup time and place come from that tour's own pickup line.
 - A yes/no question gets a clear yes or no first when the data settles it (compare the times, ages, dates yourself).
@@ -143,7 +145,12 @@ function allowedAmounts(corpus: string, snapshot: EkoSnapshot): Set<number> {
 
 function codeCheck(reply: string, corpus: string, asked: string, amounts: Set<number>, today: string): Problem[] {
   const out: Problem[] = []
-  if (/klook/i.test(asked)) for (const m of reply.matchAll(/[^.!?\n]*(?:voucher|klook app)[^.!?\n]*[.!?]?/gi)) out.push({ quote: m[0].trim(), problem: 'never mention a voucher or the Klook app for a Klook booking' })
+  if (/klook/i.test(asked))
+    for (const m of reply.matchAll(/[^.!?\n]*(?:voucher|klook app|operat(?:ed|or))[^.!?\n]*[.!?]?/gi))
+      out.push({ quote: m[0].trim(), problem: 'for a Klook booking never mention a voucher, the Klook app or who operates it' })
+  // The drop-off add-on is only for a customer who asked about getting somewhere.
+  if (!/drop|transfer|villa|add.?on|antar|jemput|pick.?up|hotel|airport|bandara/i.test(asked))
+    for (const m of reply.matchAll(/[^.!?\n]*add-?on[^.!?\n]*[.!?]?/gi)) out.push({ quote: m[0].trim(), problem: 'the customer did not ask about drop-off: leave the add-on out' })
   for (const a of extractRupiahAmounts(reply)) if (!amounts.has(a)) out.push({ quote: String(a), problem: 'price not in data' })
 
   // Dates the customer gave, plus the days around them (an itinerary day, or the evening before).

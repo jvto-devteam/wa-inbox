@@ -69,16 +69,28 @@ function priceFacts(pax: number, asked: string, snapshot: EkoSnapshot): { lines:
   return { lines, totals }
 }
 
+// Every tour between the two cities the customer named, so none of them is left out or called impossible.
+function routeLines(asked: string, snapshot: EkoSnapshot): string[] {
+  const text = asked.toLowerCase()
+  const start = /(?:\bfrom|start(?:ing)? (?:in|from|at)|arriv\w* (?:in|at))\s+(surabaya|bali)/.exec(text)?.[1]
+  const end = /(?:finish\w*|end\w*|drop(?:ped)?[ -]?off|continue)(?: (?:the )?(?:tour|trip))? (?:in|at|to)\s+(surabaya|bali)/.exec(text)?.[1]
+  if (!start || !end) return []
+  const found = snapshot.packages.filter((p) => p.originCity.toLowerCase() === start && p.endCity.toLowerCase() === end)
+  return found.map((p) => `- ${p.days}D${p.nights}N ${p.name}: ${p.route.join(', ')}`)
+}
+
 export function computeFacts(input: { inboundText: string; history: { role: string; content: string }[]; snapshot: EkoSnapshot; today: string }): ComputedFacts {
   const customer = [...input.history.filter((h) => h.role === 'user').map((h) => h.content), input.inboundText].reverse()
   const pax = customer.map(parsePaxVerified).find((n) => n !== null) ?? null
   const dates = dateLines(customer, input.snapshot, input.today)
+  const routes = routeLines(customer.join('\n'), input.snapshot)
   const prices = pax === null ? { lines: [], totals: [] } : priceFacts(pax, customer.join('\n'), input.snapshot)
   // A closure that ended lately: customers still ask whether it is on.
   const ended = input.snapshot.closures
     .filter((c) => c.scope === 'authority' && c.end < input.today && Date.parse(input.today) - Date.parse(c.end) < 120 * 864e5)
     .map((c) => `- ${c.area} was closed from ${long(c.start)} to ${long(c.end)} (${c.reason}). That closure has ENDED: it is open again.`)
   const text = [
+    ...(routes.length ? ['## ALL TOURS BETWEEN THE CITIES THIS CUSTOMER NAMED (complete list)', ...routes] : []),
     ...(ended.length ? ['## CLOSURES THAT HAVE ENDED', ...ended] : []),
     ...(dates.length ? ['## DATE FACTS (computed by code; never work out a weekday or closure yourself)', ...dates] : []),
     ...(prices.lines.length ? [`## PRICES FOR THIS CUSTOMER'S GROUP OF ${pax} (computed by code; use these numbers)`, ...prices.lines] : []),

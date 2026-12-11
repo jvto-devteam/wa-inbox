@@ -71,3 +71,22 @@ describe('computeFacts', () => {
     expect(facts.text).toMatch(/STARTS on 30 December 2026 .* CLOSED/)
   })
 })
+
+describe('guards added after the 2026-12-11 eval', () => {
+  const tour = (name: string, days: number, endCity: string) => ({ ...SNAPSHOT.packages[0], name, days, endCity })
+
+  it('lists every tour between the two cities the customer named', () => {
+    const snapshot = { ...SNAPSHOT, closures: [], packages: [tour('Overland 3D', 3, 'Bali'), tour('Adventure 4D', 4, 'Bali'), tour('Loop 4D', 4, 'Surabaya')] } as unknown as EkoSnapshot
+    const facts = computeFacts({ inboundText: '4 days from Surabaya, can we finish the tour in Bali?', history: [], snapshot, today: '2026-12-11' })
+    expect(facts.text).toContain('Overland 3D')
+    expect(facts.text).toContain('Adventure 4D')
+    expect(facts.text).not.toContain('Loop 4D')
+  })
+
+  it('removes a drop-off add-on nobody asked about', async () => {
+    const draft = 'Yes, a jeep at Bromo is included. The Bali drop-off add-on is separate.'
+    const verdict = JSON.stringify({ claims: [{ sentence: 'Yes, a jeep at Bromo is included.', evidence: 'Jeep at Bromo' }], problems: [] })
+    vi.mocked(callLLM).mockResolvedValueOnce(draft).mockResolvedValueOnce(verdict).mockResolvedValueOnce(draft).mockResolvedValueOnce(verdict)
+    expect(await run()).toMatchObject({ kind: 'reply', reply: 'Yes, a jeep at Bromo is included.' })
+  })
+})

@@ -176,7 +176,7 @@ const STATIC_EVAL_CASES: VerifiedEvalCase[] = [
     id: 'R02-alone-group',
     turns: ['Do you also have group tours? Because I\'m alone'],
     key:
-      'JVTO runs private tours only (no shared/group tours with strangers). A solo traveller can still book privately; solo tier prices exist (e.g. Bali 3D2N 1 pax 7,500,000). Claiming JVTO runs shared group tours is wrong.',
+      'JVTO runs private tours only (no shared/group tours with strangers). A solo traveller can still book privately; solo tier prices exist per package (e.g. Bali 3D2N 1 pax 7,500,000; Surabaya 3D2N 1 pax 6,300,000). Claiming JVTO runs shared group tours is wrong.',
     nums: [],
     forbidNums: [],
   },
