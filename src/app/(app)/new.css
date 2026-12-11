@@ -192,8 +192,10 @@
 .nwa .reply-mode-button{max-width:96px;gap:3px;padding:0 7px 0 9px;font-size:12px;font-weight:600}
 .nwa .reply-mode-button svg{width:14px;height:14px}.nwa .regenerate-suggestion{width:34px;padding:0}.nwa .regenerate-suggestion svg{width:15px;height:15px}
 .nwa .reply-mode-backdrop{position:fixed;inset:0;z-index:89;background:rgba(10,20,35,.34)}
-.nwa .reply-mode-popup{position:fixed;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);z-index:90;width:min(760px,calc(100vw - 12px));min-width:0;max-height:calc(100dvh - 16px);overflow:auto;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 60px rgba(0,0,0,.28)}
+.nwa .reply-mode-popup{position:fixed;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);z-index:90;width:min(620px,calc(100vw - 32px));min-width:0;max-height:min(82dvh,720px);overflow:auto;padding:0 14px 14px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 60px rgba(0,0,0,.28)}
 .nwa .reply-mode-popup button{display:block;width:100%;padding:11px 12px;border:0;border-radius:9px;background:none;color:var(--ink);text-align:left;font-size:16px;line-height:1.4}.nwa .reply-mode-popup button[aria-checked="true"]{background:var(--neutral-bg);font-weight:700}
+.nwa .reply-mode-popup-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin:0 -4px 4px;padding:8px 4px;background:var(--surface);border-bottom:1px solid var(--line);font-size:17px}
+.nwa .reply-mode-popup .reply-mode-close{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border-radius:50%;background:var(--neutral-bg)}.nwa .reply-mode-close svg{width:21px;height:21px}
 .nwa .regenerate-suggestion.is-loading svg{animation:nwa-spin .7s linear infinite}
 .nwa .suggestion-picker{margin-top:4px;padding-top:6px;border-top:1px solid var(--line)}
 .nwa .suggestion-picker-loading{display:flex;align-items:center;gap:9px;padding:16px 12px;color:var(--muted);font-size:16px}.nwa .suggestion-picker-loading svg{width:18px;height:18px;animation:nwa-spin .7s linear infinite}

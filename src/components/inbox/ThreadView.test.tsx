@@ -794,6 +794,11 @@ describe('ThreadView header — toggle bot', () => {
       ([url, init]) => String(url).endsWith(`/messages/${inbound.id}/draft`) && init?.method === 'POST'
     )).toHaveLength(generatedBeforeReopen)
 
+    fireEvent.click(screen.getByRole('button', { name: 'Tutup pilihan mode' }))
+    expect(screen.queryByRole('menu', { name: 'Mode dan usulan balasan' })).not.toBeInTheDocument()
+    fireEvent.click(modeButton())
+    expect(screen.getByRole('button', { name: 'Pilih usulan 1' })).toBeInTheDocument()
+
     fireEvent.click(screen.getByRole('button', { name: 'Generate ulang' }))
     await waitFor(() => {
       const regenerateCall = fetchMock.mock.calls.find(

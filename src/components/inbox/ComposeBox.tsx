@@ -818,6 +818,17 @@ export function ComposeBox({
               <>
               <div className="reply-mode-backdrop" aria-hidden="true" onClick={() => setModeMenuOpen(false)} />
               <div className="reply-mode-popup" role="menu" aria-label="Mode dan usulan balasan">
+                <div className="reply-mode-popup-head">
+                  <strong>Pilih mode balasan</strong>
+                  <button
+                    type="button"
+                    className="reply-mode-close"
+                    aria-label="Tutup pilihan mode"
+                    onClick={() => setModeMenuOpen(false)}
+                  >
+                    <X aria-hidden="true" />
+                  </button>
+                </div>
                 {REPLY_MODE_OPTIONS.map(([mode, label]) => (
                   <button
                     key={mode}
