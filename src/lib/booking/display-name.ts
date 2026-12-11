@@ -29,9 +29,9 @@ export function bookingGuestName(bookingData: unknown): string | null {
 export function contactDisplayName(
   contactName: string | null,
   guestName: string | null,
-  fallback: string
+  fallback: string | null | undefined
 ): string {
-  const base = contactName?.trim() || fallback
+  const base = contactName?.trim() || fallback?.trim() || 'Tanpa nama'
   if (guestName && guestName.trim().toLowerCase() !== base.toLowerCase()) {
     return `${base} (${guestName.trim()})`
   }

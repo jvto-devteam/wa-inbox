@@ -167,6 +167,18 @@ describe('ConversationListItem', () => {
 // Tahap 1C: hierarki satu baris. Yang diuji di sini adalah apa yang harus bisa DIPINDAI
 // sekilas -- nama, cuplikan, waktu, belum-dibaca, label, dan status bot -- bukan rupanya.
 describe('ConversationListItem — hierarki satu baris', () => {
+  it('tetap merender kontak lama tanpa nama dan tanpa nomor', () => {
+    render(
+      <ConversationListItem
+        conversation={{ ...summary, contactName: null, contactPhone: null } as never}
+        onClick={() => {}}
+      />
+    )
+
+    expect(screen.getByText('Tanpa nama')).toBeInTheDocument()
+    expect(screen.getByText('TN')).toBeInTheDocument()
+  })
+
   it('menandai baris yang sedang dibuka dengan aria-current, bukan hanya dengan warna latar', () => {
     const { rerender } = render(<ConversationListItem conversation={summary} onClick={() => {}} active />)
     expect(screen.getByRole('button')).toHaveAttribute('aria-current', 'true')

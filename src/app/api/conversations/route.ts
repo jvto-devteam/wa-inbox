@@ -122,7 +122,7 @@ export async function GET(req: Request) {
   return NextResponse.json(conversations.map((c, i) => ({
     id: c.id,
     contactName: c.contact.name,
-    contactPhone: c.contact.phone,
+    contactPhone: c.contact.phone ?? '',
     avatarUrl: c.contact.avatarUrl,
     // Daftar hanya membutuhkan cuplikan. Beberapa pesan produksi mencapai 20 ribu karakter;
     // mengirim dan merender seluruhnya pada 50 baris membuat WebView Android kehabisan sumber
