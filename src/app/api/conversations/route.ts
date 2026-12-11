@@ -12,6 +12,11 @@ export async function GET(req: Request) {
   const orderChannel = url.searchParams.get('orderChannel')?.trim() || null
   const labelId = url.searchParams.get('labelId')?.trim() || null
   const platformParam = url.searchParams.get('platform')?.trim() || null
+  const groupParam = url.searchParams.get('group')?.trim().toUpperCase() || null
+  const groups = ['JVTO', 'KLOOK', 'CREW', 'VENDOR', 'OTHER'] as const
+  if (groupParam !== null && !groups.includes(groupParam as (typeof groups)[number])) {
+    return NextResponse.json({ error: 'group tidak valid' }, { status: 400 })
+  }
   // Validated against the enum's actual values -- never hand a raw query string to Prisma as
   // a Platform. An unrecognized value is a caller bug (typo, stale link), not "show nothing
   // filtered", so it's rejected rather than silently ignored or silently matching zero rows.
@@ -34,6 +39,22 @@ export async function GET(req: Request) {
   }
   if (orderChannel) {
     where.orderChannel = orderChannel
+  }
+  if (groupParam === 'JVTO' || groupParam === 'KLOOK') {
+    where.orderChannel = groupParam
+  } else if (groupParam === 'CREW' || groupParam === 'VENDOR') {
+    where.labels = {
+      some: { label: { name: { equals: groupParam === 'CREW' ? 'Crew' : 'Vendor', mode: 'insensitive' } } },
+    }
+  } else if (groupParam === 'OTHER') {
+    where.AND = [
+      { OR: [{ orderChannel: null }, { orderChannel: { notIn: ['JVTO', 'KLOOK'] } }] },
+      {
+        labels: {
+          none: { label: { name: { in: ['Crew', 'Vendor'], mode: 'insensitive' } } },
+        },
+      },
+    ]
   }
   // The inbox filter row is single-select (one pill active at a time), so the UI never sends
   // both -- but nothing here stops a caller from combining them, same as `q` above.

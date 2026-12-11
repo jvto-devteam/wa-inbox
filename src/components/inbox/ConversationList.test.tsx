@@ -71,66 +71,60 @@ afterEach(() => {
 })
 
 describe('ConversationList initial load', () => {
-  it('fetches the WhatsApp-filtered list immediately on mount', async () => {
+  it('fetches the unfiltered list immediately on mount', async () => {
     render(<ConversationList selectedId={null} onSelect={() => {}} />)
 
     // No timer advance at all -- the very first load must not wait on anything.
     await advanceTimers(0)
 
-    // Default filter is the WhatsApp platform tab (see ConversationList's initial state) --
-    // day one after deploy shows exactly what the team sees today.
-    expect(fetch).toHaveBeenCalledWith('/api/conversations?platform=WHATSAPP')
+    expect(fetch).toHaveBeenCalledWith('/api/conversations')
   })
 })
 
-describe('ConversationList filter row (channel + label)', () => {
+describe('ConversationList fixed group filters', () => {
   const CHANNELS = ['JVTO', 'KLOOK']
   const LABELS = [
     { id: 'lbl_1', name: 'VIP', color: '#3C6B42' },
     { id: 'lbl_2', name: 'Komplain', color: '#B23B3B' },
   ]
 
-  it('still renders the filter row for its platform tabs when there is neither a channel nor a label yet', async () => {
+  it('selalu menampilkan enam tab tetap', async () => {
     mockConversationsFetch([], [], [])
     render(<ConversationList selectedId={null} onSelect={() => {}} />)
     await advanceTimers(0)
 
-    // SHIPPED_PLATFORMS (WhatsApp, Facebook) is a fixed constant, not derived from data -- so
-    // unlike the channel/label pills, the platform tabs (and the row that holds them) show up
-    // even before any booking channel or label exists.
     expect(screen.getByRole('group', { name: 'Filter inbox' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'WhatsApp' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Facebook' })).toBeInTheDocument()
+    for (const name of ['Semua', 'JVTO', 'Klook', 'Crew', 'Vendor', 'Lainnya']) {
+      expect(screen.getByRole('button', { name })).toBeInTheDocument()
+    }
   })
 
-  it('renders Semua + platform tabs + one button per channel and per label, with WhatsApp active by default', async () => {
+  it('Semua aktif secara default dan tab dinamis lama tidak tampil', async () => {
     mockConversationsFetch([], CHANNELS, LABELS)
     render(<ConversationList selectedId={null} onSelect={() => {}} />)
     await advanceTimers(0)
 
     const group = screen.getByRole('group', { name: 'Filter inbox' })
-    expect(screen.getByRole('button', { name: 'Semua' })).toHaveAttribute('aria-pressed', 'false')
-    expect(screen.getByRole('button', { name: 'WhatsApp' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: 'Facebook' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: 'Semua' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'JVTO' })).toHaveAttribute('aria-pressed', 'false')
-    expect(screen.getByRole('button', { name: 'KLOOK' })).toHaveAttribute('aria-pressed', 'false')
-    expect(screen.getByRole('button', { name: 'VIP' })).toHaveAttribute('aria-pressed', 'false')
-    expect(screen.getByRole('button', { name: 'Komplain' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: 'Klook' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.queryByRole('button', { name: 'VIP' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Komplain' })).not.toBeInTheDocument()
     expect(group).toBeInTheDocument()
   })
 
-  it('re-fetches with the platform param when a platform pill is clicked, and marks it active', async () => {
+  it('Crew memakai filter grup dan menjadi aktif', async () => {
     mockConversationsFetch([], CHANNELS, LABELS)
     render(<ConversationList selectedId={null} onSelect={() => {}} />)
     await advanceTimers(0)
     vi.mocked(fetch).mockClear()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Facebook' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Crew' }))
     await advanceTimers(300)
 
-    expect(fetch).toHaveBeenCalledWith('/api/conversations?platform=FACEBOOK')
-    expect(screen.getByRole('button', { name: 'Facebook' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: 'WhatsApp' })).toHaveAttribute('aria-pressed', 'false')
+    expect(fetch).toHaveBeenCalledWith('/api/conversations?group=CREW')
+    expect(screen.getByRole('button', { name: 'Crew' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Semua' })).toHaveAttribute('aria-pressed', 'false')
   })
 
   it('renders a channel-only row when there are no labels yet', async () => {
@@ -151,26 +145,26 @@ describe('ConversationList filter row (channel + label)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'JVTO' }))
     await advanceTimers(300)
 
-    expect(fetch).toHaveBeenCalledWith('/api/conversations?orderChannel=JVTO')
+    expect(fetch).toHaveBeenCalledWith('/api/conversations?group=JVTO')
     expect(screen.getByRole('button', { name: 'JVTO' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'Semua' })).toHaveAttribute('aria-pressed', 'false')
   })
 
-  it('re-fetches with labelId when a label pill is clicked, and marks it active', async () => {
+  it('Vendor memakai filter grup dan menjadi aktif', async () => {
     mockConversationsFetch([], CHANNELS, LABELS)
     render(<ConversationList selectedId={null} onSelect={() => {}} />)
     await advanceTimers(0)
     vi.mocked(fetch).mockClear()
 
-    fireEvent.click(screen.getByRole('button', { name: 'VIP' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Vendor' }))
     await advanceTimers(300)
 
-    expect(fetch).toHaveBeenCalledWith('/api/conversations?labelId=lbl_1')
-    expect(screen.getByRole('button', { name: 'VIP' })).toHaveAttribute('aria-pressed', 'true')
+    expect(fetch).toHaveBeenCalledWith('/api/conversations?group=VENDOR')
+    expect(screen.getByRole('button', { name: 'Vendor' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'Semua' })).toHaveAttribute('aria-pressed', 'false')
   })
 
-  it('picking a label deactivates a previously active channel pill, and vice versa', async () => {
+  it('memilih grup lain menonaktifkan grup sebelumnya', async () => {
     mockConversationsFetch([], CHANNELS, LABELS)
     render(<ConversationList selectedId={null} onSelect={() => {}} />)
     await advanceTimers(0)
@@ -179,11 +173,11 @@ describe('ConversationList filter row (channel + label)', () => {
     await advanceTimers(300)
     expect(screen.getByRole('button', { name: 'JVTO' })).toHaveAttribute('aria-pressed', 'true')
 
-    fireEvent.click(screen.getByRole('button', { name: 'VIP' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Crew' }))
     await advanceTimers(300)
 
     expect(screen.getByRole('button', { name: 'JVTO' })).toHaveAttribute('aria-pressed', 'false')
-    expect(screen.getByRole('button', { name: 'VIP' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Crew' })).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('returns to the unfiltered list when Semua is clicked again', async () => {
@@ -191,7 +185,7 @@ describe('ConversationList filter row (channel + label)', () => {
     render(<ConversationList selectedId={null} onSelect={() => {}} />)
     await advanceTimers(0)
 
-    fireEvent.click(screen.getByRole('button', { name: 'VIP' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Lainnya' }))
     await advanceTimers(300)
     vi.mocked(fetch).mockClear()
 
@@ -203,9 +197,8 @@ describe('ConversationList filter row (channel + label)', () => {
   })
 })
 
-// The platform badge (WhatsApp/Facebook per row) is only useful where rows from more than one
-// platform can appear side by side -- the "Semua" tab. On a single-platform tab every row
-// already agrees on its platform, so the badge would be uniform noise rather than information.
+// Semua tab grup dapat berisi beberapa platform pesan sekaligus, jadi badge platform tetap
+// terlihat pada setiap grup.
 describe('ConversationList platform badge visibility', () => {
   function conversation(id: string, overrides: Record<string, unknown> = {}) {
     return {
@@ -227,12 +220,12 @@ describe('ConversationList platform badge visibility', () => {
 
   // Scoped to the rows container throughout -- "Facebook"/"WhatsApp" is also the
   // text of the filter row's own tab buttons, which must not be mistaken for the row badge.
-  it('hides the platform badge on the default WhatsApp tab', async () => {
+  it('shows the platform badge on the default Semua tab', async () => {
     mockConversationsFetch([conversation('a')])
     render(<ConversationList selectedId={null} onSelect={() => {}} />)
     await advanceTimers(0)
 
-    expect(within(rowsEl()).queryByText('WhatsApp')).not.toBeInTheDocument()
+    expect(within(rowsEl()).getByText('WhatsApp')).toBeInTheDocument()
   })
 
   it('shows the platform badge once "Semua" is selected', async () => {
@@ -246,7 +239,7 @@ describe('ConversationList platform badge visibility', () => {
     expect(within(rowsEl()).getByText('Facebook')).toBeInTheDocument()
   })
 
-  it('hides the platform badge again after switching to a single-platform tab', async () => {
+  it('keeps the platform badge after switching to a group tab', async () => {
     mockConversationsFetch([conversation('a', { platform: 'FACEBOOK' })])
     render(<ConversationList selectedId={null} onSelect={() => {}} />)
     await advanceTimers(0)
@@ -255,10 +248,10 @@ describe('ConversationList platform badge visibility', () => {
     await advanceTimers(300)
     expect(within(rowsEl()).getByText('Facebook')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Facebook' }))
+    fireEvent.click(screen.getByRole('button', { name: 'JVTO' }))
     await advanceTimers(300)
 
-    expect(within(rowsEl()).queryByText('Facebook')).not.toBeInTheDocument()
+    expect(within(rowsEl()).getByText('Facebook')).toBeInTheDocument()
   })
 
   // GET /api/conversations only constrains channelIdentity when `platform` itself is the
@@ -274,14 +267,14 @@ describe('ConversationList platform badge visibility', () => {
     render(<ConversationList selectedId={null} onSelect={() => {}} />)
     await advanceTimers(0)
 
-    fireEvent.click(screen.getByRole('button', { name: 'KLOOK' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Klook' }))
     await advanceTimers(300)
 
     expect(within(rowsEl()).getByText('WhatsApp')).toBeInTheDocument()
     expect(within(rowsEl()).getByText('Facebook')).toBeInTheDocument()
   })
 
-  it('shows the platform badge when a label pill is active, since it can mix rows from more than one platform', async () => {
+  it('shows the platform badge when Crew is active, since it can mix rows from more than one platform', async () => {
     mockConversationsFetch(
       [conversation('a', { platform: 'WHATSAPP' }), conversation('b', { platform: 'FACEBOOK' })],
       [],
@@ -290,7 +283,7 @@ describe('ConversationList platform badge visibility', () => {
     render(<ConversationList selectedId={null} onSelect={() => {}} />)
     await advanceTimers(0)
 
-    fireEvent.click(screen.getByRole('button', { name: 'VIP' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Crew' }))
     await advanceTimers(300)
 
     expect(within(rowsEl()).getByText('WhatsApp')).toBeInTheDocument()
@@ -409,7 +402,7 @@ describe('ConversationList live updates', () => {
     })
     await advanceTimers(0)
 
-    expect(fetch).toHaveBeenCalledWith('/api/conversations?platform=WHATSAPP')
+    expect(fetch).toHaveBeenCalledWith('/api/conversations')
     expect(screen.getByText('Pelanggan Baru')).toBeInTheDocument()
   })
 
@@ -435,7 +428,7 @@ describe('ConversationList live updates', () => {
 
     // Re-fetching without the active filter would silently drop the agent's chosen pill
     // (and fall back to the unfiltered list).
-    expect(fetch).toHaveBeenCalledWith('/api/conversations?orderChannel=JVTO')
+    expect(fetch).toHaveBeenCalledWith('/api/conversations?group=JVTO')
   })
 
   it('ignores event types it does not handle', async () => {
@@ -620,7 +613,7 @@ describe('ConversationList session expiry', () => {
     vi.mocked(fetch).mockImplementation(() =>
       Promise.resolve({ ok: false, status: 500, json: () => Promise.resolve({ error: 'boom' }) } as Response)
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Facebook' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Lainnya' }))
     await advanceTimers(300)
 
     // A server error must not blank out the agent's inbox, and must not bounce them to login.

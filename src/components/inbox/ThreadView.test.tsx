@@ -48,9 +48,13 @@ class FakeEventSource {
   }
 }
 
-// Mode balasan berada sebagai dropdown di kiri kotak tulis.
-const modeSelect = () => screen.getByRole('combobox', { name: 'Mode balasan' })
-const findModeSelect = () => screen.findByRole('combobox', { name: 'Mode balasan' })
+// Mode balasan berada sebagai tombol popup di kiri kotak tulis.
+const modeButton = () => screen.getByRole('button', { name: /Mode balasan:/ })
+const findModeButton = () => screen.findByRole('button', { name: /Mode balasan:/ })
+async function chooseMode(label: 'Otomatis' | 'Suggest' | 'Manual') {
+  fireEvent.click(await findModeButton())
+  fireEvent.click(screen.getByRole('menuitemradio', { name: label }))
+}
 
 // Aksi per pesan (Balas, Minta usulan, Cek topik, ...) ada di menu panah gelembungnya.
 function openMessageMenu(index = 0) {
@@ -134,14 +138,14 @@ describe('ThreadView keyed by conversationId', () => {
     render(<Harness />)
 
     // conv_1 has the bot on: the bot switch is checked.
-    await waitFor(() => expect(modeSelect()).toHaveValue('AUTO'))
+    await waitFor(() => expect(modeButton()).toHaveAccessibleName('Mode balasan: Otomatis'))
 
     fireEvent.click(screen.getByText('switch'))
 
     // conv_2 has the bot off. If ThreadView carried over conv_1's `true`
     // instead of resetting on remount and re-fetching conv_2's own value,
     // the switch would incorrectly stay checked.
-    await waitFor(() => expect(modeSelect()).toHaveValue('MANUAL'))
+    await waitFor(() => expect(modeButton()).toHaveAccessibleName('Mode balasan: Manual'))
   })
 
   it("does not carry over the previous conversation's botEnabled value after switching (false -> true)", async () => {
@@ -156,14 +160,14 @@ describe('ThreadView keyed by conversationId', () => {
 
     // conv_1 has the bot off: switch unchecked, and the remount default (false) agrees.
     await waitFor(() => expect(fetch).toHaveBeenCalledWith(expect.stringContaining('conv_1')))
-    expect(modeSelect()).toHaveValue('MANUAL')
+    expect(modeButton()).toHaveAccessibleName('Mode balasan: Manual')
 
     fireEvent.click(screen.getByText('switch'))
 
     // conv_2 has the bot on — the switch must turn checked once conv_2's own
     // detail fetch resolves, proving the value is freshly sourced per
     // conversation rather than stuck at whatever conv_1 had (or the default).
-    await waitFor(() => expect(modeSelect()).toHaveValue('AUTO'))
+    await waitFor(() => expect(modeButton()).toHaveAccessibleName('Mode balasan: Otomatis'))
   })
 })
 
@@ -218,7 +222,7 @@ describe('ThreadView header identity', () => {
     render(<ThreadView conversationId="conv_mail" />)
 
     await waitFor(() => expect(screen.getByText('Tur Bromo 3D2N')).toBeInTheDocument())
-    expect(screen.queryByRole('combobox', { name: 'Mode balasan' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Mode balasan:/ })).not.toBeInTheDocument()
   })
 
   it('shows the "Room Tes" badge when isTest is true', async () => {
@@ -547,14 +551,14 @@ describe('ThreadView live handoff sync', () => {
 
     render(<ThreadView conversationId="conv_1" />)
 
-    await waitFor(() => expect(modeSelect()).toHaveValue('AUTO'))
+    await waitFor(() => expect(modeButton()).toHaveAccessibleName('Mode balasan: Otomatis'))
 
     const es = FakeEventSource.instances[0]
     act(() => {
       es.emit({ type: 'handoff.alert', conversationId: 'conv_1', contactName: 'David Setya' })
     })
 
-    await waitFor(() => expect(modeSelect()).toHaveValue('MANUAL'))
+    await waitFor(() => expect(modeButton()).toHaveAccessibleName('Mode balasan: Manual'))
   })
 
   it('ignores a handoff.alert event for a different conversation', async () => {
@@ -562,14 +566,14 @@ describe('ThreadView live handoff sync', () => {
 
     render(<ThreadView conversationId="conv_1" />)
 
-    await waitFor(() => expect(modeSelect()).toHaveValue('AUTO'))
+    await waitFor(() => expect(modeButton()).toHaveAccessibleName('Mode balasan: Otomatis'))
 
     const es = FakeEventSource.instances[0]
     act(() => {
       es.emit({ type: 'handoff.alert', conversationId: 'conv_other', contactName: 'Someone Else' })
     })
 
-    await waitFor(() => expect(modeSelect()).toHaveValue('AUTO'))
+    await waitFor(() => expect(modeButton()).toHaveAccessibleName('Mode balasan: Otomatis'))
   })
 })
 
@@ -692,14 +696,14 @@ describe('ThreadView header — toggle bot', () => {
     render(<ThreadView conversationId="conv_1" />)
 
     await waitForDetail(fetchMock)
-    expect(await findModeSelect()).toHaveValue('MANUAL')
+    expect(await findModeButton()).toHaveAccessibleName('Mode balasan: Manual')
   })
 
   it('dropdown mode menampilkan Otomatis saat bot aktif', async () => {
     vi.stubGlobal('fetch', mockFetchWithBotEnabled(true))
     render(<ThreadView conversationId="conv_1" />)
 
-    await waitFor(() => expect(modeSelect()).toHaveValue('AUTO'))
+    await waitFor(() => expect(modeButton()).toHaveAccessibleName('Mode balasan: Otomatis'))
   })
 
   it('klik Suggest mengirim PUT reply-mode dan memilihnya', async () => {
@@ -708,11 +712,11 @@ describe('ThreadView header — toggle bot', () => {
     render(<ThreadView conversationId="conv_1" />)
     await waitForDetail(fetchMock)
 
-    fireEvent.change(await findModeSelect(), { target: { value: 'SUGGEST' } })
+    await chooseMode('Suggest')
 
     expect(fetchMock).toHaveBeenCalledWith('/api/conversations/conv_1/reply-mode', expect.objectContaining({ method: 'PUT', body: JSON.stringify({ mode: 'SUGGEST' }) }))
-    await waitFor(() => expect(modeSelect()).toHaveValue('SUGGEST'))
-    expect(modeSelect().closest('.compose-line')).toContainElement(screen.getByRole('textbox', { name: 'Pesan' }))
+    await waitFor(() => expect(modeButton()).toHaveAccessibleName('Mode balasan: Suggest'))
+    expect(modeButton().closest('.compose-line')).toContainElement(screen.getByRole('textbox', { name: 'Pesan' }))
   })
 
   it('klik Suggest mengisi kolom pesan dengan usulan balasan bot', async () => {
@@ -761,13 +765,21 @@ describe('ThreadView header — toggle bot', () => {
     await waitForDetail(fetchMock)
     await screen.findByText(inbound.content)
 
-    fireEvent.change(await findModeSelect(), { target: { value: 'SUGGEST' } })
+    await chooseMode('Suggest')
 
     await waitFor(() => expect(screen.getByRole('textbox', { name: 'Pesan' })).toHaveValue(draft.text))
     expect(fetchMock).toHaveBeenCalledWith(
       `/api/conversations/conv_1/messages/${inbound.id}/draft`,
       expect.objectContaining({ method: 'POST', body: JSON.stringify({ ifAbsent: true }) })
     )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Buat ulang saran' }))
+    await waitFor(() => {
+      const regenerateCall = fetchMock.mock.calls.find(
+        ([url, init]) => String(url).endsWith(`/messages/${inbound.id}/draft`) && init?.method === 'POST' && init.body === undefined
+      )
+      expect(regenerateCall).toBeDefined()
+    })
   })
 
   it('gagal mengganti mode: pesan error dan pilihan tetap', async () => {
@@ -781,10 +793,10 @@ describe('ThreadView header — toggle bot', () => {
     render(<ThreadView conversationId="conv_1" />)
     await waitForDetail(fetchMock)
 
-    fireEvent.change(await findModeSelect(), { target: { value: 'SUGGEST' } })
+    await chooseMode('Suggest')
 
     expect(await screen.findByText('Gagal mengganti mode balasan')).toBeInTheDocument()
-    expect(modeSelect()).toHaveValue('MANUAL')
+    expect(modeButton()).toHaveAccessibleName('Mode balasan: Manual')
   })
 })
 

@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent } from 'react'
-import { FileText, Film, Image as ImageIcon, Music, X } from 'lucide-react'
+import { ChevronDown, FileText, Film, Image as ImageIcon, Music, RefreshCw, X } from 'lucide-react'
 import { SENDER_LABEL, type MessageView } from './MessageBubble'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -112,6 +112,7 @@ export function ComposeBox({
   followUp = false,
   replyMode,
   onReplyModeChange,
+  onRegenerateSuggestion,
   suggestedReply,
   suggestionLoading = false,
   onCancelReply,
@@ -150,6 +151,7 @@ export function ComposeBox({
   /** Mode balasan tampil menempel di kiri kotak tulis; email tidak mengirim prop ini. */
   replyMode?: ReplyMode
   onReplyModeChange?: (mode: ReplyMode) => void
+  onRegenerateSuggestion?: () => void
   /** Usulan baru dari mode Suggest; `key` membuat teks yang sama bisa diterapkan ulang. */
   suggestedReply?: { key: number; text: string } | null
   /** Menutup input dengan indikator singkat selama draft Suggest sedang dibuat. */
@@ -195,8 +197,10 @@ export function ComposeBox({
   const [uploading, setUploading] = useState(false)
   const [attachmentError, setAttachmentError] = useState<string | null>(null)
   const [attachMenuOpen, setAttachMenuOpen] = useState(false)
+  const [modeMenuOpen, setModeMenuOpen] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const attachMenuRef = useRef<HTMLDivElement>(null)
+  const modeMenuRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   // The OFFICIAL template currently being filled in (its variables need values before it can
   // be dispatched) -- null means the picker is just showing the list, not a param form.
@@ -285,6 +289,22 @@ export function ComposeBox({
       document.removeEventListener('keydown', onKeyDown)
     }
   }, [attachMenuOpen])
+
+  useEffect(() => {
+    if (!modeMenuOpen) return
+    function onPointerDown(e: MouseEvent) {
+      if (!modeMenuRef.current?.contains(e.target as Node)) setModeMenuOpen(false)
+    }
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setModeMenuOpen(false)
+    }
+    document.addEventListener('mousedown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [modeMenuOpen])
 
   // The local preview blob: URL is only ever useful for as long as this component (or this
   // particular selection) is alive -- revoking it whenever a selection is replaced or cleared
@@ -788,15 +808,50 @@ export function ComposeBox({
       )}
       <div className="compose-line">
         {replyMode && onReplyModeChange && (
-          <select
-            className="reply-mode-select"
-            aria-label="Mode balasan"
-            value={replyMode}
-            disabled={suggestionLoading}
-            onChange={(e) => onReplyModeChange(e.target.value as ReplyMode)}
-          >
-            {REPLY_MODE_OPTIONS.map(([mode, label]) => <option key={mode} value={mode}>{label}</option>)}
-          </select>
+          <div className="reply-mode-controls" ref={modeMenuRef}>
+            <button
+              type="button"
+              className="reply-mode-button"
+              aria-label={`Mode balasan: ${REPLY_MODE_OPTIONS.find(([mode]) => mode === replyMode)?.[1] ?? replyMode}`}
+              aria-haspopup="menu"
+              aria-expanded={modeMenuOpen}
+              disabled={suggestionLoading}
+              onClick={() => setModeMenuOpen((open) => !open)}
+            >
+              <span>{REPLY_MODE_OPTIONS.find(([mode]) => mode === replyMode)?.[1] ?? replyMode}</span>
+              <ChevronDown aria-hidden="true" />
+            </button>
+            {modeMenuOpen && (
+              <div className="reply-mode-popup" role="menu">
+                {REPLY_MODE_OPTIONS.map(([mode, label]) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={replyMode === mode}
+                    onClick={() => {
+                      setModeMenuOpen(false)
+                      if (mode !== replyMode || mode === 'SUGGEST') onReplyModeChange(mode)
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+            {replyMode === 'SUGGEST' && onRegenerateSuggestion && (
+              <button
+                type="button"
+                className={'regenerate-suggestion' + (suggestionLoading ? ' is-loading' : '')}
+                aria-label="Buat ulang saran"
+                title="Buat ulang saran"
+                disabled={suggestionLoading}
+                onClick={onRegenerateSuggestion}
+              >
+                <RefreshCw aria-hidden="true" />
+              </button>
+            )}
+          </div>
         )}
         <div className="composer-input-wrap" aria-busy={suggestionLoading}>
           <textarea

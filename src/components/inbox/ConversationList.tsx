@@ -1,21 +1,10 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ConversationListItem, type ConversationSummary } from './ConversationListItem'
-import type { LabelOption } from './LabelPicker'
 import { fetchJson } from '@/lib/fetch-json'
-import { SHIPPED_PLATFORMS, PLATFORM_LABEL } from '@/lib/channel/platform'
 
-// The filter row is single-select across three different dimensions -- a booking's origin
-// platform (orderChannel, e.g. JVTO/KLOOK), an operator-defined Label, and the messaging
-// platform the conversation itself came in on (WhatsApp/Facebook/...) -- so "which pill is
-// active" needs both which kind and which value, not just a bare id.
-//
-// 'channel' here is Conversation.orderChannel -- where a BOOKING originated -- not the
-// messaging platform. That is a different fact about the same row; see 'platform' below.
-type FilterOption =
-  | { kind: 'channel'; value: string }
-  | { kind: 'label'; value: string }
-  | { kind: 'platform'; value: string }
+type InboxGroup = 'JVTO' | 'KLOOK' | 'CREW' | 'VENDOR' | 'OTHER'
+type FilterOption = { kind: 'group'; value: InboxGroup }
 
 function sameFilter(a: FilterOption | null, b: FilterOption | null) {
   return a === b || (a !== null && b !== null && a.kind === b.kind && a.value === b.value)
@@ -24,9 +13,7 @@ function sameFilter(a: FilterOption | null, b: FilterOption | null) {
 // Pencarian ada di kotak cari bar atas (Shell), yang membuka percakapan langsung; daftar ini hanya memakai filter.
 function conversationsUrl(filter: FilterOption | null) {
   const params = new URLSearchParams()
-  if (filter?.kind === 'channel') params.set('orderChannel', filter.value)
-  if (filter?.kind === 'label') params.set('labelId', filter.value)
-  if (filter?.kind === 'platform') params.set('platform', filter.value)
+  if (filter) params.set('group', filter.value)
   const qs = params.toString()
   return qs ? `/api/conversations?${qs}` : '/api/conversations'
 }
@@ -74,11 +61,7 @@ export function ConversationList({
   onSelect: (id: string) => void
 }) {
   const [conversations, setConversations] = useState<ConversationSummary[]>([])
-  // Default WhatsApp, bukan null ("Semua") -- hari pertama setelah deploy tim melihat persis
-  // apa yang mereka lihat sekarang (satu-satunya platform yang pernah ada sebelum tab ini).
-  const [filter, setFilter] = useState<FilterOption | null>({ kind: 'platform', value: 'WHATSAPP' })
-  const [channels, setChannels] = useState<string[]>([])
-  const [allLabels, setAllLabels] = useState<LabelOption[]>([])
+  const [filter, setFilter] = useState<FilterOption | null>(null)
   // Hanya menandai permintaan PERTAMA. Menyalakan kerangka di setiap ganti filter akan membuat
   // daftar berkedip; hasil lama yang tinggal sebentar lebih tenang.
   const [firstLoadDone, setFirstLoadDone] = useState(false)
@@ -98,19 +81,6 @@ export function ConversationList({
   useEffect(() => {
     selectedIdRef.current = selectedId
   }, [selectedId])
-
-  // Distinct orderChannel values actually on file (JVTO/KLOOK/TWT/...), not a hardcoded list --
-  // whichever platforms have sent a booking so far are exactly the ones worth filtering by.
-  useEffect(() => {
-    fetchJson<string[]>('/api/conversations/order-channels').then(setChannels).catch(() => {})
-  }, [])
-
-  // Operator-defined labels, the other filterable dimension. Created/renamed from ContactPanel
-  // (a sibling, separate mount) -- a label made mid-session shows up here on the next full
-  // reload of this list, same as it does for the per-row label badges.
-  useEffect(() => {
-    fetchJson<LabelOption[]>('/api/labels').then(setAllLabels).catch(() => {})
-  }, [])
 
   // Opening a conversation is an immediate "I've seen this" signal, ahead of ThreadView's own
   // PATCH landing — without it the badge lingers for the length of that request.
@@ -245,21 +215,14 @@ export function ConversationList({
   return (
     // Kolom pertama .inbox (desain artifact): deret filter + daftar yang menggulung sendiri.
     <div className="col" role="region" aria-label="Daftar percakapan">
-      {(SHIPPED_PLATFORMS.length > 0 || channels.length > 0 || allLabels.length > 0) && (
-        // Tiga dimensi, satu pilihan: platform pesan, asal booking (orderChannel), label operator.
-        <div className="flt" id="i-flt" role="group" aria-label="Filter inbox">
-          {filterButton('all', filter === null, () => setFilter(null), 'Semua')}
-          {SHIPPED_PLATFORMS.map((p) =>
-            filterButton(`platform:${p}`, sameFilter(filter, { kind: 'platform', value: p }), () => setFilter({ kind: 'platform', value: p }), PLATFORM_LABEL[p])
-          )}
-          {channels.map((c) =>
-            filterButton(`channel:${c}`, sameFilter(filter, { kind: 'channel', value: c }), () => setFilter({ kind: 'channel', value: c }), c)
-          )}
-          {allLabels.map((l) =>
-            filterButton(`label:${l.id}`, sameFilter(filter, { kind: 'label', value: l.id }), () => setFilter({ kind: 'label', value: l.id }), l.name)
-          )}
-        </div>
-      )}
+      <div className="flt" id="i-flt" role="group" aria-label="Filter inbox">
+        {filterButton('all', filter === null, () => setFilter(null), 'Semua')}
+        {filterButton('group:JVTO', sameFilter(filter, { kind: 'group', value: 'JVTO' }), () => setFilter({ kind: 'group', value: 'JVTO' }), 'JVTO')}
+        {filterButton('group:KLOOK', sameFilter(filter, { kind: 'group', value: 'KLOOK' }), () => setFilter({ kind: 'group', value: 'KLOOK' }), 'Klook')}
+        {filterButton('group:CREW', sameFilter(filter, { kind: 'group', value: 'CREW' }), () => setFilter({ kind: 'group', value: 'CREW' }), 'Crew')}
+        {filterButton('group:VENDOR', sameFilter(filter, { kind: 'group', value: 'VENDOR' }), () => setFilter({ kind: 'group', value: 'VENDOR' }), 'Vendor')}
+        {filterButton('group:OTHER', sameFilter(filter, { kind: 'group', value: 'OTHER' }), () => setFilter({ kind: 'group', value: 'OTHER' }), 'Lainnya')}
+      </div>
 
       <div className="rows" id="i-rows">
         {!firstLoadDone ? (
@@ -273,11 +236,8 @@ export function ConversationList({
               conversation={c}
               active={c.id === selectedId}
               onClick={() => onSelect(c.id)}
-              // Hidden ONLY when a single platform tab is active (filter.kind === 'platform')
-              // -- that is the one state where every row on screen already agrees on its
-              // platform. Every other state -- "Semua", an orderChannel pill, a label pill --
-              // can mix rows from more than one platform (see GET /api/conversations).
-              showPlatformBadge={filter?.kind !== 'platform'}
+              // Semua grup dapat berisi lebih dari satu platform pesan.
+              showPlatformBadge
             />
           ))
         )}

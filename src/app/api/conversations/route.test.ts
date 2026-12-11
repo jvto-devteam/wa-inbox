@@ -181,6 +181,41 @@ describe('GET /api/conversations', () => {
     }))
   })
 
+  it.each(['JVTO', 'KLOOK'] as const)('filters group %s by booking orderChannel', async (group) => {
+    mockPrisma.conversation.findMany.mockResolvedValue([] as never)
+    await GET(new Request(`http://localhost/api/conversations?group=${group}`))
+    expect(mockPrisma.conversation.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { orderChannel: group },
+    }))
+  })
+
+  it.each([['CREW', 'Crew'], ['VENDOR', 'Vendor']] as const)('filters group %s by label name', async (group, label) => {
+    mockPrisma.conversation.findMany.mockResolvedValue([] as never)
+    await GET(new Request(`http://localhost/api/conversations?group=${group}`))
+    expect(mockPrisma.conversation.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { labels: { some: { label: { name: { equals: label, mode: 'insensitive' } } } } },
+    }))
+  })
+
+  it('filters OTHER to conversations outside JVTO/KLOOK and without Crew/Vendor labels', async () => {
+    mockPrisma.conversation.findMany.mockResolvedValue([] as never)
+    await GET(new Request('http://localhost/api/conversations?group=OTHER'))
+    expect(mockPrisma.conversation.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: {
+        AND: [
+          { OR: [{ orderChannel: null }, { orderChannel: { notIn: ['JVTO', 'KLOOK'] } }] },
+          { labels: { none: { label: { name: { in: ['Crew', 'Vendor'], mode: 'insensitive' } } } } },
+        ],
+      },
+    }))
+  })
+
+  it('rejects an unknown fixed inbox group', async () => {
+    const res = await GET(new Request('http://localhost/api/conversations?group=WHATSAPP'))
+    expect(res.status).toBe(400)
+    expect(mockPrisma.conversation.findMany).not.toHaveBeenCalled()
+  })
+
   it('combines a search query and an orderChannel filter rather than one overriding the other', async () => {
     mockPrisma.conversation.findMany.mockResolvedValue([] as never)
     await GET(new Request('http://localhost/api/conversations?q=ijen&orderChannel=JVTO'))

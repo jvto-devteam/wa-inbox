@@ -260,18 +260,22 @@ export function ThreadView({
     }
   }
 
-  async function changeMode(mode: ReplyMode) {
+  async function changeMode(mode: ReplyMode, regenerate = false) {
     setBotToggleError(null)
     if (mode === 'SUGGEST') setSuggestionLoading(true)
-    let modeChanged = false
+    let modeChanged = regenerate
     try {
-      const result = await fetchJson<{ replyMode: ReplyMode }>(`/api/conversations/${conversationId}/reply-mode`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode }),
-      })
-      setReplyMode(result.replyMode)
-      modeChanged = true
+      const result = regenerate
+        ? { replyMode: 'SUGGEST' as const }
+        : await fetchJson<{ replyMode: ReplyMode }>(`/api/conversations/${conversationId}/reply-mode`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ mode }),
+          })
+      if (!regenerate) {
+        setReplyMode(result.replyMode)
+        modeChanged = true
+      }
 
       if (result.replyMode !== 'SUGGEST') return
 
@@ -286,14 +290,17 @@ export function ThreadView({
         return
       }
 
-      let draft = source.draft
+      // Regenerate selalu POST tanpa ifAbsent agar model benar-benar menyusun ulang. Pilihan
+      // Suggest pertama tetap memakai draft yang sudah ada bila tersedia.
+      let draft = regenerate ? null : source.draft
       if (!draft) {
         draft = await fetchJson<MessageDraftView>(
           `/api/conversations/${conversationId}/messages/${source.id}/draft`,
           {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ifAbsent: true }),
+            ...(regenerate
+              ? {}
+              : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ifAbsent: true }) }),
           }
         )
         handleDraftChange(source.id, draft)
@@ -518,6 +525,7 @@ export function ThreadView({
         // Bot tidak pernah menjawab email (D1), jadi dropdown mode tidak ditampilkan di sana.
         replyMode={isEmail ? undefined : replyMode}
         onReplyModeChange={isEmail ? undefined : (mode) => void changeMode(mode)}
+        onRegenerateSuggestion={isEmail ? undefined : () => void changeMode('SUGGEST', true)}
         suggestedReply={suggestedReply}
         suggestionLoading={suggestionLoading}
         replyingTo={replyingTo}

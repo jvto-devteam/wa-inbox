@@ -183,7 +183,13 @@
 .nwa .m.s{align-self:center;background:var(--neutral-bg);color:var(--muted);border-radius:99px;font-size:12px;padding:2px 12px;max-width:100%}
 .nwa .comp{border-top:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:8px}
 .nwa .compose-line{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:end}
-.nwa .reply-mode-select{height:34px;max-width:96px;border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:0 22px 0 8px;font-size:12px;font-weight:600}
+.nwa .reply-mode-controls{position:relative;display:flex;align-items:center;gap:4px}
+.nwa .reply-mode-button,.nwa .regenerate-suggestion{height:34px;border:1px solid var(--line);background:var(--surface);border-radius:9px;color:var(--ink);display:flex;align-items:center;justify-content:center}
+.nwa .reply-mode-button{max-width:96px;gap:3px;padding:0 7px 0 9px;font-size:12px;font-weight:600}
+.nwa .reply-mode-button svg{width:14px;height:14px}.nwa .regenerate-suggestion{width:34px;padding:0}.nwa .regenerate-suggestion svg{width:15px;height:15px}
+.nwa .reply-mode-popup{position:absolute;left:0;bottom:calc(100% + 6px);z-index:80;min-width:112px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.16)}
+.nwa .reply-mode-popup button{display:block;width:100%;padding:7px 9px;border:0;border-radius:7px;background:none;color:var(--ink);text-align:left;font-size:13px}.nwa .reply-mode-popup button[aria-checked="true"]{background:var(--neutral-bg);font-weight:700}
+.nwa .regenerate-suggestion.is-loading svg{animation:nwa-spin .7s linear infinite}
 .nwa .composer-input-wrap{position:relative;min-width:0;width:100%}
 .nwa .comp textarea{display:block;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 11px;resize:none;min-height:52px;max-height:160px;width:100%;overflow-y:hidden}
 .nwa .suggestion-loading{position:absolute;inset:0;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:10px;background:var(--surface);color:var(--muted);font-size:13px;pointer-events:none}
@@ -483,7 +489,8 @@
  .nwa .comp{display:grid;grid-template-columns:minmax(0,1fr);column-gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));border-top:.5px solid var(--sep)}
  .nwa .comp .dbar{grid-column:1/-1;margin-bottom:8px}
  .nwa .compose-line{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr) auto;width:100%}
- .nwa .reply-mode-select{height:36px;max-width:88px;border:0;background-color:var(--neutral-bg);border-radius:18px;padding:0 20px 0 8px;font-size:12px}
+ .nwa .reply-mode-button,.nwa .regenerate-suggestion{height:36px;border:0;background-color:var(--neutral-bg);border-radius:18px}
+ .nwa .reply-mode-button{max-width:88px;padding:0 7px 0 9px;font-size:12px}.nwa .regenerate-suggestion{width:36px}
  .nwa .comp textarea{min-height:44px;max-height:144px;border:0;background:var(--neutral-bg);border-radius:22px;padding:11px 16px}
  .nwa .suggestion-loading{border-radius:22px;background:var(--neutral-bg);padding:0 16px}
  .nwa .comp #snd{align-self:end;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;font-size:0;display:grid;place-items:center}

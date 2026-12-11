@@ -6,6 +6,7 @@ const MAX_SUGGESTIONS = 3
 const SYSTEM =
   'Kamu menulis ulang satu balasan customer service menjadi 2 versi lain: satu lebih singkat, satu lebih hangat. ' +
   'Aturan: jangan mengubah fakta, angka, harga, jam, atau janji; jangan menambah informasi baru; pakai bahasa yang sama dengan balasan asli. ' +
+  'Tetap ramah dan natural untuk WhatsApp; boleh memakai *bold*, _italic_, emoji, dan list dengan tanda minus biasa; jangan memakai em dash atau en dash. ' +
   'Balas hanya JSON array berisi 2 string.'
 
 function stripCodeFence(raw: string): string {
