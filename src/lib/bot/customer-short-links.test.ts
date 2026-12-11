@@ -33,5 +33,11 @@ describe('customer short links', () => {
       reply: 'Lihat https://jvto.me/booking',
     })
   })
+
+  it('mengganti em dash dan en dash dengan tanda minus biasa', () => {
+    expect(enforceCustomerShortLinks('Private tour — no sharing. Harga Rp1–2 juta.')).toBe(
+      'Private tour - no sharing. Harga Rp1 - 2 juta.'
+    )
+  })
 })
 

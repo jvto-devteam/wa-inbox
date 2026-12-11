@@ -248,18 +248,15 @@ describe('ConversationListItem change-request label', () => {
   })
 })
 
-describe('ConversationListItem — mode balasan', () => {
+describe('ConversationListItem — mode balasan tidak ditampilkan', () => {
   const row = (replyMode: 'AUTO' | 'SUGGEST' | 'MANUAL') => ({
     id: 'c1', contactName: 'Ani', contactPhone: '1', avatarUrl: null, lastMessage: 'hai', lastMessageSentBy: 'CUSTOMER',
     lastMessageAt: new Date().toISOString(), replyMode, status: 'OPEN', isPinned: false, platform: null,
     orderChannel: null, pipelineStage: 'new', labels: [], unreadCount: 0,
   })
-  it.each([['SUGGEST', 'Suggest'], ['MANUAL', 'Manual']] as const)('%s menampilkan badge %s', (mode, label) => {
+  it.each(['AUTO', 'SUGGEST', 'MANUAL'] as const)('%s tidak menampilkan badge mode', (mode) => {
     render(<ConversationListItem conversation={row(mode) as never} onClick={() => {}} />)
-    expect(screen.getByText(label)).toBeInTheDocument()
-  })
-  it('AUTO tanpa badge mode', () => {
-    render(<ConversationListItem conversation={row('AUTO') as never} onClick={() => {}} />)
+    expect(screen.queryByText('Otomatis')).not.toBeInTheDocument()
     expect(screen.queryByText('Suggest')).not.toBeInTheDocument()
     expect(screen.queryByText('Manual')).not.toBeInTheDocument()
   })

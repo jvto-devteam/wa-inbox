@@ -140,11 +140,6 @@ export function ConversationListItem({
               {STAGE_LABELS[conversation.pipelineStage] ?? conversation.pipelineStage}
             </span>
           )}
-          {conversation.replyMode !== 'AUTO' && !isEmail && (
-            <span className="lb" style={{ '--c': conversation.replyMode === 'SUGGEST' ? 'var(--accent)' : 'var(--muted)' } as Css}>
-              {conversation.replyMode === 'SUGGEST' ? 'Suggest' : 'Manual'}
-            </span>
-          )}
           {(conversation.openChangeRequests ?? 0) > 0 && (
             <span className="lb" style={{ '--c': 'var(--warn)' } as Css} title="Permintaan perubahan · belum dipenuhi">Perubahan</span>
           )}

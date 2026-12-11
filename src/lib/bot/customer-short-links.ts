@@ -72,14 +72,17 @@ function shortLinkFor(raw: string): string | null {
 /**
  * Semua URL customer-facing harus berupa short link jvto.me. URL panjang yang punya pasangan
  * di daftar redirect diganti; URL eksternal/tidak dikenal dibuang agar model tidak bisa
- * mengirim link karangan. Teks selain URL tidak disentuh.
+ * mengirim link karangan. Em dash/en dash juga dinormalkan ke minus biasa agar gaya jawaban
+ * WhatsApp tidak terasa seperti teks AI.
  */
 export function enforceCustomerShortLinks(text: string): string {
-  return text.replace(URL_PATTERN, (matched) => {
-    const trailing = matched.match(TRAILING_PUNCTUATION)?.[0] ?? ''
-    const raw = trailing ? matched.slice(0, -trailing.length) : matched
-    return `${shortLinkFor(raw) ?? ''}${trailing}`
-  })
+  return text
+    .replace(URL_PATTERN, (matched) => {
+      const trailing = matched.match(TRAILING_PUNCTUATION)?.[0] ?? ''
+      const raw = trailing ? matched.slice(0, -trailing.length) : matched
+      return `${shortLinkFor(raw) ?? ''}${trailing}`
+    })
+    .replace(/\s*[—–]\s*/g, ' - ')
 }
 
 /** Titik bersama jawaban AUTO dan draft SUGGEST sebelum hasilnya meninggalkan orkestrator. */
