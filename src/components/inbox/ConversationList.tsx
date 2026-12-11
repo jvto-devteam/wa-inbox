@@ -14,6 +14,9 @@ function sameFilter(a: FilterOption | null, b: FilterOption | null) {
 // Pencarian ada di kotak cari bar atas (Shell), yang membuka percakapan langsung; daftar ini hanya memakai filter.
 function conversationsUrl(filter: FilterOption | null, query = '', offset = 0) {
   const params = new URLSearchParams()
+  // Inbox operasional saat ini khusus WhatsApp. Kanal lain tetap tersimpan, tetapi tidak ikut
+  // dimuat atau dicari di daftar ini.
+  params.set('platform', 'WHATSAPP')
   if (filter) params.set('group', filter.value)
   if (query) params.set('q', query)
   if (offset > 0) params.set('offset', String(offset))
@@ -286,8 +289,6 @@ export function ConversationList({
               conversation={c}
               active={c.id === selectedId}
               onClick={() => onSelect(c.id)}
-              // Semua grup dapat berisi lebih dari satu platform pesan.
-              showPlatformBadge
             />
           ))
         )}

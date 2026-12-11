@@ -77,7 +77,7 @@ describe('ConversationList initial load', () => {
     // No timer advance at all -- the very first load must not wait on anything.
     await advanceTimers(0)
 
-    expect(fetch).toHaveBeenCalledWith('/api/conversations')
+    expect(fetch).toHaveBeenCalledWith('/api/conversations?platform=WHATSAPP')
   })
 
   it('mencari berdasarkan nama atau isi pesan setelah jeda ketik', async () => {
@@ -90,7 +90,7 @@ describe('ConversationList initial load', () => {
     expect(fetch).not.toHaveBeenCalled()
     await advanceTimers(1)
 
-    expect(fetch).toHaveBeenCalledWith('/api/conversations?q=bromo+private')
+    expect(fetch).toHaveBeenCalledWith('/api/conversations?platform=WHATSAPP&q=bromo+private')
   })
 
   it('memuat halaman berikutnya ketika daftar digulir sampai bawah', async () => {
@@ -123,7 +123,7 @@ describe('ConversationList initial load', () => {
     fireEvent.scroll(rows)
     await advanceTimers(0)
 
-    expect(fetch).toHaveBeenCalledWith('/api/conversations?offset=50')
+    expect(fetch).toHaveBeenCalledWith('/api/conversations?platform=WHATSAPP&offset=50')
     expect(screen.getByText('Kontak 51')).toBeInTheDocument()
   })
 })
@@ -169,7 +169,7 @@ describe('ConversationList fixed group filters', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Crew' }))
     await advanceTimers(300)
 
-    expect(fetch).toHaveBeenCalledWith('/api/conversations?group=CREW')
+    expect(fetch).toHaveBeenCalledWith('/api/conversations?platform=WHATSAPP&group=CREW')
     expect(screen.getByRole('button', { name: 'Crew' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'Semua' })).toHaveAttribute('aria-pressed', 'false')
   })
@@ -192,7 +192,7 @@ describe('ConversationList fixed group filters', () => {
     fireEvent.click(screen.getByRole('button', { name: 'JVTO' }))
     await advanceTimers(300)
 
-    expect(fetch).toHaveBeenCalledWith('/api/conversations?group=JVTO')
+    expect(fetch).toHaveBeenCalledWith('/api/conversations?platform=WHATSAPP&group=JVTO')
     expect(screen.getByRole('button', { name: 'JVTO' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'Semua' })).toHaveAttribute('aria-pressed', 'false')
   })
@@ -206,7 +206,7 @@ describe('ConversationList fixed group filters', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Vendor' }))
     await advanceTimers(300)
 
-    expect(fetch).toHaveBeenCalledWith('/api/conversations?group=VENDOR')
+    expect(fetch).toHaveBeenCalledWith('/api/conversations?platform=WHATSAPP&group=VENDOR')
     expect(screen.getByRole('button', { name: 'Vendor' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'Semua' })).toHaveAttribute('aria-pressed', 'false')
   })
@@ -239,14 +239,12 @@ describe('ConversationList fixed group filters', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Semua' }))
     await advanceTimers(300)
 
-    expect(fetch).toHaveBeenCalledWith('/api/conversations')
+    expect(fetch).toHaveBeenCalledWith('/api/conversations?platform=WHATSAPP')
     expect(screen.getByRole('button', { name: 'Semua' })).toHaveAttribute('aria-pressed', 'true')
   })
 })
 
-// Semua tab grup dapat berisi beberapa platform pesan sekaligus, jadi badge platform tetap
-// terlihat pada setiap grup.
-describe('ConversationList platform badge visibility', () => {
+describe('ConversationList khusus WhatsApp', () => {
   function conversation(id: string, overrides: Record<string, unknown> = {}) {
     return {
       id,
@@ -265,76 +263,13 @@ describe('ConversationList platform badge visibility', () => {
     }
   }
 
-  // Scoped to the rows container throughout -- "Facebook"/"WhatsApp" is also the
-  // text of the filter row's own tab buttons, which must not be mistaken for the row badge.
-  it('shows the platform badge on the default Semua tab', async () => {
+  it('meminta hanya percakapan WhatsApp dan tidak mengulang badge WhatsApp di baris', async () => {
     mockConversationsFetch([conversation('a')])
     render(<ConversationList selectedId={null} onSelect={() => {}} />)
     await advanceTimers(0)
 
-    expect(within(rowsEl()).getByText('WhatsApp')).toBeInTheDocument()
-  })
-
-  it('shows the platform badge once "Semua" is selected', async () => {
-    mockConversationsFetch([conversation('a', { platform: 'FACEBOOK' })])
-    render(<ConversationList selectedId={null} onSelect={() => {}} />)
-    await advanceTimers(0)
-
-    fireEvent.click(screen.getByRole('button', { name: 'Semua' }))
-    await advanceTimers(300)
-
-    expect(within(rowsEl()).getByText('Facebook')).toBeInTheDocument()
-  })
-
-  it('keeps the platform badge after switching to a group tab', async () => {
-    mockConversationsFetch([conversation('a', { platform: 'FACEBOOK' })])
-    render(<ConversationList selectedId={null} onSelect={() => {}} />)
-    await advanceTimers(0)
-
-    fireEvent.click(screen.getByRole('button', { name: 'Semua' }))
-    await advanceTimers(300)
-    expect(within(rowsEl()).getByText('Facebook')).toBeInTheDocument()
-
-    fireEvent.click(screen.getByRole('button', { name: 'JVTO' }))
-    await advanceTimers(300)
-
-    expect(within(rowsEl()).getByText('Facebook')).toBeInTheDocument()
-  })
-
-  // GET /api/conversations only constrains channelIdentity when `platform` itself is the
-  // active filter (route.ts:46-48) -- an orderChannel or labelId filter has no platform
-  // restriction at all, so a pill like "KLOOK" can return a WhatsApp booking and a Facebook
-  // booking side by side. `filter === null` alone missed this: it hid the badge for exactly
-  // the filter states where rows can still mix platforms.
-  it('shows the platform badge when an orderChannel pill is active, since it can mix rows from more than one platform', async () => {
-    mockConversationsFetch(
-      [conversation('a', { platform: 'WHATSAPP' }), conversation('b', { platform: 'FACEBOOK' })],
-      ['KLOOK']
-    )
-    render(<ConversationList selectedId={null} onSelect={() => {}} />)
-    await advanceTimers(0)
-
-    fireEvent.click(screen.getByRole('button', { name: 'Klook' }))
-    await advanceTimers(300)
-
-    expect(within(rowsEl()).getByText('WhatsApp')).toBeInTheDocument()
-    expect(within(rowsEl()).getByText('Facebook')).toBeInTheDocument()
-  })
-
-  it('shows the platform badge when Crew is active, since it can mix rows from more than one platform', async () => {
-    mockConversationsFetch(
-      [conversation('a', { platform: 'WHATSAPP' }), conversation('b', { platform: 'FACEBOOK' })],
-      [],
-      [{ id: 'lbl_1', name: 'VIP', color: '#3C6B42' }]
-    )
-    render(<ConversationList selectedId={null} onSelect={() => {}} />)
-    await advanceTimers(0)
-
-    fireEvent.click(screen.getByRole('button', { name: 'Crew' }))
-    await advanceTimers(300)
-
-    expect(within(rowsEl()).getByText('WhatsApp')).toBeInTheDocument()
-    expect(within(rowsEl()).getByText('Facebook')).toBeInTheDocument()
+    expect(fetch).toHaveBeenCalledWith('/api/conversations?platform=WHATSAPP')
+    expect(within(rowsEl()).queryByText('WhatsApp')).not.toBeInTheDocument()
   })
 })
 
@@ -449,7 +384,7 @@ describe('ConversationList live updates', () => {
     })
     await advanceTimers(0)
 
-    expect(fetch).toHaveBeenCalledWith('/api/conversations')
+    expect(fetch).toHaveBeenCalledWith('/api/conversations?platform=WHATSAPP')
     expect(screen.getByText('Pelanggan Baru')).toBeInTheDocument()
   })
 
@@ -475,7 +410,7 @@ describe('ConversationList live updates', () => {
 
     // Re-fetching without the active filter would silently drop the agent's chosen pill
     // (and fall back to the unfiltered list).
-    expect(fetch).toHaveBeenCalledWith('/api/conversations?group=JVTO')
+    expect(fetch).toHaveBeenCalledWith('/api/conversations?platform=WHATSAPP&group=JVTO')
   })
 
   it('ignores event types it does not handle', async () => {

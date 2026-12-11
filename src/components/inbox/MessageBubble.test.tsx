@@ -878,9 +878,43 @@ describe('MessageBubble — draft jawaban bot', () => {
     expect(screen.getByText('Draft jawaban bot')).toBeInTheDocument()
   })
 
+  it('menampilkan tombol tutup pada kartu draft dan meneruskan id pesan', () => {
+    const onDismissDraft = vi.fn()
+    render(
+      <MessageBubble
+        message={{ ...inboundText, draft: draftView }}
+        conversationId="conv_1"
+        onDismissDraft={onDismissDraft}
+      />
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tutup usulan' }))
+
+    expect(onDismissDraft).toHaveBeenCalledWith('m_in')
+  })
+
   it('menyembunyikan kartu draft ketika usulannya sudah ditampilkan di composer Suggest', () => {
     render(<MessageBubble message={{ ...inboundText, draft: draftView }} conversationId="conv_1" hideDraft />)
     expect(screen.queryByText('Draft jawaban bot')).not.toBeInTheDocument()
+  })
+
+  it('Minta usulan setelah kartu ditutup membuka draft lama tanpa generate ulang', () => {
+    const onDraftChange = vi.fn()
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    render(
+      <MessageBubble
+        message={{ ...inboundText, draft: draftView }}
+        conversationId="conv_1"
+        hideDraft
+        onDraftChange={onDraftChange}
+      />
+    )
+
+    fireEvent.click(menuItem('Minta usulan'))
+
+    expect(onDraftChange).toHaveBeenCalledWith('m_in', draftView)
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 
   it('generate: POST ke endpoint draft, lalu memanggil onDraftChange dengan draft yang dikembalikan', async () => {

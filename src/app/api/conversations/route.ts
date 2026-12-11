@@ -68,7 +68,14 @@ export async function GET(req: Request) {
   // is fine here ONLY because it's conditional -- the "Semua" tab sends no `platform` param at
   // all, so this branch never runs and no filter (not even a match-everything one) is applied.
   if (platform) {
-    where.channelIdentity = { platform }
+    if (platform === 'WHATSAPP') {
+      // Percakapan lama sebelum ChannelIdentity diperkenalkan memakai null dan secara historis
+      // adalah WhatsApp. Tetap sertakan agar filter khusus WA tidak menghilangkan chat lama.
+      const existingAnd = Array.isArray(where.AND) ? where.AND : where.AND ? [where.AND] : []
+      where.AND = [...existingAnd, { OR: [{ channelIdentity: { platform } }, { channelIdentityId: null }] }]
+    } else {
+      where.channelIdentity = { platform }
+    }
   }
 
   const conversations = await prisma.conversation.findMany({

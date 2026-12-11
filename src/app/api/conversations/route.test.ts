@@ -258,6 +258,16 @@ describe('GET /api/conversations', () => {
     }))
   })
 
+  it('filter WhatsApp juga menyertakan percakapan lama tanpa channel identity', async () => {
+    mockPrisma.conversation.findMany.mockResolvedValue([] as never)
+    await GET(new Request('http://localhost/api/conversations?platform=WHATSAPP'))
+    expect(mockPrisma.conversation.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: {
+        AND: [{ OR: [{ channelIdentity: { platform: 'WHATSAPP' } }, { channelIdentityId: null }] }],
+      },
+    }))
+  })
+
   // "Semua" (the All tab) must send no `platform` param at all -- confirming here that the
   // unfiltered request applies no channelIdentity filter, not merely one that happens to
   // match everything. channelIdentityId is nullable, so a relation filter here would behave

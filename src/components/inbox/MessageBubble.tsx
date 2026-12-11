@@ -299,7 +299,7 @@ export function MessageBubble({
   const isOutbound = message.direction === 'OUTBOUND'
   // Aturan teks-yang-bisa-didraft ada di `isDraftableText` (dipakai juga ThreadView untuk memilih
   // target draft otomatis), supaya tombol dan pemicu otomatis tidak pernah berselisih.
-  const canGenerateDraft = !isOutbound && isDraftableText(message) && Boolean(conversationId) && !message.draft
+  const canGenerateDraft = !isOutbound && isDraftableText(message) && Boolean(conversationId) && (!message.draft || hideDraft)
 
   async function retrySend() {
     if (retrying) return
@@ -348,6 +348,12 @@ export function MessageBubble({
   // POST tanpa body (= buat ulang).
   async function generateDraft(opts: { ifAbsent?: boolean } = {}) {
     if (generatingDraft || !conversationId) return
+    // Menutup kartu hanya menyembunyikannya di UI, tidak menghapus draft. Permintaan berikutnya
+    // membuka draft yang sama secara instan; generate ulang tetap aksi terpisah di dalam kartu.
+    if (message.draft && hideDraft) {
+      onDraftChange?.(message.id, message.draft)
+      return
+    }
     setGeneratingDraft(true)
     setDraftError(null)
     try {
