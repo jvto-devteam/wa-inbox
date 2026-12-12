@@ -10,7 +10,7 @@ import { callLLM } from '@/lib/bot/llm'
 import { recordBotDecisionRun, attachMessageToDecisionRun } from '@/lib/bot-control/decision-recorder'
 import { sendMessage } from '@/lib/send'
 import { recordUnsourcedReplyGap } from '@/lib/inbox/gap-log'
-import { generateDraft, editDraft, reviseDraftWithPrompt, sendDraft } from './message-draft'
+import { generateDraft, editDraft, reviseDraftWithPrompt, sendDraft, dismissDraftInfographic } from './message-draft'
 import type { BotDecision } from '@/lib/bot/types'
 
 vi.mock('@/lib/db', () => ({ prisma: mockDeep<PrismaClient>() }))
@@ -602,5 +602,133 @@ describe('sendDraft', () => {
     await expect(sendDraft({ conversationId: CONVERSATION_ID, messageId: MESSAGE_ID, accountId: ACCOUNT_ID })).rejects.toThrow('provider down')
 
     expect(errorSpy).toHaveBeenCalled()
+  })
+})
+
+describe('infografik pendamping', () => {
+  const ijenMessage = { ...sourceMessage, content: 'How high is Ijen?' }
+  const withImage = (extra: Record<string, unknown> = {}) => ({ ...faqDecision, infographic: { id: 'destination-ijen-jvto', reason: 'cocok jelas', ...extra } })
+
+  describe('generateDraft', () => {
+    beforeEach(() => {
+      mockPrisma.message.findUnique.mockResolvedValue(ijenMessage as never)
+      mockPrisma.messageDraft.findUnique.mockResolvedValue(null)
+      mockPrisma.messageDraft.updateMany.mockResolvedValue({ count: 0 } as never)
+      mockPrisma.messageDraft.create.mockResolvedValue(draftRow() as never)
+      mockPrisma.messageDraft.findMany.mockResolvedValue([] as never)
+      mockPrisma.conversation.findUnique.mockResolvedValue({ orderChannel: 'JVTO', bookingData: null } as never)
+    })
+    const savedDecision = () => (mockPrisma.messageDraft.create.mock.calls[0][0].data as { decision: Record<string, unknown> }).decision
+
+    it('saklar mati (bawaan): tidak ada kunci infographic', async () => {
+      await generateDraft({ conversationId: CONVERSATION_ID, messageId: MESSAGE_ID, accountId: ACCOUNT_ID })
+      expect(savedDecision().infographic).toBeUndefined()
+    })
+
+    it('saklar nyala: pilihan disimpan di decision', async () => {
+      vi.stubEnv('INFOGRAPHICS_ENABLED', '1')
+      try {
+        await generateDraft({ conversationId: CONVERSATION_ID, messageId: MESSAGE_ID, accountId: ACCOUNT_ID })
+        expect(savedDecision().infographic).toEqual({ id: 'destination-ijen-jvto', reason: 'cocok jelas' })
+      } finally {
+        vi.unstubAllEnvs()
+      }
+    })
+
+    it('gambar yang sudah terkirim di percakapan ini tidak dipilih lagi', async () => {
+      vi.stubEnv('INFOGRAPHICS_ENABLED', '1')
+      mockPrisma.messageDraft.findMany.mockResolvedValue([{ decision: withImage() }] as never)
+      try {
+        await generateDraft({ conversationId: CONVERSATION_ID, messageId: MESSAGE_ID, accountId: ACCOUNT_ID })
+        expect(savedDecision().infographic).toBeUndefined()
+      } finally {
+        vi.unstubAllEnvs()
+      }
+    })
+
+    it('handoff dan pertanyaan balik tidak mendapat gambar', async () => {
+      vi.stubEnv('INFOGRAPHICS_ENABLED', '1')
+      try {
+        vi.mocked(decideAndRespond).mockResolvedValue({ mode: 'handoff', reason: 'perlu staf' } as never)
+        await generateDraft({ conversationId: CONVERSATION_ID, messageId: MESSAGE_ID, accountId: ACCOUNT_ID })
+        expect(savedDecision().infographic).toBeUndefined()
+      } finally {
+        vi.unstubAllEnvs()
+      }
+    })
+
+    it('pemilihan gagal (DB error) -> draft tetap jadi tanpa gambar', async () => {
+      vi.stubEnv('INFOGRAPHICS_ENABLED', '1')
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      mockPrisma.conversation.findUnique.mockRejectedValue(new Error('db down'))
+      try {
+        await generateDraft({ conversationId: CONVERSATION_ID, messageId: MESSAGE_ID, accountId: ACCOUNT_ID })
+        expect(savedDecision().infographic).toBeUndefined()
+      } finally {
+        vi.unstubAllEnvs()
+      }
+    })
+  })
+
+  describe('sendDraft', () => {
+    const sentRow = { id: 'msg_sent', conversationId: CONVERSATION_ID, direction: 'OUTBOUND', type: 'text', content: 'x', mediaUrl: null, mimeType: null, fileName: null, channel: 'UNOFFICIAL', sentBy: 'AGENT', deliveryStatus: 'SENT', createdAt: new Date('2026-09-14T08:05:00.000Z'), botTrace: null, topicLabels: null, templatePayload: null, replyTo: null }
+    beforeEach(() => {
+      mockPrisma.messageDraft.updateMany.mockResolvedValue({ count: 1 } as never)
+      vi.mocked(sendMessage).mockResolvedValue(sentRow as never)
+    })
+
+    it('mengirim teks dulu, lalu gambar tanpa keterangan', async () => {
+      mockPrisma.messageDraft.findUnique.mockResolvedValue(draftRow({ decision: withImage() }) as never)
+      await sendDraft({ conversationId: CONVERSATION_ID, messageId: MESSAGE_ID, accountId: ACCOUNT_ID })
+      expect(sendMessage).toHaveBeenCalledTimes(2)
+      expect(vi.mocked(sendMessage).mock.calls[0][0]).toMatchObject({ text: draftRow().text, replyToId: MESSAGE_ID })
+      const second = vi.mocked(sendMessage).mock.calls[1][0]
+      expect(second).toMatchObject({ conversationId: CONVERSATION_ID, text: '', sentBy: 'AGENT', agentId: ACCOUNT_ID })
+      expect(second.media).toMatchObject({ type: 'image', mimeType: 'image/jpeg', fileName: 'destination-ijen-jvto.jpg' })
+      expect(second.media?.url).toMatch(/\/infografik\/destination-ijen-jvto\.jpg$/)
+    })
+
+    it('gambar yang dibuang staf tidak dikirim', async () => {
+      mockPrisma.messageDraft.findUnique.mockResolvedValue(draftRow({ decision: withImage({ dismissed: true }) }) as never)
+      await sendDraft({ conversationId: CONVERSATION_ID, messageId: MESSAGE_ID, accountId: ACCOUNT_ID })
+      expect(sendMessage).toHaveBeenCalledTimes(1)
+    })
+
+    it('id gambar yang tak dikenal/tak siap tidak dikirim', async () => {
+      mockPrisma.messageDraft.findUnique.mockResolvedValue(draftRow({ decision: { ...faqDecision, infographic: { id: 'tidak-ada', reason: 'x' } } }) as never)
+      await sendDraft({ conversationId: CONVERSATION_ID, messageId: MESSAGE_ID, accountId: ACCOUNT_ID })
+      expect(sendMessage).toHaveBeenCalledTimes(1)
+    })
+
+    it('pengiriman gambar gagal -> sendDraft tetap resolve (teks sudah terkirim)', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      mockPrisma.messageDraft.findUnique.mockResolvedValue(draftRow({ decision: withImage() }) as never)
+      vi.mocked(sendMessage).mockResolvedValueOnce(sentRow as never).mockRejectedValueOnce(new Error('meta down'))
+      const result = await sendDraft({ conversationId: CONVERSATION_ID, messageId: MESSAGE_ID, accountId: ACCOUNT_ID })
+      expect(result.message.id).toBe('msg_sent')
+    })
+  })
+
+  describe('dismissDraftInfographic', () => {
+    it('menandai dismissed tanpa menyentuh teks', async () => {
+      mockPrisma.messageDraft.findUnique.mockResolvedValue(draftRow({ decision: withImage() }) as never)
+      mockPrisma.messageDraft.updateMany.mockResolvedValue({ count: 1 } as never)
+      await dismissDraftInfographic({ conversationId: CONVERSATION_ID, messageId: MESSAGE_ID })
+      const call = mockPrisma.messageDraft.updateMany.mock.calls[0][0]
+      expect(call.where).toMatchObject({ sentAt: null })
+      expect((call.data as { decision: { infographic: unknown } }).decision.infographic).toEqual({ id: 'destination-ijen-jvto', reason: 'cocok jelas', dismissed: true })
+      expect(call.data).not.toHaveProperty('text')
+    })
+
+    it('draft yang sudah terkirim -> 409', async () => {
+      mockPrisma.messageDraft.findUnique.mockResolvedValue(draftRow({ decision: withImage(), sentAt: new Date() }) as never)
+      await expect(dismissDraftInfographic({ conversationId: CONVERSATION_ID, messageId: MESSAGE_ID })).rejects.toMatchObject({ status: 409 })
+    })
+
+    it('edit yang menyelip (updatedAt berubah) -> 409', async () => {
+      mockPrisma.messageDraft.findUnique.mockResolvedValue(draftRow({ decision: withImage() }) as never)
+      mockPrisma.messageDraft.updateMany.mockResolvedValue({ count: 0 } as never)
+      await expect(dismissDraftInfographic({ conversationId: CONVERSATION_ID, messageId: MESSAGE_ID })).rejects.toMatchObject({ status: 409 })
+    })
   })
 })

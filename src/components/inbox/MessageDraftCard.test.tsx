@@ -241,4 +241,47 @@ describe('MessageDraftCard — 3 usulan', () => {
     render(<MessageDraftCard draft={baseDraft()} conversationId="c1" messageId="m_in" />)
     expect(screen.queryByRole('button', { name: /^Usulan/ })).not.toBeInTheDocument()
   })
+
+  describe('gambar pendamping', () => {
+    const image = { id: 'destination-ijen-jvto', judul: 'Kawah Ijen (versi JVTO)', url: 'https://inbox.example/infografik/destination-ijen-jvto.jpg', reason: 'cocok jelas', dismissed: false }
+
+    it('menampilkan pratinjau, judul, dan alasan pemilihan', () => {
+      render(<MessageDraftCard draft={baseDraft({ infographic: image })} conversationId="conv_1" messageId="m_in" />)
+
+      expect(screen.getByText('Gambar akan ikut terkirim: Kawah Ijen (versi JVTO)')).toBeInTheDocument()
+      expect(screen.getByText('Dipilih karena: cocok jelas')).toBeInTheDocument()
+      expect(screen.getByAltText('Kawah Ijen (versi JVTO)')).toHaveAttribute('src', image.url)
+    })
+
+    it('tanpa gambar: tidak ada blok gambar', () => {
+      render(<MessageDraftCard draft={baseDraft()} conversationId="conv_1" messageId="m_in" />)
+      expect(screen.queryByTestId('draft-infographic')).toBeNull()
+    })
+
+    it('gambar yang sudah dibuang tidak ditampilkan', () => {
+      render(<MessageDraftCard draft={baseDraft({ infographic: { ...image, dismissed: true } })} conversationId="conv_1" messageId="m_in" />)
+      expect(screen.queryByTestId('draft-infographic')).toBeNull()
+    })
+
+    it('Buang gambar memanggil DELETE .../draft/infographic lalu onDraftChange', async () => {
+      const updated = baseDraft({ infographic: { ...image, dismissed: true } })
+      vi.mocked(fetch).mockResolvedValue({ ok: true, json: async () => updated } as Response)
+      const onDraftChange = vi.fn()
+      render(<MessageDraftCard draft={baseDraft({ infographic: image })} conversationId="conv_1" messageId="m_in" onDraftChange={onDraftChange} />)
+
+      fireEvent.click(screen.getByRole('button', { name: 'Buang gambar' }))
+
+      await waitFor(() => expect(onDraftChange).toHaveBeenCalledWith('m_in', updated))
+      const [url, init] = vi.mocked(fetch).mock.calls[0] as unknown as [string, RequestInit]
+      expect(url).toBe('/api/conversations/conv_1/messages/m_in/draft/infographic')
+      expect(init.method).toBe('DELETE')
+    })
+
+    it('draft terkirim: keterangan "ikut terkirim", tanpa tombol buang', () => {
+      render(<MessageDraftCard draft={baseDraft({ infographic: image, sentAt: '2026-09-15T02:00:00.000Z' })} conversationId="conv_1" messageId="m_in" />)
+
+      expect(screen.getByText('Gambar ikut terkirim: Kawah Ijen (versi JVTO)')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Buang gambar' })).toBeNull()
+    })
+  })
 })

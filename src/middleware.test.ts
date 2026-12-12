@@ -44,6 +44,8 @@ describe('middleware — public paths', () => {
     '/apple-icon.png',
     // final review cheap minor: service worker Web Push.
     '/sw.js',
+    // infografik untuk tamu: diunduh Meta/wa-coexist tanpa sesi.
+    '/infografik/destination-ijen-jvto.jpg',
   ])('lets %s through without a session', async (path) => {
     const res = await middleware(request(path))
     expect(res.status).toBe(200)

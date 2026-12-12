@@ -21,6 +21,8 @@ import { recordBotDecisionRun, attachMessageToDecisionRun } from '@/lib/bot-cont
 import { knowledgeGapsForDecision } from '@/lib/inbox/gap-signal'
 import { recordUnsourcedReplyGap } from '@/lib/inbox/gap-log'
 import { sendMessage } from '@/lib/send'
+import { chooseInfographicForDraft, draftInfographicView, findInfographic, readStoredInfographic } from '@/lib/bot/infographics/draft'
+import { infographicUrl } from '@/lib/bot/infographics/library'
 import { serializeMessage, type MessageView } from '@/lib/serialize-message'
 import type { BotDecision } from '@/lib/bot/types'
 import { enforceCustomerShortLinks } from '@/lib/bot/customer-short-links'
@@ -158,6 +160,7 @@ function toView(draft: MessageDraft, sourceContent: string, names: Map<string, s
     sentAt: draft.sentAt ? draft.sentAt.toISOString() : null,
     sentByName: draft.sentById ? (names.get(draft.sentById) ?? null) : null,
     sentMessageId: draft.sentMessageId,
+    infographic: draftInfographicView(readStoredInfographic(draft.decision)),
   }
 }
 
@@ -260,11 +263,18 @@ export async function generateDraft(input: {
   })
 
   const generatedText = replyFromDecision(decision)
+  // Infografik pendamping (mati bawaan, lihat infographics/draft.ts): hanya untuk jawaban yang benar-benar
+  // menjawab, bukan handoff dan bukan pertanyaan balik.
+  const infographic =
+    generatedText && (decision.mode === 'faq' || decision.mode === 'booking_context')
+      ? await chooseInfographicForDraft(input.conversationId, sourceContent)
+      : null
+  const sanitizedDecision = sanitizeTrace(decision) as Record<string, unknown>
   const data = {
     generatedText,
     text: generatedText,
     suggestions: decision.mode === 'handoff' || !generatedText ? [] : await suggestionVariants(generatedText, sourceContent),
-    decision: sanitizeTrace(decision) as Prisma.InputJsonValue,
+    decision: (infographic ? { ...sanitizedDecision, infographic } : sanitizedDecision) as Prisma.InputJsonValue,
     pendingKnowledgeGaps: pendingKnowledgeGaps as unknown as Prisma.InputJsonValue,
     decisionRunId,
     generatedById: input.accountId,
@@ -454,6 +464,24 @@ export async function sendDraft(input: {
     console.error('sendDraft: gagal menyimpan sentMessageId (pesan tetap terkirim)', { conversationId: input.conversationId, error })
   }
 
+  // Infografik pendamping: dikirim SETELAH teks, sebagai pesan gambar tanpa keterangan. Gagal = log-dan-lanjut,
+  // teksnya sudah terkirim. `/infografik/` bukan `/uploads/`, jadi send.ts tidak pernah menghapus berkasnya.
+  const stored = readStoredInfographic(draft.decision)
+  const entry = stored && !stored.dismissed ? findInfographic(stored.id) : null
+  if (entry) {
+    try {
+      await sendMessage({
+        conversationId: input.conversationId,
+        text: '',
+        sentBy: 'AGENT',
+        agentId: input.accountId,
+        media: { url: infographicUrl(entry), type: 'image', mimeType: 'image/jpeg', fileName: `${entry.id}.jpg` },
+      })
+    } catch (error) {
+      console.error('sendDraft: gagal mengirim infografik (teks tetap terkirim)', { conversationId: input.conversationId, infographic: entry.id, error })
+    }
+  }
+
   try {
     await attachMessageToDecisionRun(draft.decisionRunId ?? null, sent.id)
   } catch (error) {
@@ -526,4 +554,21 @@ export async function draftsForConversation(
     if (draft.sentMessageId) sentMessageIds.add(draft.sentMessageId)
   }
   return { bySourceMessageId, sentMessageIds }
+}
+
+/** Staf membuang gambar pendamping dari draft: teks tetap, gambar tidak ikut terkirim. */
+export async function dismissDraftInfographic(input: { conversationId: string; messageId: string }): Promise<MessageDraftView> {
+  const source = await loadSourceMessage(input.conversationId, input.messageId)
+  const draft = await loadDraftOrThrow(source.id)
+  if (draft.sentAt) throw new DraftError(409, DRAFT_LOCKED)
+  const stored = readStoredInfographic(draft.decision)
+  if (!stored) return buildView(draft, source.content ?? '')
+  const decision = { ...(draft.decision as Record<string, unknown>), infographic: { ...stored, dismissed: true } }
+  // `updatedAt` ikut dijaga seperti klaim di sendDraft: edit yang menyelip tidak boleh tertimpa.
+  const result = await prisma.messageDraft.updateMany({
+    where: { id: draft.id, sentAt: null, updatedAt: draft.updatedAt },
+    data: { decision: decision as Prisma.InputJsonValue },
+  })
+  if (result.count === 0) throw new DraftError(409, DRAFT_STALE)
+  return buildView(await loadDraftOrThrow(source.id), source.content ?? '')
 }

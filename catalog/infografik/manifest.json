@@ -1,0 +1,1211 @@
+{
+ "versi": "2026-12-12",
+ "bahasa_gambar": "English",
+ "aturan": {
+  "selaras_dengan": "catalog/customer-media-registry.json (21 aset to_create, cdn_base website): asset_resolver tidak boleh mengarang URL; hanya aset berstatus siap dan ber-URL yang boleh dikirim.",
+  "tujuan": "Gambar adalah pendamping balasan teks, bukan pengganti. Balasan teks selalu menjawab pertanyaan tamu; gambar hanya dilampirkan bila membantu. Maksimal 1 gambar per balasan; boleh nol gambar.",
+  "status_arti": {
+   "siap": "boleh dipakai bot",
+   "revisi": "perlu diperbaiki sebelum dipakai",
+   "tahan": "menunggu keputusan/data owner"
+  },
+  "saluran_arti": {
+   "JVTO": "hanya tamu dengan orderChannel JVTO",
+   "KLOOK": "hanya tamu orderChannel KLOOK",
+   "SEMUA": "aman untuk semua saluran"
+  },
+  "langkah_pemilihan": [
+   "1. Gerbang: kirim gambar hanya bila pesan tamu adalah pertanyaan informasi (bukan komplain, bukan negosiasi harga, bukan status pembayaran/booking, bukan sapaan). Ragu = tanpa gambar.",
+   "2. Pahami maksud: ekstrak topik + sub-pertanyaan dari pesan terakhir dan konteks percakapan. Bila ada lebih dari satu topik atau maksud tidak jelas: balas teks dan tanyakan, tanpa gambar.",
+   "3. Saring dengan kode (bukan AI): status=siap; saluran cocok dengan orderChannel (tamu tanpa booking: hanya SEMUA); topik cocok; syarat booking terpenuhi.",
+   "4. AI memilih dari maksimal 3 kandidat, atau memilih NOL. AI wajib menulis alasan dan memeriksa bahwa gambar menjawab inti pertanyaan, tidak bertentangan dengan balasan teks, dan tidak memuat hal yang tidak ditanyakan secara menonjol.",
+   "5. Personalisasi: tamu sudah booking -> pakai data booking (pax, paket, hotel) untuk memilih gambar yang paling spesifik; tamu belum booking -> gambar umum.",
+   "6. Aman: tidak mengulang gambar yang sama di chat yang sama; mulai di mode Suggest (staf melihat gambar + alasan), kirim otomatis hanya setelah tingkat diterima tinggi pada uji pesan asli."
+  ],
+  "aturan_kendaraan": {
+   "belum_booking": "vehicles-overview-semua",
+   "1-3 pax": "vehicle-mpv-semua",
+   "4-9 pax": "vehicle-hiace-semua",
+   "10-11 pax": "vehicles-overview-semua (Hiace + MPV)",
+   "12-18 pax": "vehicle-hiace-semua (2 Hiace)",
+   "19+ pax": "vehicles-overview-semua (1 Hiace per 9 tamu)",
+   "tanya jeep/Bromo": "vehicle-jeep-bromo-semua (setelah revisi)"
+  },
+  "aturan_hotel": "Gambar hotel hanya dikirim bila hotel itu ada di booking tamu. Tamu belum booking yang bertanya hotel: tidak dikirim gambar hotel, jawab teks umum.",
+  "catatan_pemicu": "wajib: semua pola harus cocok; salah_satu: minimal satu cocok (kosong = tidak disyaratkan); tolak: satu cocok = gambar gugur. Bila lebih dari satu gambar cocok = ambigu, tidak ada gambar.",
+  "hosting": "Gambar disajikan oleh wa-inbox sendiri dari public/infografik/<id>.jpg (URL: APP_BASE_URL/infografik/<id>.jpg). Bukan lewat website."
+ },
+ "gambar": [
+  {
+   "id": "destination-madakaripura-semua",
+   "file": "infografik/destination-madakaripura-semua.jpg",
+   "judul": "Air Terjun Madakaripura",
+   "saluran": "SEMUA",
+   "jenis": "destinasi",
+   "topik": [
+    "madakaripura",
+    "waterfall",
+    "difficulty",
+    "what to wear",
+    "rainbow"
+   ],
+   "isi": [
+    "About 200 m tall, tallest waterfall on Java; main curtain about 100 m",
+    "Walk about 2 km each way, 30-45 minutes along a river canyon",
+    "Difficulty moderate, 3 out of 5; wading in shallow water over slippery stones",
+    "You will get wet: bring quick-dry clothes, water shoes/sandals, poncho, towel, dry clothes",
+    "Rainbows often appear 08:30-09:30",
+    "No health screening needed"
+   ],
+   "cocok_untuk": [
+    "What is Madakaripura like?",
+    "How hard is the walk?",
+    "Will we get wet?",
+    "What should I wear to the waterfall?",
+    "Is there a health check for Madakaripura?"
+   ],
+   "jangan_dipakai_jika": [
+    "Tamu bertanya harga atau jadwal",
+    "Paket tamu tidak memuat Madakaripura (kecuali tamu belum booking dan sedang membandingkan)"
+   ],
+   "butuh_data_booking": null,
+   "status": "siap",
+   "catatan": "",
+   "pemicu": {
+    "wajib": [
+     "madakaripura"
+    ],
+    "salah_satu": [
+     "like",
+     "wet",
+     "walk",
+     "hard",
+     "difficult",
+     "wear",
+     "rainbow",
+     "tall",
+     "high\\b",
+     "about",
+     "tell me",
+     "apa",
+     "basah",
+     "sulit"
+    ],
+    "tolak": [
+     "price",
+     "cost",
+     "harga",
+     "\\b(wear|pack|packing|bring|headlamp|torch)\\b"
+    ]
+   }
+  },
+  {
+   "id": "destination-bromo-sunrise-semua",
+   "file": "infografik/destination-bromo-sunrise-semua.jpg",
+   "judul": "Gunung Bromo Sunrise",
+   "saluran": "SEMUA",
+   "jenis": "destinasi",
+   "topik": [
+    "bromo",
+    "sunrise",
+    "weather",
+    "jeep",
+    "walk",
+    "viewpoint",
+    "suitable for"
+   ],
+   "isi": [
+    "Bromo 2,329 m above sea level",
+    "Sunrise viewpoint: King Kong Hill (about 2,600 m) or Penanjakan 1 (2,770 m), views of Batok and Semeru",
+    "Private 4WD jeep, pickup 02:00-03:30, about 4 guests per jeep",
+    "Walk about 30 min across the sea of sand, then 253 stone steps to the crater rim",
+    "Weather 5-10 C before sunrise, 3-8 C at the rim in dry season; wear warm layers, gloves, beanie",
+    "Good for families and older travellers with basic fitness"
+   ],
+   "cocok_untuk": [
+    "What is Bromo sunrise like?",
+    "How cold is it?",
+    "How many steps to the crater?",
+    "Is Bromo OK for kids or older people?",
+    "What time is the Bromo pickup?"
+   ],
+   "jangan_dipakai_jika": [
+    "Tamu bertanya detail jeep saja (pakai gambar jeep)",
+    "Tamu bertanya harga"
+   ],
+   "butuh_data_booking": null,
+   "status": "siap",
+   "catatan": "",
+   "pemicu": {
+    "wajib": [
+     "bromo"
+    ],
+    "salah_satu": [
+     "sunrise",
+     "cold",
+     "temperature",
+     "steps",
+     "stairs",
+     "crater",
+     "kids",
+     "children",
+     "older",
+     "elderly",
+     "walk",
+     "viewpoint",
+     "king kong",
+     "penanjakan",
+     "dingin",
+     "tangga",
+     "anak",
+     "lansia",
+     "what is"
+    ],
+    "tolak": [
+     "jeep",
+     "hotel",
+     "stay",
+     "price",
+     "cost",
+     "harga",
+     "pick ?up",
+     "car\\b",
+     "\\b(wear|pack|packing|bring|headlamp|torch)\\b"
+    ]
+   }
+  },
+  {
+   "id": "destination-ijen-jvto",
+   "file": "infografik/destination-ijen-jvto.jpg",
+   "judul": "Kawah Ijen (versi JVTO)",
+   "saluran": "JVTO",
+   "jenis": "destinasi",
+   "topik": [
+    "ijen",
+    "height",
+    "hike",
+    "difficulty",
+    "gas mask",
+    "blue fire",
+    "health certificate"
+   ],
+   "isi": [
+    "Crater rim about 2,386 m; hike starts at Paltuding 1,800 m",
+    "About 3 km each way, 590 m climbing, 1.5-2 h up, 4-5 h full night round trip",
+    "Moderate to strenuous; cold and windy at rim, 5-10 C before sunrise",
+    "Gas mask provided for every guest; crater floor closed to visitors",
+    "Blue fire not guaranteed; seen only in the dark before dawn; clearest May-October",
+    "Health certificate required, INCLUDED, done at your hotel the evening before"
+   ],
+   "cocok_untuk": [
+    "How high is Ijen?",
+    "How hard is the Ijen hike?",
+    "Is blue fire guaranteed?",
+    "Do I get a gas mask?",
+    "How long is the Ijen trek?"
+   ],
+   "jangan_dipakai_jika": [
+    "Tamu berstatus Klook (pakai versi Klook)",
+    "Tamu hanya bertanya detail surat sehat (pakai ijen-health-check)"
+   ],
+   "butuh_data_booking": null,
+   "status": "siap",
+   "catatan": "Khusus tamu JVTO: menyebut kaos gratis / surat sehat Ijen termasuk paket. Tamu Klook tidak mendapat keduanya.",
+   "pemicu": {
+    "wajib": [
+     "ijen"
+    ],
+    "salah_satu": [
+     "height",
+     "high\\b",
+     "altitude",
+     "elevation",
+     "how (hard|difficult|long)",
+     "difficult",
+     "hike",
+     "trek",
+     "blue ?fire",
+     "gas ?mask",
+     "ketinggian",
+     "sulit",
+     "berapa lama"
+    ],
+    "tolak": [
+     "health",
+     "medical",
+     "check.?up",
+     "doctor",
+     "dokter",
+     "surat",
+     "certificate",
+     "\\b(wear|pack|packing|bring|headlamp|torch)\\b"
+    ]
+   }
+  },
+  {
+   "id": "destination-ijen-klook",
+   "file": "infografik/destination-ijen-klook.jpg",
+   "judul": "Kawah Ijen (versi Klook)",
+   "saluran": "KLOOK",
+   "jenis": "destinasi",
+   "topik": [
+    "ijen",
+    "height",
+    "hike",
+    "difficulty",
+    "gas mask",
+    "blue fire",
+    "health certificate"
+   ],
+   "isi": [
+    "Sama dengan versi JVTO, kecuali: Health certificate required but NOT included in the Klook booking"
+   ],
+   "cocok_untuk": [
+    "How high is Ijen?",
+    "How hard is the Ijen hike?",
+    "Is blue fire guaranteed?",
+    "Do I get a gas mask?"
+   ],
+   "jangan_dipakai_jika": [
+    "Tamu berstatus JVTO (pakai versi JVTO)"
+   ],
+   "butuh_data_booking": null,
+   "status": "siap",
+   "catatan": "Cara tamu Klook mengurus surat sehat belum diputuskan owner; gambar hanya bilang tidak termasuk. Masker gas dianggap tetap disediakan (belum dikonfirmasi owner).",
+   "pemicu": {
+    "wajib": [
+     "ijen"
+    ],
+    "salah_satu": [
+     "height",
+     "high\\b",
+     "altitude",
+     "elevation",
+     "how (hard|difficult|long)",
+     "difficult",
+     "hike",
+     "trek",
+     "blue ?fire",
+     "gas ?mask",
+     "health",
+     "medical",
+     "certificate",
+     "ketinggian",
+     "sulit"
+    ],
+    "tolak": [
+     "\\b(wear|pack|packing|bring|headlamp|torch)\\b"
+    ]
+   }
+  },
+  {
+   "id": "destination-tumpak-sewu-semua",
+   "file": "infografik/destination-tumpak-sewu-semua.jpg",
+   "judul": "Air Terjun Tumpak Sewu",
+   "saluran": "SEMUA",
+   "jenis": "destinasi",
+   "topik": [
+    "tumpak sewu",
+    "waterfall",
+    "viewpoint",
+    "descent",
+    "safety",
+    "best time"
+   ],
+   "isi": [
+    "Drops about 120 m; site about 500 m above sea level on the Lumajang-Malang border",
+    "Easy option: panorama viewpoint about 10 min walk from entrance, Semeru behind on a clear morning",
+    "Optional descent: about 1 km each way, about 90 min down, around 600 slippery steps, bamboo ladder, river crossing; moderate to hard",
+    "Guide decides on the day if the descent is safe; in heavy rain replaced (e.g. by Goa Tetes); helmets provided by the site",
+    "What to bring: quick-dry clothes, water/trekking shoes, gloves for ropes, waterproof bag, poncho, dry clothes",
+    "Best time May-October (driest); January-April most water"
+   ],
+   "cocok_untuk": [
+    "What is Tumpak Sewu like?",
+    "Is the descent hard?",
+    "Can older guests visit Tumpak Sewu?",
+    "Best time for Tumpak Sewu?"
+   ],
+   "jangan_dipakai_jika": [
+    "Tamu bertanya harga"
+   ],
+   "butuh_data_booking": null,
+   "status": "siap",
+   "catatan": "Salinan hasil perbaikan typo \"viewpoint\".",
+   "pemicu": {
+    "wajib": [
+     "tumpak ?sewu"
+    ],
+    "salah_satu": [
+     "descent",
+     "hard",
+     "difficult",
+     "safe",
+     "best time",
+     "when",
+     "older",
+     "steps",
+     "ladder",
+     "helmet",
+     "rain",
+     "like",
+     "about"
+    ],
+    "tolak": [
+     "price",
+     "cost",
+     "harga",
+     "\\b(wear|pack|packing|bring|headlamp|torch)\\b"
+    ]
+   }
+  },
+  {
+   "id": "ijen-health-check-jvto",
+   "file": "infografik/ijen-health-check-jvto.jpg",
+   "judul": "Medical checkup Ijen",
+   "saluran": "JVTO",
+   "jenis": "kebijakan",
+   "topik": [
+    "health check",
+    "medical checkup",
+    "surat sehat",
+    "ijen",
+    "age limit"
+   ],
+   "isi": [
+    "Doctor-issued health certificate required by Ijen authorities",
+    "INCLUDED in the package, no extra cost",
+    "At your hotel in Bondowoso/Banyuwangi area or at the JVTO office, the evening before the climb; the doctor comes to you",
+    "Bring only your passport",
+    "Minimum age 10; not recommended for heart or breathing conditions",
+    "If a guest is not cleared, the rest of the group continues",
+    "Bromo and Madakaripura need no health check"
+   ],
+   "cocok_untuk": [
+    "Do I need a health check for Ijen?",
+    "Where is the medical check done?",
+    "What do I bring to the health check?",
+    "Is there an age limit for Ijen?",
+    "Do I pay for the health certificate?"
+   ],
+   "jangan_dipakai_jika": [
+    "Tamu berstatus Klook (surat sehat tidak termasuk di Klook)",
+    "Paket tamu tidak memuat Ijen"
+   ],
+   "butuh_data_booking": "Paket harus memuat Ijen bila tamu sudah booking",
+   "status": "siap",
+   "catatan": "Khusus tamu JVTO: menyebut kaos gratis / surat sehat Ijen termasuk paket. Tamu Klook tidak mendapat keduanya.",
+   "pemicu": {
+    "wajib": [
+     "health (check|certificate)|medical|check.?up|surat (keterangan )?sehat|doctor|dokter"
+    ],
+    "salah_satu": [],
+    "tolak": []
+   }
+  },
+  {
+   "id": "tshirt-size-guide-jvto",
+   "file": "infografik/tshirt-size-guide-jvto.jpg",
+   "judul": "Panduan ukuran kaos JVTO",
+   "saluran": "JVTO",
+   "jenis": "kebijakan",
+   "topik": [
+    "t-shirt",
+    "kaos",
+    "size",
+    "free gift",
+    "group shirt"
+   ],
+   "isi": [
+    "One free JVTO T-shirt for every guest",
+    "Size table in cm (width x length): XSS 30x40, SS 34x49, XXS 36x53, XS 41x61, S 45x67, M 48x71, L 52x73, XL 55x76, XXL 58x79, 3XL 60x81",
+    "How to choose: measure a favourite T-shirt laid flat",
+    "Groups of 10 or more get a custom-designed group T-shirt"
+   ],
+   "cocok_untuk": [
+    "What size T-shirt should I choose?",
+    "Is the T-shirt free?",
+    "Size chart please"
+   ],
+   "jangan_dipakai_jika": [
+    "Tamu berstatus Klook (kaos tidak termasuk)"
+   ],
+   "butuh_data_booking": null,
+   "status": "siap",
+   "catatan": "Ukuran sampai 3XL dikonfirmasi owner 2026-12-12. Data bot masih menulis XXS-XXL: samakan dulu sebelum bot memakai gambar ini.",
+   "pemicu": {
+    "wajib": [],
+    "salah_satu": [
+     "t-?shirt",
+     "kaos",
+     "size chart",
+     "ukuran"
+    ],
+    "tolak": []
+   }
+  },
+  {
+   "id": "how-to-book-jvto",
+   "file": "infografik/how-to-book-jvto.jpg",
+   "judul": "Cara booking lewat website",
+   "saluran": "JVTO",
+   "jenis": "kebijakan",
+   "topik": [
+    "how to book",
+    "booking steps",
+    "website"
+   ],
+   "isi": [
+    "Step 1 go to website; 2 choose package; 3 enter trip date and number of guests, add transport add-on if needed (Bali drop-off packages); 4 fill name, email, phone; 5 pay on the website"
+   ],
+   "cocok_untuk": [
+    "How do I book?",
+    "How can I reserve a tour?"
+   ],
+   "jangan_dipakai_jika": [
+    "Tamu berstatus Klook (booking lewat Klook)",
+    "Tamu sudah punya booking"
+   ],
+   "butuh_data_booking": null,
+   "status": "siap",
+   "catatan": "DILOLOSKAN OWNER 2026-12-12 apa adanya. Sisa catatan: Hapus tanda kutip di sekeliling tiap langkah, lalu generate ulang.",
+   "status_sebelumnya": "revisi",
+   "pemicu": {
+    "wajib": [
+     "how (do|can|to|should) (i|we)? ?(book|reserve)|how to (book|reserve)|cara (booking|pesan|memesan)"
+    ],
+    "salah_satu": [],
+    "tolak": [],
+    "hanya_tanpa_booking": true
+   }
+  },
+  {
+   "id": "payment-cancellation-jvto",
+   "file": "infografik/payment-cancellation-jvto.jpg",
+   "judul": "Pembayaran dan pembatalan",
+   "saluran": "JVTO",
+   "jenis": "kebijakan",
+   "topik": [
+    "payment",
+    "deposit",
+    "cancellation",
+    "refund",
+    "balance"
+   ],
+   "isi": [
+    "20% deposit to confirm",
+    "Booking within 14 days of trip: pay 100% at booking",
+    "Balance: card/QRIS at least 5 days before Day 1; bank transfer/Wise at least 3 days before Day 1",
+    "Cancel 48 hours or more before Day 1: 100% lifetime package credit, no cash refund",
+    "Cancel under 48 hours or no-show: booking forfeited"
+   ],
+   "cocok_untuk": [
+    "How do I pay?",
+    "Is there a deposit?",
+    "What is your cancellation policy?",
+    "Can I get a refund?"
+   ],
+   "jangan_dipakai_jika": [
+    "Tamu berstatus Klook (aturan Klook berlaku)",
+    "Tamu komplain atau menuntut refund (jangan kirim gambar kebijakan ke tamu yang sedang kesal)"
+   ],
+   "butuh_data_booking": null,
+   "status": "siap",
+   "catatan": "DILOLOSKAN OWNER 2026-12-12 apa adanya. Sisa catatan: Foto kartu berisi teks ngawur khas AI. Ganti foto latar.",
+   "status_sebelumnya": "revisi",
+   "pemicu": {
+    "wajib": [],
+    "salah_satu": [
+     "deposit",
+     "cancel",
+     "cancellation",
+     "refund",
+     "how (do|can|should) (i|we) pay",
+     "payment (method|policy|term)",
+     "balance",
+     "pelunasan",
+     "pembatalan",
+     "cara bayar"
+    ],
+    "tolak": [
+     "already paid",
+     "i paid",
+     "have paid",
+     "sent (the )?(payment|money)",
+     "proof",
+     "receipt",
+     "bukti",
+     "sudah (bayar|transfer)"
+    ]
+   }
+  },
+  {
+   "id": "pickup-jemputan-semua",
+   "file": "infografik/pickup-jemputan-semua.jpg",
+   "judul": "Penjemputan",
+   "saluran": "SEMUA",
+   "jenis": "layanan",
+   "topik": [
+    "pickup",
+    "airport",
+    "how to find driver",
+    "vehicle by group size",
+    "ferry"
+   ],
+   "isi": [
+    "Pickup at airport, train station, harbour or hotel",
+    "Crew waits at arrivals or hotel lobby holding a pickup sign with your name",
+    "Vehicle by guests: 1-3 MPV, 4-9 Toyota Hiace, 10-11 Hiace + MPV, larger groups more vehicles",
+    "Bali to Ijen: ferry Gilimanuk-Ketapang about 45 min, tickets included"
+   ],
+   "cocok_untuk": [
+    "How will I find the driver?",
+    "Where do you pick us up?",
+    "Do you pick up from the airport?",
+    "How do we get from Bali to Ijen?"
+   ],
+   "jangan_dipakai_jika": [
+    "Tamu hanya bertanya jenis kendaraan (pakai gambar kendaraan)"
+   ],
+   "butuh_data_booking": null,
+   "status": "siap",
+   "catatan": "Data bot SUDAH memuat sign nama di pintu kedatangan bandara dan tunggu di lobi hotel (sumber PICKUP & DROP-OFF review 2026-09), jadi tidak perlu data baru. Foto: papan \"Your Name\" dan wajah close-up (AI). Berlaku juga untuk tamu Klook (owner, 2026-12-12).",
+   "pemicu": {
+    "wajib": [],
+    "salah_satu": [
+     "how (will|do|can) (we|i) (find|meet|recognize)",
+     "where (do|will|should) (we|i) meet",
+     "where.*pick ?-?up",
+     "pick ?-?up (point|location|sign)",
+     "find (the )?(driver|guide|crew)",
+     "dijemput di mana",
+     "ketemu di mana"
+    ],
+    "tolak": [
+     "car\\b",
+     "vehicle",
+     "mpv",
+     "hiace",
+     "van\\b",
+     "minibus",
+     "mobil",
+     "kendaraan"
+    ]
+   }
+  },
+  {
+   "id": "private-tour-semua",
+   "file": "infografik/private-tour-semua.jpg",
+   "judul": "100% Private tour",
+   "saluran": "SEMUA",
+   "jenis": "layanan",
+   "topik": [
+    "private tour",
+    "sharing",
+    "guide",
+    "driver",
+    "jeep"
+   ],
+   "isi": [
+    "Only you and your group, no sharing with other travellers",
+    "Air-conditioned private vehicle with fuel, tolls, parking included",
+    "Licensed driver; 1-3 guests: driver is also the guide; 4+ guests: separate local guide at each main destination",
+    "Private 4WD jeep included for Bromo sunrise, your group only"
+   ],
+   "cocok_untuk": [
+    "Is this a private tour?",
+    "Will we share with other travellers?",
+    "Do we get a guide?"
+   ],
+   "jangan_dipakai_jika": [
+    "Tamu hanya bertanya jenis kendaraan"
+   ],
+   "butuh_data_booking": null,
+   "status": "siap",
+   "catatan": "Berlaku juga untuk tamu Klook (owner, 2026-12-12).",
+   "pemicu": {
+    "wajib": [],
+    "salah_satu": [
+     "is (this|it) (a )?private",
+     "private (tour|trip)\\?",
+     "shar(e|ed|ing)",
+     "other (travel+ers|tourists|people)",
+     "join(ing)? (a )?group",
+     "gabung",
+     "privat\\?"
+    ],
+    "tolak": [
+     "jeep",
+     "vehicle",
+     "car\\b"
+    ]
+   }
+  },
+  {
+   "id": "what-to-bring-semua",
+   "file": "infografik/what-to-bring-semua.jpg",
+   "judul": "Apa yang perlu dibawa",
+   "saluran": "SEMUA",
+   "jenis": "persiapan",
+   "topik": [
+    "packing",
+    "what to bring",
+    "clothes",
+    "headlamp"
+   ],
+   "isi": [
+    "Ijen (5-10 C): warm layers, gloves, waterproof jacket, hiking boots, headlamp/torch, 1 L water; leave silver jewellery at hotel",
+    "Bromo (3-10 C): warm layers, gloves, beanie, grippy shoes, headlamp/torch",
+    "Madakaripura: quick-dry clothes, water shoes/sandals, poncho, towel, dry clothes",
+    "Tumpak Sewu: quick-dry clothes, water/trekking shoes, gloves for ropes, waterproof bag, poncho, water and snacks",
+    "JVTO does not provide headlamps; bring your own"
+   ],
+   "cocok_untuk": [
+    "What should I bring?",
+    "What should I wear?",
+    "Do you provide headlamps?",
+    "Packing list please"
+   ],
+   "jangan_dipakai_jika": [
+    "Tamu hanya bertanya satu destinasi spesifik dan sudah ada gambar destinasinya"
+   ],
+   "butuh_data_booking": null,
+   "status": "siap",
+   "catatan": "",
+   "pemicu": {
+    "wajib": [],
+    "salah_satu": [
+     "what (should|do|to|can) (i|we) (bring|wear|pack)",
+     "what to (bring|wear|pack)",
+     "packing",
+     "headlamp",
+     "torch",
+     "pakai apa",
+     "bawa apa",
+     "bawaan"
+    ],
+    "tolak": [
+     "how (hard|difficult|high|long)\\b",
+     "difficult",
+     "height",
+     "altitude",
+     "elevation",
+     "ketinggian",
+     "sulit",
+     "blue ?fire",
+     "how many steps",
+     "berapa tinggi"
+    ]
+   }
+  },
+  {
+   "id": "included-excluded-jvto",
+   "file": "infografik/included-excluded-jvto.jpg",
+   "judul": "What's Included (versi JVTO)",
+   "saluran": "JVTO",
+   "jenis": "layanan",
+   "topik": [
+    "included",
+    "excluded",
+    "inclusions",
+    "free t-shirt",
+    "health check",
+    "ferry"
+   ],
+   "isi": [
+    "Included: private AC vehicle and driver with fuel/tolls/parking, English-speaking guide, daily mineral water, hotel with daily breakfast, all entrance fees and permits, meals as listed in itinerary, private 4WD jeep for Bromo sunrise, Ijen health check and gas mask, one free JVTO T-shirt per person, ferry tickets (Bali routes only)",
+    "Not included: flights, Indonesian visa, travel insurance (recommended), meals not listed, personal expenses (suggest at least IDR 500,000 pp), tips"
+   ],
+   "cocok_untuk": [
+    "What is included in the price?",
+    "What's not included?",
+    "Do I get free water/breakfast?",
+    "Are entrance fees included?"
+   ],
+   "jangan_dipakai_jika": [
+    "Tamu berstatus Klook (pakai versi Klook)"
+   ],
+   "butuh_data_booking": null,
+   "status": "siap",
+   "catatan": "Khusus tamu JVTO: menyebut kaos gratis / surat sehat Ijen termasuk paket. Tamu Klook tidak mendapat keduanya.",
+   "pemicu": {
+    "wajib": [],
+    "salah_satu": [
+     "what('s| is) included",
+     "what is (in|included)",
+     "inclusions?",
+     "not included",
+     "excluded",
+     "termasuk apa",
+     "include[sd]?\\b.*\\?",
+     "free (water|breakfast)"
+    ],
+    "tolak": [
+     "price",
+     "cost",
+     "how much",
+     "harga",
+     "berapa"
+    ]
+   }
+  },
+  {
+   "id": "included-excluded-klook",
+   "file": "infografik/included-excluded-klook.jpg",
+   "judul": "What's Included (versi Klook)",
+   "saluran": "KLOOK",
+   "jenis": "layanan",
+   "topik": [
+    "included",
+    "excluded",
+    "inclusions"
+   ],
+   "isi": [
+    "Sama dengan versi JVTO, kecuali: tanpa kaos dan tanpa Ijen health check di Included; Not included menambah Ijen health certificate dan JVTO T-shirt; gas mask tetap Included"
+   ],
+   "cocok_untuk": [
+    "What is included?",
+    "What's not included?"
+   ],
+   "jangan_dipakai_jika": [
+    "Tamu berstatus JVTO (pakai versi JVTO)"
+   ],
+   "butuh_data_booking": null,
+   "status": "siap",
+   "catatan": "",
+   "pemicu": {
+    "wajib": [],
+    "salah_satu": [
+     "what('s| is) included",
+     "what is (in|included)",
+     "inclusions?",
+     "not included",
+     "excluded",
+     "termasuk apa",
+     "include[sd]?\\b.*\\?",
+     "free (water|breakfast)"
+    ],
+    "tolak": [
+     "price",
+     "cost",
+     "how much",
+     "harga",
+     "berapa"
+    ]
+   }
+  },
+  {
+   "id": "hotel-riverside-jvto",
+   "file": "infografik/hotel-riverside-jvto.jpg",
+   "judul": "Hotel Riverside Homestay (Bondowoso)",
+   "saluran": "JVTO",
+   "jenis": "hotel",
+   "topik": [
+    "hotel",
+    "riverside",
+    "bondowoso",
+    "ijen"
+   ],
+   "isi": [
+    "Riverside Homestay, Bondowoso, base for the Kawah Ijen climb",
+    "Used the night before the Ijen climb; breakfast included",
+    "Ijen health check by a doctor at the hotel the evening before; bring only passport",
+    "Hotel is confirmed when you book"
+   ],
+   "cocok_untuk": [
+    "Where will we stay in Bondowoso?",
+    "What is the hotel for Ijen?"
+   ],
+   "jangan_dipakai_jika": [
+    "Tamu berstatus Klook (Klook tidak memakai Riverside)",
+    "Booking tamu tidak memuat Riverside"
+   ],
+   "butuh_data_booking": "Hanya kirim bila booking tamu memuat Riverside",
+   "status": "siap",
+   "catatan": "DILOLOSKAN OWNER 2026-12-12 apa adanya. Sisa catatan: Ganti foto kanan atas dengan foto lobi. Pastikan nama: Homestay atau Hotel?",
+   "status_sebelumnya": "revisi",
+   "pemicu": {
+    "wajib": [
+     "hotel|stay|accommodation|sleep|overnight|penginapan|menginap"
+    ],
+    "salah_satu": [],
+    "tolak": [],
+    "kunci_hotel": "riverside",
+    "kata_lokasi": [
+     "bondowoso",
+     "ijen",
+     "banyuwangi"
+    ]
+   }
+  },
+  {
+   "id": "hotel-baratha-klook",
+   "file": "infografik/hotel-baratha-klook.jpg",
+   "judul": "Hotel Baratha (Bondowoso) versi Klook",
+   "saluran": "KLOOK",
+   "jenis": "hotel",
+   "topik": [
+    "hotel",
+    "baratha",
+    "bondowoso",
+    "ijen"
+   ],
+   "isi": [
+    "Baratha Hotel, Bondowoso, partner hotel for the Ijen climb",
+    "Used the night before the Ijen climb; breakfast included",
+    "Hotel is confirmed when you book (tanpa kotak health check)"
+   ],
+   "cocok_untuk": [
+    "Where will we stay in Bondowoso?",
+    "What is the hotel for Ijen?"
+   ],
+   "jangan_dipakai_jika": [
+    "Tamu berstatus JVTO (JVTO tidak memakai Baratha)",
+    "Booking tamu tidak memuat Baratha"
+   ],
+   "butuh_data_booking": "Hanya kirim bila booking tamu memuat Baratha",
+   "status": "siap",
+   "catatan": "Catatan owner: tambahkan alamat web kecil di footer (https://javavolcano-touroperator.com). Hotel ini khusus paket Klook (owner, 2026-12-12), makanya tidak ada di catalog wa-inbox yang berisi paket JVTO; pencocokan booking Klook ke hotel ini perlu sumber data lain.",
+   "pemicu": {
+    "wajib": [
+     "hotel|stay|accommodation|sleep|overnight|penginapan|menginap"
+    ],
+    "salah_satu": [],
+    "tolak": [],
+    "kunci_hotel": "baratha",
+    "kata_lokasi": [
+     "bondowoso",
+     "ijen",
+     "banyuwangi"
+    ]
+   }
+  },
+  {
+   "id": "hotel-joglo-kecombrang-semua",
+   "file": "infografik/hotel-joglo-kecombrang-semua.jpg",
+   "judul": "Hotel Joglo Kecombrang Bromo",
+   "saluran": "SEMUA",
+   "jenis": "hotel",
+   "topik": [
+    "hotel",
+    "joglo kecombrang",
+    "bromo",
+    "probolinggo"
+   ],
+   "isi": [
+    "Joglo Kecombrang Bromo, Jl. Raya Bromo, Sapikerep, Sukapura, Probolinggo",
+    "Used the night before the Bromo sunrise; breakfast included",
+    "Next morning private 4WD jeep pickup between 02:00 and 03:30"
+   ],
+   "cocok_untuk": [
+    "Where do we stay near Bromo?",
+    "What is the hotel at Bromo?"
+   ],
+   "jangan_dipakai_jika": [
+    "Booking tamu tidak memuat Joglo Kecombrang"
+   ],
+   "butuh_data_booking": "Hanya kirim bila booking tamu memuat Joglo Kecombrang",
+   "status": "siap",
+   "catatan": "DILOLOSKAN OWNER 2026-12-12 apa adanya. Sisa catatan: DITAHAN: nama hotel cocok dengan catalog, tetapi alamat belum ditemukan di data.",
+   "status_sebelumnya": "tahan",
+   "pemicu": {
+    "wajib": [
+     "hotel|stay|accommodation|sleep|overnight|penginapan|menginap"
+    ],
+    "salah_satu": [],
+    "tolak": [],
+    "kunci_hotel": "joglo",
+    "kata_lokasi": [
+     "bromo",
+     "probolinggo",
+     "sukapura"
+    ]
+   }
+  },
+  {
+   "id": "hotel-doho-semua",
+   "file": "infografik/hotel-doho-semua.jpg",
+   "judul": "Doho Homestay (Jember)",
+   "saluran": "SEMUA",
+   "jenis": "hotel",
+   "topik": [
+    "hotel",
+    "doho",
+    "jember",
+    "papuma",
+    "tumpak sewu"
+   ],
+   "isi": [
+    "Doho Homestay, Jember, close to Papuma Beach",
+    "Used the night after the Papuma Beach visit; breakfast included",
+    "Next morning early start, about 3-hour drive to Tumpak Sewu",
+    "Upgrades may be available at extra cost"
+   ],
+   "cocok_untuk": [
+    "Where do we stay in Jember?",
+    "What is the hotel after Papuma?"
+   ],
+   "jangan_dipakai_jika": [
+    "Booking tamu tidak memuat Doho"
+   ],
+   "butuh_data_booking": "Hanya kirim bila booking tamu memuat Doho",
+   "status": "siap",
+   "catatan": "DILOLOSKAN OWNER 2026-12-12 apa adanya. Sisa catatan: DITAHAN: nama dan lokasi (Jember/Papuma) cocok dengan catalog; waktu tempuh 3 jam dan kalimat \"Upgrades may be available at extra cost\" belum ditemukan di data.",
+   "status_sebelumnya": "tahan",
+   "pemicu": {
+    "wajib": [
+     "hotel|stay|accommodation|sleep|overnight|penginapan|menginap"
+    ],
+    "salah_satu": [],
+    "tolak": [],
+    "kunci_hotel": "doho",
+    "kata_lokasi": [
+     "jember",
+     "papuma"
+    ]
+   }
+  },
+  {
+   "id": "hotel-whiz-prime-malang-semua",
+   "file": "infografik/hotel-whiz-prime-malang-semua.jpg",
+   "judul": "Whiz Prime Hotel Malang",
+   "saluran": "SEMUA",
+   "jenis": "hotel",
+   "topik": [
+    "hotel",
+    "whiz prime",
+    "malang"
+   ],
+   "isi": [
+    "Whiz Prime Malang, Malang City, city stay",
+    "Used on tours that include Malang City; breakfast included"
+   ],
+   "cocok_untuk": [
+    "Where do we stay in Malang?",
+    "What is the hotel in Malang?"
+   ],
+   "jangan_dipakai_jika": [
+    "Booking tamu tidak memuat Whiz Prime"
+   ],
+   "butuh_data_booking": "Hanya kirim bila booking tamu memuat Whiz Prime",
+   "status": "siap",
+   "catatan": "Foto bangunan beresolusi rendah. Nama hotel cocok dengan catalog.",
+   "pemicu": {
+    "wajib": [
+     "hotel|stay|accommodation|sleep|overnight|penginapan|menginap"
+    ],
+    "salah_satu": [],
+    "tolak": [],
+    "kunci_hotel": "whiz",
+    "kata_lokasi": [
+     "malang",
+     "batu"
+    ]
+   }
+  },
+  {
+   "id": "hotel-holiday-inn-express-surabaya-semua",
+   "file": "infografik/hotel-holiday-inn-express-surabaya-semua.jpg",
+   "judul": "Holiday Inn Express Surabaya Centerpoint",
+   "saluran": "SEMUA",
+   "jenis": "hotel",
+   "topik": [
+    "hotel",
+    "holiday inn express",
+    "surabaya"
+   ],
+   "isi": [
+    "Holiday Inn Express Surabaya Centerpoint, an IHG hotel, Surabaya",
+    "Used on tours with a city stay in Surabaya; breakfast included"
+   ],
+   "cocok_untuk": [
+    "Where do we stay in Surabaya?",
+    "What is the hotel in Surabaya?"
+   ],
+   "jangan_dipakai_jika": [
+    "Booking tamu tidak memuat Holiday Inn Express"
+   ],
+   "butuh_data_booking": "Hanya kirim bila booking tamu memuat Holiday Inn Express",
+   "status": "siap",
+   "catatan": "Data paket menulis \"Holiday Inn Express Surabaya\"; gambar menambah \"Centerpoint\" (nama lengkap hotel).",
+   "pemicu": {
+    "wajib": [
+     "hotel|stay|accommodation|sleep|overnight|penginapan|menginap"
+    ],
+    "salah_satu": [],
+    "tolak": [],
+    "kunci_hotel": "holiday inn",
+    "kata_lokasi": [
+     "surabaya"
+    ]
+   }
+  },
+  {
+   "id": "vehicle-mpv-semua",
+   "file": "infografik/vehicle-mpv-semua.jpg",
+   "judul": "Kendaraan MPV (Toyota Avanza)",
+   "saluran": "SEMUA",
+   "jenis": "kendaraan",
+   "topik": [
+    "vehicle",
+    "mpv",
+    "avanza",
+    "luggage",
+    "1-3 guests"
+   ],
+   "isi": [
+    "Toyota Avanza or similar, for 1-3 guests",
+    "Luggage 3 medium bags",
+    "Air-conditioned private vehicle",
+    "A licensed driver who is also your guide for 1-3 guests",
+    "Fuel, tolls and parking included"
+   ],
+   "cocok_untuk": [
+    "What car will we get?",
+    "How much luggage fits?",
+    "Is the vehicle air-conditioned?"
+   ],
+   "jangan_dipakai_jika": [
+    "Pax tamu 4 atau lebih (pakai Hiace atau gambar gabungan)"
+   ],
+   "butuh_data_booking": "Pax tamu 1-3 bila sudah booking",
+   "status": "siap",
+   "catatan": "Catatan owner di nama file (logo dipindah ke atas) dibatalkan: logo memang begitu.",
+   "pemicu": {
+    "wajib": [],
+    "salah_satu": [],
+    "tolak": [],
+    "kendaraan_pilih": true
+   }
+  },
+  {
+   "id": "vehicle-hiace-semua",
+   "file": "infografik/vehicle-hiace-semua.jpg",
+   "judul": "Kendaraan Toyota Hiace",
+   "saluran": "SEMUA",
+   "jenis": "kendaraan",
+   "topik": [
+    "vehicle",
+    "hiace",
+    "minibus",
+    "luggage",
+    "4-9 guests",
+    "group"
+   ],
+   "isi": [
+    "Toyota Hiace or similar, 16-seat minibus, for 4-9 guests",
+    "Luggage 11 medium bags",
+    "Air-conditioned private vehicle",
+    "Licensed driver plus a local guide at each main destination for 4+ guests",
+    "Bigger groups: 10-11 guests 1 Hiace + 1 MPV; 12-18 guests 2 Hiace; 19+ guests 1 Hiace per 9 guests",
+    "Fuel, tolls and parking included"
+   ],
+   "cocok_untuk": [
+    "What vehicle for 6 people?",
+    "How much luggage fits in the van?",
+    "What do you use for groups?"
+   ],
+   "jangan_dipakai_jika": [
+    "Pax tamu 1-3 (pakai MPV)"
+   ],
+   "butuh_data_booking": "Pax tamu 4-9 (atau 12-18 untuk 2 Hiace) bila sudah booking",
+   "status": "siap",
+   "catatan": "",
+   "pemicu": {
+    "wajib": [],
+    "salah_satu": [],
+    "tolak": [],
+    "kendaraan_pilih": true
+   }
+  },
+  {
+   "id": "vehicles-overview-semua",
+   "file": "infografik/vehicles-overview-semua.jpg",
+   "judul": "Ringkasan semua kendaraan privat",
+   "saluran": "SEMUA",
+   "jenis": "kendaraan",
+   "topik": [
+    "vehicle",
+    "overview",
+    "mpv",
+    "hiace",
+    "jeep",
+    "group size",
+    "luggage"
+   ],
+   "isi": [
+    "MPV 1-3 guests, 3 medium bags",
+    "Toyota Hiace 4-9 guests, 16-seat minibus, 11 medium bags",
+    "4WD Jeep for Bromo sunrise, private, about 4 guests per jeep",
+    "Bigger groups: 10-11 guests 1 Hiace + 1 MPV; 12-18 guests 2 Hiace; 19+ guests 1 Hiace per 9 guests",
+    "Luggage stays in the vehicle during the tour; can be taken into the hotel room",
+    "Air-conditioned, licensed driver, fuel, tolls and parking included"
+   ],
+   "cocok_untuk": [
+    "What vehicles do you have?",
+    "What car for a group of 12?",
+    "Do you have a van?"
+   ],
+   "jangan_dipakai_jika": [
+    "Tamu sudah booking dan pax diketahui (pakai gambar satu kendaraan yang sesuai)"
+   ],
+   "butuh_data_booking": "Pax 10-11 atau 19+ (kombinasi) bila sudah booking; tamu belum booking pakai ini",
+   "status": "siap",
+   "catatan": "",
+   "pemicu": {
+    "wajib": [
+     "car\\b|vehicle|mpv|hiace|\\bvan\\b|minibus|transport|mobil|kendaraan|luggage|baggage|suitcase|koper|bagasi"
+    ],
+    "salah_satu": [],
+    "tolak": [
+     "jeep",
+     "meet",
+     "find (the )?driver"
+    ],
+    "kendaraan": true
+   }
+  },
+  {
+   "id": "vehicle-jeep-bromo-semua",
+   "file": "infografik/vehicle-jeep-bromo-semua.jpg",
+   "judul": "Jeep 4WD privat Bromo",
+   "saluran": "SEMUA",
+   "jenis": "kendaraan",
+   "topik": [
+    "jeep",
+    "bromo",
+    "4wd",
+    "sunrise",
+    "capacity",
+    "pickup time"
+   ],
+   "isi": [
+    "Private 4WD jeep, Mount Bromo sunrise",
+    "Why a jeep: only way into the Sea of Sand and up to Penanjakan viewpoint road (klaim belum diverifikasi)",
+    "Private, your group only, no shared seats",
+    "About 4 guests per jeep; bigger groups use more jeeps",
+    "Pickup between 02:00 and 03:30",
+    "Included in every JVTO package that visits Bromo (klaim belum diverifikasi)"
+   ],
+   "cocok_untuk": [
+    "Do we ride a jeep at Bromo?",
+    "Is the jeep private?",
+    "How many people per jeep?"
+   ],
+   "jangan_dipakai_jika": [
+    "Tamu bertanya kendaraan penjemputan bandara/hotel (pakai MPV/Hiace)"
+   ],
+   "butuh_data_booking": "Paket harus memuat Bromo",
+   "status": "siap",
+   "catatan": "DILOLOSKAN OWNER 2026-12-12 apa adanya. Sisa catatan: Foto utama terlihat buatan AI (plat ngawur); orang berdiri di atap jeep. Klaim \"only way\" dan \"every package\" dikonfirmasi benar oleh owner (2026-12-12). Perbaikan tinggal foto: ganti foto utama dengan foto asli dan hindari orang berdiri di atap.",
+   "status_sebelumnya": "revisi",
+   "pemicu": {
+    "wajib": [
+     "jeep"
+    ],
+    "salah_satu": [],
+    "tolak": []
+   }
+  }
+ ]
+}

@@ -67,6 +67,20 @@ export function MessageDraftCard({
     }
   }
 
+  async function dismissInfographic() {
+    if (busy) return
+    setBusy(true)
+    setError(null)
+    try {
+      const updated = await fetchJson<MessageDraftView>(`${draftUrl}/infographic`, { method: 'DELETE' })
+      onDraftChange?.(messageId, updated)
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Gagal membuang gambar')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   function startEdit() {
     setEditText(draft.text ?? '')
     setError(null)
@@ -253,6 +267,22 @@ export function MessageDraftCard({
           {`Bot memilih menyerahkan ke agen: ${draft.handoffReason ?? ''}. Tulis jawabannya lewat Edit draft.`}
         </p>
       ) : null}
+
+      {draft.infographic && !draft.infographic.dismissed && (
+        <div className="flex items-start gap-2 rounded-md border border-line p-2" data-testid="draft-infographic">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={draft.infographic.url} alt={draft.infographic.judul} className="h-16 w-12 shrink-0 rounded object-cover" />
+          <div className="min-w-0 flex-1">
+            <p className="font-medium">{`${isSent ? 'Gambar ikut terkirim' : 'Gambar akan ikut terkirim'}: ${draft.infographic.judul}`}</p>
+            <p className="text-ink-muted">{`Dipilih karena: ${draft.infographic.reason}`}</p>
+          </div>
+          {!isSent && (
+            <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => void dismissInfographic()}>
+              Buang gambar
+            </Button>
+          )}
+        </div>
+      )}
 
       {!isSent && (
         <div className="flex flex-wrap items-center gap-1.5">

@@ -4,6 +4,8 @@
 
 export type DraftKnowledgeGap = { reason: string; missingQuestion: string | null }
 
+import type { DraftInfographic } from '@/lib/bot/infographics/draft'
+
 export type MessageDraftView = {
   id: string
   sourceMessageId: string
@@ -22,4 +24,6 @@ export type MessageDraftView = {
   sentAt: string | null
   sentByName: string | null
   sentMessageId: string | null
+  /** Infografik yang dipilih untuk dilampirkan saat draft dikirim; null = tanpa gambar. */
+  infographic?: DraftInfographic | null
 }

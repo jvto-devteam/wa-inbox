@@ -25,6 +25,8 @@ const PUBLIC_PATHS = [
   '/api/webhooks/meta',
   '/api/webhooks/gmail',
   '/logo.png',
+  // Infografik untuk tamu (public/infografik): Meta dan wa-coexist mengunduhnya dari luar tanpa sesi. Isinya informasi publik.
+  '/infografik/',
   '/icon.png',
   // Manifest PWA + ikonnya: browser membacanya SEBELUM ada sesi (untuk memutuskan apakah
   // menawarkan "Install app"), termasuk di layar /login itu sendiri -- tanpa baris ini,
