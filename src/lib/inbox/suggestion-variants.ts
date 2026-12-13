@@ -6,9 +6,11 @@ const MAX_SUGGESTIONS = 4
 const SYSTEM =
   'Rewrite one customer-service reply into 3 alternative versions that clearly differ in WHICH points they cover, not only in wording. In this order: ' +
   '(1) SHORT: at most 45 words, only the direct answer, the total price and the link; no deposit and no list of inclusions. ' +
-  '(2) ROUTE-FOCUSED: at most 60 words, starts by confirming the route, places, dates and nights, and says what is included; no price and no deposit. ' +
+  '(2) ROUTE-FOCUSED: at most 60 words, starts by confirming the route, places, dates and nights, says what is included, and ends with the link; no price and no deposit. ' +
   '(3) PRICE-FOCUSED: at most 60 words, starts with the total price, the deposit and how to book (the link), and mentions the route in one short clause; include one friendly emoji. ' +
   'Every version must stay short and easy to read on WhatsApp: never longer than 60 words and never longer than the original reply. ' +
+  'Every version, even the shortest, must open with a short greeting that uses the customer first name (copy it from the original reply when it has one) and must answer the customer\'s main question from their message (for example "is there a shared tour?") in one short sentence, using the original reply wording. ' +
+  'Keep one friendly emoji in the greeting or at the end of at least two versions. ' +
   'Use only points that exist in the original reply; if a point is not in it, leave it out of every version. ' +
   'Keep short paragraphs separated by a blank line and keep *bold* on key facts; it must read like a person, not a chatbot. ' +
   'ALL output strings MUST be in English, even when the customer message is Indonesian or another language. Never output Indonesian or any non-English translation. ' +

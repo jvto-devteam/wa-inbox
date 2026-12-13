@@ -79,6 +79,8 @@ describe('suggestionVariants', () => {
     expect(system).toContain('ROUTE-FOCUSED')
     expect(system).toContain('PRICE-FOCUSED')
     expect(system).toContain('exactly 3 English strings')
+    expect(system).toContain('must open with a short greeting')
+    expect(system).toContain('main question')
   })
   it('varian pendek yang benar-benar pendek dipertahankan', async () => {
     const base = 'Hi Zoe, this tour is *IDR 6,300,000* for 1 guest with a private vehicle, driver guide, hotel with breakfast, all entrance fees and the private jeep at Bromo, and you can book on our website now https://jvto.me/x today.'
