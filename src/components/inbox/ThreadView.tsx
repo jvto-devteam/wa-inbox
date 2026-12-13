@@ -96,7 +96,7 @@ function englishOptions(draft: MessageDraftView): string[] {
     (draft.suggestions.length > 0 ? draft.suggestions : [draft.text ?? ''])
       .map((text) => text.trim())
       .filter((text) => Boolean(text) && !INDONESIAN_SUGGESTION.test(text))
-  )].slice(0, 3)
+  )].slice(0, 4)
 }
 
 /**

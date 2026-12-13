@@ -871,7 +871,7 @@ export function ComposeBox({
                     {suggestionLoading ? (
                       <div role="status" className="suggestion-picker-loading">
                         <RefreshCw aria-hidden="true" />
-                        Membuat 3 usulan...
+                        Membuat usulan...
                       </div>
                     ) : (
                       <>
