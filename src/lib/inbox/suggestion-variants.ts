@@ -1,28 +1,18 @@
-import { callLLM } from '@/lib/bot/llm'
 import { enforceCustomerShortLinks } from '@/lib/bot/customer-short-links'
 
 const MAX_SUGGESTIONS = 4
+/** Di bawah ini balasan sudah ringkas: tidak ada yang perlu dipecah. */
+const MIN_WORDS_TO_SPLIT = 25
 
-const SYSTEM =
-  'Rewrite one customer-service reply into 3 alternative versions that clearly differ in WHICH points they cover, not only in wording. In this order: ' +
-  '(1) SHORT: at most 45 words, only the direct answer, the total price and the link; no deposit and no list of inclusions. ' +
-  '(2) ROUTE-FOCUSED: at most 60 words, starts by confirming the route, places, dates and nights, says what is included, and ends with the link; no price and no deposit. ' +
-  '(3) PRICE-FOCUSED: at most 60 words, starts with the total price, the deposit and how to book (the link), and mentions the route in one short clause; include one friendly emoji. ' +
-  'Every version must stay short and easy to read on WhatsApp: never longer than 60 words and never longer than the original reply. ' +
-  'Every version, even the shortest, must open with a short greeting that uses the customer first name (copy it from the original reply when it has one) and must answer the customer\'s main question from their message (for example "is there a shared tour?") in one short sentence, using the original reply wording. ' +
-  'Keep one friendly emoji in the greeting or at the end of at least two versions. ' +
-  'Use only points that exist in the original reply; if a point is not in it, leave it out of every version. ' +
-  'Keep short paragraphs separated by a blank line and keep *bold* on key facts; it must read like a person, not a chatbot. ' +
-  'ALL output strings MUST be in English, even when the customer message is Indonesian or another language. Never output Indonesian or any non-English translation. ' +
-  'Do not change facts, numbers, prices, times, promises, or URLs, and do not add new information. ' +
-  'Keep it friendly and natural for WhatsApp; *bold*, _italic_, emoji, and normal hyphen lists are allowed; never use an em dash or en dash. ' +
-  'Return only a JSON array containing exactly 3 English strings.'
+const GREETING = /^(?:hi|hello|hey)\b[^!.\n]*!(?:\s*\p{Extended_Pictographic}️?)?\s*/iu
+const LINK = /https?:\/\//i
+const PRICE = /\b(?:IDR|Rp\.?|USD)\s?\d|\$\s?\d|\bdeposit\b/i
+const DEPOSIT_PAREN = /\s*\([^)]*\bdeposit\b[^)]*\)/gi
+const INCLUDED = /\b(?:included?|includes|including|covering|covers)\b/i
+const ROUTE = /\b(?:pick-?up|drop-?off|sunrise|nights?|itinerary|route|hotels?|accommodation|days?|january|february|march|april|june|july|august|september|october|november|december)\b/i
 
-const INDONESIAN_MARKERS = /\b(?:anda|hanya|menyediakan|jadi|tidak|ada|untuk|termasuk|tiket|masuk|dan|dengan|mohon|maaf|kalau|tetapi|belum|bisa|yang|dari|halaman|tamu|sendiri)\b/i
-
-function stripCodeFence(raw: string): string {
-  return raw.trim().replace(/^```json\s*/i, '').replace(/^```\s*/, '').replace(/```\s*$/, '')
-}
+type Kind = 'link' | 'price' | 'included' | 'route' | 'answer'
+type Piece = { kind: Kind; text: string; para: number }
 
 const wordCount = (text: string): number => text.split(/\s+/).filter(Boolean).length
 
@@ -36,51 +26,71 @@ function similarity(a: string, b: string): number {
   return union === 0 ? 1 : shared / union
 }
 
-/** Setiap angka dan tautan di varian sudah ada di balasan dasar (tidak ada fakta baru). */
-function onlyKnownTokens(variant: string, base: string): boolean {
-  const tokens = variant.match(/https?:\/\/\S+|\d[\d.,]*/g) ?? []
-  return tokens.every((t) => base.includes(t.replace(/[.,]+$/, '')))
+function kindOf(sentence: string): Kind {
+  if (LINK.test(sentence)) return 'link'
+  if (PRICE.test(sentence)) return 'price'
+  if (INCLUDED.test(sentence)) return 'included'
+  if (ROUTE.test(sentence)) return 'route'
+  return 'answer'
 }
 
-/** 1–3 pilihan balasan. Elemen pertama selalu balasan dasar; kegagalan model tidak pernah menggagalkan draft. */
-export async function suggestionVariants(baseReply: string, inboundText: string): Promise<string[]> {
-  let variants: unknown = []
-  try {
-    const raw = await callLLM(`Pesan pelanggan:\n${inboundText}\n\nBalasan asli:\n${baseReply}`, { system: SYSTEM })
-    variants = JSON.parse(stripCodeFence(raw))
-  } catch (error) {
-    console.warn('suggestionVariants gagal', { error })
+/** Memecah balasan terverifikasi menjadi kalimat utuh (tidak ada kata yang diubah) beserta jenisnya. */
+function splitReply(reply: string): { greeting: string; pieces: Piece[] } {
+  const body = reply.trim()
+  const greeting = body.match(GREETING)?.[0].trim() ?? ''
+  const rest = body.slice(greeting.length).trim()
+  const pieces: Piece[] = rest
+    .split(/\n\s*\n/)
+    .flatMap((paragraph, para) =>
+      paragraph
+        .split(/\n+/)
+        .flatMap((line) => line.split(/(?<=[.!?])\s+(?=[A-Z*_0-9])/))
+        .map((t) => t.trim())
+        .filter(Boolean)
+        .map((text) => ({ kind: kindOf(text), text, para }))
+    )
+  return { greeting, pieces }
+}
+
+/** Susun varian dengan urutan dan paragraf asli; hanya kalimat berjenis `kinds` yang ikut, sapaan di depan. */
+function assemble(greeting: string, pieces: Piece[], kinds: Kind[], opts: { stripDeposit?: boolean } = {}): string | null {
+  const paragraphs = new Map<number, string[]>()
+  for (const piece of pieces) {
+    if (!kinds.includes(piece.kind)) continue
+    const text = opts.stripDeposit && piece.kind === 'price' ? piece.text.replace(DEPOSIT_PAREN, '') : piece.text
+    // Kalau deposit masih tersisa di kalimat yang harus bebas deposit, kalimat itu dilewati utuh.
+    if (opts.stripDeposit && /\bdeposit\b/i.test(text)) continue
+    paragraphs.set(piece.para, [...(paragraphs.get(piece.para) ?? []), text])
   }
-  const extras = Array.isArray(variants)
-    ? variants
-        .filter((v): v is string => typeof v === 'string')
-        .map((v) => v.trim())
-        .filter((v) => Boolean(v) && !INDONESIAN_MARKERS.test(v))
-    : []
-  // Varian pertama harus benar-benar lebih pendek; semua varian tidak boleh membawa angka/tautan baru dan tidak boleh
-  // nyaris sama dengan pilihan lain (isinya harus beda titik berat). Balasan pendek (<25 kata) tidak diperiksa.
-  const baseWords = wordCount(baseReply)
-  const skipChecks = baseWords < 25
-  const kept: string[] = [baseReply]
-  extras.forEach((variant, index) => {
-    if (skipChecks) {
-      kept.push(variant)
-      return
+  const blocks = [...paragraphs.entries()].sort(([x], [y]) => x - y).map(([, sentences]) => sentences.join(' '))
+  if (greeting) blocks[0] = blocks[0] ? `${greeting} ${blocks[0]}` : greeting
+  const out = blocks.join('\n\n').trim()
+  return out || null
+}
+
+/**
+ * 1–4 pilihan balasan, disusun dari kalimat balasan terverifikasi itu sendiri (tanpa model, tanpa fakta baru):
+ * lengkap, ringkas (tanpa deposit dan rincian), fokus rute (tanpa harga), fokus harga (dengan deposit).
+ * Setiap varian memuat sapaan dan jawaban utama; varian yang tidak lebih pendek atau nyaris sama dibuang.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- tanda tangan dipertahankan untuk pemanggil lama
+export async function suggestionVariants(baseReply: string, _inboundText?: string): Promise<string[]> {
+  const base = baseReply.trim()
+  const kept: string[] = [base]
+  const baseWords = wordCount(base)
+  if (baseWords >= MIN_WORDS_TO_SPLIT) {
+    const { greeting, pieces } = splitReply(base)
+    const candidates: Array<{ text: string | null; maxRatio: number }> = [
+      { text: assemble(greeting, pieces, ['answer', 'price', 'link'], { stripDeposit: true }), maxRatio: 0.7 },
+      { text: assemble(greeting, pieces, ['answer', 'route', 'included', 'link']), maxRatio: 0.9 },
+      { text: assemble(greeting, pieces, ['answer', 'price', 'link']), maxRatio: 0.9 },
+    ]
+    for (const { text, maxRatio } of candidates) {
+      if (!text) continue
+      if (wordCount(text) > baseWords * maxRatio) continue
+      if (kept.some((other) => similarity(text, other) >= 0.97)) continue
+      kept.push(text)
     }
-    if (index === 0 && wordCount(variant) > baseWords * 0.7) return
-    if (wordCount(variant) > Math.min(60, baseWords)) return
-    if (!onlyKnownTokens(variant, baseReply)) return
-    if (kept.some((other) => similarity(variant, other) >= 0.8)) return
-    kept.push(variant)
-  })
-  const seen = new Set<string>()
-  const unique = kept
-    .map(enforceCustomerShortLinks)
-    .filter((v) => {
-      const key = v.replace(/\s+/g, ' ').trim().toLowerCase()
-      if (seen.has(key)) return false
-      seen.add(key)
-      return true
-    })
-  return unique.slice(0, MAX_SUGGESTIONS)
+  }
+  return [...new Set(kept.map(enforceCustomerShortLinks))].slice(0, MAX_SUGGESTIONS)
 }

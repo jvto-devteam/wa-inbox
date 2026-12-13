@@ -203,12 +203,11 @@ describe('generateDraft — usulan', () => {
     mockPrisma.messageDraft.findUnique.mockResolvedValue(null)
     mockPrisma.messageDraft.updateMany.mockResolvedValue({ count: 0 } as never)
     mockPrisma.messageDraft.create.mockResolvedValue(draftRow({ suggestions: ['A', 'B', 'C'] }) as never)
-    vi.mocked(callLLM).mockResolvedValue('["B","C"]')
 
     const view = await generateDraft({ conversationId: CONVERSATION_ID, messageId: MESSAGE_ID, accountId: null })
 
     const data = mockPrisma.messageDraft.create.mock.calls[0][0].data
-    expect(data.suggestions).toEqual([data.generatedText, 'B', 'C'])
+    expect(data.suggestions).toEqual([data.generatedText])
     expect(data.generatedById).toBeNull()
     expect(view.suggestions).toEqual(['A', 'B', 'C'])
   })
