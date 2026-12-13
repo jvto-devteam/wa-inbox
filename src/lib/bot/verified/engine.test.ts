@@ -47,6 +47,22 @@ describe('runEngine', () => {
     expect(await run()).toMatchObject({ kind: 'handoff', why: 'no_proof' })
   })
 
+  it('leaves out a pickup time the customer did not ask about', async () => {
+    const draft = 'Yes, a jeep at Bromo is included. Pickup is at 09:00 in Surabaya.'
+    vi.mocked(callLLM)
+      .mockResolvedValueOnce(draft)
+      .mockResolvedValueOnce(verdict('Pickup is at 09:00 in Surabaya.', 'pickup 09:00 Surabaya airport'))
+      .mockResolvedValueOnce(draft)
+      .mockResolvedValueOnce(verdict('Pickup is at 09:00 in Surabaya.', 'pickup 09:00 Surabaya airport'))
+    expect(await run()).toMatchObject({ kind: 'reply', reply: 'Yes, a jeep at Bromo is included.', attempts: 2 })
+  })
+
+  it('states the pickup time when the customer asks what time it is', async () => {
+    const reply = 'Pickup is at 09:00 at Surabaya airport.'
+    vi.mocked(callLLM).mockResolvedValueOnce(reply).mockResolvedValueOnce(verdict(reply, 'pickup 09:00 Surabaya airport'))
+    expect(await runEngine({ inboundText: 'What time is pickup?', history: [], snapshot: SNAPSHOT, docs: [], today: '2026-12-10' })).toMatchObject({ kind: 'reply', reply, attempts: 1 })
+  })
+
   it('passes the writer HANDOFF through without a check call', async () => {
     vi.mocked(callLLM).mockResolvedValueOnce('HANDOFF')
     expect(await run()).toMatchObject({ kind: 'handoff', why: 'writer' })

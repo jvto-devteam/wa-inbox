@@ -1216,6 +1216,12 @@ describe('ComposeBox usulan dengan gambar pustaka', () => {
     expect(body.media).toEqual({ url: infographic.url, type: 'image', mimeType: 'image/jpeg', fileName: 'vehicle-mpv-semua.jpg' })
   })
 
+  it('gambar usulan bisa diklik untuk pratinjau besar', () => {
+    setup(true)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Lihat gambar: MPV' })[0])
+    expect(screen.getByTestId('image-preview-dialog')).toBeInTheDocument()
+  })
+
   it('"Buang gambar" mengirim teks saja', async () => {
     const fetchMock = setup(true)
     fireEvent.click(screen.getByRole('button', { name: 'Pilih usulan 1' }))

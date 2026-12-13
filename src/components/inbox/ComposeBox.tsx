@@ -1,4 +1,5 @@
 'use client'
+import { ImagePreviewButton } from './ImagePreviewButton'
 import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent } from 'react'
 import { ChevronDown, FileText, Film, Image as ImageIcon, Music, RefreshCw, X } from 'lucide-react'
 import { SENDER_LABEL, type MessageView } from './MessageBubble'
@@ -601,7 +602,7 @@ export function ComposeBox({
           >
             <X aria-hidden="true" className="size-3" strokeWidth={2.5} />
           </button>
-          <img src={attachment.url} alt={attachment.fileName} className="h-28 w-full rounded object-cover" />
+          <ImagePreviewButton src={attachment.url} alt={attachment.fileName} className="block w-full" imgClassName="h-28 w-full rounded object-cover" />
         </div>
       )}
       {(pendingFile || pickerOpen) && (
@@ -900,7 +901,7 @@ export function ComposeBox({
                         ))}
                         {suggestionInfographic && suggestionOptions.length > 0 && (
                           <div className="suggestion-infographic" data-testid="suggestion-infographic">
-                            <img src={suggestionInfographic.url} alt={suggestionInfographic.judul} height={64} />
+                            <ImagePreviewButton src={suggestionInfographic.url} alt={suggestionInfographic.judul} imgHeight={64} />
                             <span>Gambar ikut terkirim bila usulan dipilih: {suggestionInfographic.judul}</span>
                           </div>
                         )}

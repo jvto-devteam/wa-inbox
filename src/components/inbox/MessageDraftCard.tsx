@@ -1,4 +1,5 @@
 'use client'
+import { ImagePreviewButton } from './ImagePreviewButton'
 import { useState } from 'react'
 import { Bot, Brain, ChevronDown, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -270,8 +271,7 @@ export function MessageDraftCard({
 
       {draft.infographic && !draft.infographic.dismissed && (
         <div className="flex items-start gap-2 rounded-md border border-line p-2" data-testid="draft-infographic">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={draft.infographic.url} alt={draft.infographic.judul} className="h-16 w-12 shrink-0 rounded object-cover" />
+          <ImagePreviewButton src={draft.infographic.url} alt={draft.infographic.judul} className="shrink-0" imgClassName="h-16 w-12 rounded object-cover" />
           <div className="min-w-0 flex-1">
             <p className="font-medium">{`${isSent ? 'Gambar ikut terkirim' : 'Gambar akan ikut terkirim'}: ${draft.infographic.judul}`}</p>
             <p className="text-ink-muted">{`Dipilih karena: ${draft.infographic.reason}`}</p>
