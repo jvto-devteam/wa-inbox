@@ -115,6 +115,7 @@ export function ComposeBox({
   onRegenerateSuggestion,
   suggestionOptions = [],
   suggestionLoading = false,
+  suggestionInfographic = null,
   onCancelReply,
   onSent,
 }: {
@@ -156,6 +157,8 @@ export function ComposeBox({
   suggestionOptions?: string[]
   /** Menutup input dengan indikator singkat selama draft Suggest sedang dibuat. */
   suggestionLoading?: boolean
+  /** Gambar pustaka yang cocok dengan usulan; ikut terkirim bila operator memilih salah satu usulan. */
+  suggestionInfographic?: { id: string; judul: string; url: string; reason: string } | null
   onCancelReply?: () => void
   onSent: (m: MessageView) => void
 }) {
@@ -588,6 +591,19 @@ export function ComposeBox({
           {attachmentError}
         </p>
       )}
+      {attachment && !pendingFile && (
+        <div className="relative w-fit max-w-40 rounded-md border border-line bg-surface-sunken p-1.5" data-testid="composer-attachment">
+          <button
+            type="button"
+            onClick={() => setAttachment(null)}
+            aria-label="Buang gambar"
+            className="focus-ring absolute -top-2 -right-2 flex size-5 items-center justify-center rounded-full bg-ink text-white hover:bg-ink/85"
+          >
+            <X aria-hidden="true" className="size-3" strokeWidth={2.5} />
+          </button>
+          <img src={attachment.url} alt={attachment.fileName} className="h-28 w-full rounded object-cover" />
+        </div>
+      )}
       {(pendingFile || pickerOpen) && (
         <div className="legacy-skin comp-legacy">
           {pendingFile && (
@@ -866,6 +882,14 @@ export function ComposeBox({
                             aria-label={`Pilih usulan ${index + 1}`}
                             onClick={() => {
                               setText(option)
+                              if (suggestionInfographic && !pendingFile) {
+                                setAttachment({
+                                  url: suggestionInfographic.url,
+                                  type: 'image',
+                                  mimeType: 'image/jpeg',
+                                  fileName: `${suggestionInfographic.id}.jpg`,
+                                })
+                              }
                               setModeMenuOpen(false)
                               window.setTimeout(() => textareaRef.current?.focus(), 0)
                             }}
@@ -874,6 +898,12 @@ export function ComposeBox({
                             <span>{formatWhatsAppText(option)}</span>
                           </button>
                         ))}
+                        {suggestionInfographic && suggestionOptions.length > 0 && (
+                          <div className="suggestion-infographic" data-testid="suggestion-infographic">
+                            <img src={suggestionInfographic.url} alt={suggestionInfographic.judul} height={64} />
+                            <span>Gambar ikut terkirim bila usulan dipilih: {suggestionInfographic.judul}</span>
+                          </div>
+                        )}
                         {onRegenerateSuggestion && suggestionOptions.length > 0 && (
                           <button type="button" className="suggestion-regenerate" onClick={onRegenerateSuggestion}>
                             <RefreshCw aria-hidden="true" />

@@ -1008,3 +1008,4 @@
 
 /* Blok teks di kotak isian harus terlihat: ::selection bawaan globals.css terlalu pucat di atas latar abu-abu. */
 .nwa input::selection,.nwa textarea::selection{background:color-mix(in srgb,var(--accent) 38%,transparent);color:var(--ink)}
+.nwa .suggestion-infographic{display:flex;align-items:center;gap:10px;margin-top:9px;padding:10px;border-radius:10px;background:var(--neutral-bg)}.nwa .suggestion-infographic img{height:64px;width:auto;border-radius:6px}.nwa .suggestion-infographic span{font-size:14px;line-height:1.4}

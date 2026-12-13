@@ -1177,3 +1177,59 @@ describe('ComposeBox — followUp dari antrean', () => {
     expect(fetchMock.mock.calls.filter(([url]) => url === '/api/templates')).toHaveLength(1)
   })
 })
+
+describe('ComposeBox usulan dengan gambar pustaka', () => {
+  const infographic = { id: 'vehicle-mpv-semua', judul: 'MPV', url: 'https://x.test/infografik/vehicle-mpv-semua.jpg', reason: 'tanya kendaraan' }
+
+  function setup(withImage: boolean) {
+    const fetchMock = vi.fn((url: string) =>
+      Promise.resolve({
+        ok: true,
+        json: async () => (url === '/api/send' ? { id: 'm1', channel: 'OFFICIAL', deliveryStatus: 'SENT' } : { defaultChannel: 'OFFICIAL' }),
+      } as Response)
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    render(
+      <ComposeBox
+        conversationId="conv_1"
+        onSent={() => {}}
+        replyMode="SUGGEST"
+        onReplyModeChange={() => {}}
+        suggestionOptions={['Hello, we use an MPV.']}
+        suggestionInfographic={withImage ? infographic : null}
+      />
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Mode balasan/ }))
+    return fetchMock
+  }
+
+  it('menampilkan gambar usulan dan melampirkannya saat usulan dipilih lalu dikirim', async () => {
+    const fetchMock = setup(true)
+    expect(screen.getByTestId('suggestion-infographic')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Pilih usulan 1' }))
+    expect(screen.getByTestId('composer-attachment')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Kirim' }))
+    await waitFor(() => expect(fetchMock.mock.calls.some(([u]) => u === '/api/send')).toBe(true))
+    const call = fetchMock.mock.calls.find(([u]) => u === '/api/send') as unknown as [string, RequestInit]
+    const body = JSON.parse(call[1].body as string)
+    expect(body.text).toBe('Hello, we use an MPV.')
+    expect(body.media).toEqual({ url: infographic.url, type: 'image', mimeType: 'image/jpeg', fileName: 'vehicle-mpv-semua.jpg' })
+  })
+
+  it('"Buang gambar" mengirim teks saja', async () => {
+    const fetchMock = setup(true)
+    fireEvent.click(screen.getByRole('button', { name: 'Pilih usulan 1' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Buang gambar' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Kirim' }))
+    await waitFor(() => expect(fetchMock.mock.calls.some(([u]) => u === '/api/send')).toBe(true))
+    const call = fetchMock.mock.calls.find(([u]) => u === '/api/send') as unknown as [string, RequestInit]
+    expect(JSON.parse(call[1].body as string).media).toBeUndefined()
+  })
+
+  it('tanpa gambar pustaka tidak ada pratinjau maupun lampiran', () => {
+    setup(false)
+    expect(screen.queryByTestId('suggestion-infographic')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Pilih usulan 1' }))
+    expect(screen.queryByTestId('composer-attachment')).not.toBeInTheDocument()
+  })
+})

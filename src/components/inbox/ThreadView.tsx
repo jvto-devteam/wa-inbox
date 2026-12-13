@@ -168,6 +168,7 @@ export function ThreadView({
   const [botToggleError, setBotToggleError] = useState<string | null>(null)
   const [suggestionLoading, setSuggestionLoading] = useState(false)
   const [suggestionOptions, setSuggestionOptions] = useState<string[]>([])
+  const [suggestionInfographic, setSuggestionInfographic] = useState<MessageDraftView['infographic']>(null)
   const [dismissedDraftIds, setDismissedDraftIds] = useState<Set<string>>(() => new Set())
   const [clearingChat, setClearingChat] = useState(false)
   // Captured once, from the conversation's lastReadAt as of the moment the thread was opened --
@@ -328,6 +329,7 @@ export function ThreadView({
         return
       }
       setSuggestionOptions(options)
+      setSuggestionInfographic(draft.infographic && !draft.infographic.dismissed ? draft.infographic : null)
     } catch {
       if (mode !== 'SUGGEST') setBotToggleError('Gagal mengganti mode balasan')
     } finally {
@@ -548,6 +550,7 @@ export function ThreadView({
         onRegenerateSuggestion={isEmail ? undefined : () => void changeMode('SUGGEST', true)}
         suggestionOptions={suggestionOptions}
         suggestionLoading={suggestionLoading}
+        suggestionInfographic={suggestionInfographic}
         replyingTo={replyingTo}
         onCancelReply={() => setReplyingTo(null)}
         onSent={(m) => {
