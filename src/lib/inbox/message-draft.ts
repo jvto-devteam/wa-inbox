@@ -9,6 +9,7 @@
  * Gap itu baru ditulis sungguhan oleh `sendDraft`, satu-satunya fungsi di sini yang benar-benar
  * mengirim sesuatu ke pelanggan.
  */
+import { guardReply } from '@/lib/bot/draft-guard'
 import { Prisma } from '@prisma/client'
 import type { Message, MessageDraft } from '@prisma/client'
 import { prisma } from '@/lib/db'
@@ -262,7 +263,11 @@ export async function generateDraft(input: {
     simulated: true,
   })
 
-  const generatedText = replyFromDecision(decision)
+  const rawText = replyFromDecision(decision)
+  // Penjaga terakhir (draft-guard.ts): kalimat janji tindak lanjut, jam dan peringatan yang tidak ditanya dibuang di
+  // semua jalur sebelum draf tampil. Pelanggaran yang dibuang dicatat di decision.guard untuk dipelajari.
+  const guard = rawText && decision.mode !== 'handoff' ? guardReply(rawText, sourceContent) : null
+  const generatedText = guard ? guard.text : rawText
   // Infografik pendamping (mati bawaan, lihat infographics/draft.ts): hanya untuk jawaban yang benar-benar
   // menjawab, bukan handoff dan bukan pertanyaan balik.
   const infographic =
@@ -274,7 +279,11 @@ export async function generateDraft(input: {
     generatedText,
     text: generatedText,
     suggestions: decision.mode === 'handoff' || !generatedText ? [] : await suggestionVariants(generatedText, sourceContent),
-    decision: (infographic ? { ...sanitizedDecision, infographic } : sanitizedDecision) as Prisma.InputJsonValue,
+    decision: {
+      ...sanitizedDecision,
+      ...(infographic ? { infographic } : {}),
+      ...(guard && guard.removed.length > 0 ? { guard: { removed: guard.removed, keptOriginal: guard.keptOriginal } } : {}),
+    } as Prisma.InputJsonValue,
     pendingKnowledgeGaps: pendingKnowledgeGaps as unknown as Prisma.InputJsonValue,
     decisionRunId,
     generatedById: input.accountId,

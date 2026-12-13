@@ -72,6 +72,15 @@ describe('suggestionVariants', () => {
     for (const v of variants.slice(1)) expect(v.split(/\s+/).length).toBeLessThan(ZOE.split(/\s+/).length)
   })
 
+  it('kalimat jawaban pertama selalu ikut walau memuat kata rute; varian tipis dibuang', async () => {
+    const reply =
+      'Hi! *Yes, we can arrange a stop in Malang on Day 1* as long as it fits the route and timing.\nSince the tour is private, extra stops are flexible and the price stays the same for your group of two guests.\nYour booking details are here: https://jvto.me/b/abc'
+    const variants = await suggestionVariants(reply, 'q')
+    for (const v of variants) expect(v).toContain('Yes, we can arrange a stop in Malang')
+    for (const v of variants) expect(v.replace(/https?:\/\/\S+/g, '').split(/\s+/).filter(Boolean).length).toBeGreaterThan(8)
+    const thin = 'Hi Tom! Got it, the address is noted as your pickup point for the trip with us, thank you very much for sending it over today.\nPlease also send us your pickup time preference and we will confirm everything soon.\nhttps://jvto.me/b/xyz'
+    for (const v of await suggestionVariants(thin, 'q')) expect(v).not.toBe('Hi Tom! https://jvto.me/b/xyz')
+  })
   it('tanpa deposit di balasan: ringkas dan fokus harga tidak menjadi salinan', async () => {
     const noDeposit =
       'Hi Zoë! 😊 Yes, that tour fits your plan: *3 Day Tumpak Sewu Waterfall & Bromo Explorer*, 9 to 11 January 2027, two nights, pickup in Surabaya and drop-off in Surabaya, with Tumpak Sewu and the Bromo sunrise.\n\nAll JVTO tours are private, so there are no shared group tours.\n\nFor 1 guest the price is *IDR 6,300,000 total*. Included: private transport with driver-guide, hotel accommodation with breakfast and entrance fees.\n\nhttps://jvto.me/sub/tumpak-bromo-3d2n'

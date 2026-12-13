@@ -49,7 +49,20 @@ function splitReply(reply: string): { greeting: string; pieces: Piece[] } {
         .filter(Boolean)
         .map((text) => ({ kind: kindOf(text), text, para }))
     )
+  // Aturan penulis: kalimat pertama setelah sapaan adalah jawaban langsung. Ia ikut di setiap varian,
+  // apa pun kata di dalamnya (rute, tanggal, harga), supaya tidak ada usulan yang kehilangan jawabannya.
+  const first = pieces.find((p) => p.kind !== 'link')
+  // Hanya bila singkat (<= 30 kata) atau tak ada kalimat jawaban lain: kalimat pertama yang panjang berisi rincian rute
+  // dan memang harus bisa dilepas dari varian ringkas.
+  if (first && (wordCount(first.text) <= 30 || !pieces.some((p) => p !== first && p.kind === 'answer'))) first.kind = 'answer'
   return { greeting, pieces }
+}
+
+/** Varian yang hanya sapaan + satu kalimat + tautan terlalu tipis untuk jadi pilihan. */
+function hasEnoughContent(text: string): boolean {
+  const body = text.replace(GREETING, '').replace(/https?:\/\/\S+/g, '')
+  const sentences = body.split(/(?<=[.!?])\s+/).filter((s) => s.trim().length > 0)
+  return sentences.length >= 2 || wordCount(body) >= 20
 }
 
 /** Susun varian dengan urutan dan paragraf asli; hanya kalimat berjenis `kinds` yang ikut, sapaan di depan. */
@@ -88,6 +101,7 @@ export async function suggestionVariants(baseReply: string, _inboundText?: strin
     for (const { text, maxRatio } of candidates) {
       if (!text) continue
       if (wordCount(text) > baseWords * maxRatio) continue
+      if (!hasEnoughContent(text)) continue
       if (kept.some((other) => similarity(text, other) >= 0.97)) continue
       kept.push(text)
     }

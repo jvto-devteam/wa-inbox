@@ -225,6 +225,25 @@ describe('generateDraft — usulan', () => {
   })
 })
 
+describe('generateDraft — penjaga teks', () => {
+  it('membuang kalimat janji dan jam yang tidak ditanya, mencatatnya di decision.guard', async () => {
+    mockPrisma.messageDraft.findUnique.mockResolvedValue(null)
+    mockPrisma.messageDraft.updateMany.mockResolvedValue({ count: 0 } as never)
+    mockPrisma.messageDraft.create.mockResolvedValue(draftRow() as never)
+    vi.mocked(decideAndRespond).mockResolvedValue({
+      mode: 'faq',
+      draft: 'Paket Ijen 2D1N mulai dari Rp1.200.000 per orang.\nPickup jam 12:00 di Surabaya.\nLet me check with our team and get back to you.',
+      sourceTopic: 'price',
+    })
+
+    await generateDraft({ conversationId: CONVERSATION_ID, messageId: MESSAGE_ID, accountId: ACCOUNT_ID })
+
+    const data = mockPrisma.messageDraft.create.mock.calls[0][0].data
+    expect(data.generatedText).toBe('Paket Ijen 2D1N mulai dari Rp1.200.000 per orang.')
+    expect((data.decision as { guard: { removed: unknown[] } }).guard.removed).toHaveLength(2)
+  })
+})
+
 describe('generateDraft — ifAbsent', () => {
   const input = { conversationId: CONVERSATION_ID, messageId: MESSAGE_ID, accountId: ACCOUNT_ID, ifAbsent: true }
 
