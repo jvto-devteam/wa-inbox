@@ -48,6 +48,19 @@ describe('suggestionVariants', () => {
     expect(vi.mocked(callLLM).mock.calls[0][1]?.system).toContain('ALL output strings MUST be in English')
   })
 
+  it('varian pendek yang tidak lebih pendek atau menambah angka baru dibuang; salinan beda spasi dianggap duplikat', async () => {
+    const base = 'Hi Zoe, this tour is *IDR 6,300,000* for 1 guest with a private vehicle, driver guide, hotel with breakfast, all entrance fees and the private jeep at Bromo, and you can book on our website now https://jvto.me/x today.'
+    vi.mocked(callLLM).mockResolvedValue(JSON.stringify([base.replace(/ /g, '  '), 'Warm hello Zoe 😊 this tour is IDR 6,300,000 for 1 guest, and booking is easy on our website.']))
+    expect(await suggestionVariants(base, 'price?')).toEqual([base, 'Warm hello Zoe 😊 this tour is IDR 6,300,000 for 1 guest, and booking is easy on our website.'])
+    vi.mocked(callLLM).mockResolvedValue(JSON.stringify(['Only IDR 9,999,999 https://jvto.me/x', 'Warm hello 😊']))
+    expect(await suggestionVariants(base, 'price?')).toEqual([base, 'Warm hello 😊'])
+  })
+  it('varian pendek yang benar-benar pendek dipertahankan', async () => {
+    const base = 'Hi Zoe, this tour is *IDR 6,300,000* for 1 guest with a private vehicle, driver guide, hotel with breakfast, all entrance fees and the private jeep at Bromo, and you can book on our website now https://jvto.me/x today.'
+    const short = 'Hi Zoe! *IDR 6,300,000* for 1 guest, all private: https://jvto.me/x'
+    vi.mocked(callLLM).mockResolvedValue(JSON.stringify([short, 'Warm hello 😊']))
+    expect(await suggestionVariants(base, 'price?')).toEqual([base, short, 'Warm hello 😊'])
+  })
   it('membuang variasi Indonesia agar tidak pernah ditampilkan ke agen', async () => {
     vi.mocked(callLLM).mockResolvedValue('["JVTO hanya menyediakan private tour untuk Anda.","This is a private tour for you."]')
     expect(await suggestionVariants('JVTO only runs private tours.', 'ada group tour?')).toEqual([

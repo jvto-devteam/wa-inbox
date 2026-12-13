@@ -69,6 +69,7 @@ describe('runEngine', () => {
     const opts = vi.mocked(callLLM).mock.calls[0][1] as { context?: string }
     expect(opts.context).toMatch(/never like a chatbot/)
     expect(opts.context).toMatch(/blank line/)
+    expect(opts.context).toMatch(/ONE friendly emoji/)
     expect(opts.context).toMatch(/\*bold\*/)
   })
 
