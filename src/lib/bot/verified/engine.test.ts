@@ -73,6 +73,17 @@ describe('runEngine', () => {
     expect(opts.context).toMatch(/\*bold\*/)
   })
 
+  it('asks for one rewrite when the reply is longer than 100 words, and keeps the rewritten one', async () => {
+    const long = `Yes, a jeep at Bromo is included. ${Array.from({ length: 105 }, (_, i) => `word${i}`).join(' ')}`
+    const short = 'Yes, a jeep at Bromo is included.'
+    vi.mocked(callLLM)
+      .mockResolvedValueOnce(long)
+      .mockResolvedValueOnce(verdict('Yes, a jeep at Bromo is included.', 'Jeep at Bromo'))
+      .mockResolvedValueOnce(short)
+      .mockResolvedValueOnce(verdict(short, 'Jeep at Bromo'))
+    expect(await run()).toMatchObject({ kind: 'reply', reply: short, attempts: 2 })
+  })
+
   it('passes the writer HANDOFF through without a check call', async () => {
     vi.mocked(callLLM).mockResolvedValueOnce('HANDOFF')
     expect(await run()).toMatchObject({ kind: 'handoff', why: 'writer' })

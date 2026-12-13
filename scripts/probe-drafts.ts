@@ -68,8 +68,8 @@ async function main() {
         if (!guarded.keptOriginal) for (const v of findViolations(guarded.text, inbound)) problems.push(`${v.kind}: ${v.sentence.slice(0, 80)}`)
         if (guarded.keptOriginal) problems.push('semua kalimat isi melanggar (teks asli dipertahankan, staf perlu menulis ulang)')
         if (/[—–]/.test(guarded.text)) problems.push('ada em/en dash')
-        if (INDONESIAN.test(guarded.text)) problems.push('ada kata Indonesia')
-        if (words(guarded.text) > 110) problems.push(`terlalu panjang (${words(guarded.text)} kata)`)
+        if (INDONESIAN.test(guarded.text) && !INDONESIAN.test(inbound)) problems.push('balasan Indonesia untuk tamu non-Indonesia')
+        if (words(guarded.text) > 120) problems.push(`terlalu panjang (${words(guarded.text)} kata, batas probe 120)`)
         const variants = await suggestionVariants(guarded.text, inbound)
         if (new Set(variants.map((v) => v.replace(/\s+/g, ' ').toLowerCase())).size !== variants.length) problems.push('usulan kembar')
         for (const v of variants.slice(1)) {

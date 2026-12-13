@@ -148,6 +148,8 @@ function allowedAmounts(corpus: string, snapshot: EkoSnapshot): Set<number> {
   return allowed
 }
 
+const MAX_REPLY_WORDS = 100
+
 const TIME_ASKED = /what time|which time|how early|how late|\btimes?\b|\bjam\b|schedule|itinerary|day.?by.?day|timetable|depart|\bplan\b/i
 
 function codeCheck(reply: string, corpus: string, asked: string, amounts: Set<number>, today: string): Problem[] {
@@ -158,6 +160,9 @@ function codeCheck(reply: string, corpus: string, asked: string, amounts: Set<nu
   // The drop-off add-on is only for a customer who asked about getting somewhere.
   if (!/drop|transfer|villa|add.?on|antar|jemput|pick.?up|hotel|airport|bandara/i.test(asked))
     for (const m of reply.matchAll(/[^.!?\n]*add-?on[^.!?\n]*[.!?]?/gi)) out.push({ quote: m[0].trim(), problem: 'the customer did not ask about drop-off: leave the add-on out' })
+  // Panjang dijaga kode, bukan hanya instruksi: lebih dari 100 kata memicu satu perbaikan (quote kosong: tidak ada kalimat yang dibuang).
+  if (reply.replace(/https?:\/\/\S+/g, '').split(/\s+/).filter(Boolean).length > MAX_REPLY_WORDS)
+    out.push({ quote: '', problem: `the reply is too long: cut it to about 80 words, keep the direct answer first and drop extras` })
   for (const a of extractRupiahAmounts(reply)) if (!amounts.has(a)) out.push({ quote: String(a), problem: 'price not in data' })
 
   // Dates the customer gave, plus the days around them (an itinerary day, or the evening before).
