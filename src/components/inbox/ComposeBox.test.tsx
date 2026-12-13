@@ -1222,6 +1222,19 @@ describe('ComposeBox usulan dengan gambar pustaka', () => {
     expect(screen.getByTestId('image-preview-dialog')).toBeInTheDocument()
   })
 
+  it('popup pratinjau tetap terbuka di atas popup Suggest dan Escape hanya menutup pratinjau', () => {
+    setup(true)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Lihat gambar: MPV' })[0])
+    const dialog = screen.getByTestId('image-preview-dialog')
+    expect(dialog.parentElement).toBe(document.body)
+    fireEvent.mouseDown(dialog)
+    expect(screen.getByTestId('image-preview-dialog')).toBeInTheDocument()
+    expect(screen.getByTestId('suggestion-infographic')).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByTestId('image-preview-dialog')).not.toBeInTheDocument()
+    expect(screen.getByTestId('suggestion-infographic')).toBeInTheDocument()
+  })
+
   it('"Buang gambar" mengirim teks saja', async () => {
     const fetchMock = setup(true)
     fireEvent.click(screen.getByRole('button', { name: 'Pilih usulan 1' }))

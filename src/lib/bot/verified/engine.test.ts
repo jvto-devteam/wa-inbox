@@ -63,6 +63,15 @@ describe('runEngine', () => {
     expect(await runEngine({ inboundText: 'What time is pickup?', history: [], snapshot: SNAPSHOT, docs: [], today: '2026-12-10' })).toMatchObject({ kind: 'reply', reply, attempts: 1 })
   })
 
+  it('asks the writer for a human WhatsApp layout (bold, blank lines, friendly opener)', async () => {
+    vi.mocked(callLLM).mockResolvedValueOnce('HANDOFF')
+    await run()
+    const opts = vi.mocked(callLLM).mock.calls[0][1] as { context?: string }
+    expect(opts.context).toMatch(/never like a chatbot/)
+    expect(opts.context).toMatch(/blank line/)
+    expect(opts.context).toMatch(/\*bold\*/)
+  })
+
   it('passes the writer HANDOFF through without a check call', async () => {
     vi.mocked(callLLM).mockResolvedValueOnce('HANDOFF')
     expect(await run()).toMatchObject({ kind: 'handoff', why: 'writer' })
