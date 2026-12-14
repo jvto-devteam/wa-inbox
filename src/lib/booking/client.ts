@@ -139,6 +139,26 @@ export type BookingLookup = { status: 'found'; data: BookingData } | { status: '
  * when not configured or on any failure -- never throws.
  */
 export async function lookupBookingResult(phone: string): Promise<BookingLookup> {
+  const first = await fetchBookingByPhone(normalizePhone(phone))
+  if (first.status !== 'not_found') return first
+
+  // Backoffice mencari `phone_no` sebagai potongan teks mentah yang tersimpan, dan tamu mengetik nomornya
+  // bebas: "+33 6xxxxxxxx" (spasi setelah kode negara) tidak cocok dengan "336xxxxxxxx" dari WhatsApp
+  // (Jade Banella, 2026-12-14: bookingnya ada, nomornya sama, tapi dianggap "tanpa booking"). Coba sekali lagi
+  // dengan 9 digit terakhir, lalu TERIMA hanya booking yang nomor tersimpannya benar-benar berakhir dengan
+  // digit itu -- supaya tidak pernah menempelkan booking tamu lain ke percakapan ini.
+  const tail = phoneTail(phone)
+  if (!tail) return first
+  return fetchBookingByPhone(tail, tail)
+}
+
+/** 9 digit terakhir nomor (tanpa kode negara), atau null bila nomornya terlalu pendek untuk dicocokkan aman. */
+function phoneTail(phone: string): string | null {
+  const digits = String(phone ?? '').replace(/\D/g, '')
+  return digits.length >= 9 ? digits.slice(-9) : null
+}
+
+async function fetchBookingByPhone(phoneParam: string, mustEndWith?: string): Promise<BookingLookup> {
   const url = process.env.BOOKING_API_URL
   if (!url) return { status: 'error' }
 
@@ -152,10 +172,9 @@ export async function lookupBookingResult(phone: string): Promise<BookingLookup>
   }
 
   try {
-    const normalized = normalizePhone(phone)
     // Keep '+' as a literal character — encodeURIComponent turns it into
     // %2B, which the JVTO server doesn't match.
-    const encodedPhone = encodeURIComponent(normalized).replace(/%2B/g, '+')
+    const encodedPhone = encodeURIComponent(phoneParam).replace(/%2B/g, '+')
     const dateRange = buildDateRange()
     const separator = url.includes('?') ? '&' : '?'
 
@@ -174,7 +193,7 @@ export async function lookupBookingResult(phone: string): Promise<BookingLookup>
     const body: unknown = JSON.parse(raw)
 
     if (Array.isArray(body)) {
-      const latest = pickLatest(body as BookingData[])
+      const latest = pickLatest(body.filter((b) => endsWithTail(b as BookingData, mustEndWith)) as BookingData[])
       return latest ? { status: 'found', data: latest } : { status: 'not_found' }
     }
 
@@ -182,10 +201,19 @@ export async function lookupBookingResult(phone: string): Promise<BookingLookup>
       return { status: 'not_found' }
     }
 
-    return { status: 'found', data: body as BookingData }
+    return endsWithTail(body as BookingData, mustEndWith)
+      ? { status: 'found', data: body as BookingData }
+      : { status: 'not_found' }
   } catch {
     return { status: 'error' }
   }
+}
+
+// Tanpa `tail` (pencarian nomor utuh) semua hasil diterima seperti sebelumnya.
+function endsWithTail(booking: BookingData, tail?: string): boolean {
+  if (!tail) return true
+  const stored = String(booking?.guestDetails?.phone ?? '').replace(/\D/g, '')
+  return stored.endsWith(tail)
 }
 
 /** Bentuk lama: data booking, atau `null` untuk tidak ditemukan maupun gagal. Never throws. */

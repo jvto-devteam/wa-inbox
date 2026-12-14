@@ -136,6 +136,57 @@ describe('lookupBooking', () => {
   })
 })
 
+describe('lookupBookingResult: nomor tersimpan berformat lain (Jade Banella, 2026-12-14)', () => {
+  const found = (phone: string) => ({ ok: true, text: async () => JSON.stringify({ id: 'B9', guestDetails: { phone } }) })
+  const empty = { ok: true, text: async () => '' }
+  const urlOf = (i: number) => fetchCall(i)[0]
+
+  it('nomor utuh tidak cocok ("+33 6..." bersepasi) -> dicoba lagi dengan 9 digit terakhir dan ditemukan', async () => {
+    ;mockFetch().mockResolvedValueOnce(empty).mockResolvedValueOnce(found('+33 612345678'))
+
+    const r = await lookupBookingResult('33612345678')
+
+    expect(r.status).toBe('found')
+    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(urlOf(0)).toContain('phone_no=33612345678')
+    expect(urlOf(1)).toContain('phone_no=612345678')
+  })
+
+  it('menolak hasil cadangan yang nomor tersimpannya BUKAN berakhir dengan digit itu (tidak menempel ke tamu lain)', async () => {
+    ;mockFetch().mockResolvedValueOnce(empty).mockResolvedValueOnce(found('+62 899999999'))
+
+    expect((await lookupBookingResult('33612345678')).status).toBe('not_found')
+  })
+
+  it('menolak hasil cadangan tanpa nomor tersimpan', async () => {
+    ;mockFetch()
+      .mockResolvedValueOnce(empty)
+      .mockResolvedValueOnce({ ok: true, text: async () => JSON.stringify({ id: 'B9' }) })
+
+    expect((await lookupBookingResult('33612345678')).status).toBe('not_found')
+  })
+
+  it('pencarian utuh yang berhasil tidak memanggil cadangan', async () => {
+    ;mockFetch().mockResolvedValueOnce({ ok: true, text: async () => JSON.stringify({ id: 'B1' }) })
+
+    expect((await lookupBookingResult('33612345678')).status).toBe('found')
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('nomor terlalu pendek (<9 digit) tidak dicoba ulang', async () => {
+    ;mockFetch().mockResolvedValue(empty)
+
+    expect((await lookupBookingResult('12345678')).status).toBe('not_found')
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('cadangan yang gagal (galat) tidak dianggap "tanpa booking"', async () => {
+    ;mockFetch().mockResolvedValueOnce(empty).mockResolvedValueOnce({ ok: false, text: async () => '' })
+
+    expect((await lookupBookingResult('33612345678')).status).toBe('error')
+  })
+})
+
 describe('lookupBookingResult: empty 200 body (2026-10-21, booking deleted)', () => {
   it('an empty or "null" body (backoffice ->first() found nothing) is a valid "no booking", not an error', async () => {
     ;mockFetch().mockResolvedValue({ ok: true, text: async () => '' })
@@ -497,7 +548,11 @@ describe('refreshStaleBookingData: yang terus gagal tidak menahan antrean (head-
     arrange(120)
     expect(await refreshStaleBookingData(25, 60_000, { random: seeded(1) })).toEqual({ diperiksa: 25 })
     expect(mockPrisma.conversation.findMany.mock.calls[0][0]).toMatchObject({ take: 100 })
-    expect(fetch).toHaveBeenCalledTimes(25)
+    // 25 percakapan = 25 pencarian nomor utuh; "tanpa booking" diulang sekali dengan 9 digit terakhir.
+    const fullNumberSearches = (fetch as unknown as { mock: { calls: string[][] } }).mock.calls.filter(
+      ([u]) => !/phone_no=\+?\d{9}$/.test(u)
+    )
+    expect(fullNumberSearches).toHaveLength(25)
   })
 
   it('baris di belakang 25 yang terus gagal akhirnya tersentuh', async () => {
@@ -590,7 +645,7 @@ describe('refreshBookingDataForOpenActions (final review Critical 1: tick refres
     let clock = 1_000_000
     vi.spyOn(Date, 'now').mockImplementation(() => clock)
     ;mockFetch().mockImplementation(async () => {
-      clock += 20_000
+      clock += 10_000 // satu pencarian "tanpa booking" = 2 panggilan (nomor utuh + 9 digit terakhir) = 20 dtk
       return { ok: true, text: async () => JSON.stringify([]) }
     })
     expect(await refreshBookingDataForOpenActions(10, 30_000, NOW)).toEqual({ diperiksa: 2 })
