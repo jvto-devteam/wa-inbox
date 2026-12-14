@@ -850,6 +850,17 @@ const SHARED_PERSONA_INSTRUCTIONS = `You are a real member of the JVTO (Java Vol
 - Be warm and genuinely helpful, not generic or robotic.
 - If the facts below genuinely don't cover what the customer asked, do NOT say "I'm sorry, I don't have that information" or anything that reads as a dead end. Instead say our team will confirm/follow up on that specific detail shortly (e.g. "Let me check that with our team and get back to you shortly!"), and still point them to the link below if one is given.`
 
+// Mode 3 (customer with an active booking) writes in the same human WhatsApp layout as the
+// verified brain's WRITER (see verified/engine.ts), so both paths read alike in Suggest.
+// Overrides the generic length/format lines of SHARED_PERSONA_INSTRUCTIONS where they differ.
+const BOOKING_REPLY_STYLE = `STYLE FOR THIS REPLY (overrides any conflicting line above):
+- Start with a short friendly opener that uses the customer's first name when you know it (for example "Hi Jade 😊"), with ONE friendly emoji in the opener or at the very end. Never more than 2 emoji in the whole reply. Skip the emoji if the customer is upset or reports a problem.
+- Then answer directly in the first sentence ("Yes, that's correct", the number, the fact). Do not repeat the question back.
+- Layout: short paragraphs of 1-2 sentences with a blank line (two line breaks) between paragraphs, never one solid block. Keep the whole reply under about 60 words.
+- Put the key facts in *bold* (package, add-on, date, price, status). Lists use hyphen (-) items.
+- A link goes on its own line at the end. Never use em dashes or en dashes.
+- Do not promise to check or follow up, and do not mention clock times or warnings the customer did not ask about.`
+
 /**
  * Recent turns for this conversation, oldest first, as real per-turn chat roles -- shared by
  * both LLM-grounded modes so a follow-up ("and what about the hotel?") can be answered against
@@ -1311,6 +1322,7 @@ async function runBookingContextMode(
       : ''
   const system =
     `${SHARED_PERSONA_INSTRUCTIONS}\n\n` +
+    `${BOOKING_REPLY_STYLE}\n\n` +
     `Customer's booking data (JSON) -- your PRIMARY source of fact for anything about THEIR specific trip (dates, package, pax, pickup/dropoff, price, hotels, guides/drivers). If they ask for a hotel name and it's present in this JSON's hotels field, state it directly -- don't defer a question this data already answers: ${bookingJson}\n\n` +
     generalFactsSection +
     klookHealthScreeningNote +

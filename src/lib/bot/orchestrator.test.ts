@@ -429,6 +429,20 @@ describe('decideAndRespond', () => {
     )
   })
 
+  it('gives Mode 3 the same human WhatsApp style rules as the verified writer', async () => {
+    ;vi.mocked(ensureFreshBookingData).mockResolvedValue({ bookingId: 'B1', destination: 'Ijen' })
+    ;vi.mocked(callLLM).mockResolvedValue('Hi Jade 😊\n\nYes, that is correct.')
+
+    await decideAndRespond('conv_1', 'Is the add-on drop-off only?')
+
+    const system = llmCall(0)[1].system ?? ''
+    expect(system).toContain('STYLE FOR THIS REPLY')
+    expect(system).toContain("first name")
+    expect(system).toContain('blank line')
+    expect(system).toContain('*bold*')
+    expect(system).toContain('ONE friendly emoji')
+  })
+
   // Reported live 2026-08-06, audited across 870 real customer messages: an already-booked
   // customer asking something genuinely answerable but NOT in the booking JSON itself (cold
   // weather packing, Bromo's trekking difficulty, cash-on-arrival policy) had nothing to
