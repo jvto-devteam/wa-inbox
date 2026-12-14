@@ -80,6 +80,30 @@ export type OutboundMedia = {
 
 type SendMessageParams = Parameters<typeof sendMessageImpl>[0]
 
+/**
+ * Setiap pesan keluar yang tercatat harus ikut menaikkan `Conversation.lastMessageAt`.
+ *
+ * Daftar inbox mengurutkan dan menampilkan jam dari kolom itu. Dulu hanya jalur masuk dan jalur
+ * echo (inbound.ts) yang menulisnya, jadi balasan yang diketik di aplikasi baru "tercatat" di
+ * daftar kalau echo-nya datang. Percakapan Hoangan Le (kanal tak resmi, externalId kosong)
+ * tidak pernah dapat echo: balasan 11:11 tampil di chat, tapi baris daftar tetap 09:33 sampai
+ * ada pesan lain. Hanya maju (`lt`), supaya echo yang telat tidak memundurkannya.
+ */
+async function announceCreated<T extends { id: string; createdAt: Date; mediaId?: string | null; mediaUrl?: string | null }>(
+  conversationId: string,
+  message: T,
+): Promise<void> {
+  try {
+    await prisma.conversation.updateMany({
+      where: { id: conversationId, lastMessageAt: { lt: message.createdAt } },
+      data: { lastMessageAt: message.createdAt },
+    })
+  } catch (error) {
+    console.error('sendMessage: gagal menaikkan lastMessageAt', { conversationId, error })
+  }
+  broadcast({ type: 'message.created', conversationId, message: withMediaUrl(message) })
+}
+
 export async function sendMessage(params: SendMessageParams): Promise<Awaited<ReturnType<typeof sendMessageImpl>>> {
   const result = await sendMessageImpl(params)
   // Janji tim kepada lead ikut tersemat di panel kanan (tidak ditunggu, tidak pernah melempar).
@@ -187,7 +211,7 @@ async function sendMessageImpl(params: {
       },
       include: { replyTo: true },
     })
-    broadcast({ type: 'message.created', conversationId: params.conversationId, message: withMediaUrl(blocked) })
+    await announceCreated(params.conversationId, blocked)
     return blocked
   }
 
@@ -334,7 +358,7 @@ async function sendMessageImpl(params: {
     },
     include: { replyTo: true },
   })
-  broadcast({ type: 'message.created', conversationId: params.conversationId, message: withMediaUrl(created) })
+  await announceCreated(params.conversationId, created)
   return created
 }
 
@@ -393,7 +417,7 @@ async function sendMessengerMessage(
       },
       include: { replyTo: true },
     })
-    broadcast({ type: 'message.created', conversationId: params.conversationId, message: withMediaUrl(failed) })
+    await announceCreated(params.conversationId, failed)
     return failed
   }
 
@@ -450,7 +474,7 @@ async function sendMessengerMessage(
     },
     include: { replyTo: true },
   })
-  broadcast({ type: 'message.created', conversationId: params.conversationId, message: withMediaUrl(created) })
+  await announceCreated(params.conversationId, created)
   return created
 }
 
@@ -498,7 +522,7 @@ async function sendViaQueue(params: {
     },
     include: { replyTo: true },
   })
-  broadcast({ type: 'message.created', conversationId: params.conversationId, message: withMediaUrl(created) })
+  await announceCreated(params.conversationId, created)
 
   const enqueued = await enqueueOutboundJob({
     conversationId: params.conversationId,

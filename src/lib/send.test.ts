@@ -81,6 +81,31 @@ describe('sendMessage', () => {
     }))
   })
 
+  it('raises Conversation.lastMessageAt to the new message, forward only, so the inbox list re-sorts without waiting for an echo', async () => {
+    const createdAt = new Date('2026-12-14T04:11:42.006Z')
+    vi.mocked(sendMetaText).mockResolvedValue({ externalId: 'wamid.OUT2' })
+    mockPrisma.message.create.mockResolvedValue({ id: 'msg_t', deliveryStatus: 'SENT', createdAt } as never)
+
+    await sendMessage({ conversationId: 'conv_1', text: 'Halo!', sentBy: 'AGENT', agentId: 'acc_1' })
+
+    expect(mockPrisma.conversation.updateMany).toHaveBeenCalledWith({
+      where: { id: 'conv_1', lastMessageAt: { lt: createdAt } },
+      data: { lastMessageAt: createdAt },
+    })
+  })
+
+  it('still broadcasts the message when raising lastMessageAt fails', async () => {
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.mocked(sendMetaText).mockResolvedValue({ externalId: 'wamid.OUT3' })
+    mockPrisma.message.create.mockResolvedValue({ id: 'msg_u', deliveryStatus: 'SENT', createdAt: new Date() } as never)
+    mockPrisma.conversation.updateMany.mockRejectedValueOnce(new Error('db down'))
+
+    await sendMessage({ conversationId: 'conv_1', text: 'Halo!', sentBy: 'AGENT', agentId: 'acc_1' })
+
+    expect(broadcast).toHaveBeenCalledWith(expect.objectContaining({ type: 'message.created', conversationId: 'conv_1' }))
+    consoleErrorSpy.mockRestore()
+  })
+
   it('records a FAILED message when the send throws, without throwing itself, and logs the error', async () => {
     const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
     const sendError = new Error('rate limited')
