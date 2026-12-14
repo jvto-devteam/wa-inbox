@@ -217,6 +217,7 @@ import { createNoopPipelineTracer, traceStep, traceClose, type PipelineTracer } 
 import type { BotDecision, Catalog, CatalogPackage, DecisionKnowledge, TraceStep, TripBrief } from './types'
 import { EkoUnavailableError } from '@/lib/ekosistem/client'
 import { runShadowTurn, runVerifiedTurn, VerifiedTurnError } from './verified/run'
+import { buildBookingFacts } from './verified/booking-facts'
 
 // Deliberately NOT a list local to this file: see the step-0 note in the header.
 // `HANDOFF_KEYWORDS` is sales-classifier.ts's list, shared so that the pre-booking
@@ -1208,7 +1209,8 @@ async function runBookingContextMode(
   ollamaModel: string,
   trace: Tracer,
   knowledgeSink: { value?: DecisionKnowledge },
-  draft?: { historyBefore: Date; knowledgeGaps: PendingKnowledgeGap[] }
+  draft?: { historyBefore: Date; knowledgeGaps: PendingKnowledgeGap[] },
+  verified?: { tripBrief: TripBrief; options: DecisionRunOptions }
 ): Promise<BotDecision> {
   trace.push(
     'Booking ditemukan',
@@ -1270,6 +1272,28 @@ async function runBookingContextMode(
   const portalToken = longPortalLink ? bookingUrlToken(bookingData) : null
   const shortCode = portalToken && portalToken !== 'my-booking' ? await verifiedBookingShortCode(portalToken) : null
   const portalLink = shortCode ? `${SHORT_LINK_BASE}${shortCode}` : longPortalLink
+  // Otak 'verified': tamu ber-booking dijawab oleh penulis + pemeriksa yang sama dengan tamu lain, dengan data booking
+  // tamu sebagai bagian dari DATA (booking-facts.ts). Jalur ini dulu satu panggilan model tanpa pemeriksa fakta dan
+  // mengarang (Jade Banella, 2026-12-14: "add-on mencakup pick-up dan drop-off", padahal drop-off saja). Bila jalur
+  // verified tidak bisa jalan (data ekosistem/galat sebelum efek samping), jatuh ke Mode 3 lama di bawah.
+  if (verified) {
+    try {
+      const decision = await runVerifiedTurn({
+        conversationId,
+        inboundText,
+        tripBrief: verified.tripBrief,
+        model: ollamaModel,
+        trace,
+        options: verified.options,
+        bookingFacts: buildBookingFacts(bookingData, { portalLink, routeLegFacts: resolveRouteLegFacts(inboundText) }),
+      })
+      if (decision.mode === 'faq') return { mode: 'booking_context', reply: decision.draft, steps: decision.steps, verification: decision.verification }
+      return decision
+    } catch (error) {
+      if (!(error instanceof EkoUnavailableError) && !(error instanceof VerifiedTurnError)) throw error
+      trace.push('Jalur verified gagal untuk tamu ber-booking', `${error.message} -- dijawab Mode 3 lama.`)
+    }
+  }
   // Tautan portal panjang di JSON booking (prompt dan grounding) ikut diganti short link yang terverifikasi, supaya LLM tidak menyalin yang panjang.
   const bookingJson = JSON.stringify(
     shortCode
@@ -1867,7 +1891,11 @@ export async function decideAndRespond(
       // dibaca kembali SESUDAH panggilan ini selesai, bukan lewat closure, karena
       // runBookingContextMode adalah fungsi sendiri di luar closure `runDecision`.
       const knowledgeSink: { value?: DecisionKnowledge } = {}
-      const decision = await runBookingContextMode(bookingData, inboundText, conversationId, settings.ollamaModel, trace, knowledgeSink, options.draft)
+      const verifiedBooked =
+        (options.brainOverride ?? settings.botBrain) === 'verified'
+          ? { tripBrief: (conversation.tripBrief as TripBrief | null) ?? {}, options }
+          : undefined
+      const decision = await runBookingContextMode(bookingData, inboundText, conversationId, settings.ollamaModel, trace, knowledgeSink, options.draft, verifiedBooked)
       turnKnowledge = knowledgeSink.value
       return decision
     }

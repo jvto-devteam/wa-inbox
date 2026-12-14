@@ -50,6 +50,15 @@ Answer the customer's message using ONLY the DATA below and the owner rules.
 - Reply with exactly HANDOFF (nothing else) only when the answer needs this customer's own booking or payment record, or a staff action: whether their payment or refund arrived, their pickup time tomorrow, details they are sending in (sizes, documents, hotel name), a problem happening on their trip.
 Write only the reply.`
 
+// Added to the writer only when the guest has a booking. It overrides the lines above that assume nothing is known about
+// the guest (HANDOFF for "their own booking", the Klook "not confirmed here" rule, no link for a booked guest).
+const BOOKED_RULES = `THIS GUEST HAS A BOOKING. The section "THIS GUEST'S BOOKING" in DATA is theirs, and it overrides any conflicting line above, including the HANDOFF line for their own booking and the line about Klook bookings not being confirmed in this chat.
+- Answer questions about their own trip (dates, package, number of guests, hotels, payment and balance, pickup and drop-off, crew) from that section. When it says something is "not set yet" or "not assigned yet", say so plainly in one sentence; never guess it.
+- Policy and product questions (what an add-on covers, what is included, rules) come from the rest of DATA. The booking section does not list add-ons: when the guest says which add-on they chose, confirm only what DATA says that add-on covers, and never claim what is or is not in their booking beyond that section.
+- Put the guest's own booking page link on its own line at the end only when you used a fact from their booking section; never any tour page link.
+- Do not ask them to send what the booking already has. Never say "our team will..." or promise a follow-up.
+- Reply HANDOFF only for a staff action (a change, a refund, a payment you must verify, a problem during the trip), or when neither their booking section nor DATA answers it.`
+
 const CHECKER = `You check a draft WhatsApp reply against DATA and the owner rules. Split the draft into factual claims (including implied ones: "yes", "we can", "it is possible", "included"). A claim is supported only if DATA or an owner rule states it for this package/origin/group size. A link needs no support if it is in OFFICIAL PAGES. Also report a part of the customer's question that the DATA answers but the draft skips or misreads, and any owner rule broken. The reply is meant to be short: leaving out an extra detail (a pickup or drop-off time the customer did not write or ask for, hotel names, a full list of inclusions) is NOT a problem. Only report a skipped part when the customer asked for that exact thing.
 A claim that contradicts a rule or condition in DATA (cash, deadlines, ages, closures) is a problem even if a similar sentence exists.
 Return JSON: {"claims":[{"sentence":"the exact sentence of the draft","evidence":"words copied VERBATIM from DATA or the owner rules that state it, or empty"}],"problems":[{"quote":"exact words from the draft, or empty","problem":"short reason"}]}. List in claims every sentence that states a fact (service, price, time, rental, rule, permission). Evidence must be copied character for character, one continuous passage, never paraphrased. Empty problems when the draft is fine. Do not report style preferences. List ONLY real problems: never list a claim that is supported.`
@@ -257,10 +266,13 @@ export async function runEngine(input: {
   snapshot: EkoSnapshot
   docs: KnowledgeDoc[]
   today: string
+  /** The guest's own booking (booking-facts.ts), when they have one: part of the proof base like the rest of DATA. */
+  bookingFacts?: string
 }): Promise<EngineResult> {
-  const { inboundText, history, snapshot, docs, today } = input
+  const { inboundText, history, snapshot, docs, today, bookingFacts } = input
   const facts = computeFacts({ inboundText, history, snapshot, today })
-  const corpus = [buildCorpus(snapshot, docs, today), facts.text].join('\n')
+  const corpus = [buildCorpus(snapshot, docs, today), facts.text, ...(bookingFacts ? [bookingFacts] : [])].join('\n')
+  const writer = bookingFacts ? `${WRITER}\n\n${BOOKED_RULES}` : WRITER
   const system = `${OWNER}\n\nOFFICIAL PAGES:\n${officialPages.join('\n')}\n\nDATA:\n${corpus}`
   const asked = [...history.map((h) => h.content), inboundText].join('\n')
   const amounts = allowedAmounts(corpus, snapshot)
@@ -275,7 +287,7 @@ export async function runEngine(input: {
     return { hard: [...codeCheck(reply, corpus, asked, amounts, today), ...tierCheck(reply, snapshot), ...unproven], soft: [...totalCheck(reply, facts), ...(verdict.problems ?? [])] }
   }
 
-  const draft = await ask(inboundText, { system, context: WRITER, history, temperature: 0.2 })
+  const draft = await ask(inboundText, { system, context: writer, history, temperature: 0.2 })
   if (isHandoff(draft)) return { kind: 'handoff', why: 'writer', problems: [] }
 
   const first = await check(draft)
@@ -284,7 +296,7 @@ export async function runEngine(input: {
 
   let reply = await ask(
     `A checker found these problems:\n${problems.map((p) => `- "${p.quote}": ${p.problem}`).join('\n')}\nRewrite the reply: remove or correct each one using only the DATA. Write only the reply.`,
-    { system, context: WRITER, history: [...history, { role: 'user', content: inboundText }, { role: 'assistant', content: draft }], temperature: 0 },
+    { system, context: writer, history: [...history, { role: 'user', content: inboundText }, { role: 'assistant', content: draft }], temperature: 0 },
   )
   if (isHandoff(reply)) return { kind: 'handoff', why: 'writer', problems }
 

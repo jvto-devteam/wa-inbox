@@ -32,6 +32,8 @@ export type VerifiedTurnContext = {
   model?: string
   trace: Trace
   options: DecisionRunOptions
+  /** The guest's own booking as lines (booking-facts.ts): a booked guest is answered by the same writer and checker. */
+  bookingFacts?: string
 }
 
 // --- Helpers --------------------------------------------------------------------------------------------------------
@@ -116,7 +118,7 @@ async function prepareTurn(ctx: VerifiedTurnContext): Promise<Prepared> {
   }
 
   const [history, docs] = await Promise.all([fetchRecentHistory(conversationId, inboundText, historyBefore), loadVerifiedKnowledgeDocs(snapshot)])
-  const result = await runEngine({ inboundText, history: history ?? [], snapshot, docs, today })
+  const result = await runEngine({ inboundText, history: history ?? [], snapshot, docs, today, bookingFacts: ctx.bookingFacts })
   const problems = result.problems.map((p) => `- ${p.problem}: ${p.quote}`).join('\n')
   trace.push('Pemeriksa', problems || 'Tidak ada temuan.')
   return { kind: 'engine', result, snapshot, job: classification.job }

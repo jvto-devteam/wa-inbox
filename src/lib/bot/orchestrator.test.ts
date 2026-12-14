@@ -5488,6 +5488,38 @@ describe('Task 11: Settings.botBrain wiring', () => {
     expect(runShadowTurn).not.toHaveBeenCalled()
   })
 
+  it("botBrain 'verified' + tamu ber-booking: dijawab penulis+pemeriksa verified dengan data booking, hasilnya booking_context", async () => {
+    brain('verified')
+    ;vi.mocked(ensureFreshBookingData).mockResolvedValue({ id: 'JVTO-1', package: 'Bromo 2D1N', total_pax: 2, financial: { balance: 7200000 } })
+    mockPrisma.conversation.findUniqueOrThrow.mockResolvedValue({ id: 'conv_1', tripBrief: {}, contact: { phone: '6281234567890' } } as never)
+
+    const result = await decideAndRespond('conv_1', 'How much do we still owe?')
+
+    expect(runVerifiedTurn).toHaveBeenCalledTimes(1)
+    const ctx = vi.mocked(runVerifiedTurn).mock.calls[0][0]
+    expect(ctx.bookingFacts).toContain("THIS GUEST'S BOOKING")
+    expect(ctx.bookingFacts).toContain('Rp 7.200.000')
+    expect(callLLM).not.toHaveBeenCalled()
+    expect(result).toMatchObject({ mode: 'booking_context', reply: 'Verified reply.' })
+  })
+
+  it("botBrain 'verified' + tamu ber-booking: handoff dari penulis tetap handoff (tidak dijawab asal)", async () => {
+    brain('verified')
+    ;vi.mocked(ensureFreshBookingData).mockResolvedValue({ id: 'JVTO-1', package: 'Bromo 2D1N' })
+    ;vi.mocked(runVerifiedTurn).mockResolvedValue({ mode: 'handoff', reason: 'Perlu tindakan staf', steps: [], brain: 'verified' })
+
+    expect(await decideAndRespond('conv_1', 'Please change my hotel')).toMatchObject({ mode: 'handoff' })
+  })
+
+  it("botBrain 'legacy' + tamu ber-booking: tetap Mode 3 lama (satu panggilan model), jalur verified tidak dipakai", async () => {
+    brain('legacy')
+    ;vi.mocked(ensureFreshBookingData).mockResolvedValue({ id: 'JVTO-1', package: 'Bromo 2D1N' })
+    ;vi.mocked(callLLM).mockResolvedValue('Hi! Your booking is confirmed.')
+
+    expect(await decideAndRespond('conv_1', 'Is my booking confirmed?')).toMatchObject({ mode: 'booking_context' })
+    expect(runVerifiedTurn).not.toHaveBeenCalled()
+  })
+
   it('the verified turn continues the same trace the escalation and booking checks started', async () => {
     brain('verified')
     await decideAndRespond('conv_1', 'how much is ijen?')
@@ -5545,24 +5577,21 @@ describe('Task 11: Settings.botBrain wiring', () => {
     expect(runVerifiedTurn).not.toHaveBeenCalled()
   })
 
-  it('a customer with a booking still gets Mode 3, not the verified turn', async () => {
+  it('a customer with a booking is still answered as booking_context, now by the verified writer and checker with the booking as data', async () => {
     brain('verified')
     ;vi.mocked(ensureFreshBookingData).mockResolvedValue({
-      bookingId: 'B1',
-      destination: 'Ijen',
-      dateStart: '2026-08-01',
-      dateEnd: '2026-08-02',
-      pax: 2,
-      amountPaid: 500000,
-      amountDue: 0,
-      status: 'confirmed',
+      id: 'B1',
+      package: 'Ijen 2D1N',
+      date: { start_ymd: '2026-08-01', end_ymd: '2026-08-02' },
+      total_pax: 2,
+      financial: { payment: 500000, balance: 0 },
     })
-    ;vi.mocked(callLLM).mockResolvedValue('Booking Anda ke Ijen tanggal 1 Agustus sudah lunas.')
 
     const result = await decideAndRespond('conv_1', 'Booking saya sudah lunas belum?')
 
     expect(result.mode).toBe('booking_context')
-    expect(runVerifiedTurn).not.toHaveBeenCalled()
+    expect(runVerifiedTurn).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(runVerifiedTurn).mock.calls[0][0].bookingFacts).toContain('Package: Ijen 2D1N')
   })
 
   it("botBrain 'shadow' returns exactly the legacy decision and starts one shadow turn without waiting for it", async () => {

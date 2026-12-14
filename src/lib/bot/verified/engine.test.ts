@@ -135,3 +135,35 @@ describe('guards added after the 2026-12-11 eval', () => {
     expect(await run()).toMatchObject({ kind: 'reply', reply: 'Yes, a jeep at Bromo is included.' })
   })
 })
+
+describe('runEngine untuk tamu ber-booking', () => {
+  const FACTS = "## THIS GUEST'S BOOKING (from JVTO's booking system)\nPayment: invoice total Rp 9.000.000; paid so far Rp 1.800.000; balance still to pay Rp 7.200.000\nGuest's own booking page: https://jvto.me/b/abc"
+  const runBooked = () =>
+    runEngine({ inboundText: 'How much do we still owe?', history: [], snapshot: SNAPSHOT, docs: [], today: '2026-12-10', bookingFacts: FACTS })
+
+  it('penulis dan pemeriksa membaca data booking, dan penulis mendapat aturan tamu ber-booking', async () => {
+    const reply = 'You still have *IDR 7,200,000* to pay.'
+    vi.mocked(callLLM).mockResolvedValueOnce(reply).mockResolvedValueOnce(verdict(reply, 'balance still to pay Rp 7.200.000'))
+
+    expect(await runBooked()).toMatchObject({ kind: 'reply', reply, attempts: 1 })
+
+    const [, writerOptions] = vi.mocked(callLLM).mock.calls[0]
+    expect(writerOptions?.system).toContain("THIS GUEST'S BOOKING")
+    expect(writerOptions?.context).toContain('THIS GUEST HAS A BOOKING')
+    const [, checkerOptions] = vi.mocked(callLLM).mock.calls[1]
+    expect(checkerOptions?.system).toContain('balance still to pay Rp 7.200.000')
+  })
+
+  it('jumlah yang tidak ada di data booking maupun katalog tetap dibuang', async () => {
+    const bad = 'You still have to pay IDR 5,000,000.'
+    vi.mocked(callLLM).mockResolvedValueOnce(bad).mockResolvedValueOnce(verdict(bad, '')).mockResolvedValueOnce(bad).mockResolvedValueOnce(verdict(bad, ''))
+
+    expect(await runBooked()).toMatchObject({ kind: 'handoff', why: 'no_proof' })
+  })
+
+  it('tanpa data booking, penulis tidak mendapat aturan tamu ber-booking', async () => {
+    vi.mocked(callLLM).mockResolvedValueOnce('Yes, a jeep at Bromo is included.').mockResolvedValueOnce(verdict('Yes, a jeep at Bromo is included.', 'Jeep at Bromo'))
+    await run()
+    expect(vi.mocked(callLLM).mock.calls[0][1]?.context).not.toContain('THIS GUEST HAS A BOOKING')
+  })
+})
