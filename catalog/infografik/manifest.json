@@ -1160,7 +1160,12 @@
     "tolak": [
      "jeep",
      "meet",
-     "find (the )?driver"
+     "find (the )?driver",
+     "add-?on",
+     "transport to",
+     "drop ?-?off",
+     "gilimanuk",
+     "\\bport\\b|harbou?r"
     ],
     "kendaraan": true
    }
@@ -1205,6 +1210,60 @@
     ],
     "salah_satu": [],
     "tolak": []
+   }
+  },
+  {
+   "id": "bali-transport-addon-semua",
+   "file": "infografik/bali-transport-addon-semua.jpg",
+   "judul": "Add-on transport Bali (antar ke hotel)",
+   "saluran": "SEMUA",
+   "jenis": "layanan",
+   "topik": [
+    "bali transport add-on",
+    "drop-off hotel bali",
+    "transport to kuta",
+    "vehicle size by group",
+    "checkout add-ons"
+   ],
+   "isi": [
+    "Pickup at your Bali hotel is included",
+    "Drop-off at your hotel after the tour is a paid add-on, one way, charged once",
+    "Add it at checkout: Add-ons step, choose Transport to your area (example: Transport to Kuta)",
+    "The exact price is shown before you pay and depends on area and vehicle size",
+    "Vehicle size: Small MPV 1-3 guests, Medium Elf Short 4-9 guests, Big Elf Long 10+ guests",
+    "Available on tours that end in Bali"
+   ],
+   "cocok_untuk": [
+    "Where do I add private transport from the port to our hotel?",
+    "I chose Transport to Kuta, is that ok?",
+    "How do we get to our hotel in Bali after the tour?",
+    "What size vehicle is used for the Bali drop-off?"
+   ],
+   "jangan_dipakai_jika": [
+    "Tamu hanya bertanya jenis kendaraan selama tur (pakai gambar kendaraan)",
+    "Tamu bertanya harga add-on (gambar ini tidak memuat harga; harga ada di checkout)"
+   ],
+   "butuh_data_booking": null,
+   "status": "siap",
+   "catatan": "Dibuat 2026-12-14 dari kasus Jade Banella (memilih Transport to Kuta). Nama kendaraan di gambar (Elf Short, Elf Long) dari owner dan berbeda dari katalog bot yang menyebut Toyota Hiace untuk 4-9 tamu; keputusan menyamakan katalog masih menunggu owner. Pembagian 1-3 / 4-9 / 10+ dari ukuran small/medium/big di data. Pickup hotel Bali gratis dari aturan katalog 'pick-up never needs an add-on'. Tanpa harga, sengaja, supaya tidak basi.",
+   "pemicu": {
+    "wajib": [],
+    "salah_satu": [
+     "add-?ons?\\b.*(transport|bali|hotel|port|harbou?r|kuta)",
+     "transport (add-?on|option)",
+     "transport to (kuta|seminyak|ubud|sanur|canggu|nusa ?dua|uluwatu|jimbaran|denpasar|bali|(my|our|the) hotel|the airport)",
+     "(private )?transport.*(hotel|port|harbou?r|gilimanuk)",
+     "(hotel|port|harbou?r|gilimanuk).*(transport|ride|transfer)",
+     "drop ?-?off.*(hotel|kuta|seminyak|ubud|sanur|canggu|bali)",
+     "(from|to) the (port|harbou?r).*hotel"
+    ],
+    "tolak": [
+     "jeep",
+     "how much",
+     "price",
+     "cost",
+     "harga"
+    ]
    }
   }
  ]

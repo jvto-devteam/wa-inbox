@@ -19,7 +19,7 @@ const PROMISE = [
   /\b(?:yes,?\s+)?we can (?:arrange|organi[sz]e)\b/i,
 ]
 const TIME = /\b\d{1,2}[:.]\d{2}\b(?![.,]\d)/
-const TIME_ASKED = /what time|which time|how early|how late|\btimes?\b|\bjam\b|schedule|itinerary|day.?by.?day|timetable|depart|\bplan\b|\b\d{1,2}\s*(?:am|pm)\b|\b\d{1,2}[:.]\d{2}\b/i
+const TIME_ASKED = /pick.?up|drop.?off|early|earlier|late|later|morning|afternoon|evening|reschedul|what time|which time|how early|how late|\btimes?\b|\bjam\b|schedule|itinerary|day.?by.?day|timetable|depart|\bplan\b|\b\d{1,2}\s*(?:am|pm)\b|\b\d{1,2}[:.]\d{2}\b/i
 const WARNING = /\b(?:strenuous|challenging|physically demanding|difficult)\b/i
 const WARNING_ASKED = /\b(?:hard|difficult|strenuous|challenging|fit|fitness|physical|health|age|old|elderly|kids?|children|safe|steep|tough)\b/i
 const GREETING = /^(?:hi|hello|hey)\b[^!.\n]*!(?:\s*\p{Extended_Pictographic}️?)?\s*/iu
@@ -70,5 +70,8 @@ export function guardReply(text: string, inbound: string): GuardResult {
   // Sapaan "Hi!" yang tinggal sendirian ikut kalimat berikutnya, tidak berdiri sebagai balasan.
   const remaining = splitSentences(kept.replace(/\n/g, ' ')).filter(isSubstantive)
   if (remaining.length === 0) return { text, removed, keptOriginal: true }
+  // Kalau yang terbuang adalah jawaban langsung (kalimat isi pertama), sisa teks tidak lagi menjawab: biarkan utuh untuk staf.
+  const firstSubstantive = splitSentences(text.replace(/\n/g, ' ')).find(isSubstantive)
+  if (firstSubstantive && removed.some((v) => v.sentence === firstSubstantive)) return { text, removed, keptOriginal: true }
   return { text: kept, removed, keptOriginal: false }
 }

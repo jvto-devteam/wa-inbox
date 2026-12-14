@@ -10,7 +10,7 @@ describe('guardReply', () => {
   })
 
   it('membuang jam yang tidak ditanya, mempertahankannya bila tamu bertanya atau menulis jam', () => {
-    const reply = 'Hi Zoë! Pickup is at 12:00 in Surabaya. The tour is private.'
+    const reply = 'Hi Zoë! The tour is private. Pickup is at 12:00 in Surabaya.'
     expect(guardReply(reply, 'Is it a shared tour?').text).toBe('Hi Zoë! The tour is private.')
     expect(guardReply(reply, 'What time is pickup?').removed).toEqual([])
     expect(guardReply(reply, 'I land at 9am').removed).toEqual([])
@@ -34,6 +34,12 @@ describe('guardReply', () => {
     expect(guardReply(text, 'my address is Jalan Melati').text).toBe(text)
   })
 
+  it('tamu bicara soal jemput: jam di jawaban boleh, dan jawaban langsung yang terbuang membuat teks dibiarkan utuh', () => {
+    const reply = 'Hi! Yes, of course, your pickup is at 10:00 from the hotel. Just let our team know on the day.'
+    expect(guardReply(reply, 'hello, can the pickup be earlier if possible?').removed).toEqual([])
+    const promiseFirst = 'Hi! Let me check that for you and get back to you. The tour is private.'
+    expect(guardReply(promiseFirst, 'is it private?')).toMatchObject({ text: promiseFirst, keptOriginal: true })
+  })
   it('findViolations melaporkan tanpa mengubah teks', () => {
     expect(findViolations('Hi! We will get back to you.\nIt is 12:00 sharp.', 'hello').map((v) => v.kind)).toEqual(['promise', 'uninvited_time'])
   })

@@ -41,6 +41,8 @@ async function pickMessages(): Promise<Row[]> {
   const picks: Row[] = []
   for (const m of rows) {
     if (seen.has(m.conversationId) || !m.content || m.content.length < 15 || m.content.length > 900) continue
+    // Pesan Indonesia tidak masuk balasan otomatis (ditangani manusia): tidak diuji.
+    if (INDONESIAN.test(m.content)) continue
     seen.add(m.conversationId)
     picks.push(m)
     if (picks.length >= Number(arg('n', '12'))) break
@@ -68,7 +70,7 @@ async function main() {
         if (!guarded.keptOriginal) for (const v of findViolations(guarded.text, inbound)) problems.push(`${v.kind}: ${v.sentence.slice(0, 80)}`)
         if (guarded.keptOriginal) problems.push('semua kalimat isi melanggar (teks asli dipertahankan, staf perlu menulis ulang)')
         if (/[—–]/.test(guarded.text)) problems.push('ada em/en dash')
-        if (INDONESIAN.test(guarded.text) && !INDONESIAN.test(inbound)) problems.push('balasan Indonesia untuk tamu non-Indonesia')
+        if (INDONESIAN.test(guarded.text)) problems.push('ada kata Indonesia di balasan')
         if (words(guarded.text) > 120) problems.push(`terlalu panjang (${words(guarded.text)} kata, batas probe 120)`)
         const variants = await suggestionVariants(guarded.text, inbound)
         if (new Set(variants.map((v) => v.replace(/\s+/g, ' ').toLowerCase())).size !== variants.length) problems.push('usulan kembar')

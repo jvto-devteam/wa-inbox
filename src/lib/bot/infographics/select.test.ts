@@ -11,7 +11,7 @@ const jvto: InfographicBooking = { orderChannel: 'JVTO' }
 
 describe('pustaka infografik', () => {
   it('memuat seluruh manifest dan semuanya lolos skema', () => {
-    expect(entries).toHaveLength(24)
+    expect(entries).toHaveLength(25)
     expect(entries.every((e) => e.status === 'siap')).toBe(true)
   })
 
@@ -98,6 +98,19 @@ describe('pustaka infografik', () => {
     })
     it('hotel tidak ada di booking -> tanpa gambar', () => expect(id('Where do we stay in Malang?', b)).toBeNull())
     it('belum booking -> tanpa gambar hotel', () => expect(id('Where do we stay in Bondowoso?')).toBeNull())
+    it('add-on transport Bali: gambar add-on, bukan ringkasan kendaraan', () => {
+      const jade =
+        'Hi, ok perfect thank you! We are doing the booking now for 16th to 18th April but I cannot see where I can add the private transport option from our hotel to the port and from the port to our hotel. So I clicked on Transport to Kuta as our hotel is located in Kuta. Is that ok ?'
+      expect(id(jade, { orderChannel: 'JVTO', hotels: [] })).toBe('bali-transport-addon-semua')
+      expect(id('Can I add transport to my hotel in Bali after the tour?', null)).toBe('bali-transport-addon-semua')
+      expect(id('What vehicles do you have?', null)).toBe('vehicles-overview-semua')
+    })
+    it('add-on transport: pertanyaan harga tidak diberi gambar yang tanpa harga', () => {
+      expect(id('How much is the transport add-on to Kuta?', null)).toBeNull()
+    })
+    it('pesan dengan dua pertanyaan atau lebih tidak diberi gambar (satu gambar hanya satu poin)', () => {
+      expect(id('Any spa you recommend? And do you rent water shoes for Tumpak Sewu waterfall?', null)).toBeNull()
+    })
     it('Riverside tidak pernah ke Klook, Baratha hanya untuk Klook', () => {
       const bk: InfographicBooking = { orderChannel: 'KLOOK', hotels: ['Riverside Homestay', 'Baratha Hotel'] }
       expect(id('Where do we stay in Bondowoso?', bk)).toBe('hotel-baratha-klook')

@@ -57,6 +57,8 @@ export function selectInfographic(text: string, booking: InfographicBooking, ent
   const message = text.trim()
   if (message.length < 6) return none('pesan terlalu pendek')
   if (isPleasantryOnly(message)) return none('sapaan/terima kasih')
+  // Pesan dengan dua pertanyaan atau lebih: satu gambar hanya membahas satu poin, jadi tidak ada gambar.
+  if ((message.match(/\?/g) ?? []).length >= 2) return none('lebih dari satu pertanyaan')
   for (const [label, pattern] of NOT_AN_INFO_QUESTION) if (pattern.test(message)) return none(`bukan pertanyaan informasi: ${label}`)
 
   const channels = allowedChannels(booking)
