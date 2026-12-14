@@ -105,6 +105,13 @@ describe('pustaka infografik', () => {
       expect(id('Can I add transport to my hotel in Bali after the tour?', null)).toBe('bali-transport-addon-semua')
       expect(id('What vehicles do you have?', null)).toBe('vehicles-overview-semua')
     })
+    it('tamu ber-booking dengan hotel Bromo/Ijen: pertanyaan transport Bali tetap mendapat gambar add-on (bukan ambigu dengan gambar hotel)', () => {
+      const jade =
+        'I cannot see where I can add the private transport option from our hotel to the port and from the port to our hotel. So I clicked on Transport to Kuta as our hotel is located in Kuta. Is that ok ?'
+      const booked: InfographicBooking = { orderChannel: 'JVTO', totalPax: 2, hotels: ['Joglo Kecombrang Bromo', 'Riverside Homestay'] }
+      expect(id(jade, booked)).toBe('bali-transport-addon-semua')
+      expect(id('Where will we stay?', booked)).toBeNull() // tetap ambigu: dua hotel
+    })
     it('add-on transport: pertanyaan harga tidak diberi gambar yang tanpa harga', () => {
       expect(id('How much is the transport add-on to Kuta?', null)).toBeNull()
     })

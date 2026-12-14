@@ -829,7 +829,9 @@
      "hotel|stay|accommodation|sleep|overnight|penginapan|menginap"
     ],
     "salah_satu": [],
-    "tolak": [],
+    "tolak": [
+     "add-?on|transport|\\bport\\b|harbou?r|gilimanuk|drop-?off|pick-?up|transfer"
+    ],
     "kunci_hotel": "riverside",
     "kata_lokasi": [
      "bondowoso",
@@ -871,7 +873,9 @@
      "hotel|stay|accommodation|sleep|overnight|penginapan|menginap"
     ],
     "salah_satu": [],
-    "tolak": [],
+    "tolak": [
+     "add-?on|transport|\\bport\\b|harbou?r|gilimanuk|drop-?off|pick-?up|transfer"
+    ],
     "kunci_hotel": "baratha",
     "kata_lokasi": [
      "bondowoso",
@@ -913,7 +917,9 @@
      "hotel|stay|accommodation|sleep|overnight|penginapan|menginap"
     ],
     "salah_satu": [],
-    "tolak": [],
+    "tolak": [
+     "add-?on|transport|\\bport\\b|harbou?r|gilimanuk|drop-?off|pick-?up|transfer"
+    ],
     "kunci_hotel": "joglo",
     "kata_lokasi": [
      "bromo",
@@ -957,7 +963,9 @@
      "hotel|stay|accommodation|sleep|overnight|penginapan|menginap"
     ],
     "salah_satu": [],
-    "tolak": [],
+    "tolak": [
+     "add-?on|transport|\\bport\\b|harbou?r|gilimanuk|drop-?off|pick-?up|transfer"
+    ],
     "kunci_hotel": "doho",
     "kata_lokasi": [
      "jember",
@@ -995,7 +1003,9 @@
      "hotel|stay|accommodation|sleep|overnight|penginapan|menginap"
     ],
     "salah_satu": [],
-    "tolak": [],
+    "tolak": [
+     "add-?on|transport|\\bport\\b|harbou?r|gilimanuk|drop-?off|pick-?up|transfer"
+    ],
     "kunci_hotel": "whiz",
     "kata_lokasi": [
      "malang",
@@ -1033,7 +1043,9 @@
      "hotel|stay|accommodation|sleep|overnight|penginapan|menginap"
     ],
     "salah_satu": [],
-    "tolak": [],
+    "tolak": [
+     "add-?on|transport|\\bport\\b|harbou?r|gilimanuk|drop-?off|pick-?up|transfer"
+    ],
     "kunci_hotel": "holiday inn",
     "kata_lokasi": [
      "surabaya"

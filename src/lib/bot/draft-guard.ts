@@ -14,6 +14,8 @@ export type GuardResult = { text: string; removed: Violation[]; keptOriginal: bo
 
 const PROMISE = [
   /\b(?:let me|i(?:'|’)ll|i will|we(?:'|’)ll|we will|our team will|the team will)\s+(?:\w+\s+){0,2}?(?:check|confirm|get back|follow up|pass|arrang\w*|updat\w*|look into|find out|ask|forward|inform|notify|come back|reach out)\b/i,
+  /\bwe(?:'|’)ll take care of (?:it|that|this)\b/i,
+  /\b(?:is|are|be|will be)\s+arranged\s+(?:with|by)\s+(?:our|the)\s+team\b/i,
   /\bget(?:ting)? back to you\b/i,
   /\bpass(?:ed)?\s+(?:this|that|it|the \w+)[^.!?\n]*\bto (?:our|the) team\b/i,
   /\b(?:yes,?\s+)?we can (?:arrange|organi[sz]e)\b/i,

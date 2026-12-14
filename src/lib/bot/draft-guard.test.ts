@@ -9,6 +9,14 @@ describe('guardReply', () => {
     expect(r.removed.map((v) => v.kind)).toEqual(['promise', 'promise'])
   })
 
+  it('membuang janji "arranged with our team" dan "we\'ll take care of it" (booking_context mengarang urusan penjemputan)', () => {
+    const text = 'Hi Jade 😊\n\nYes, that is correct.\n\nThe transfer is arranged with our team, so just confirm your hotel and we\'ll take care of it.\n\nhttps://jvto.me/b/x'
+    const r = guardReply(text, 'Is Transport to Kuta ok?')
+    expect(r.text).toContain('Yes, that is correct.')
+    expect(r.text).not.toContain('arranged')
+    expect(r.removed.map((v) => v.kind)).toEqual(['promise'])
+  })
+
   it('membuang jam yang tidak ditanya, mempertahankannya bila tamu bertanya atau menulis jam', () => {
     const reply = 'Hi Zoë! The tour is private. Pickup is at 12:00 in Surabaya.'
     expect(guardReply(reply, 'Is it a shared tour?').text).toBe('Hi Zoë! The tour is private.')
