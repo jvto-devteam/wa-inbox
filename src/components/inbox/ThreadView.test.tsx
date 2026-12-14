@@ -815,6 +815,38 @@ describe('ThreadView header — toggle bot', () => {
     expect(await screen.findByText('Draft jawaban bot')).toBeInTheDocument()
   })
 
+  it('klik Suggest saat draft kosong (diserahkan ke staf): menampilkan catatan, bukan diam', async () => {
+    const inbound = {
+      id: 'm_customer', direction: 'INBOUND', type: 'text', content: 'Okay, I will change that on my page soon',
+      channel: 'OFFICIAL', sentBy: 'CUSTOMER', deliveryStatus: 'DELIVERED', createdAt: new Date().toISOString(), botTrace: null,
+    }
+    const emptyDraft: MessageDraftView = {
+      id: 'draft_empty', sourceMessageId: inbound.id, text: null, generatedText: null, suggestions: [], mode: 'handoff',
+      handoffReason: null, decision: null, knowledgeGaps: [], generatedAt: new Date().toISOString(), generatedByName: 'Bot',
+      editedAt: null, editedByName: null, sentAt: null, sentByName: null, sentMessageId: null,
+    }
+    const fetchMock = vi.fn((url: RequestInfo | URL, init?: RequestInit) => {
+      const s = String(url)
+      if (s.endsWith('/messages')) return Promise.resolve({ ok: true, json: () => Promise.resolve([inbound]) } as Response)
+      if (s.endsWith('/reply-mode') && init?.method === 'PUT') {
+        return Promise.resolve({ ok: true, json: () => Promise.resolve({ replyMode: 'SUGGEST' }) } as Response)
+      }
+      if (s.endsWith(`/messages/${inbound.id}/draft`) && init?.method === 'POST') {
+        return Promise.resolve({ ok: true, json: () => Promise.resolve(emptyDraft) } as Response)
+      }
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ replyMode: 'MANUAL' }) } as Response)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    render(<ThreadView conversationId="conv_1" />)
+    await waitForDetail(fetchMock)
+    await screen.findByText(inbound.content)
+
+    await chooseMode('Suggest')
+
+    expect(await screen.findByText(/Bot tidak menyusun usulan untuk pesan ini/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Pilih usulan 1' })).not.toBeInTheDocument()
+  })
+
   it('gagal membuka Suggest: tanpa alert dan pilihan tetap', async () => {
     const fetchMock = vi.fn((url: RequestInfo | URL, init?: RequestInit) => {
       const s = String(url)

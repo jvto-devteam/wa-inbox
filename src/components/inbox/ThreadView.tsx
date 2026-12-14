@@ -168,6 +168,9 @@ export function ThreadView({
   const [botToggleError, setBotToggleError] = useState<string | null>(null)
   const [suggestionLoading, setSuggestionLoading] = useState(false)
   const [suggestionOptions, setSuggestionOptions] = useState<string[]>([])
+  // Draft sudah ada tapi kosong (mesin memilih menyerahkan ke staf, mis. pesan tamu hanya
+  // penutup "nanti saya ubah"): tanpa catatan ini klik Suggest tampak tidak berbuat apa-apa.
+  const [suggestionNote, setSuggestionNote] = useState<string | null>(null)
   const [suggestionInfographic, setSuggestionInfographic] = useState<MessageDraftView['infographic']>(null)
   const [dismissedDraftIds, setDismissedDraftIds] = useState<Set<string>>(() => new Set())
   const [clearingChat, setClearingChat] = useState(false)
@@ -292,6 +295,7 @@ export function ThreadView({
 
       if (result.replyMode !== 'SUGGEST') return
       if (!regenerate && suggestionOptions.length > 0) return
+      setSuggestionNote(null)
 
       // Suggest menjawab pesan teks pelanggan terbaru. Pakai draft yang sudah ada agar pilihan
       // mode terasa seketika; kalau belum ada, buat satu lewat alur draft yang sama dengan kartu
@@ -326,6 +330,7 @@ export function ThreadView({
 
       const options = englishOptions(draft)
       if (options.length === 0) {
+        setSuggestionNote('Bot tidak menyusun usulan untuk pesan ini: tidak ada yang perlu dijawab atau perlu ditangani staf. Balas langsung dari kotak di bawah.')
         return
       }
       setSuggestionOptions(options)
@@ -484,6 +489,11 @@ export function ThreadView({
       {botToggleError && (
         <p role="alert" className="sm" style={{ margin: 0, padding: '6px 14px', background: 'var(--bad-bg)', color: 'var(--bad)' }}>
           {botToggleError}
+        </p>
+      )}
+      {suggestionNote && replyMode === 'SUGGEST' && (
+        <p role="status" className="sm" style={{ margin: 0, padding: '6px 14px' }}>
+          {suggestionNote}
         </p>
       )}
       {/* role="log": riwayat yang bertambah sendiri lewat SSE. */}
