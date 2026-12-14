@@ -56,6 +56,7 @@ const BOOKED_RULES = `THIS GUEST HAS A BOOKING. The section "THIS GUEST'S BOOKIN
 - Answer questions about their own trip (dates, package, number of guests, hotels, payment and balance, pickup and drop-off, crew) from that section. When it says something is "not set yet" or "not assigned yet", say so plainly in one sentence; never guess it.
 - Policy and product questions (what an add-on covers, what is included, rules) come from the rest of DATA. The booking section does not list add-ons: when the guest says which add-on they chose, confirm only what DATA says that add-on covers, and never claim what is or is not in their booking beyond that section.
 - Put the guest's own booking page link on its own line at the end only when you used a fact from their booking section; never any tour page link.
+- Mention booking details (dates, hotels, number of guests, booking number, payment) only when the guest asked about them or the answer needs them; never recap the booking unasked.
 - Do not ask them to send what the booking already has. Never say "our team will..." or promise a follow-up.
 - Reply HANDOFF only for a staff action (a change, a refund, a payment you must verify, a problem during the trip), or when neither their booking section nor DATA answers it.`
 
@@ -157,6 +158,22 @@ function allowedAmounts(corpus: string, snapshot: EkoSnapshot): Set<number> {
   return allowed
 }
 
+/** Words that only appear in Spanish, Portuguese, French, German or Indonesian text, never in an English reply. */
+const FOREIGN_WORDS = new Set(
+  ('que los las para con una por sus del está están sí también gracias hola buenas pero muy más como cuando nuestro su ' +
+    'sobre nuestros nuestras aparece ese así puedo tengan hacia reserva recogida vuelo aeropuerto llega llegada ' +
+    'vous nous avec pour est une des les pas votre merci bonjour ' +
+    'und der die das nicht ist mit für wir sie ihr danke ' +
+    'yang dan untuk dengan tidak anda terima kasih bisa ' +
+    'você não obrigado olá uma são').split(' '),
+)
+/** A reply that is not in English (owner rule: English only): 3 or more such words, or Spanish opening marks. */
+export function looksNonEnglish(reply: string): boolean {
+  if (/[¡¿]/.test(reply)) return true
+  const hits = new Set((reply.toLowerCase().match(/[a-záéíóúñüçãõàâêôèù]+/g) ?? []).filter((w) => FOREIGN_WORDS.has(w)))
+  return hits.size >= 3
+}
+
 const MAX_REPLY_WORDS = 100
 
 const TIME_ASKED = /what time|which time|how early|how late|\btimes?\b|\bjam\b|schedule|itinerary|day.?by.?day|timetable|depart|\bplan\b/i
@@ -172,6 +189,7 @@ function codeCheck(reply: string, corpus: string, asked: string, amounts: Set<nu
   // Panjang dijaga kode, bukan hanya instruksi: lebih dari 100 kata memicu satu perbaikan (quote kosong: tidak ada kalimat yang dibuang).
   if (reply.replace(/https?:\/\/\S+/g, '').split(/\s+/).filter(Boolean).length > MAX_REPLY_WORDS)
     out.push({ quote: '', problem: `the reply is too long: cut it to about 80 words, keep the direct answer first and drop extras` })
+  if (looksNonEnglish(reply)) out.push({ quote: '', problem: 'the reply must be in English, even when the customer writes another language: rewrite it in English' })
   for (const a of extractRupiahAmounts(reply)) if (!amounts.has(a)) out.push({ quote: String(a), problem: 'price not in data' })
 
   // Dates the customer gave, plus the days around them (an itinerary day, or the evening before).
@@ -284,7 +302,13 @@ export async function runEngine(input: {
     const unproven = (verdict.claims ?? [])
       .filter((c) => !/^\W*(?:[\w ]{0,30}:\s*)?https?:\/\/\S+$/.test(c.sentence) && !proven(c.evidence))
       .map((c) => ({ quote: c.sentence, problem: 'no proof in DATA: remove it, or restate exactly what DATA says' }))
-    return { hard: [...codeCheck(reply, corpus, asked, amounts, today), ...tierCheck(reply, snapshot), ...unproven], soft: [...totalCheck(reply, facts), ...(verdict.problems ?? [])] }
+    // A booked guest gets their own booking page or no link, never a tour page (the writer rule, kept by code).
+    const tourLinks = bookingFacts
+      ? extractUrls(reply)
+          .filter((u) => /javavolcano-touroperator\.com\/tours\//i.test(u))
+          .map((u) => ({ quote: u, problem: "this guest already booked: no tour page link; use their own booking page link, or no link" }))
+      : []
+    return { hard: [...codeCheck(reply, corpus, asked, amounts, today), ...tierCheck(reply, snapshot), ...tourLinks, ...unproven], soft: [...totalCheck(reply, facts), ...(verdict.problems ?? [])] }
   }
 
   const draft = await ask(inboundText, { system, context: writer, history, temperature: 0.2 })

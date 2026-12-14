@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { callLLM } from '@/lib/bot/llm'
 import type { EkoSnapshot } from '@/lib/ekosistem/types'
 import { computeFacts } from './computed-facts'
-import { buildCorpus, runEngine } from './engine'
+import { buildCorpus, looksNonEnglish, runEngine } from './engine'
 
 vi.mock('@/lib/bot/llm', () => ({ callLLM: vi.fn() }))
 
@@ -165,5 +165,34 @@ describe('runEngine untuk tamu ber-booking', () => {
     vi.mocked(callLLM).mockResolvedValueOnce('Yes, a jeep at Bromo is included.').mockResolvedValueOnce(verdict('Yes, a jeep at Bromo is included.', 'Jeep at Bromo'))
     await run()
     expect(vi.mocked(callLLM).mock.calls[0][1]?.context).not.toContain('THIS GUEST HAS A BOOKING')
+  })
+
+  it('tamu ber-booking tidak diberi tautan halaman tur: satu perbaikan, lalu kalimat bertautan itu dibuang bila masih ada', async () => {
+    const tour = 'See the tour: https://javavolcano-touroperator.com/tours/a'
+    const draft = `You still have *IDR 7,200,000* to pay. ${tour}`
+    vi.mocked(callLLM)
+      .mockResolvedValueOnce(draft)
+      .mockResolvedValueOnce(verdict('You still have *IDR 7,200,000* to pay.', 'balance still to pay Rp 7.200.000'))
+      .mockResolvedValueOnce(draft)
+      .mockResolvedValueOnce(verdict('You still have *IDR 7,200,000* to pay.', 'balance still to pay Rp 7.200.000'))
+
+    const r = await runBooked()
+    expect(r).toMatchObject({ kind: 'reply', attempts: 2 })
+    expect((r as { reply: string }).reply).not.toContain('javavolcano-touroperator.com/tours')
+  })
+})
+
+describe('looksNonEnglish', () => {
+  it('menandai balasan Spanyol, Prancis, Jerman, dan Indonesia', () => {
+    expect(looksNonEnglish('¡Hola Cristina! Sí, la recogida se ajusta a la hora del vuelo.')).toBe(true)
+    expect(looksNonEnglish('Sobre Ulun Danu Beratan, en nuestros datos solo aparece un recargo para ese destino.')).toBe(true)
+    expect(looksNonEnglish('Bonjour, nous avons votre réservation pour le tour.')).toBe(true)
+    expect(looksNonEnglish('Terima kasih, booking anda untuk tour sudah kami terima.')).toBe(true)
+  })
+
+  it('tidak menandai balasan Inggris, termasuk nama tempat dan satu kata asing', () => {
+    expect(looksNonEnglish('Hi Jade! The Bali transport add-on is drop-off only. Gracias for booking 😊')).toBe(false)
+    expect(looksNonEnglish('Pickup is at Kampi Hotel Tunjungan, Surabaya. Terima kasih!')).toBe(false)
+    expect(looksNonEnglish('Yes, a jeep at Bromo is included for the 2 of you.')).toBe(false)
   })
 })
