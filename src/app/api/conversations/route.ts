@@ -15,7 +15,7 @@ export async function GET(req: Request) {
   const groupParam = url.searchParams.get('group')?.trim().toUpperCase() || null
   const offsetParam = Number(url.searchParams.get('offset') ?? '0')
   const offset = Number.isSafeInteger(offsetParam) && offsetParam >= 0 ? offsetParam : 0
-  const groups = ['JVTO', 'KLOOK', 'CREW', 'VENDOR', 'OTHER'] as const
+  const groups = ['FOLLOWUP', 'JVTO', 'KLOOK', 'CREW', 'VENDOR', 'OTHER'] as const
   if (groupParam !== null && !groups.includes(groupParam as (typeof groups)[number])) {
     return NextResponse.json({ error: 'group tidak valid' }, { status: 400 })
   }
@@ -42,7 +42,10 @@ export async function GET(req: Request) {
   if (orderChannel) {
     where.orderChannel = orderChannel
   }
-  if (groupParam === 'JVTO' || groupParam === 'KLOOK') {
+  if (groupParam === 'FOLLOWUP') {
+    // Tab Follow Up = antrean Follow Up yang masih terbuka di halaman /summary (SummaryItem FOLLOW_UP/OPEN).
+    where.summaryItem = { is: { kind: 'FOLLOW_UP', state: 'OPEN' } }
+  } else if (groupParam === 'JVTO' || groupParam === 'KLOOK') {
     where.orderChannel = groupParam
   } else if (groupParam === 'CREW' || groupParam === 'VENDOR') {
     where.labels = {

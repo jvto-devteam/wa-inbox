@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ConversationListItem, type ConversationSummary } from './ConversationListItem'
 import { fetchJson } from '@/lib/fetch-json'
 
-type InboxGroup = 'JVTO' | 'KLOOK' | 'CREW' | 'VENDOR' | 'OTHER'
+type InboxGroup = 'FOLLOWUP' | 'JVTO' | 'KLOOK' | 'CREW' | 'VENDOR' | 'OTHER'
 type FilterOption = { kind: 'group'; value: InboxGroup }
 const PAGE_SIZE = 50
 
@@ -250,6 +250,7 @@ export function ConversationList({
     <div className="col" role="region" aria-label="Daftar percakapan">
       <div className="flt" id="i-flt" role="group" aria-label="Filter inbox">
         {filterButton('all', filter === null, () => setFilter(null), 'Semua')}
+        {filterButton('group:FOLLOWUP', sameFilter(filter, { kind: 'group', value: 'FOLLOWUP' }), () => setFilter({ kind: 'group', value: 'FOLLOWUP' }), 'Follow Up')}
         {filterButton('group:JVTO', sameFilter(filter, { kind: 'group', value: 'JVTO' }), () => setFilter({ kind: 'group', value: 'JVTO' }), 'JVTO')}
         {filterButton('group:KLOOK', sameFilter(filter, { kind: 'group', value: 'KLOOK' }), () => setFilter({ kind: 'group', value: 'KLOOK' }), 'Klook')}
         {filterButton('group:CREW', sameFilter(filter, { kind: 'group', value: 'CREW' }), () => setFilter({ kind: 'group', value: 'CREW' }), 'Crew')}

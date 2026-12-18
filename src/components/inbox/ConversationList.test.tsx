@@ -135,13 +135,13 @@ describe('ConversationList fixed group filters', () => {
     { id: 'lbl_2', name: 'Komplain', color: '#B23B3B' },
   ]
 
-  it('selalu menampilkan enam tab tetap', async () => {
+  it('selalu menampilkan tujuh tab tetap', async () => {
     mockConversationsFetch([], [], [])
     render(<ConversationList selectedId={null} onSelect={() => {}} />)
     await advanceTimers(0)
 
     expect(screen.getByRole('group', { name: 'Filter inbox' })).toBeInTheDocument()
-    for (const name of ['Semua', 'JVTO', 'Klook', 'Crew', 'Vendor', 'Lainnya']) {
+    for (const name of ['Semua', 'Follow Up', 'JVTO', 'Klook', 'Crew', 'Vendor', 'Lainnya']) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument()
     }
   })

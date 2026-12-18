@@ -204,6 +204,14 @@ describe('GET /api/conversations', () => {
     }))
   })
 
+  it('filters group FOLLOWUP by open FOLLOW_UP summary item', async () => {
+    mockPrisma.conversation.findMany.mockResolvedValue([])
+    await GET(new Request('http://localhost/api/conversations?group=FOLLOWUP'))
+    expect(mockPrisma.conversation.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { summaryItem: { is: { kind: 'FOLLOW_UP', state: 'OPEN' } } },
+    }))
+  })
+
   it.each(['JVTO', 'KLOOK'] as const)('filters group %s by booking orderChannel', async (group) => {
     mockPrisma.conversation.findMany.mockResolvedValue([] as never)
     await GET(new Request(`http://localhost/api/conversations?group=${group}`))
